@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.176.0 · 음악 듣기 전용 코드";
+        const APP_VERSION = "v2.176.1 · 음악 코드 칸 글씨 또렷하게";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -3318,20 +3318,33 @@
     html.mus-mode #rosterSection, html.mus-mode #scheduleSection, html.mus-mode #noticeSection, html.mus-mode #venueSection, html.mus-mode #adminSection { display: none !important; }
     html.mus-mode.mus-wait #lockOverlay { display: none !important; }
     html.mus-mode .pl-mini { bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
-    .mus-adm { margin-top: 12px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(250,204,21,.35); }
-    .mus-adm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; color: #f1f5f9; }
-    .mus-adm-st { padding: 3px 10px; border-radius: 999px; background: rgba(148,163,184,.2); color: #cbd5e1; font-size: 12px; font-weight: 800; }
+    .mus-adm { margin-top: 12px; padding: 14px; border-radius: 14px; background: #fffbeb; border: 1px solid #fcd34d; }
+    .mus-adm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; color: #0f172a; }
+    .mus-adm-st { padding: 3px 10px; border-radius: 999px; background: #e2e8f0; color: #334155; font-size: 12px; font-weight: 800; }
     .mus-adm-st.on { background: #dcfce7; color: #166534; }
-    .mus-adm-d { margin: 6px 0 10px; font-size: 13px; color: #94a3b8; line-height: 1.5; word-break: keep-all; }
+    .mus-adm-d { margin: 6px 0 10px; font-size: 13px; color: #334155; line-height: 1.5; word-break: keep-all; }
     .mus-adm-row { display: flex; gap: 6px; flex-wrap: wrap; }
-    .mus-adm-row input { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.4); background: rgba(15,23,42,.6); color: #f1f5f9; font-size: 16px; }
+    .mus-adm-row input { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #94a3b8; background: #ffffff; color: #0f172a; font-size: 16px; }
+    .mus-adm-row input::placeholder { color: #64748b; opacity: 1; }
     @media (min-width: 600px) { .mus-adm-row input { flex-basis: 220px; } }
     .mus-adm-row button { flex: 1 0 auto; padding: 10px 16px; border-radius: 10px; border: 0; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 42px; }
     .mus-adm-save { background: #0f766e; color: #fff; }
-    .mus-adm-off { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.4) !important; }
-    .mus-adm-off:disabled { opacity: .45; cursor: default; }
-    .mus-adm-msg { margin-top: 8px; font-size: 13px; color: #5eead4; min-height: 18px; word-break: keep-all; }
-    .mus-adm-msg.bad { color: #fca5a5; }
+    .mus-adm-off { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5 !important; }
+    .mus-adm-off:disabled { background: #f1f5f9; color: #64748b; border-color: #cbd5e1 !important; cursor: default; }
+    .mus-adm-msg { margin-top: 8px; font-size: 13px; font-weight: 700; color: #0f766e; min-height: 18px; word-break: keep-all; }
+    .mus-adm-msg.bad { color: #b91c1c; }
+    @media (prefers-color-scheme: dark) {
+        .mus-adm { background: rgba(250,204,21,.06); border-color: rgba(250,204,21,.4); }
+        .mus-adm-h { color: #f1f5f9; }
+        .mus-adm-st { background: rgba(148,163,184,.22); color: #e2e8f0; }
+        .mus-adm-st.on { background: rgba(34,197,94,.2); color: #86efac; }
+        .mus-adm-d { color: #cbd5e1; }
+        .mus-adm-row input { background: #0b1220; border-color: #475569; color: #f1f5f9; }
+        .mus-adm-row input::placeholder { color: #94a3b8; }
+        .mus-adm-off { background: rgba(239,68,68,.15); color: #fca5a5; border-color: rgba(239,68,68,.45) !important; }
+        .mus-adm-off:disabled { background: rgba(148,163,184,.12); color: #94a3b8; border-color: #475569 !important; }
+        .mus-adm-msg { color: #5eead4; } .mus-adm-msg.bad { color: #fca5a5; }
+    }
         </style>
 </head>
 <body>
