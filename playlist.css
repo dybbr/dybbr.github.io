@@ -706,3 +706,22 @@ html.pl-playing .pl-qr .eq i { animation: plEq .5s ease-in-out infinite alternat
 @media (max-width: 520px) { .pl-gtx { display: none; } }
 @media (max-height: 520px) and (orientation: landscape) { .pl-song .tx em#plBigG { display: flex; } .pl-gtx { display: none; } }
 @media (max-width: 520px) { .pl-song .tx em#plBigG { flex-wrap: wrap; row-gap: 4px; gap: 4px; } .pl-song .tx em#plBigG .pl-tag { font-size: 11px; padding: 2px 6px; letter-spacing: -.2px; } }
+
+/* 👨‍👩‍👦 v2.176.0 (하코 D5-01 B안): 음악 탭 맨 위 「우리 가족 노래」 큰 카드 — 개발자 · 음악 듣기 전용 코드일 때만 */
+.pl-fam { margin: 4px 0 18px; }
+.pl-fam-t { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin: 0 4px 10px; }
+.pl-fam-t b { font-size: 20px; font-weight: 900; }
+.pl-fam-t small { color: var(--pl-sub, #94a3b8); font-size: 13px; }
+.pl-fam-g { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+@media (min-width: 760px) { .pl-fam-g { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; } }
+.pl-fam-c { position: relative; border: 0; border-radius: 18px; padding: 14px 14px 12px; text-align: left; color: #fff; cursor: pointer;
+  background: linear-gradient(150deg, var(--fc), color-mix(in srgb, var(--fc) 55%, #000)); min-height: 128px;
+  display: flex; flex-direction: column; justify-content: space-between; box-shadow: 0 6px 18px rgba(0,0,0,.22); font: inherit; }
+.pl-fam-c .em { font-size: 38px; line-height: 1; }
+.pl-fam-c .tx b { display: block; font-size: 19px; font-weight: 900; margin-top: 6px; }
+.pl-fam-c .tx small { font-size: 12.5px; opacity: .9; font-weight: 600; }
+.pl-fam-c .pb { position: absolute; right: 12px; bottom: 12px; width: 40px; height: 40px; border-radius: 50%; background: rgba(255,255,255,.95); color: var(--fc); display: flex; align-items: center; justify-content: center; }
+.pl-fam-c .pb svg { width: 20px; height: 20px; margin-left: 2px; }
+.pl-fam-c.on { outline: 3px solid #facc15; outline-offset: 2px; }
+.pl-fam-c:active { transform: scale(.98); }
+.pl-famcv { display: inline-flex !important; align-items: center; justify-content: center; background: var(--fc) !important; color: #fff !important; font-size: 1.15em; }

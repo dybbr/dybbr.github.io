@@ -110,7 +110,7 @@
     let annMan = null, annQ = [], annDone = null, annTok = 0, annText = '', annWarmed = false, annGuard = 0;   // 장내 아나운서: 조각 목록 · 남은 조각 · 끝나면 할 일 · 안내 글
 
     const personOf = pid => people.find(p => p.pid === pid) || null;
-    const who = t => `${t.name} · ${t.g ? t.g + '학년 ' : ''}${t.no ? t.no + '번' : ''}`.trim();
+    const who = t => t.fam ? `${String(t.name).slice(1)} · ${t.rel}` : `${t.name} · ${t.g ? t.g + '학년 ' : ''}${t.no ? t.no + '번' : ''}`.trim();
     const mood = t => [t.beat, t.vocal].filter(Boolean).join(' · ');
     // 🏷️ v2.150.0 (하코 선택 B안): 큰 플레이어 선수 이름 아래 「추천 상황」 · 「발매일」 이름표 (하코: 「만듦」 대신 「발매」) 뒤에 장르 글자 · 최신곡 NEW 는 제목 옆
     function bigTags(t) {
@@ -118,7 +118,64 @@
         const tag = (u ? `<span class="pl-tag">${u[0]} ${esc(u[1])}</span>` : '') + (t.made ? `<span class="pl-tag">${new Date(t.made.ts + 9 * 3600e3).getUTCFullYear()}.${String(t.made.mo).padStart(2, '0')}.${String(t.made.d).padStart(2, '0')} 발매</span>` : '') ;
         return tag + `<span class="pl-gtx">${esc(mood(t))}</span>`;
     }
-    const cover = (t, cls) => `<span class="pl-cv pl-g${t.g || 0}${cls ? ' ' + cls : ''}" aria-hidden="true">${esc(t.no || '♪')}</span>`;
+    const cover = (t, cls) => t.fam ? `<span class="pl-cv pl-famcv${cls ? ' ' + cls : ''}" style="--fc:${esc(t.color)}" aria-hidden="true">${esc(t.ico || '♪')}</span>` : `<span class="pl-cv pl-g${t.g || 0}${cls ? ' ' + cls : ''}" aria-hidden="true">${esc(t.no || '♪')}</span>`;
+
+    // ---------------- 👨‍👩‍👦 v2.176.0: 우리 가족 노래 (하코 D5-01 B안) ----------------
+    //   개발자 로그인 · 음악 듣기 전용 코드로 들어왔을 때만 family-songs.json 을 받음 (학부모 · 운영진 화면엔 목록이 안 내려감)
+    //   음악 탭 맨 위 큰 카드: 형(승원 · 선수 주제곡) · 동생 원우 · 우진 · 사촌 해린 → 누르면 그 아이 노래를 이어서 재생
+    //   가족 곡은 「전체 · 인기순 · 학년」 목록에는 안 섞이고 재생 통계에도 안 셈 (byId 에만 넣음)
+    let fam = [], famBro = null, famReq = null;
+    function famOn() { try { return currentRole === 'dev' || !!(window.dyMusicMode && window.dyMusicMode()); } catch (e) { return false; } }
+    function famLoad() {
+        if (!famOn()) { if (fam.length) { fam = []; famBro = null; famReq = null; famDrop(); } return; }
+        if (famReq) return;
+        famReq = fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+            if (!j || !famOn()) return;
+            famBro = j.brother || null;
+            fam = (Array.isArray(j.siblings) ? j.siblings : []).filter(x => x && x.key && x.name && x.src).map(sb => {
+                const vers = window.cheerVersions ? window.cheerVersions(sb) : [];
+                return { key: sb.key, name: sb.name, rel: sb.rel || '동생', ico: sb.ico || '♪', color: /^#[0-9a-f]{6}$/i.test(sb.color || '') ? sb.color : '#2f62d6',
+                    tracks: vers.map(v => ({ id: 'fam/' + sb.key + '/' + v.key, pid: 'fam/' + sb.key, fam: true, rel: sb.rel || '동생', ico: sb.ico || '♪', color: sb.color || '#2f62d6', no: 0, name: sb.name, g: 0, key: v.key,
+                        title: v.title || v.label, src: v.src, len: v.len || '', beat: v.beat || '', vocal: v.vocal || '', lyrics: v.lyrics, times: v.times, use: '', made: null })) };
+            }).filter(f => f.tracks.length);
+            famAttach();
+            if (!cur) restore();
+            renderAll();
+        }).catch(() => { famReq = null; });
+    }
+    function famAttach() { fam.forEach(f => f.tracks.forEach(t => byId.set(t.id, t))); }
+    function famDrop() {
+        Array.from(byId.keys()).forEach(id => { if (/^fam\//.test(id)) byId.delete(id); });
+        if (cur && cur.fam) stopAll();
+        base = base.filter(id => byId.has(id)); order = order.filter(id => byId.has(id));
+        if (built) renderAll();
+    }
+    function famBroPerson() { return famBro ? people.find(p => p.no === famBro.no && p.name === String(famBro.name).trim()) || null : null; }
+    function famIds(k) {
+        if (k === 'bro') { const b = famBroPerson(); return b ? b.tracks.map(t => t.id).filter(i => !isOff(i)) : []; }
+        const f = fam.find(x => x.key === k); return f ? f.tracks.map(t => t.id) : [];
+    }
+    function famCards() {
+        const box = $('plFam'); if (!box) return;
+        const b = famBroPerson();
+        const cards = (b ? [{ key: 'bro', name: b.name, rel: '형', ico: '⚾', color: '#c8102e', n: famIds('bro').length }] : []).concat(fam.map(f => ({ key: f.key, name: f.name, rel: f.rel, ico: f.ico, color: f.color, n: f.tracks.length })));
+        box.hidden = !fam.length;
+        if (!fam.length) { box.innerHTML = ''; return; }
+        const curK = cur ? (cur.fam ? cur.pid.slice(4) : (b && cur.pid === b.pid ? 'bro' : '')) : '';
+        const n = cards.reduce((a, c) => a + c.n, 0);
+        box.innerHTML = `<div class="pl-fam-t"><b>👨‍👩‍👦 우리 가족 노래</b><small>${n}곡 · 누르면 바로 재생</small></div><div class="pl-fam-g">` +
+            cards.map(c => `<button type="button" class="pl-fam-c${c.key === curK ? ' on' : ''}" data-pl="fam" data-k="${esc(c.key)}" style="--fc:${esc(c.color)}" aria-label="${esc(c.rel + ' ' + String(c.name).slice(1))} 노래 ${c.n}곡 듣기"><span class="em" aria-hidden="true">${esc(c.ico)}</span><span class="tx"><b>${esc(String(c.name).slice(1))}</b><small>${esc(c.rel)} · ${c.n}곡</small></span><span class="pb" aria-hidden="true">${I.play}</span></button>`).join('') + '</div>';
+        const hero = document.querySelector('#plList .pl-hero-tx b'); if (hero) hero.textContent = '⚾ 대연초 선수 주제곡';
+    }
+    function famPlay(k) {
+        const ids = famIds(k);
+        if (!ids.length) return;
+        const curK = cur ? (cur.fam ? cur.pid.slice(4) : '') : '';
+        if (curK === k && attached && !walk) { toggle(); return; }   // 지금 듣는 아이 카드를 다시 누르면 멈춤 · 이어 듣기
+        walk = false;
+        setQueue(ids, ids[0]);
+        load(byId.get(ids[0]), true);
+    }
 
     // 👕 v2.145.0: 등번호 색 = 관리자 ▸ 학년별 유니폼 색 (index.html 의 jerseyColors · 이미 받아 둔 설정이라 서버 호출 없음)
     //   학년마다 .pl-gN 규칙을 한 번 만들어 둠: --gc 바탕색 · --gt 글자색(밝은 색이면 남색 글자) · --gl 흰색 계열 테두리 · --gsvg 유니폼 그림
@@ -149,6 +206,7 @@
     // ---------------- 곡 목록 만들기 (명단 + cheer-songs.json) ----------------
     function sync() {
         jerseySync();
+        famLoad();
         let ps;
         try { ps = players; } catch (e) { return; }   // index.html 의 명단
         if (!Array.isArray(ps) || typeof window.cheerSongFor !== 'function' || typeof window.cheerVersions !== 'function') return;
@@ -182,6 +240,7 @@
         if (s === sig) return;
         sig = s; people = ppl; tracks = []; byId = new Map();
         ppl.forEach(p => p.tracks.forEach(t => { tracks.push(t); byId.set(t.id, t); }));
+        famAttach();   // 👨‍👩‍👦 가족 곡은 목록(tracks)엔 안 넣고 찾기(byId)에만
         hidSet = new Set(tracks.filter(t => t.hidAll).map(t => t.id));
         base = base.filter(id => byId.has(id)); order = order.filter(id => byId.has(id));
         if (cur) {
@@ -219,7 +278,7 @@
             paintTime();
         });
         audio.addEventListener('error', () => { if (annDone) annFinish(); else onError(); });
-        try { if (window.songStat) window.songStat.watch(audio, () => (cur && !annDone && attached) ? { id: cur.id, bat: walk } : null); } catch (e) {}   // 📊 v2.124.0: 재생 세기 (타석 등장곡은 따로)
+        try { if (window.songStat) window.songStat.watch(audio, () => (cur && !cur.fam && !annDone && attached) ? { id: cur.id, bat: walk } : null); } catch (e) {}   // 📊 v2.124.0: 재생 세기 (타석 등장곡은 따로)
         return audio;
     }
     // 💾 v2.140.0: 들은 곡 · 다음 곡을 휴대폰에 저장 (하코 「받아 놓으면 캐시 하면 되잖아」) — 다음부터는 인터넷 없이 바로 나옴
@@ -919,7 +978,8 @@
         try {
             const j = JSON.parse(sessionStorage.getItem(SS_KEY) || 'null');
             if (!j || !byId.has(j.id)) return;
-            setQueue(tracks.map(t => t.id), j.id);
+            const rt = byId.get(j.id);
+            setQueue(rt.fam ? famIds(rt.pid.slice(4)) : tracks.map(t => t.id), j.id);
             load(byId.get(j.id), false, +j.pos || 0);
         } catch (e) {}
     }
@@ -1238,6 +1298,7 @@
                 <button type="button" data-pl="view" data-v="bat">⚾ 타석 모드</button>
             </div>
             <div id="plList">
+                <section class="pl-fam" id="plFam" hidden aria-label="우리 가족 노래"></section>
                 <div class="pl-hero"><div class="pl-hero-tx"><b>대연초 주제곡</b><small id="plCount"></small></div>
                     <div class="pl-hero-btns"><button type="button" class="main" data-pl="playall">${I.play}전체 재생</button><button type="button" data-pl="shuffleall">${I.shuffle}셔플 재생</button></div>
                     <div class="pl-hot" id="plHot" hidden></div>
@@ -1718,7 +1779,8 @@
     }
     // 👤 v2.138.0: 큰 플레이어 왼쪽 위 등번호를 누르면 그 선수 상세 화면 (지금 곡을 골라 두고 곡 목록으로 내려감 · 하코 요청)
     function goPlayer() {
-        if (!cur) return;
+        if (!cur || cur.fam) return;
+        try { if (window.dyMusicMode && window.dyMusicMode()) return; } catch (e) {}   // 🎵 음악 듣기 전용: 선수 화면으로 안 감
         const person = personOf(cur.pid), p = person && person.src;
         if (!p || !p.grade) return;
         remember();
@@ -1726,6 +1788,7 @@
     }
     function renderNow() {   // 지금 곡이 바뀔 때: 띠 · 큰 플레이어 · 목록 표시
         if (!built) return;
+        try { famCards(); } catch (e) {}   // 👨‍👩‍👦 지금 듣는 아이 카드 표시
         const mini = $('plMini');
         mini.hidden = !cur;
         if (cur && mini.offsetHeight) root.style.setProperty('--pl-minih', mini.offsetHeight + 'px');
@@ -1796,7 +1859,7 @@
         $('plSeekFill').style.width = p; $('plSeekKnob').style.left = p;
         $('plSeek').setAttribute('aria-valuenow', String(Math.round(f * 100)));
     }
-    function renderAll() { if (!built) return; renderList(); renderBat(); renderNow(); paintState(); paintTime(); }
+    function renderAll() { if (!built) return; famCards(); renderList(); renderBat(); renderNow(); paintState(); paintTime(); }
     function showMsg(t) { const m = $('plMsg'); if (m) { m.textContent = t; m.hidden = false; } if (!bigOpen) notify(t); }
     function hideMsg() { const m = $('plMsg'); if (m) m.hidden = true; }
 
@@ -1879,6 +1942,7 @@
             case 'sall': statAll = !statAll; statRender(); break;
             case 'sretry': statLoad(statDays, true); break;
             case 'row': playTrack(d.id, listIds()); break;
+            case 'fam': famPlay(d.k); break;   // 👨‍👩‍👦 v2.176.0
             case 'playall': playAll(listIds(), false); break;
             case 'shuffleall': playAll(listIds(), true); break;
             case 'open': openBig(); break;
@@ -2072,6 +2136,7 @@
             build();
             if (bigOpen) closeBig();
             measure(); luFlag(tab);
+            if (tab === 'music' && view !== 'list' && window.dyMusicMode && window.dyMusicMode()) setView('list');   // 🎵 v2.176.0: 음악 듣기 전용 → 전체 곡 목록만
             if (tab === 'music') { sync(); if (view === 'bat') { hydrate(); wakeOn(); } }
             else wakeOff();
             holdSync();

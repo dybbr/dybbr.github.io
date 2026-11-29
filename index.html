@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.175.0 · 로그인 화면 입단 안내 보기";
+        const APP_VERSION = "v2.176.0 · 음악 듣기 전용 코드";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -49,6 +49,8 @@
             }
             sessionStorage.setItem('daeyeon_alive', '1');
         } catch (e) {}
+        // 🎵 v2.176.0: 음악 듣기 전용 기기 — 첫 화면부터 음악 화면 모양으로 (잠금 화면이 번쩍 보이지 않게)
+        try { if (localStorage.getItem('daeyeon_music') === '1') document.documentElement.classList.add('mus-mode', 'mus-wait'); } catch (e) {}
 
         // 🦈 v2.56.0: 설치한 앱(APK · 「앱 설치」 · 아이폰 홈 화면)을 새로 켤 때만 부캉이 첫 화면을 잠깐 보여 줌
         //   브라우저가 그려 주는 첫 화면은 아이콘만 작게 나오고(앱 설치), APK도 삼성 인터넷이 열면 첫 화면을 건너뛰기 때문에
@@ -109,8 +111,8 @@
     <script src="cheer-songs.js?v=2.147.0"></script>
     <script src="song-stat.js?v=2.124.0"></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
     <!-- 🎧 주제곡 플레이리스트 (v2.106.0) — 「음악」 탭 · 아래 작은 플레이어 띠 · 큰 플레이어 · ⚾ 타석 모드 · playlist.js / playlist.css 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <link rel="stylesheet" href="playlist.css?v=2.150.0">
-    <script src="playlist.js?v=2.150.0"></script>
+    <link rel="stylesheet" href="playlist.css?v=2.176.0">
+    <script src="playlist.js?v=2.176.0"></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
     <script src="bukang-ai.js?v=2.133.1"></script>
@@ -3301,7 +3303,36 @@
 .jq-band span{display:block;font-size:13px;opacity:.85;line-height:1.4}
 .jq-band .go{flex:none;background:#ffd23f;color:#0b2240;font-weight:900;font-size:13px;padding:9px 12px;border-radius:12px;white-space:nowrap}
 
-    </style>
+
+    /* 🎵 v2.176.0: 음악 듣기 전용 화면 (D5-01) */
+    .ht-mus, .mus-bar { display: none; }
+    html.mus-mode .ht-ros { display: none; }
+    html.mus-mode .ht-mus { display: inline; }
+    html.mus-mode .mus-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; order: -1; flex: 0 0 100%; }
+    .mus-badge { display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px; background: rgba(250,204,21,.16); border: 1px solid rgba(250,204,21,.55); color: #fde68a; font-weight: 800; font-size: 14px; white-space: nowrap; }
+    .mus-exit { padding: 8px 15px; border-radius: 999px; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.25); color: #e2e8f0; font-weight: 700; font-size: 13px; white-space: nowrap; cursor: pointer; min-height: 36px; }
+    html.mus-mode .header-top-bar, html.mus-mode #headerCtaBar, html.mus-mode #mainTabs, html.mus-mode #jqBand, html.mus-mode #nextEventBanner,
+    html.mus-mode #dutyMineBand, html.mus-mode .header-subtitle, html.mus-mode #bkSay, html.mus-mode #miniHead, html.mus-mode #musicSection .pl-seg,
+    html.mus-mode .pl-fav, html.mus-mode #plOffB, html.mus-mode [data-pl="off"], html.mus-mode [data-pl="unhide"], html.mus-mode [data-pl="mic"],
+    html.mus-mode .sb-band, html.mus-mode #wnModal, html.mus-mode .bka-fab, html.mus-mode .bka-bub, html.mus-mode .bka-ov, html.mus-mode .bka-pan { display: none !important; }
+    html.mus-mode #rosterSection, html.mus-mode #scheduleSection, html.mus-mode #noticeSection, html.mus-mode #venueSection, html.mus-mode #adminSection { display: none !important; }
+    html.mus-mode.mus-wait #lockOverlay { display: none !important; }
+    html.mus-mode .pl-mini { bottom: calc(12px + env(safe-area-inset-bottom)) !important; }
+    .mus-adm { margin-top: 12px; padding: 14px; border-radius: 14px; background: rgba(255,255,255,.05); border: 1px solid rgba(250,204,21,.35); }
+    .mus-adm-h { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 15px; color: #f1f5f9; }
+    .mus-adm-st { padding: 3px 10px; border-radius: 999px; background: rgba(148,163,184,.2); color: #cbd5e1; font-size: 12px; font-weight: 800; }
+    .mus-adm-st.on { background: #dcfce7; color: #166534; }
+    .mus-adm-d { margin: 6px 0 10px; font-size: 13px; color: #94a3b8; line-height: 1.5; word-break: keep-all; }
+    .mus-adm-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .mus-adm-row input { flex: 1 1 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(148,163,184,.4); background: rgba(15,23,42,.6); color: #f1f5f9; font-size: 16px; }
+    @media (min-width: 600px) { .mus-adm-row input { flex-basis: 220px; } }
+    .mus-adm-row button { flex: 1 0 auto; padding: 10px 16px; border-radius: 10px; border: 0; font-weight: 800; font-size: 14px; cursor: pointer; min-height: 42px; }
+    .mus-adm-save { background: #0f766e; color: #fff; }
+    .mus-adm-off { background: rgba(239,68,68,.15); color: #fca5a5; border: 1px solid rgba(239,68,68,.4) !important; }
+    .mus-adm-off:disabled { opacity: .45; cursor: default; }
+    .mus-adm-msg { margin-top: 8px; font-size: 13px; color: #5eead4; min-height: 18px; word-break: keep-all; }
+    .mus-adm-msg.bad { color: #fca5a5; }
+        </style>
 </head>
 <body>
 <div id="dyIntro" aria-hidden="true"><img alt="" width="680" height="850"></div>
@@ -3465,6 +3496,7 @@
 <!-- 상단 헤더 영역 -->
 <header>
     <div class="szn-layer" id="sznLayer" aria-hidden="true"></div>
+    <div class="mus-bar" id="musBar"><span class="mus-badge">🎵 음악 듣기 전용</span><button type="button" class="mus-exit" onclick="musicExit()">나가기</button></div>   <!-- 🎵 v2.176.0 -->
     <div class="header-top-bar">
         <div class="header-top-left">
             <div id="sessionTimerBadge" class="session-timer-badge">
@@ -3484,7 +3516,7 @@
     </div>
 
     <div class="header-center-title">
-        <div class="header-title"><span class="bk-img bk-head" onclick="bkJump(this)" title="부캉이" aria-hidden="true"></span>대연초 야구부 명단</div>
+        <div class="header-title"><span class="bk-img bk-head" onclick="bkJump(this)" title="부캉이" aria-hidden="true"></span><span class="ht-ros">대연초 야구부 명단</span><span class="ht-mus">대연초 야구부 음악</span></div>
         <div class="header-subtitle" id="rosterCountText">선수단 데이터를 불러오는 중...</div>
     </div>
 
@@ -3732,6 +3764,12 @@
                 <div class="admin-group-title">개발</div>
                 <div class="admin-bar-btns">
                     <button id="btnViewHistory" class="btn-manage-pw" style="background: #0f766e;" onclick="openHistoryModal()">🕘 업데이트 히스토리</button>
+                </div>
+                <div class="mus-adm" id="musAdm">   <!-- 🎵 v2.176.0: 음악 듣기 전용 코드 (개발자만 · 코드 값은 보여 주지 않음) -->
+                    <div class="mus-adm-h"><b>🎵 음악 듣기 전용 코드</b><span class="mus-adm-st" id="musAdmSt">확인 중…</span></div>
+                    <p class="mus-adm-d">이 코드로 들어오면 음악 화면만 보여요. 선수 주제곡과 우리 가족 노래를 들을 수 있고, 다른 메뉴는 못 만져요. 한 번 넣은 기기는 다시 안 넣어도 되고, 코드를 바꾸거나 끄면 그 기기는 다음에 열 때 다시 잠겨요.</p>
+                    <div class="mus-adm-row"><input type="password" id="musAdmIn" maxlength="12" autocomplete="new-password" placeholder="새 코드 4~12자 (띄어쓰기 없이)" aria-label="새 음악 코드"><button type="button" class="mus-adm-save" onclick="musAdmSave()">저장</button><button type="button" class="mus-adm-off" id="musAdmOff" onclick="musAdmOff()">끄기</button></div>
+                    <div class="mus-adm-msg" id="musAdmMsg" role="status"></div>
                 </div>
             </div>
         </div>
@@ -4592,7 +4630,8 @@
         localStorage.removeItem('daeyeon_active_user');
         sessionStorage.removeItem('daeyeon_active_user');
 
-        if (res.role === 'parent' || res.role === 'guest') {
+        musicSet(res.role === 'music');   // 🎵 v2.176.0: 음악 듣기 전용 코드 → 권한은 1922 일반 열람자와 똑같이(guest) · 화면만 음악
+        if (res.role === 'parent' || res.role === 'guest' || res.role === 'music') {
             currentRole = 'guest';
             if (res.role === 'parent') {
                 const children = Array.isArray(res.scope) && res.scope.length ? res.scope : [{ name: res.name, no: 0 }];
@@ -4940,6 +4979,51 @@
         const r = localStorage.getItem('daeyeon_admin_role') || sessionStorage.getItem('daeyeon_admin_role') || 'guest';
         return VALID_ROLES.indexOf(r) !== -1 ? r : 'guest';
     })();
+    // ==========================================================
+    // 🎵 v2.176.0: 음악 듣기 전용 코드 (D5-01)
+    //   · 개발자 관리 화면에서 정한 「음악 코드」로 들어오면 음악 화면만 보임 (탭 · 유니폼 · 모집 띠 · 타석 모드 · 선수 화면 모두 숨김)
+    //   · 권한은 서버가 1922 일반 열람자와 똑같이 막음 (연락처 · 일정 안 옴) — 화면만 음악 전용
+    //   · 듣는 동안 자동 잠금 없음 · 한 번 넣은 기기는 기기 확인표로 다시 들어옴 (코드를 바꾸거나 끄면 다음에 열 때 다시 잠김)
+    //   · 「나가기」 → 한 번 더 묻고 잠금 화면으로 (그때 음악 모드도 끝)
+    // ==========================================================
+    function musicMode() { try { return localStorage.getItem('daeyeon_music') === '1'; } catch (e) { return false; } }
+    window.dyMusicMode = musicMode;
+    function musicSet(on) {
+        try { if (on) localStorage.setItem('daeyeon_music', '1'); else localStorage.removeItem('daeyeon_music'); } catch (e) {}
+        const h = document.documentElement;
+        h.classList.toggle('mus-mode', !!on);
+        if (!on) h.classList.remove('mus-wait');
+    }
+    let musResuming = false, musResumeAt = 0;
+    async function musicResume(force) {   // 음악 모드 기기: 기기 확인표로 새 입장권을 받음 (앱을 새로 켤 때 · 6시간이 다 됐을 때)
+        if (!musicMode() || musResuming) return;
+        if (!force && Date.now() - musResumeAt < 60000) return;
+        musResuming = true; musResumeAt = Date.now();
+        let tk = ''; try { tk = localStorage.getItem('daeyeon_login_ticket') || ''; } catch (e) {}
+        let res = null;
+        try { if (tk) res = await apiGetJson('action=musicResume&clientId=' + encodeURIComponent(getDeviceClientId()) + '&ticket=' + encodeURIComponent(tk)); } catch (e) { res = null; }
+        musResuming = false;
+        if (res && res.result === 'success' && res.role === 'music' && applyLoginResult(res)) {
+            musResumeAt = 0;   // 잘 됐으면 다음 만료 때 바로 다시 받게 (60초 쉬기는 실패했을 때만)
+            finishUnlock();
+            document.documentElement.classList.remove('mus-wait');
+            return;
+        }
+        document.documentElement.classList.remove('mus-wait');
+        if (!tk || (res && res.music === false)) {   // 코드가 바뀌었거나 꺼짐 → 음악 모드 끝 · 잠금 화면
+            musicSet(false);
+            if (getToken() || isAuthValid()) lockScreenNow('자동 잠금', true);
+            bkNotify('info', '음악 코드가 바뀌었캉 🔒', '새 코드로 다시 들어와 주세요', { ms: 7000 });
+        } else if (!isAuthValid()) {
+            bkNotify('fail', '서버에 연결하지 못했캉…', '인터넷을 확인하고 잠시 뒤 다시 열어 주세요', { ms: 6000 });
+        }
+    }
+    window.addEventListener('online', () => { if (musicMode() && !isAuthValid()) musicResume(true); });
+    async function musicExit() {
+        const ok = await bkConfirm('음악 모드를 끝낼까요?', { sub: '끝내면 잠금 화면으로 돌아가요. 다시 들으려면 음악 코드를 넣어 주세요', ok: '끝내기' });
+        if (ok) lockScreenNow('로그아웃');
+    }
+
     let selectedGrade = 'all'; // 학년 필터는 항상 "전체"로 시작 (이전 방문자가 보던 학년이 다음 사람에게 이어지지 않도록)
     let currentView = localStorage.getItem('daeyeon_view_mode') || 'list';
     let savedSearchQuery = sessionStorage.getItem('daeyeon_search_query') || '';
@@ -5050,11 +5134,46 @@
         document.getElementById('adminGroupContent').style.display = canEditSchedule() ? '' : 'none';
         const devGroup = document.getElementById('adminGroupDev');
         if (devGroup) devGroup.style.display = (currentRole === 'dev') ? '' : 'none';   // 개발 카테고리는 개발자만
+        if (currentRole === 'dev' && currentMainTab === 'admin') musAdmRefresh();   // 🎵 v2.176.0
         const verTag = document.getElementById('appVersionDisplay');
         if (verTag) {   // 개발자일 때만 버전 표시를 눌러 업데이트 히스토리를 열 수 있게
             verTag.classList.toggle('dev-clickable', currentRole === 'dev');
             verTag.title = currentRole === 'dev' ? '업데이트 히스토리 보기' : '';
         }
+    }
+    // 🎵 v2.176.0: 음악 듣기 전용 코드 관리 (개발자만) — 켜짐/꺼짐만 보여 주고 코드 값은 서버(스크립트 속성)에만 있음
+    let musAdmAt = 0;
+    function musAdmPaint(on, msg, bad) {
+        const st = document.getElementById('musAdmSt'), off = document.getElementById('musAdmOff'), m = document.getElementById('musAdmMsg');
+        if (st && on !== null) { st.textContent = on ? '켜짐' : '꺼짐'; st.classList.toggle('on', !!on); }
+        if (off && on !== null) off.disabled = !on;
+        if (m && msg !== undefined) { m.textContent = msg || ''; m.classList.toggle('bad', !!bad); }
+    }
+    async function musAdmRefresh(force) {
+        if (currentRole !== 'dev') return;
+        if (!force && Date.now() - musAdmAt < 60000) return;
+        musAdmAt = Date.now();
+        try { const r = await apiGetJson('action=musicCode&op=get'); if (r && r.result === 'success') musAdmPaint(!!r.on); else musAdmPaint(null, (r && r.message) || '상태를 읽지 못했어요', true); }
+        catch (e) { musAdmPaint(null, '서버에 연결하지 못했어요', true); }
+    }
+    async function musAdmSave() {
+        const inp = document.getElementById('musAdmIn'); const v = (inp.value || '').trim();
+        if (v.length < 4 || v.length > 12 || /\s/.test(v)) { musAdmPaint(null, '띄어쓰기 없이 4~12자로 넣어 주세요', true); return; }
+        musAdmPaint(null, '저장하는 중…');
+        try {
+            const r = await apiGetJson('action=musicCode&op=set&code=' + encodeURIComponent(v));
+            if (r && r.result === 'success') { inp.value = ''; musAdmPaint(true, '저장했어요. 예전 코드로 들어와 있던 기기는 다음에 열 때 새 코드를 넣어야 해요'); bkNotify('done', '음악 코드를 저장했캉 🎵'); }
+            else musAdmPaint(null, (r && r.message) || '저장하지 못했어요', true);
+        } catch (e) { musAdmPaint(null, '서버에 연결하지 못했어요', true); }
+    }
+    async function musAdmOff() {
+        if (!(await bkConfirm('음악 코드를 끌까캉?', { sub: '끄면 이 코드로 들어와 있던 기기도 다음에 열 때 잠겨요', ok: '끄기' }))) return;
+        musAdmPaint(null, '끄는 중…');
+        try {
+            const r = await apiGetJson('action=musicCode&op=off');
+            if (r && r.result === 'success') musAdmPaint(false, '껐어요. 다시 쓰려면 새 코드를 저장해 주세요');
+            else musAdmPaint(null, (r && r.message) || '끄지 못했어요', true);
+        } catch (e) { musAdmPaint(null, '서버에 연결하지 못했어요', true); }
     }
     function editorAuthorName() { return currentRole === 'super' ? '대표님' : currentRole === 'general' ? '총무님' : currentRole === 'dev' ? '관리자' : ''; }
 
@@ -5219,11 +5338,13 @@
         if (!sv) { schedEvents = []; schedVenues = []; schedLoaded = false; }
         if (!nv) { noticeList = []; noticeLoaded = false; }
         if (((currentMainTab === 'schedule' || currentMainTab === 'venue') && !sv) || (currentMainTab === 'notice' && !nv) || (currentMainTab === 'admin' && !av)) currentMainTab = 'roster';
+        if (musicMode()) currentMainTab = 'music';   // 🎵 v2.176.0: 음악 듣기 전용 → 늘 음악 화면
         showMainTab(currentMainTab, true);
         // v2.60.0: 바로 뒤에 앱 시작 「한 번에」 요청이 나갈 수 있어 한 박자 늦게 (그러면 일정 · 공지를 따로 묻지 않고 그 결과를 씀)
         if (sv || nv) setTimeout(() => { if (sv) loadSchedule(); if (nv) loadNotices(); }, 0);
     }
     function showMainTab(tab, silent) {
+        if (musicMode() && isAuthValid()) tab = 'music';   // 🎵 v2.176.0
         currentMainTab = tab;
         try { sessionStorage.setItem('daeyeon_main_tab', tab); } catch (e) {}
         document.querySelectorAll('#mainTabs .main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
@@ -8414,6 +8535,7 @@
 
             const diff = parseInt(authExpire, 10) - Date.now();
             if (diff <= 0) {
+                if (musicMode()) { countdownEl.textContent = '음악'; musicResume(); return; }   // 🎵 v2.176.0: 음악 듣기 전용 → 잠그지 않고 새 입장권
                 if (plHoldOn()) { countdownEl.textContent = '타석 모드'; return; }   // ⚾ v2.106.0: 타석 모드 화면에서는 잠금을 미룸 (다른 화면으로 나가면 바로 잠금 · 최대 3시간)
                 localStorage.removeItem('daeyeon_auth_expire');
                 clearAdminRoleStorage();
@@ -8523,6 +8645,7 @@
     // quiet: 앱이 닫히는 중 (v2.48.0) — 알림 · 입력칸 포커스 없이, 서버에는 sendBeacon 으로
     function lockScreenNow(why, quiet) {
         why = why || '로그아웃';
+        if (why === '로그아웃') musicSet(false);   // 🎵 v2.176.0: 「나가기」 · 로그아웃 → 음악 모드 끝
         try { if (window.plOnLock) window.plOnLock(why); } catch (e) {}   // 🎧 v2.106.0: 큰 플레이어는 닫음 · 자동 잠금이면 듣던 노래는 그대로, 직접 로그아웃하면 멈춤
         if (why === '로그아웃') snapClear();   // 💾 v2.64.0: 로그아웃을 누르면 기기에 저장한 명단 · 일정 · 공지도 지움
         try { if (getToken()) (quiet ? beaconApi : postApi)({ action: 'logout', token: getToken() }); } catch (e) {}   // 서버 세션도 폐기
@@ -8572,10 +8695,11 @@
     }
     // ⚾ v2.106.0: 타석 모드(음악 탭) 화면이 켜져 있는 동안은 자동 잠금을 미룸 — 경기 중 타석마다 다시 로그인하지 않게
     //   · 타석 모드 화면에서만 · 켠 지 최대 3시간까지 (playlist.js 의 plHold) · 다른 탭 / 「전체 곡」으로 나가면 그 순간 원래 규칙대로 (window.dyLockIfDue)
-    function plHoldOn() { try { return !!(window.plHold && window.plHold()) || !!(window.sbHold && window.sbHold()); } catch (e) { return false; } }   // v2.155.2: 경기 기록 중에도 미룸
+    function plHoldOn() { if (musicMode()) return true; try { return !!(window.plHold && window.plHold()) || !!(window.sbHold && window.sbHold()); } catch (e) { return false; } }   // v2.155.2: 경기 기록 중에도 미룸
     window.dyLockIfDue = function () {   // 타석 모드에서 나올 때 부름: 미뤄 둔 잠금이 있으면 바로 잠금
         try {
             if (!getToken()) return;
+            if (musicMode()) { if (!isAuthValid()) musicResume(); return; }   // 🎵 v2.176.0
             if (!isAuthValid()) { lockScreenNow('자동 잠금'); bkNotify('sleep', '시간이 다 돼서 잠갔캉 💤', '다시 로그인해 주세요', { ms: 6000 }); return; }   // 로그인 시간이 이미 다 됨
             idleCheck();
         } catch (e) {}
@@ -8604,6 +8728,7 @@
     // 🚪 v2.48.0: 뒤로가기 두 번으로 앱을 닫을 때 자동 로그아웃 (로그인 상태일 때만 · 한 번만)
     function appExitLogout() {
         backArmed = false; clearTimeout(backTimer);
+        if (musicMode()) return;   // 🎵 v2.176.0: 음악 듣기 전용 기기는 앱을 닫아도 로그아웃하지 않음 (다음에 열면 기기 확인표로 바로)
         if (!getToken() && !isAuthValid()) return;
         lockScreenNow('앱 종료', true);
     }
@@ -11919,6 +12044,8 @@
     // 예전 버전이 기기에 저장해 둔 비상연락망 사본 삭제 (이제는 서버에서 권한 확인 후 그때그때만 받음)
     try { localStorage.removeItem('daeyeon_emergency_contacts'); } catch (e) {}
     try { localStorage.removeItem('daeyeon_notice_views'); } catch (e) {}   // v2.71.0: 공지 조회 기록 기능을 없애 기기에 남은 목록도 지움
+    if (musicMode() && (!getToken() || !isAuthValid())) musicResume(true);   // 🎵 v2.176.0: 음악 듣기 전용 기기 → 기기 확인표로 바로 입장
+    else document.documentElement.classList.remove('mus-wait');
     idleStartupCheck();   // ⏳ v2.79.0: 30분 넘게 안 쓰다가 다시 열었으면 바로 잠금 (저장본은 남김 · 다시 로그인하면 번호 확인으로 가볍게)
     if (isAuthValid()) {
         startSessionCountdown();
