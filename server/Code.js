@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.52.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.53.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -166,6 +166,37 @@ function getAdminPasswords() {
 //   개발자 로그인은 스크립트 속성 ADMIN_PW_DEV 하나만 — 저장소에는 값이 없음. 비어 있으면 개발자 로그인 안 됨.
 function devPassword() { return PropertiesService.getScriptProperties().getProperty("ADMIN_PW_DEV") || ""; }
 
+// 🎵 v2.53.0: 음악 듣기 전용 코드 (하코 요청: 아이들이 노래만 듣게)
+//   · 값은 스크립트 속성 MUSIC_CODE 에만 (저장소 · 시트 · 사이트에 없음) — 비어 있으면 꺼짐
+//   · MUSIC_VER: 코드를 바꾸거나 끌 때마다 1씩 올라감 → 그 전에 받은 로그인 · 기기 확인표는 더는 안 통함
+//   · 이 코드로 들어온 로그인은 서버에서 일반 열람자(guest)와 똑같이 다룸 (명단만 · 일정 · 공지 · 연락처 없음)
+//   · 정하기 · 바꾸기 · 끄기는 개발자만 (action=musicCode)
+function musicCode() { return PropertiesService.getScriptProperties().getProperty("MUSIC_CODE") || ""; }
+function musicVer() { return PropertiesService.getScriptProperties().getProperty("MUSIC_VER") || "0"; }
+function musicTicketRole() { return "music" + musicVer(); }   // 확인표 아이디 「rmusicN」
+function handleMusicCode(role, p) {
+  if (role !== "dev") return json({ result: "error", message: "개발자만 바꿀 수 있어요." });
+  var props = PropertiesService.getScriptProperties();
+  var op = String(p.op || "get");
+  if (op === "get") return json({ result: "success", on: !!musicCode() });
+  var bump = function () { props.setProperty("MUSIC_VER", String((parseInt(musicVer(), 10) || 0) + 1)); };
+  if (op === "off") { props.deleteProperty("MUSIC_CODE"); bump(); return json({ result: "success", on: false }); }
+  if (op !== "set") return json({ result: "error", message: "알 수 없는 요청이에요." });
+  var v = String(p.code || "").trim();
+  if (v.length < 4 || v.length > 12 || /\s/.test(v)) return json({ result: "error", message: "코드는 띄어쓰기 없이 4~12자로 정해 주세요." });
+  if (/^[0-9]+$/.test(v) && v.length >= 8) return json({ result: "error", message: "숫자만 8자리 넘게 쓰면 휴대폰 번호와 헷갈려요. 7자리까지로 정해 주세요." });
+  var pws = getAdminPasswords(), taken = [devPassword(), pws.super, pws.sub, pws.general, pws.vsuper, pws.vgeneral, props.getProperty("GUEST_CODE") || "1922"];
+  if (taken.indexOf(v) !== -1) return json({ result: "error", message: "다른 로그인에 쓰는 번호라 쓸 수 없어요. 다른 코드로 정해 주세요." });
+  props.setProperty("MUSIC_CODE", v); bump();
+  return json({ result: "success", on: true });
+}
+// 앱을 다시 열었는데 로그인 시간이 다 됐을 때: 음악 코드로 받은 기기 확인표가 아직 맞으면 코드 없이 다시 열어 줌
+function handleMusicResume(p) {
+  var tid = ""; try { tid = ticketId(p.ticket); } catch (e) {}
+  if (!musicCode() || tid !== "r" + musicTicketRole()) return json({ result: "error", music: false, message: "음악 듣기 코드를 다시 넣어 주세요." });
+  return issueSession("guest", "음악 듣기", [], { music: 1 });
+}
+
 // ==========================================================
 // 🔐 세션 토큰 (로그인 후 서버가 발급 → CacheService 에 저장)
 //   - 모든 읽기/쓰기는 이 토큰이 있어야 하고, 토큰에 담긴 역할(role)/자녀범위(scope)로 서버가 직접 권한을 검사한다.
@@ -184,13 +215,15 @@ function canChangePwRole(r) { return isAdminRole(r) || isContactOnlyRole(r); }
 
 function issueSession(role, name, scope, extra) {
   var token = Utilities.getUuid();
-  var ttl = roleTtl(role);
+  var ttl = (extra && extra.music) ? 21600 : roleTtl(role);   // 🎵 v2.53.0: 음악 듣기 전용은 6시간 (캐시 최대) · 다 되면 사이트가 기기 확인표로 조용히 다시 받음
   var obj = { role: role, name: name || roleName(role), scope: scope || [], exp: Date.now() + ttl * 1000 };
+  if (extra && extra.music) { obj.music = 1; obj.mv = musicVer(); }   // 서버 안에서는 일반 열람자(guest)와 똑같이 막힘 — 코드를 바꾸거나 끄면 mv 가 달라져 바로 풀림
   if (extra && extra.rel) obj.rel = extra.rel;   // v2.11.0: 접속 알림에 「김승원 아버님」
   if (extra && extra.phone) obj.phone = String(extra.phone);   // v2.40.0: 수정할 때 등록 확인(노란 칸) 여부를 다시 보려고
   sessionCache().put("S_" + token, JSON.stringify(obj), ttl);
   var out = { result: "success", token: token, role: role, name: obj.name, scope: obj.scope, exp: obj.exp };
   if (extra) for (var k in extra) out[k] = extra[k];
+  if (obj.music) { out.role = "music"; delete out.music; }   // 사이트에는 「음악 듣기 전용」이라고 알려 줌
   return json(out);
 }
 function resolveSession(token) {
@@ -198,7 +231,11 @@ function resolveSession(token) {
   if (!token) return null;
   var raw = sessionCache().get("S_" + token);
   if (!raw) return null;
-  try { var o = JSON.parse(raw); if (o.exp && Date.now() > o.exp) return null; return o; } catch (e) { return null; }
+  try {
+    var o = JSON.parse(raw); if (o.exp && Date.now() > o.exp) return null;
+    if (o.music && (!musicCode() || String(o.mv) !== String(musicVer()))) { dropSession(token); return null; }   // 🎵 코드를 바꾸거나 껐으면 그 코드로 받은 로그인은 끝
+    return o;
+  } catch (e) { return null; }
 }
 function dropSession(token) { if (token) sessionCache().remove("S_" + String(token)); }
 
@@ -672,7 +709,7 @@ function handleLogin(ss, data) {
     if (body && body.result === "success") {
       loginFailClear(failKey);
       if (body.role !== "guest") {   // 🎫 성공한 기기에 확인표 (일반 열람자 제외)
-        body.ticket = makeTicket(body.role, body.phone);
+        body.ticket = makeTicket(body.role === "music" ? musicTicketRole() : body.role, body.phone);   // 🎵 음악 코드는 「rmusicN」
         return json(body);
       }
     } else if (!body.grad) {
@@ -699,6 +736,9 @@ function handleLoginInner(ss, data) {
   else if (pws.vsuper && code === pws.vsuper) role = "vsuper";       // v2.27.0: 부대표님
   else if (pws.vgeneral && code === pws.vgeneral) role = "vgeneral"; // v2.27.0: 부총무님
   if (role) return issueSession(role, roleName(role), []);
+
+  var mCode = musicCode();
+  if (mCode && code === mCode) return issueSession("guest", "음악 듣기", [], { music: 1 });   // 🎵 v2.53.0
 
   var guestCode = props.getProperty("GUEST_CODE") || "1922";
   if (code === guestCode) return issueSession("guest", "일반 열람자", []);
@@ -1723,6 +1763,9 @@ function handleChangeAdminPw(ss, data) {
     if (guestCode && val === guestCode) {
       return json({ result: "error", message: roleName(r) + " 비밀번호가 일반 열람용 비밀번호와 같습니다. 이대로면 열람용으로 로그인이 안 되니 다른 번호로 정해 주세요." });
     }
+    if (musicCode() && val === musicCode()) {
+      return json({ result: "error", message: roleName(r) + " 비밀번호로 쓸 수 없는 번호입니다. 다른 번호로 정해 주세요." });
+    }
     if (devPw && val === devPw) {
       return json({ result: "error", message: roleName(r) + " 비밀번호로 쓸 수 없는 번호입니다. 다른 번호로 정해 주세요." });
     }
@@ -1749,6 +1792,7 @@ function doGet(e) {
     // 🔐 로그인/로그아웃: GET으로 호출된다(앱스 스크립트는 읽을 수 있는 응답이 GET에서 안정적이라서).
     if (p.action === "login")  return handleLogin(ss, { code: p.code, clientId: p.clientId, ticket: p.ticket });   // v2.40.0: 🎫 기기 확인표
     if (p.action === "logout") { dropSession(p.token); return json({ result: "success" }); }
+    if (p.action === "musicResume") return handleMusicResume(p);   // 🎵 v2.53.0: 음악 듣기 기기 확인표로 다시 열기
 
     // ✍️ v2.30.0: 최초 등록을 GET 으로도 받음 → 앱이 결과(성공 · 이름/생년월일 불일치 · 이미 다른 번호)를 읽고 그대로 안내
     //   (예전 POST 는 앱이 답을 못 읽어서, 이미 연락망에 있는 번호면 생년월일이 틀려도 로그인돼 「등록 완료」처럼 보였음)
@@ -1792,6 +1836,9 @@ function doGet(e) {
       if (p.newVgeneral) pwUpdates.vgeneral = p.newVgeneral; // v2.27.0: 부총무님
       return handleChangeAdminPw(ss, { currentPw: p.currentPw, updates: pwUpdates });
     }
+
+    // 🎵 v2.53.0: 음악 듣기 전용 코드 — 개발자만 (켜짐 여부만 알려 주고 값은 안 보냄)
+    if (p.action === "musicCode") return handleMusicCode(role, p);
 
     // [0-1b] 현재 관리자 비밀번호 보기 — 로그인 토큰의 역할을 서버가 확인
     //   개발자: 대표님·코치진·총무님·부대표님·부총무님 전부 / 대표님: 대표님 빼고 전부 / 그 외: 불가
