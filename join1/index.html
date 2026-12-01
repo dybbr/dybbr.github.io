@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
-<title>[시안 A] 대연초 야구부 신입 선수 모집 · 기본기부터, 함께</title>
+<title>대연초 야구부 신입 선수 모집 · 기본기부터, 함께</title>
 <meta name="description" content="부산 대연초등학교 야구부 2027 신입 선수 모집. 감독님 모토 「바른 인성」, 체계적인 기본기 훈련, 투수 전문 코치, 배수 좋은 인조잔디 운동장. 특별 모집 · 12월까지 선착순.">
 <meta property="og:title" content="대연초 야구부 신입 선수 모집 · 기본기부터, 함께">
 <meta property="og:description" content="바른 인성, 탄탄한 기본기. 특별 모집 · 12월까지 선착순. 방문 문의는 감독님·학부모 대표께.">
@@ -227,8 +227,6 @@ button.btn{font-family:inherit}
 .pros .cr{font-size:12px}.pros .cr a{text-decoration:underline}
 @media(max-width:700px){.pros.tm{grid-template-columns:1fr}.tg ul{grid-template-columns:1fr 1fr}}
 
-.sw{background:#111c2e;color:#fff;font:700 13px "Noto Sans KR";display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 10px;flex-wrap:wrap}
-.sw a{padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3)}.sw a.on{background:#ffd23f;color:#0b2240;border-color:#ffd23f}
 .hx{position:relative;overflow:hidden}
 .hx .tag{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
 .hx .tag i{font-style:normal;font-weight:800;font-size:14px;padding:6px 14px;border-radius:30px;background:#fff;color:#0b2240}
@@ -264,10 +262,24 @@ button.btn{font-family:inherit}
 .hxA .btn.p{background:#ffd23f;color:#0b2240}.hxA .btn.s{border-color:rgba(255,255,255,.4);color:#fff}
 .mini{display:flex;align-items:center;gap:10px;margin-top:20px;font-size:14px;color:#c9d6ea}
 .mini img{width:46px;height:46px;border-radius:50%;object-fit:cover;object-position:center 18%;background:#a6dcff}
+
+/* 화면 크기별 다듬기 (확정본 2026-12) */
+.h,.sec-h,.teamph figcaption{text-wrap:balance}
+.lead{text-wrap:pretty}
+.teamph img{max-height:620px}
+.contact .tel{white-space:nowrap;font-size:clamp(28px,3vw,34px)}
+.fun .f .im{aspect-ratio:2/1}
+@media (max-width:980px){.visit .g{grid-template-columns:1fr}}
+@media (min-width:981px){
+ .drone .dgrid{display:grid;grid-template-columns:1.75fr 1fr;gap:14px;margin-top:22px}
+ .drone .dgrid .dv{margin-top:0}
+ .drone .dgrid .snaps{margin-top:0;grid-template-columns:1fr;grid-template-rows:1fr 1fr;contain:size}
+ .drone .dgrid .snaps img{aspect-ratio:auto;height:100%;min-height:0}
+}
+@media (max-width:760px){.teamph img{aspect-ratio:2/1;object-position:32% 60%}}
 </style>
 </head>
 <body>
-<div class="sw">시안 비교 <a href="../join1/" class="on">A 선배 얼굴</a><a href="../join2/">B 단체사진</a><a href="../join3/">C 선수 카드</a><a href="../join/">지금 페이지</a></div>
 
 <header class="top"><div class="wrap">
  <img class="em" src="../icons/logo/emblem-dark-s.webp" alt="대연초 야구부 엠블럼">
@@ -327,9 +339,11 @@ button.btn{font-family:inherit}
 <section class="drone" id="drone"><div class="wrap">
  <div class="eye">하늘에서 본 우리 팀</div>
  <h2 class="h sec-h">대회 날, <em>드론</em>으로 찍었어요</h2>
- <div class="dv"><video src="../join/img/drone.mp4" poster="../join/img/drone.jpg" autoplay muted loop playsinline preload="metadata" aria-label="대회장 쉼터에 모인 선수들 위로 드론이 날아올라 야구장을 보여 주는 영상"></video></div>
  <p class="lead">2026년 11월 15일, 제3회 공주알밤배 초등야구대회. 선수와 부모님이 함께한 원정 날이에요.</p>
+ <div class="dgrid">
+ <div class="dv"><video src="../join/img/drone.mp4" poster="../join/img/drone.jpg" autoplay muted loop playsinline preload="metadata" aria-label="대회장 쉼터에 모인 선수들 위로 드론이 날아올라 야구장을 보여 주는 영상"></video></div>
  <div class="snaps"><img src="../join/img/snack.webp" alt="경기 사이 음료를 마시며 쉬는 선수들" loading="lazy"><img src="../join/img/family.webp" alt="선수들과 부모님, 코치진이 함께 찍은 단체 사진" loading="lazy"></div>
+ </div>
 </div></section>
 <section class="fun" id="fun"><div class="wrap">
  <div class="eye">우리 팀만의 즐거움</div>
