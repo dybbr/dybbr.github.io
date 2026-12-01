@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>[초대장 시안 C] 대연초 야구부에 초대해요</title>
+<meta property="og:title" content="대연초 야구부 초대장이 왔어요 ⚾">
+<meta property="og:description" content="친구가 대연초 야구부에 같이 하자고 초대했어요. 눌러서 초대장을 열어 보세요.">
+<meta property="og:image" content="https://dybbr.github.io/join/img/team.webp">
+<meta name="theme-color" content="#0b2240">
+<link rel="icon" href="../icons/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Gaegu:wght@700&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;line-height:1.6;color:#0b2240;min-height:100vh}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.sw{background:#111c2e;color:#fff;font:700 13px "Noto Sans KR";display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 10px;flex-wrap:wrap}
+.sw a{padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3)}.sw a.on{background:#ffd23f;color:#0b2240;border-color:#ffd23f}
+.page{max-width:460px;margin:0 auto;padding:22px 16px 40px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;border-radius:16px;font:800 16px "Noto Sans KR";border:2px solid transparent;cursor:pointer;width:100%}
+.btn.p{background:#0b2240;color:#fff}.btn.y{background:#ffd23f;color:#0b2240}.btn.s{background:#fff;border-color:#d6deea;color:#0b2240}
+.acts{display:grid;gap:8px;margin-top:16px}
+.acts .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.par{margin-top:22px;background:rgba(255,255,255,.9);border-radius:18px;padding:16px;font-size:14px;color:#3d5675}
+.par b{color:#0b2240;font-size:15px}
+.par a{font-weight:800;text-decoration:underline;color:#0b2240}
+.mk{margin-top:26px;background:#fff;border-radius:22px;padding:20px 18px;box-shadow:0 6px 0 rgba(11,34,64,.08)}
+.mk h2{font:400 22px "Jua";margin-bottom:4px}
+.mk p{font-size:14px;color:#4a5870}
+.mk label{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+.mk input{width:100%;font:700 18px "Noto Sans KR";padding:12px 14px;border:2px solid #d6deea;border-radius:14px;color:#0b2240}
+.mk input:focus{outline:none;border-color:#0b2240}
+.mk .done{margin-top:10px;font-weight:700;color:#1a7f37;font-size:14px}
+:focus-visible{outline:3px solid #e0182d;outline-offset:2px}
+
+body{background:#ffd23f radial-gradient(circle at 70% 0,#ffe680,#ffd23f 50%,#f5b800)}
+.ttl{text-align:center;font:400 clamp(26px,7.6vw,34px)/1.25 "Jua";margin:6px 0 14px}
+.ttl em{font-style:normal;color:#e0182d}
+.jer{position:relative;width:min(84vw,340px);margin:0 auto;aspect-ratio:1/1.05;filter:drop-shadow(0 14px 18px rgba(11,34,64,.3))}
+.jer svg{width:100%;height:100%}
+.jer .nm{position:absolute;left:0;right:0;top:27%;text-align:center;font:400 clamp(26px,8vw,36px) "Black Han Sans";color:#ffd23f;letter-spacing:.06em}
+.jer .no{position:absolute;left:0;right:0;top:41%;text-align:center;font:400 clamp(70px,24vw,108px)/1 "Black Han Sans";color:#fff;-webkit-text-stroke:3px #ffd23f}
+.jer .tm{position:absolute;left:0;right:0;bottom:15%;text-align:center;font:900 13px "Noto Sans KR";color:#fff;letter-spacing:.2em;opacity:.85}
+.jer{animation:sp 1s cubic-bezier(.2,1.4,.4,1) both}
+@keyframes sp{from{transform:rotateY(80deg) scale(.8);opacity:0}}
+@media (prefers-reduced-motion:reduce){.jer{animation:none}}
+.msg{background:#fff;border-radius:22px;padding:18px;margin-top:18px;box-shadow:0 6px 0 rgba(11,34,64,.1)}
+.msg p{font-size:16px;color:#3d5675}
+.msg .who{margin-top:8px;font-weight:800;color:#0b2240}
+.team{margin-top:14px;border-radius:18px;overflow:hidden;border:5px solid #fff;aspect-ratio:16/9;object-fit:cover;object-position:center 60%;width:100%}
+
+</style>
+</head>
+<body>
+<div class="sw">초대장 시안 <a href="../invite1/${q}">A 입장권</a><a href="../invite2/${q}">B 편지</a><a href="../invite3/${q}" class="on">C 내 유니폼</a></div>
+<main class="page">
+ <h1 class="ttl"><span data-call>친구야</span>,<br>네 유니폼을 <em>준비해 뒀어!</em></h1>
+ <div class="jer" role="img" aria-label="등에 친구 이름과 물음표 번호가 적힌 대연초 야구부 유니폼 그림">
+  <svg viewBox="0 0 200 210" aria-hidden="true"><path d="M62 10 L38 18 L4 52 L26 84 L44 70 L44 200 L156 200 L156 70 L174 84 L196 52 L162 18 L138 10 Q100 34 62 10 Z" fill="#e0182d" stroke="#0b2240" stroke-width="5" stroke-linejoin="round"/><path d="M62 10 Q100 34 138 10" fill="none" stroke="#0b2240" stroke-width="8"/><path d="M44 70 L44 200 M156 70 L156 200" stroke="#0b2240" stroke-width="10"/></svg>
+  <div class="nm" data-to>친구</div><div class="no">?</div><div class="tm">DAEYEON BASEBALL</div>
+ </div>
+ <div class="msg">
+  <p>대연초 야구부에서 같이 야구하자! 등번호는 네가 골라. 처음이어도 형들이랑 코치님이 기본기부터 알려 줘.</p>
+  <p class="who">― <span data-from>대연초 야구부</span> 보냄</p>
+  <img class="team" src="../join/img/team.webp" alt="빨간 후드를 입은 대연초 야구부 선수들의 단체 사진" loading="lazy">
+ </div>
+ <div class="acts">
+ <a class="btn y" href="tel:01038353052">📞 훈련 보러 가고 싶어요 (감독님께 전화)</a>
+ <div class="two"><a class="btn s" href="../join/">모집 안내 보기</a><a class="btn s" href="#mk">나도 친구 초대하기</a></div>
+</div>
+ <div class="par"><b>부모님께</b><br>대연초 야구부가 <span data-y>2027</span> 신입 선수를 모집해요. 대연초 남학생이면 학년 상관없이, 야구를 처음 해도 괜찮아요. 훈련을 보러 오시려면 감독님(<a href="tel:01038353052">010-3835-3052</a>)이나 학부모 대표(<a href="tel:01028700899">010-2870-0899</a>)께 먼저 연락 주세요.</div>
+ <form class="mk" id="mk" autocomplete="off">
+ <h2>친구에게 초대장 보내기</h2>
+ <p>친구 이름을 넣으면 그 친구 이름이 들어간 초대장이 만들어져요.</p>
+ <label for="to">초대할 친구 이름</label><input id="to" name="to" maxlength="10" placeholder="예: 민준" required>
+ <label for="from">내 이름 (안 써도 돼요)</label><input id="from" name="from" maxlength="10" placeholder="예: 서준">
+ <div class="acts"><button class="btn p" type="submit">💬 카톡으로 초대장 보내기</button><button class="btn s" type="button" id="see">미리 보기</button></div>
+ <p class="done" hidden></p>
+</form>
+</main>
+<script>
+(function(){
+  var q=new URLSearchParams(location.search);
+  function clean(s){return String(s||'').replace(/[<>&"'\\/]/g,'').trim().slice(0,10)}  // 이름만 받음 (10자)
+  var to=clean(q.get('to')), from=clean(q.get('from'));
+  function call(n){ // 받침 있으면 "아", 없으면 "야"
+    var c=n.charCodeAt(n.length-1); if(c<0xAC00||c>0xD7A3) return n;
+    return n+((c-0xAC00)%28?'아':'야');
+  }
+  var t=new Date(Date.now()+9*3600000), y=t.getUTCMonth()+1>=11?t.getUTCFullYear()+1:t.getUTCFullYear();
+  document.querySelectorAll('[data-y]').forEach(function(e){e.textContent=y});
+  document.querySelectorAll('[data-to]').forEach(function(e){e.textContent=to||'친구'});
+  document.querySelectorAll('[data-call]').forEach(function(e){e.textContent=to?call(to):'친구야'});
+  document.querySelectorAll('[data-from]').forEach(function(e){e.textContent=from||'대연초 야구부'});
+  document.querySelectorAll('[data-fromga]').forEach(function(e){if(!from)return;var c=from.charCodeAt(from.length-1);e.textContent=from+(c>=0xAC00&&c<=0xD7A3&&(c-0xAC00)%28?'이가':'가')});
+  document.body.classList.toggle('named',!!to);
+  var f=document.getElementById('mk'); if(!f) return;
+  if(to) f.querySelector('[name=to]').value='';
+  if(from) f.querySelector('[name=from]').value=from;
+  f.addEventListener('submit',function(e){
+    e.preventDefault();
+    var a=clean(f.to.value), b=clean(f.from.value); if(!a){f.to.focus();return}
+    var u=location.origin+location.pathname+'?to='+encodeURIComponent(a)+(b?'&from='+encodeURIComponent(b):'');
+    var d={title:'대연초 야구부 초대장',text:call(a)+', 대연초 야구부에서 같이 야구하자! ⚾',url:u};
+    var m=f.querySelector('.done');
+    function ok(){m.hidden=false;m.textContent='초대장 주소를 복사했어요. 카톡에 붙여 넣어 보내 주세요.'}
+    if(navigator.share){navigator.share(d).catch(function(){});return}
+    if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(d.text+' '+u).then(ok,function(){prompt('아래 주소를 복사해 주세요',u)})}
+    else prompt('아래 주소를 복사해 주세요',u);
+  });
+  var p=document.getElementById('see'); if(p) p.addEventListener('click',function(){
+    var a=clean(f.to.value)||'민준', b=clean(f.from.value);
+    location.href=location.pathname+'?to='+encodeURIComponent(a)+(b?'&from='+encodeURIComponent(b):'');
+  });
+})();
+</script>
+<script>document.querySelectorAll('.sw a').forEach(function(a){a.href=a.getAttribute('href').replace('${q}',location.search)})</script>
+</body>
+</html>
