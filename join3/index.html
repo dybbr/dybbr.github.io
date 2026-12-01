@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="ko" class="vB dC">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>[시안 C] 대연초 야구부 신입 선수 모집 · 기본기부터, 함께</title>
+<meta name="description" content="부산 대연초등학교 야구부 2027 신입 선수 모집. 감독님 모토 「바른 인성」, 체계적인 기본기 훈련, 투수 전문 코치, 배수 좋은 인조잔디 운동장. 특별 모집 · 12월까지 선착순.">
+<meta property="og:title" content="대연초 야구부 신입 선수 모집 · 기본기부터, 함께">
+<meta property="og:description" content="바른 인성, 탄탄한 기본기. 특별 모집 · 12월까지 선착순. 방문 문의는 감독님·학부모 대표께.">
+<meta property="og:image" content="https://dybbr.github.io/join/img/bukang-field.webp">
+<meta name="theme-color" content="#0b2240">
+<link rel="icon" href="../icons/favicon-48.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Jua&family=Gowun+Dodum&family=Noto+Sans+KR:wght@400;500;700;800;900&family=Noto+Serif+KR:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Noto Sans KR",-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;line-height:1.6;background:var(--bg);color:var(--fg);overflow-x:hidden}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+section{padding:72px 0;scroll-margin-top:64px}
+.h{font-family:var(--hf);font-weight:var(--hw);letter-spacing:var(--hls);line-height:1.15}
+.h em{font-style:normal;color:var(--acc)}
+.eye{font-weight:800;font-size:14px;letter-spacing:.04em;color:var(--acc)}
+.lead{color:var(--sub);font-size:17px;max-width:640px}
+.sec-h{font-size:clamp(28px,5vw,44px);margin:8px 0 14px}
+/* 버튼 */
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;padding:14px 22px;border-radius:var(--r);font-weight:800;font-size:16px;border:2px solid transparent;cursor:pointer;min-height:52px}
+.btn.p{background:var(--btn);color:var(--btnfg)}
+.btn.s{border-color:var(--line2);color:var(--fg);background:transparent}
+/* 상단 */
+.top{position:sticky;top:0;z-index:20;background:var(--topbg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:14px;height:60px}
+.top .em{height:38px;width:auto}
+.top .nm{font-weight:900;font-size:16px;white-space:nowrap}
+.top nav{margin-left:auto;display:flex;gap:4px}
+.top nav a{padding:8px 12px;border-radius:10px;font-weight:700;font-size:14px;color:var(--sub)}
+.top nav a:hover{color:var(--fg)}
+.top .app{font-size:13px;font-weight:800;padding:8px 12px;border-radius:10px;border:1px solid var(--line2);white-space:nowrap}
+/* 히어로 */
+.hero{padding:56px 0 64px;position:relative;overflow:hidden}
+.hero .g{display:grid;grid-template-columns:1.15fr .85fr;gap:40px;align-items:center}
+.hero .tag{display:inline-flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.hero .tag i{font-style:normal;font-weight:800;font-size:14px;padding:6px 14px;border-radius:30px;background:var(--chip);color:var(--chipfg)}
+.hero .tag i.hot{background:var(--hot);color:#fff}
+.hero h1{font-size:clamp(46px,9vw,92px);margin-bottom:18px}
+.hero .lead{margin-bottom:26px}
+.hero .note{margin-top:16px;font-size:14px;color:var(--sub)}
+.hero .note b{color:var(--fg)}
+.mas{position:relative;aspect-ratio:1;border-radius:50%;background:url(../join/img/bukang-field.webp) center 20%/cover;max-width:440px;margin:0 auto;width:100%}
+.heroR{position:relative}
+.hqr{position:absolute;left:-10px;bottom:-14px;display:flex;align-items:center;gap:12px;background:#fff;border:0;border-radius:20px;padding:10px 16px 10px 10px;box-shadow:0 10px 24px rgba(11,34,64,.2);cursor:pointer;font-family:inherit;color:#0b2240;text-align:left;transform:rotate(-2deg)}
+.hqr img{width:96px;height:96px}
+.hqr b{display:block;font-size:16px;font-weight:900}
+.hqr span{font-size:13px;color:#4a5870;line-height:1.4}
+/* 가치 */
+.value .q{font-size:clamp(34px,6vw,60px)}
+.value .three{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:30px}
+.value .three div{padding:20px;border-radius:var(--r);background:var(--card);color:var(--cfg);border:1px solid var(--cline)}
+.value .three b{display:block;font-size:18px;margin-bottom:4px}
+.value .three span{font-size:15px;color:var(--csub)}
+/* 이유 */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.card{background:var(--card);color:var(--cfg);border-radius:var(--r);padding:22px;display:flex;gap:14px;align-items:flex-start;border:1px solid var(--cline)}
+.card img{width:72px;height:72px;flex:none}
+.card .n{font-weight:900;color:var(--acc);font-size:13px}
+.card b{display:block;font-size:18px;line-height:1.35;margin:2px 0 6px}
+.card div>span{font-size:15px;color:var(--csub);line-height:1.55}
+/* 전통 */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.stat{padding:26px 20px;border-radius:var(--r);background:var(--card);color:var(--cfg);text-align:center;border:1px solid var(--cline)}
+.stat .v{font-family:var(--hf);font-weight:var(--hw);font-size:46px;line-height:1.1;color:var(--acc)}
+.stat .v small{font-size:20px}
+.stat .l .kid{font-size:.88em;opacity:.75}
+.sec-h .kid-h{font-size:.5em;font-weight:700;opacity:.7;white-space:nowrap}
+.map .walk small{font-size:.8em;font-weight:700;opacity:.9}
+.stat .l{font-weight:700;font-size:15px;color:var(--csub);margin-top:6px}
+.pros{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px}
+.pg{background:#fff;border-radius:var(--r);padding:22px;box-shadow:0 6px 0 rgba(11,34,64,.07);border:1px solid var(--cline)}
+.pg h3{font-family:var(--hf);font-weight:400;font-size:24px;margin-bottom:12px}
+.pg h3 small{font-family:"Noto Sans KR";font-size:14px;font-weight:800;color:#e0182d;margin-left:4px}
+.pg ul{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.pg li a{display:block;background:#f2f9ff;border-radius:14px;padding:10px 6px;text-align:center}
+.pg li a:active{background:#dceeff}
+.pg li i{display:flex;width:40px;height:40px;margin:0 auto 6px;border-radius:50%;color:#fff;font-style:normal;font-weight:900;font-size:17px;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 2px 6px rgba(11,34,64,.2)}
+.pg li b{display:block;font-size:16px}
+.pg li span{display:block;font-size:12px;color:var(--csub);line-height:1.4}
+.pros .src{grid-column:1/-1;font-size:13px;color:var(--sub)}
+/* QR 나누기 */
+.share{background:#fff7d6}
+.sharebox{display:flex;gap:28px;align-items:center;margin-top:24px;background:#fff;border-radius:var(--r);padding:26px;box-shadow:0 6px 0 rgba(11,34,64,.07)}
+.sharebox .qr{width:280px;height:280px;cursor:pointer;flex:none;border-radius:16px;border:1px solid var(--cline)}
+.sharebox .url{font-weight:900;font-size:22px;margin:10px 0 16px;letter-spacing:.01em}
+.sharebox .done{margin-top:10px;font-weight:700;color:#1a7f37;font-size:15px}
+button.btn{font-family:inherit}
+/* 🔳 신입 모집 QR (v2.166.0) */
+.jq-ov{position:fixed;inset:0;z-index:2147483000;background:rgba(7,23,48,.9);display:none;align-items:center;justify-content:center;padding:16px;-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px)}
+.jq-ov.on{display:flex}
+.jq-card{background:#fff;color:#0b2240;border-radius:26px;padding:22px 20px 18px;width:100%;max-width:480px;max-height:100%;overflow:auto;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+.jq-card .t{font-weight:900;font-size:21px;line-height:1.3}
+.jq-card .t em{font-style:normal;color:#e0182d}
+.jq-card .s{font-size:14px;color:#4a5870;margin-top:4px}
+.jq-qr{display:block;width:min(76vw,52vh,380px);height:auto;aspect-ratio:1;margin:14px auto 8px;border-radius:14px}
+.jq-url{font-weight:900;font-size:19px;letter-spacing:.01em}
+.jq-tip{font-size:13px;color:#6b7a90;margin-top:2px}
+.jq-btns{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px}
+.jq-btns a,.jq-btns button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border-radius:14px;font:800 15px "Noto Sans KR",sans-serif;border:2px solid #d6deea;background:#fff;color:#0b2240;cursor:pointer;text-decoration:none;white-space:nowrap}
+.jq-btns .p{background:#0b2240;border-color:#0b2240;color:#fff;grid-column:1/-1}
+.jq-btns .x{grid-column:1/-1;border-color:transparent;color:#6b7a90;min-height:40px}
+.jq-done{font-size:14px;font-weight:700;color:#1a7f37;margin-top:8px}
+/* 즐거움 */
+.fun .g{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:30px}
+.fun .f{border-radius:var(--r);overflow:hidden;background:var(--card);color:var(--cfg);border:1px solid var(--cline)}
+.fun .f .im{aspect-ratio:16/10;background:#dfe9f5 center/cover;display:flex;align-items:center;justify-content:center;font-weight:800;color:#5b6b82;font-size:15px;text-align:center;padding:10px}
+.fun .f .im.drone{background:repeating-linear-gradient(45deg,#e7eef7 0 14px,#dde7f3 14px 28px);border-bottom:1px dashed #a9b8cc}
+.fun .f .tx{padding:18px 20px}
+.fun .f b{font-size:18px;display:block;margin-bottom:4px}
+.fun .f span{font-size:15px;color:var(--csub)}
+/* 훈련 안내 */
+.info{margin-top:28px;border-radius:var(--r);background:var(--card);color:var(--cfg);border:1px solid var(--cline);overflow:hidden}
+.info .row{display:grid;grid-template-columns:150px 1fr;border-top:1px solid var(--cline)}
+.info .row:first-child{border-top:0}
+.info .row>b{padding:16px 20px;background:var(--cth);font-size:15px}
+.info .row>span{padding:16px 20px;font-size:16px}
+.hero .note b{white-space:nowrap}
+.ph{background:#fff3b0;color:#6b5400;border-radius:6px;padding:1px 6px;font-weight:700}
+/* 질문 */
+.faq{margin-top:26px;display:grid;gap:10px}
+.faq details{background:var(--card);color:var(--cfg);border-radius:var(--r);border:1px solid var(--cline)}
+.faq summary{list-style:none;cursor:pointer;padding:18px 52px 18px 20px;font-weight:800;font-size:17px;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:20px;top:50%;transform:translateY(-50%);font-size:24px;color:var(--acc);font-weight:400}
+.faq details[open] summary::after{content:"−"}
+.faq p{padding:0 20px 18px;color:var(--csub);font-size:16px}
+/* 오시는 길 · 문의 */
+.visit .g{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:28px}
+.map{border-radius:var(--r);overflow:hidden;background:#f3f6fa;border:1px solid var(--cline);position:relative}
+.map svg{width:100%;height:auto;display:block}
+.map .lab{position:absolute;background:#fff;color:#0b2240;font-weight:800;font-size:14px;padding:6px 12px;border-radius:10px;box-shadow:0 4px 12px rgba(11,34,64,.15)}
+.map .walk{position:absolute;left:34%;top:30%;background:#c8102e;color:#fff;font-weight:900;font-size:15px;padding:7px 14px;border-radius:30px}
+.contact{border-radius:var(--r);padding:26px;background:var(--ctbg);color:var(--ctfg);display:flex;flex-direction:column;gap:14px}
+.contact .who{font-weight:700;opacity:.85}
+.contact .tel{font-family:var(--hf);font-weight:var(--hw);font-size:34px;letter-spacing:.01em;line-height:1.1}
+.contact .btn{justify-content:center}
+.contact .person{border-top:1px solid rgba(255,255,255,.2);padding-top:14px}
+.contact .person small{font-weight:700;opacity:.8;font-size:14px}
+.contact .tel{margin:2px 0 10px}
+.contact .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.contact .btn.p{background:var(--ctbtn);color:var(--ctbtnfg)}
+.contact .btn.s{border-color:rgba(255,255,255,.4);color:#fff}
+.maplinks{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.maplinks a{font-size:14px;font-weight:800;padding:10px 14px;border-radius:10px;background:var(--chip);color:var(--chipfg)}
+/* 끝 */
+.end{padding:40px 0 110px;border-top:1px solid var(--line);font-size:14px;color:var(--sub)}
+.end .wrap{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.end .l{display:flex;gap:12px;align-items:center}
+.end .l img{height:44px;width:auto}
+.end a{text-decoration:underline}
+
+/* ================= B안 · 밝은 카드 + 아래 고정 버튼 (포스터 B 밝음) ================= */
+.vB{--bg:#f2f9ff;--fg:#0b2240;--sub:#3d5675;--acc:#e0182d;--hot:#e0182d;--hf:"Jua";--hw:400;--hls:0;--r:24px;--btn:#0b2240;--btnfg:#fff;--line:rgba(11,34,64,.1);--line2:rgba(11,34,64,.25);--chip:#fff;--chipfg:#0b2240;--topbg:rgba(242,249,255,.9);--card:#fff;--cfg:#0b2240;--csub:#4a5870;--cline:rgba(11,34,64,.06);--cth:#eef6ff;--ctbg:#0b2240;--ctfg:#fff;--ctbtn:#ffd23f;--ctbtnfg:#0b2240}
+.vB .hero{background:linear-gradient(180deg,#a6dcff 0%,#e6f6ff 60%,#f2f9ff 100%)}
+.vB .hero h1{text-shadow:4px 4px 0 #fff,-4px 4px 0 #fff,4px -4px 0 #fff,-4px -4px 0 #fff,0 10px 0 rgba(11,34,64,.15)}
+.vB .hero .tag i{box-shadow:0 3px 0 rgba(11,34,64,.1)}
+.vB .mas{border-radius:40px;aspect-ratio:4/5;background:url(../join/img/bukang-hero.webp) center top/cover;box-shadow:0 16px 0 rgba(11,34,64,.12);transform:rotate(2deg);border:8px solid #fff}
+.vB .card,.vB .stat,.vB .f,.vB .value .three div,.vB .info,.vB .faq details{box-shadow:0 6px 0 rgba(11,34,64,.07)}
+.vB .card{flex-direction:column;align-items:center;text-align:center}
+.vB .card img{width:104px;height:104px}
+.vB .value{background:#fff7d6}
+.vB .story{background:#e6f6ff}
+.vB .value .q em{color:#e0182d}
+.vB .dock{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));z-index:30;display:flex;gap:8px;max-width:560px;margin:0 auto;background:#0b2240;padding:8px;border-radius:22px;box-shadow:0 12px 30px rgba(11,34,64,.35)}
+.vB .dock a,.vB .dock button{flex:1;border:0;background:none;font-family:inherit;cursor:pointer;text-align:center;color:#fff;font-weight:800;font-size:15px;padding:12px 6px;border-radius:16px}
+.vB .dock a.p{background:#ffd23f;color:#0b2240;flex:1.2}
+.vB .dock small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.vB .top nav{display:none}
+@media (min-width:761px){.vB .dock{left:auto;right:24px;width:480px}}
+.vB section{padding:56px 0}
+
+/* ================= 화면 크기 ================= */
+@media (max-width:980px){
+ .cards,.fun .g{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:760px){
+ section{padding:52px 0}
+ .top nav{display:none}
+ .hero{padding:36px 0 48px}
+ .hero .g{grid-template-columns:1fr;gap:26px}
+ .vB .mas{max-width:290px;order:-1}
+ .value .three,.stats{grid-template-columns:1fr}
+ .stats{grid-template-columns:repeat(3,1fr);gap:8px}
+ .stat{padding:18px 8px}.stat .v{font-size:30px}.stat .v small{font-size:14px}.stat .l{font-size:13px}
+ .cards,.fun .g,.visit .g,.pros{grid-template-columns:1fr}
+ .sharebox{flex-direction:column;text-align:center;padding:22px 16px}.sharebox .qr{width:min(76vw,300px);height:auto}.sharebox .btns{justify-content:center}.sharebox .btn{flex:1 1 140px}
+ .pg{padding:18px 14px}.pg ul{gap:6px}
+ .vB .cards{grid-template-columns:1fr 1fr;gap:12px}
+ .vB .card{padding:16px 12px}.vB .card img{width:80px;height:80px}.vB .card b{font-size:16px}.vB .card span{font-size:14px}
+ .info .row{grid-template-columns:96px 1fr}
+ .info .row b,.info .row>span{padding:14px}
+ .hero .btns .btn{flex:1 1 auto;padding:14px 16px;font-size:15px}
+ .top .nm{font-size:15px}
+ .vB .hero .btns,.vB .hero .note{display:none}
+ .heroR{order:-1}.hqr{display:none}
+ .vB .dock{gap:4px;padding:6px;left:8px;right:8px}.vB .dock a,.vB .dock button{white-space:nowrap;font-size:13px;padding:10px 2px;letter-spacing:-.02em}.vB .dock a.p{flex:1.25}
+ .lead{font-size:16px}
+}
+/* 대연초 출신 프로 선배: 구단별 묶기 + 사진 + 구단 색 엠블럼 (v2.172.0) */
+.em{position:relative;display:inline-flex;flex:none;width:24px;height:24px;border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.28),transparent 55%),var(--tc);border:2px solid var(--ta);box-shadow:0 1px 3px rgba(11,34,64,.3);align-items:center;justify-content:center;font-style:normal}
+.em:before{content:"";position:absolute;inset:2px;border-radius:50%;border:1px dashed rgba(255,255,255,.55)}
+.em s{text-decoration:none;color:#fff;font:900 8.5px/1 "Noto Sans KR";letter-spacing:-.04em;position:relative}
+.em.emL{width:40px;height:40px;border-width:3px}.em.emL s{font-size:13px}.em.emL:before{inset:3px;border-width:1.5px}
+.pros.tm{grid-template-columns:repeat(2,1fr)}
+.tg{background:#fff;border-radius:var(--r);overflow:hidden;border:1px solid var(--cline);box-shadow:0 6px 0 rgba(11,34,64,.07)}
+.tg.big{grid-column:1/-1}
+.tg h3{display:flex;align-items:center;gap:10px;background:var(--tc);color:#fff;padding:12px 16px;font-family:var(--hf);font-weight:400;font-size:22px;border-bottom:5px solid var(--ta)}
+.tg h3 .en{font:900 12px/1 "Noto Sans KR";letter-spacing:.16em;opacity:.8}
+.tg h3 small{margin-left:auto;font:800 14px "Noto Sans KR";background:rgba(255,255,255,.2);border-radius:99px;padding:3px 10px}
+.tg ul{list-style:none;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;padding:10px}
+.tg li a{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:#f6faff}
+.tg .av{flex:none;display:flex;width:48px;height:48px;border-radius:50%;background:var(--tc);color:#fff;font-style:normal;font-weight:900;font-size:19px;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 2px var(--tc);overflow:hidden}
+.tg .av img{width:100%;height:100%;object-fit:cover}
+.tg li b{display:block;font-size:16px}.tg .ch{display:flex;gap:2px;margin-top:3px}.tg .ch .em{width:20px;height:20px;border-width:1.5px}.tg .ch .em s{font-size:7px}.tg li span{display:block;font-size:12px;color:var(--csub);line-height:1.35}
+.tg .lg{display:inline-block;font-style:normal;font-size:10px;font-weight:900;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:2px;color:#fff;background:#e0182d}.tg .lg.l{background:#b58a1b}.tg .lg.x{background:#6b7684}
+.pros .cr{font-size:12px}.pros .cr a{text-decoration:underline}
+@media(max-width:700px){.pros.tm{grid-template-columns:1fr}.tg ul{grid-template-columns:1fr 1fr}}
+
+.sw{background:#111c2e;color:#fff;font:700 13px "Noto Sans KR";display:flex;gap:6px;align-items:center;justify-content:center;padding:6px 10px;flex-wrap:wrap}
+.sw a{padding:3px 10px;border-radius:99px;border:1px solid rgba(255,255,255,.3)}.sw a.on{background:#ffd23f;color:#0b2240;border-color:#ffd23f}
+.hx{position:relative;overflow:hidden}
+.hx .tag{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.hx .tag i{font-style:normal;font-weight:800;font-size:14px;padding:6px 14px;border-radius:30px;background:#fff;color:#0b2240}
+.hx .tag i.hot{background:#e0182d;color:#fff}
+.hx h1 em{font-style:normal}
+.rail{overflow:hidden;margin:4px -20px 22px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+.faces{display:flex;gap:10px;width:max-content;padding:4px 0;animation:fl 50s linear infinite}
+.rail:hover .faces{animation-play-state:paused}
+.face{width:104px;flex:none;text-align:center;line-height:1.3}
+.face img{width:84px;height:84px;border-radius:50%;margin:0 auto 6px;border:3px solid var(--tc);background:#fff;object-fit:cover}
+.face b{display:block;font-size:15px}.face span{font-size:12px;opacity:.75}
+@keyframes fl{to{transform:translateX(-50%)}}
+.teamph{padding:0!important}
+.teamph figure{margin:0}
+.teamph img{width:100%;aspect-ratio:5/2;object-fit:cover;object-position:center 62%}
+.teamph figcaption{padding:14px 20px;background:#e0182d;color:#fff;font-size:14px;text-align:center}
+.teamph figcaption b{display:block;font-size:19px;font-family:var(--hf);font-weight:var(--hw)}
+.drone .dv{margin-top:22px;border-radius:var(--r);overflow:hidden;background:#0b2240;aspect-ratio:16/9}
+.drone video{width:100%;height:100%;object-fit:cover;display:block}
+.drone .lead{margin-top:14px}
+.snaps{display:grid;grid-template-columns:1fr 1.6fr;gap:12px;margin-top:16px}
+.snaps img{width:100%;height:100%;aspect-ratio:4/3;object-fit:cover;border-radius:var(--r)}
+.fun .g{grid-template-columns:repeat(2,1fr)}
+@media (max-width:760px){.teamph img{aspect-ratio:4/3}.snaps{grid-template-columns:1fr}.fun .g{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.faces{animation:none}}
+
+.dC{--hf:"Jua";--hw:400;--bg:#fffaf0}
+.vB .hxC{background:radial-gradient(circle at 80% 10%,#ffe680,#ffd23f 60%,#f5b800);color:#0b2240;padding:40px 0 48px}
+.hxC .g{display:grid;grid-template-columns:1fr 1fr;gap:30px;align-items:center}
+.hxC h1{font-family:"Jua";font-weight:400;font-size:clamp(36px,9vw,76px);line-height:1.12}
+.hxC h1 em{color:#e0182d}
+.hxC .lead{color:#3b3410;margin:14px 0 20px}
+.deck{position:relative;height:400px;max-width:440px;margin:0 auto;width:100%}
+.kc{position:absolute;width:58%;aspect-ratio:5/7;border-radius:18px;background:#fff;border:6px solid #fff;box-shadow:0 14px 28px rgba(11,34,64,.25);overflow:hidden;display:flex;flex-direction:column;text-align:center}
+.kc .pic{flex:1;background:var(--tc);display:flex;align-items:flex-end;justify-content:center;overflow:hidden}
+.kc .pic img{width:88%;height:auto;border-radius:50% 50% 0 0}
+.kc b{font-size:22px;font-family:"Jua";font-weight:400;padding-top:6px}
+.kc span{font-size:12px;color:#4a5870;padding:0 6px}.kc b span{font-size:inherit;color:inherit;padding:0}
+.kc i{font-style:normal;font-size:12px;font-weight:900;color:#fff;background:#e0182d;margin:8px auto 10px;padding:2px 10px;border-radius:99px}
+.k1{left:0;top:30px;transform:rotate(-9deg)}
+.k2{left:21%;top:8px;transform:rotate(-1deg);z-index:1}
+.k3{right:0;top:34px;transform:rotate(8deg);z-index:2;border-color:#0b2240;animation:bob 3s ease-in-out infinite}
+.k3 .pic{background:repeating-linear-gradient(45deg,#e6f6ff 0 12px,#d4ecfb 12px 24px);align-items:center;font:400 90px "Jua";color:#0b2240}
+.k3 i{background:#0b2240}
+@keyframes bob{50%{transform:rotate(8deg) translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.k3{animation:none}}
+.hxC .rail{margin-top:26px}.hxC .face{color:#0b2240}
+@media (max-width:760px){.hxC .g{grid-template-columns:1fr}.deck{height:300px;order:-1}.kc{width:46%}.k2{left:27%}.kc b{font-size:17px}.kc span{font-size:11px}}
+</style>
+</head>
+<body>
+<div class="sw">시안 비교 <a href="../join1/">A 선배 얼굴</a><a href="../join2/">B 단체사진</a><a href="../join3/" class="on">C 선수 카드</a><a href="../join/">지금 페이지</a></div>
+
+<header class="top"><div class="wrap">
+ <img class="em" src="../icons/logo/emblem-dark-s.webp" alt="대연초 야구부 엠블럼">
+ <div class="nm">대연초 야구부</div>
+ <nav><a href="#value">바른 인성</a><a href="#why">6가지 이유</a><a href="#train">모집 안내</a><a href="#faq">자주 묻는 질문</a><a href="#visit">문의</a></nav>
+ <a class="app" href="../">팀 앱 로그인</a>
+</div></header>
+
+<main>
+
+<section class="hx hxC"><div class="wrap">
+ <div class="g">
+  <div>
+   <div class="tag"><i class="hot" data-jsp>특별 모집 · 12월까지 선착순</i><i><span data-jy>2027</span> 신입 선수 모집</i></div>
+   <h1>다음 선수 카드의<br>주인공은 <em>우리 아이</em></h1>
+   <p class="lead">대연초 야구부에서 프로야구 선수 18명이 나왔어요. 한동희 선수도, 손민한 선수도 대연초 야구부 출신이에요.</p>
+   <div class="btns"><a class="btn p" href="tel:01038353052">📞 감독님께 전화하기</a><a class="btn s" href="#story">선배 18명 모두 보기</a></div>
+  </div>
+  <div class="deck" aria-hidden="true">
+   <div class="kc k1" style="--tc:#041e42"><div class="pic"><img src="../join/img/pros/son-minhan.webp" alt=""></div><b>손민한</b><span>롯데 레전드 · 투수</span><i>대연초 출신</i></div>
+   <div class="kc k2" style="--tc:#041e42"><div class="pic"><img src="../join/img/pros/han-donghee.webp" alt=""></div><b>한동희</b><span>롯데 자이언츠 · 내야수</span><i>대연초 출신</i></div>
+   <div class="kc k3"><div class="pic">?</div><b><span data-jy>2027</span> 신입 선수</b><span>우리 아이 자리</span><i>모집 중</i></div>
+  </div>
+ </div>
+ <div class="rail " aria-label="대연초 야구부 출신 프로야구 선수"><div class="faces"><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/han-donghee.webp" alt="" loading="lazy" width="96" height="96"><b>한동희</b><span>롯데 · 내야수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/son-minhan.webp" alt="" loading="lazy" width="96" height="96"><b>손민한</b><span>레전드 · 투수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/park-jungtae.webp" alt="" loading="lazy" width="96" height="96"><b>박정태</b><span>레전드 · 내야수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/ma-haeyoung.webp" alt="" loading="lazy" width="96" height="96"><b>마해영</b><span>레전드 · 내야수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/jung-hyunsoo.webp" alt="" loading="lazy" width="96" height="96"><b>정현수</b><span>롯데 · 투수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/park-jaeyeop.webp" alt="" loading="lazy" width="96" height="96"><b>박재엽</b><span>롯데 · 포수</span></a><a class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/go-youngwoo.webp" alt="" loading="lazy" width="96" height="96"><b>고영우</b><span>키움 · 내야수</span></a><a class="face" href="#story" style="--tc:#074ca1"><img src="../join/img/pros/kim-sangmin.webp" alt="" loading="lazy" width="96" height="96"><b>김상민</b><span>삼성 · 외야수</span></a><a class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/moon-donghwan.webp" alt="" loading="lazy" width="96" height="96"><b>문동환</b><span>레전드 · 투수</span></a><a class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/yoon-seokwon.webp" alt="" loading="lazy" width="96" height="96"><b>윤석원</b><span>키움 · 투수</span></a><a class="face" href="#story" style="--tc:#131230"><img src="../join/img/pros/lee-hyechun.webp" alt="" loading="lazy" width="96" height="96"><b>이혜천</b><span>레전드 · 투수</span></a><a class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/joo-sungwon.webp" alt="" loading="lazy" width="96" height="96"><b>주성원</b><span>키움 · 외야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/han-donghee.webp" alt="" loading="lazy" width="96" height="96"><b>한동희</b><span>롯데 · 내야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/son-minhan.webp" alt="" loading="lazy" width="96" height="96"><b>손민한</b><span>레전드 · 투수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/park-jungtae.webp" alt="" loading="lazy" width="96" height="96"><b>박정태</b><span>레전드 · 내야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/ma-haeyoung.webp" alt="" loading="lazy" width="96" height="96"><b>마해영</b><span>레전드 · 내야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/jung-hyunsoo.webp" alt="" loading="lazy" width="96" height="96"><b>정현수</b><span>롯데 · 투수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/park-jaeyeop.webp" alt="" loading="lazy" width="96" height="96"><b>박재엽</b><span>롯데 · 포수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/go-youngwoo.webp" alt="" loading="lazy" width="96" height="96"><b>고영우</b><span>키움 · 내야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#074ca1"><img src="../join/img/pros/kim-sangmin.webp" alt="" loading="lazy" width="96" height="96"><b>김상민</b><span>삼성 · 외야수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#041e42"><img src="../join/img/pros/moon-donghwan.webp" alt="" loading="lazy" width="96" height="96"><b>문동환</b><span>레전드 · 투수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/yoon-seokwon.webp" alt="" loading="lazy" width="96" height="96"><b>윤석원</b><span>키움 · 투수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#131230"><img src="../join/img/pros/lee-hyechun.webp" alt="" loading="lazy" width="96" height="96"><b>이혜천</b><span>레전드 · 투수</span></a><a aria-hidden="true" tabindex="-1" class="face" href="#story" style="--tc:#820024"><img src="../join/img/pros/joo-sungwon.webp" alt="" loading="lazy" width="96" height="96"><b>주성원</b><span>키움 · 외야수</span></a></div></div>
+</div></section>
+<section class="teamph"><figure><img src="../join/img/team.webp" alt="빨간 후드를 입은 대연초 야구부 선수들이 주먹을 쥐고 웃으며 찍은 단체 사진" loading="lazy"><figcaption><b>지금의 대연초 야구부</b>2026년 11월 15일 · 제3회 공주알밤배 초등야구대회에 간 날</figcaption></figure></section>
+
+<section class="value" id="value"><div class="wrap">
+ <div class="eye">대연초 야구부 감독님의 모토</div>
+ <h2 class="h q">“바른 <em>인성</em>이<br>먼저입니다”</h2>
+ <p class="lead" style="margin-top:16px">코치진의 교육 방식과 야구부 단체생활 속에서, 시키지 않아도 스스로 하는 자율적이고 자발적인 인성이 자라요.</p>
+ <div class="three">
+  <div><b>🙇 인사와 약속</b><span>먼저 인사하고, 정한 시간과 약속을 지켜요.</span></div>
+  <div><b>🤝 형·동생과 함께</b><span>학년이 달라도 한 팀으로 서로 챙겨요.</span></div>
+  <div><b>🧹 스스로 정리</b><span>내 장비와 운동장은 내가 먼저 정리해요.</span></div>
+ </div>
+</div></section>
+
+<section class="why" id="why"><div class="wrap">
+ <div class="eye"><span data-jy>2027</span> 신입 선수 모집</div>
+ <h2 class="h sec-h">대연초 야구부를 고르는 <em>6가지 이유</em></h2>
+ <div class="cards">
+  <div class="card"><img src="../icons/bk/uniform.webp" alt=""><div><div class="n">01</div><b>기본기부터 체계적으로</b><span>던지기·받기·치기·달리기, 단계별 훈련으로 차근차근 실력을 쌓아요.</span></div></div>
+  <div class="card"><img src="../icons/bk/summer.webp" alt=""><div><div class="n">02</div><b>부족한 체력까지 보강</b><span>학교 체육만으로 채우기 어려운 기초 체력을 훈련으로 길러요.</span></div></div>
+  <div class="card"><img src="../icons/bk/megaphone.webp" alt=""><div><div class="n">03</div><b>투수 전문 코치님</b><span>코치진 3명 중 투수 전문 코치님이 던지는 법부터 직접 지도해요.</span></div></div>
+  <div class="card"><img src="../icons/bk/surprise.webp" alt=""><div><div class="n">04</div><b>벤치가 아닌 그라운드에서</b><span>경기에 직접 뛰며 실전 경험을 쌓고 자신감을 키워요.</span></div></div>
+  <div class="card"><img src="../icons/bk/calendar.webp" alt=""><div><div class="n">05</div><b>코치진·학부모·선수 소통</b><span>우리 팀 전용 앱으로 일정·공지·경기 기록을 함께 봐요.</span></div></div>
+  <div class="card"><img src="../icons/bk/search.webp" alt=""><div><div class="n">06</div><b>배수 좋은 인조잔디</b><span>비 온 뒤에도 쾌적한 운동장. 2호선 대연역에서 걸어서 어른 약 5분, 어린이 약 8분.</span></div></div>
+ </div>
+</div></section>
+
+<section class="story" id="story"><div class="wrap">
+ <div class="eye">명문의 전통</div>
+ <h2 class="h sec-h">선배들이 익힌 그 기본기,<br>이제 <em>우리 아이 차례</em></h2>
+ <p class="lead">대연초 운동장에서 처음 공을 잡은 선배들이 프로야구 무대에서 뛰었고, 지금도 뛰고 있어요. 오랜 시간 이어 온 기본기 훈련이 대연초 야구부의 힘이에요.</p>
+ <div class="stats">
+  <div class="stat"><div class="v">1969</div><div class="l">야구부 창단</div></div>
+  <div class="stat"><div class="v">18<small>명</small></div><div class="l">프로야구 선수 배출</div></div>
+  <div class="stat"><div class="v">5<small>분</small></div><div class="l">대연역에서 걸어서<br><span class="kid">어린이 걸음 8분</span></div></div>
+ </div>
+ <div class="pros tm"><div class="tg big" style="--tc:#041e42;--ta:#d00f31"><h3><em class="em emL" style="--tc:#041e42;--ta:#d00f31" title="롯데 자이언츠"><s>롯데</s></em>롯데 자이언츠 <span class="en">GIANTS</span><small>9명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EC%A0%95%ED%98%84%EC%88%98%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/jung-hyunsoo.webp" alt="정현수 선수" loading="lazy" width="128" height="128"></i><span><b>정현수<em class="lg">현역</em></b><span>투수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EB%B0%95%EC%9E%AC%EC%97%BD%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/park-jaeyeop.webp" alt="박재엽 선수" loading="lazy" width="128" height="128"></i><span><b>박재엽<em class="lg">현역</em></b><span>포수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%ED%95%9C%EB%8F%99%ED%9D%AC%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/han-donghee.webp" alt="한동희 선수" loading="lazy" width="128" height="128"></i><span><b>한동희<em class="lg">현역</em></b><span>내야수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EC%96%91%EC%83%81%EB%AC%B8%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/yang-sangmoon.webp" alt="양상문 선수" loading="lazy" width="128" height="128"></i><span><b>양상문<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#6b7684;--ta:#9aa4b1" title="청보 핀토스"><s>청보</s></em><em class="em" style="--tc:#6b7684;--ta:#9aa4b1" title="태평양 돌핀스"><s>태평</s></em></span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EB%B0%95%EB%8F%99%ED%9D%AC%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av" style="--tc:#041e42">박</i><span><b>박동희<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#074ca1;--ta:#c0c0c0" title="삼성 라이온즈"><s>삼성</s></em></span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EB%AC%B8%EB%8F%99%ED%99%98%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/moon-donghwan.webp" alt="문동환 선수" loading="lazy" width="128" height="128"></i><span><b>문동환<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#ff6600;--ta:#1b1b1b" title="한화 이글스"><s>한화</s></em></span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EB%B0%95%EC%A0%95%ED%83%9C%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/park-jungtae.webp" alt="박정태 선수" loading="lazy" width="128" height="128"></i><span><b>박정태<em class="lg l">레전드</em></b><span>내야수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EB%A7%88%ED%95%B4%EC%98%81%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/ma-haeyoung.webp" alt="마해영 선수" loading="lazy" width="128" height="128"></i><span><b>마해영<em class="lg l">레전드</em></b><span>내야수</span><span class="ch"><em class="em" style="--tc:#074ca1;--ta:#c0c0c0" title="삼성 라이온즈"><s>삼성</s></em><em class="em" style="--tc:#ea0029;--ta:#1b1b1b" title="KIA 타이거즈"><s>KIA</s></em><em class="em" style="--tc:#c30452;--ta:#1b1b1b" title="LG 트윈스"><s>LG</s></em></span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EC%86%90%EB%AF%BC%ED%95%9C%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#041e42"><img src="../join/img/pros/son-minhan.webp" alt="손민한 선수" loading="lazy" width="128" height="128"></i><span><b>손민한<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#315288;--ta:#c7a079" title="NC 다이노스"><s>NC</s></em></span></span></a></li></ul></div><div class="tg" style="--tc:#820024;--ta:#b07c3a"><h3><em class="em emL" style="--tc:#820024;--ta:#b07c3a" title="키움 히어로즈"><s>키움</s></em>키움 히어로즈 <span class="en">HEROES</span><small>3명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EA%B3%A0%EC%98%81%EC%9A%B0%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#820024"><img src="../join/img/pros/go-youngwoo.webp" alt="고영우 선수" loading="lazy" width="128" height="128"></i><span><b>고영우<em class="lg">현역</em></b><span>내야수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EC%9C%A4%EC%84%9D%EC%9B%90%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#820024"><img src="../join/img/pros/yoon-seokwon.webp" alt="윤석원 선수" loading="lazy" width="128" height="128"></i><span><b>윤석원<em class="lg">현역</em></b><span>투수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EC%A3%BC%EC%84%B1%EC%9B%90%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#820024"><img src="../join/img/pros/joo-sungwon.webp" alt="주성원 선수" loading="lazy" width="128" height="128"></i><span><b>주성원<em class="lg">현역</em></b><span>외야수</span></span></a></li></ul></div><div class="tg" style="--tc:#074ca1;--ta:#c0c0c0"><h3><em class="em emL" style="--tc:#074ca1;--ta:#c0c0c0" title="삼성 라이온즈"><s>삼성</s></em>삼성 라이온즈 <span class="en">LIONS</span><small>1명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EA%B9%80%EC%83%81%EB%AF%BC%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#074ca1"><img src="../join/img/pros/kim-sangmin.webp" alt="김상민 선수" loading="lazy" width="128" height="128"></i><span><b>김상민<em class="lg">현역</em></b><span>외야수</span></span></a></li></ul></div><div class="tg" style="--tc:#c30452;--ta:#1b1b1b"><h3><em class="em emL" style="--tc:#c30452;--ta:#1b1b1b" title="LG 트윈스"><s>LG</s></em>LG 트윈스 <span class="en">TWINS</span><small>2명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EC%98%A4%EC%84%B8%EB%AF%BC%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#c30452"><img src="../join/img/pros/oh-semin.webp" alt="오세민 선수" loading="lazy" width="128" height="128"></i><span><b>오세민<em class="lg l">레전드</em></b><span>투수</span></span></a></li><li><a href="https://search.naver.com/search.naver?query=%EC%9C%A4%EC%A7%80%EC%9B%85%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#c30452"><img src="../join/img/pros/yoon-jiwoong.webp" alt="윤지웅 선수" loading="lazy" width="128" height="128"></i><span><b>윤지웅<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#315288;--ta:#c7a079" title="NC 다이노스"><s>NC</s></em></span></span></a></li></ul></div><div class="tg" style="--tc:#315288;--ta:#c7a079"><h3><em class="em emL" style="--tc:#315288;--ta:#c7a079" title="NC 다이노스"><s>NC</s></em>NC 다이노스 <span class="en">DINOS</span><small>1명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EB%85%B8%ED%95%99%EC%A4%80%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#315288"><img src="../join/img/pros/no-hakjun.webp" alt="노학준 선수" loading="lazy" width="128" height="128"></i><span><b>노학준<em class="lg l">레전드</em></b><span>외야수</span></span></a></li></ul></div><div class="tg" style="--tc:#131230;--ta:#ed1c24"><h3><em class="em emL" style="--tc:#131230;--ta:#ed1c24" title="두산 베어스"><s>두산</s></em>두산 베어스 <span class="en">BEARS</span><small>1명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EC%9D%B4%ED%98%9C%EC%B2%9C%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#131230"><img src="../join/img/pros/lee-hyechun.webp" alt="이혜천 선수" loading="lazy" width="128" height="128"></i><span><b>이혜천<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#315288;--ta:#c7a079" title="NC 다이노스"><s>NC</s></em></span></span></a></li></ul></div><div class="tg" style="--tc:#ea0029;--ta:#1b1b1b"><h3><em class="em emL" style="--tc:#ea0029;--ta:#1b1b1b" title="KIA 타이거즈"><s>KIA</s></em>KIA 타이거즈 <span class="en">TIGERS</span><small>1명</small></h3><ul><li><a href="https://search.naver.com/search.naver?query=%EC%9E%84%EC%A4%80%EC%84%AD%20%EC%95%BC%EA%B5%AC%EC%84%A0%EC%88%98" target="_blank" rel="noopener"><i class="av ph" style="--tc:#ea0029"><img src="../join/img/pros/lim-junseop.webp" alt="임준섭 선수" loading="lazy" width="128" height="128"></i><span><b>임준섭<em class="lg l">레전드</em></b><span>투수</span><span class="ch"><em class="em" style="--tc:#ff6600;--ta:#1b1b1b" title="한화 이글스"><s>한화</s></em><em class="em" style="--tc:#ce0e2d;--ta:#fdb827" title="SSG 랜더스"><s>SSG</s></em><em class="em" style="--tc:#041e42;--ta:#d00f31" title="롯데 자이언츠"><s>롯데</s></em></span></span></a></li></ul></div><p class="src">이름을 누르면 선수 사진과 기록을 볼 수 있어요(네이버 인물 정보). KBO 선수 경력·언론 보도로 대연초 출신이 확인된 선수만 실었어요. (2026년 11월 기준)</p><p class="src cr">사진: KBO 선수 정보(koreabaseball.com) · 마해영 ⓒacrofan.com <a href="https://creativecommons.org/licenses/by-sa/3.0/deed.ko" target="_blank" rel="noopener">CC BY-SA 3.0</a>(위키미디어 공용). 팀 엠블럼은 구단 색으로 새로 그린 그림이며 구단 공식 로고가 아니에요.</p></div>
+</div></section>
+
+<section class="drone" id="drone"><div class="wrap">
+ <div class="eye">하늘에서 본 우리 팀</div>
+ <h2 class="h sec-h">대회 날, <em>드론</em>으로 찍었어요</h2>
+ <div class="dv"><video src="../join/img/drone.mp4" poster="../join/img/drone.jpg" autoplay muted loop playsinline preload="metadata" aria-label="대회장 쉼터에 모인 선수들 위로 드론이 날아올라 야구장을 보여 주는 영상"></video></div>
+ <p class="lead">2026년 11월 15일, 제3회 공주알밤배 초등야구대회. 선수와 부모님이 함께한 원정 날이에요.</p>
+ <div class="snaps"><img src="../join/img/snack.webp" alt="경기 사이 음료를 마시며 쉬는 선수들" loading="lazy"><img src="../join/img/family.webp" alt="선수들과 부모님, 코치진이 함께 찍은 사진" loading="lazy"></div>
+</div></section>
+<section class="fun" id="fun"><div class="wrap">
+ <div class="eye">우리 팀만의 즐거움</div>
+ <h2 class="h sec-h">야구가 더 <em>신나는</em> 이유</h2>
+ <div class="g">
+  <div class="f"><div class="im" style="background-image:url(../join/img/bukang-field.webp);background-position:center 25%"></div><div class="tx"><b>🦈 팀 캐릭터 「부캉이」</b><span>우리 팀 마스코트예요. 팀 앱 안에서 말로 물어보면 대답하는 도우미도 해요.</span></div></div>
+  <div class="f"><div class="im" style="background:linear-gradient(135deg,#0b2240,#1d4a8a);color:#ffd23f;font-size:40px">🎵</div><div class="tx"><b>선수마다 나만의 응원가</b><span>선수 한 명 한 명 이름이 들어간 응원가가 있어요. 타석에 설 때 울려 퍼져요.</span></div></div>
+  </div>
+</div></section>
+
+<section class="train" id="train"><div class="wrap">
+ <div class="eye">모집 안내</div>
+ <h2 class="h sec-h"><span data-jy>2027</span> 신입 선수 <em>모집 안내</em></h2>
+ <div class="info">
+  <div class="row"><b>모집 기간</b><span><strong style="color:#c8102e" data-jsp data-jalt="연락처로 문의해 주세요">특별 모집 · 12월까지 선착순</strong></span></div>
+  <div class="row"><b>대상</b><span>대연초 남학생 누구나 · 학년 상관없어요 · 야구를 처음 해도 괜찮아요</span></div>
+  <div class="row"><b>훈련</b><span>훈련 요일·시간은 상담 때 안내해 드려요</span></div>
+  <div class="row"><b>장소</b><span>대연초 인조잔디 운동장 (2호선 대연역 도보 약 5분 · 어린이 약 8분)</span></div>
+  <div class="row"><b>지도</b><span>코치진 3명 (감독님 · 코치님 · 투수 전문 코치님)</span></div>
+  <div class="row"><b>비용</b><span>방문 상담 때 자세히 안내해 드려요</span></div>
+  <div class="row"><b>문의</b><span>감독님 <a href="tel:01038353052" style="font-weight:800;text-decoration:underline">010-3835-3052</a><br>학부모 대표 <a href="tel:01028700899" style="font-weight:800;text-decoration:underline">010-2870-0899</a></span></div>
+ </div>
+</div></section>
+
+<section class="faqs" id="faq"><div class="wrap">
+ <div class="eye">부모님이 많이 물어보세요</div>
+ <h2 class="h sec-h">자주 묻는 <em>질문</em></h2>
+ <div class="faq">
+  <details open><summary>야구를 한 번도 안 해 봤어도 되나요?</summary><p>네, 괜찮아요. 공을 던지고 받는 기본기부터 단계별로 차근차근 시작해요.</p></details>
+  <details><summary>공부와 같이 할 수 있나요?</summary><p>정해진 훈련 시간 안에서 운영해요. 학년별 일과는 방문 상담 때 자세히 안내해 드려요.</p></details>
+  <details><summary>다치지 않을까 걱정돼요.</summary><p>코치진이 준비 운동과 기본 동작부터 지도하고, 학년과 체력에 맞춰 훈련해요.</p></details>
+  <details><summary>비용은 얼마인가요?</summary><p>방문 상담 때 자세히 안내해 드려요.</p></details>
+  <details><summary>훈련하는 모습을 보러 가고 싶어요.</summary><p>방문 문의는 감독님(010-3835-3052)이나 학부모 대표(010-2870-0899)께 먼저 연락 주세요. 날짜와 시간을 안내해 드려요.</p></details>
+  <details><summary>부모님은 무엇을 하나요?</summary><p>우리 팀 전용 앱으로 일정·공지·경기 기록을 받고, 코치진과 편하게 소통해요.</p></details>
+ </div>
+</div></section>
+
+<section class="visit" id="visit"><div class="wrap">
+ <div class="eye">문의 · 오시는 길</div>
+ <h2 class="h sec-h">대연역에서 걸어서 <em>5분</em> <span class="kid-h">어린이 8분</span></h2>
+ <div class="g">
+  <div>
+   <div class="map"><svg viewBox="0 0 702 380" aria-hidden="true">
+    <rect width="702" height="380" fill="#f3f6fa"/>
+    <g stroke="#dfe6ef" stroke-width="16" fill="none"><path d="M0 110 H702"/><path d="M0 290 H702"/><path d="M180 0 V380"/><path d="M520 0 V380"/></g>
+    <path d="M0 320 C160 320 220 290 360 290 S600 310 702 290" stroke="#81bf48" stroke-width="14" fill="none" stroke-linecap="round"/>
+    <circle cx="150" cy="318" r="18" fill="#fff" stroke="#81bf48" stroke-width="8"/>
+    <path d="M150 300 C170 220 250 180 380 140" stroke="#c8102e" stroke-width="6" stroke-dasharray="4 14" stroke-linecap="round" fill="none"/>
+    <rect x="380" y="70" width="200" height="130" rx="14" fill="#3aa45a"/><path d="M480 85 L555 135 L480 185 L405 135 Z" fill="none" stroke="#fff" stroke-width="5"/>
+    <circle cx="480" cy="135" r="10" fill="#c9915a"/>
+   </svg>
+   <div class="lab" style="left:3%;bottom:6%">🚇 대연역 (2호선)</div>
+   <div class="walk">🚶 약 5분 <small>(어린이 8분)</small></div>
+   <div class="lab" style="right:3%;top:58%">⚾ 대연초 운동장</div></div>
+   <div class="maplinks"><a href="https://map.kakao.com/link/search/대연초등학교" target="_blank" rel="noopener">카카오맵에서 보기</a><a href="https://map.naver.com/p/search/대연초등학교" target="_blank" rel="noopener">네이버 지도에서 보기</a></div>
+  </div>
+  <div class="contact">
+   <div class="who">방문 문의</div>
+   <p style="opacity:.85;font-size:15px">훈련을 보러 오시려면 먼저 연락 주세요. 방문 날짜와 시간을 안내해 드려요.</p>
+   <div class="person"><small>대연초 야구부 감독님</small><div class="tel">010-3835-3052</div>
+    <div class="two"><a class="btn p" href="tel:01038353052">📞 전화</a><a class="btn s" href="sms:01038353052?body=%EB%8C%80%EC%97%B0%EC%B4%88%20%EC%95%BC%EA%B5%AC%EB%B6%80%20%EB%B0%A9%EB%AC%B8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%20%EC%95%84%EC%9D%B4%20%ED%95%99%EB%85%84%3A%20">💬 문자</a></div></div>
+   <div class="person"><small>학부모 대표</small><div class="tel">010-2870-0899</div>
+    <div class="two"><a class="btn p" href="tel:01028700899">📞 전화</a><a class="btn s" href="sms:01028700899?body=%EB%8C%80%EC%97%B0%EC%B4%88%20%EC%95%BC%EA%B5%AC%EB%B6%80%20%EB%B0%A9%EB%AC%B8%20%EB%AC%B8%EC%9D%98%EB%93%9C%EB%A6%BD%EB%8B%88%EB%8B%A4.%20%EC%95%84%EC%9D%B4%20%ED%95%99%EB%85%84%3A%20">💬 문자</a></div></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="share" id="share"><div class="wrap">
+ <div class="eye">이 페이지 알리기</div>
+ <h2 class="h sec-h">QR로 <em>함께 나눠요</em></h2>
+ <div class="sharebox">
+  <img class="qr" onclick="JQ.open()" src="../join/img/qr-join.svg" alt="dybbr.github.io/join 으로 가는 QR 코드" width="220" height="220">
+  <div class="st">
+   <p class="lead">휴대폰 카메라로 찍으면 이 페이지가 바로 열려요. 야구에 관심 있는 친구 부모님께 보내 주세요.</p>
+   <div class="url">dybbr.github.io/join</div>
+   <div class="btns">
+    <a class="btn p" href="../join/img/qr-join.png" download="대연초야구부_신입모집_QR.png">⬇ QR 그림 받기</a>
+    <button class="btn s" type="button" id="shareBtn">🔗 주소 보내기</button>
+    <button class="btn s" type="button" onclick="JQ.open()">🔳 QR 크게 보기</button>
+   </div>
+   <p class="done" id="shareMsg" hidden>주소를 복사했어요. 카톡에 붙여 넣어 보내 주세요.</p>
+  </div>
+ </div>
+</div></section>
+
+</main>
+
+<footer class="end"><div class="wrap">
+ <div class="l"><img src="../icons/logo/emblem-dark-s.webp" alt=""><div><b style="color:var(--fg)">부산 대연초등학교 야구부</b><br>기본기부터, 함께 · 감독님 모토 「바른 인성」</div></div>
+ <div><a href="../">팀 앱 로그인 (학부모·선수)</a> · <a href="../privacy.html">개인정보처리방침</a></div>
+</div></footer>
+
+<nav class="dock" aria-label="빠른 문의">
+ <a class="p" href="tel:01038353052">📞 감독님<small>방문 문의</small></a>
+ <a class="p" href="tel:01028700899">📞 학부모 대표<small>방문 문의</small></a>
+ <button type="button" onclick="JQ.open()">🔳 QR<small>크게 보기</small></button>
+ <a href="#visit">📍 오시는 길<small>대연역 5분·어린이 8분</small></a>
+</nav>
+<script>
+// 🌐 v2.173.0: 모집 연도 · 연락처 자동 (하코 11-28)
+//   · 연도: 기준 달(관리 탭에서 고름, 기본 11월)부터 「다음 해」 신입 모집 → 2026년 11월 = 2027, 2027년 11월 = 2028
+//   · 「특별 모집 · 12월까지 선착순」은 기준 달 ~ 12월에만 보이고, 그 밖엔 숨김(모집 기간 줄은 「연락처로 문의해 주세요」)
+//   · 감독님 · 학부모 대표 번호: 서버 joinInfo(로그인 없이, 10분 보관본) → 학부모 대표 = 관리 탭 집행부 「대표님」 자리 번호
+//     못 받으면 이 기기에 저장해 둔 번호 → 없으면 페이지에 적힌 번호 그대로
+(function () {
+  var API = 'https://script.google.com/macros/s/AKfycbwAdnLPVvTMIUGt538hM18pS_upBZt8FhKRTESjWXNonKFHOH5e59Vxi0hjDqYend-IHg/exec', KEY = 'dybbr2026hacohadrone';
+  var DEF = { coach: '010-3835-3052', rep: '010-2870-0899', cut: 11 }, SK = 'dy_join_info';
+  var cur = { coach: DEF.coach, rep: DEF.rep, cut: DEF.cut };
+  try { var sv = JSON.parse(localStorage.getItem(SK) || 'null'); if (sv) merge(sv); } catch (e) {}
+  function okP(p) { return /^01[016789]-\d{3,4}-\d{4}$/.test(String(p || '')); }
+  function merge(o) { if (!o) return; if (okP(o.coach)) cur.coach = o.coach; if (okP(o.rep)) cur.rep = o.rep; var n = parseInt(o.cut, 10); if (n >= 1 && n <= 12) cur.cut = n; }
+  function kst() { var d = new Date(Date.now() + 9 * 3600000); return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1 }; }
+  window.JY = function () { var t = kst(), c = cur.cut; return { y: t.m >= c ? t.y + 1 : t.y, sp: t.m >= c }; };
+  var shown = { coach: DEF.coach, rep: DEF.rep };
+  function swapPhone(from, to) {
+    if (!to || from === to) return;
+    var fd = from.replace(/-/g, ''), td = to.replace(/-/g, '');
+    document.querySelectorAll('a[href*="' + fd + '"]').forEach(function (a) { a.setAttribute('href', a.getAttribute('href').split(fd).join(td)); });
+    var w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT), n;
+    while ((n = w.nextNode())) if (n.nodeValue.indexOf(from) !== -1) n.nodeValue = n.nodeValue.split(from).join(to);
+  }
+  function apply() {
+    var j = window.JY();
+    document.querySelectorAll('[data-jy]').forEach(function (e) { e.textContent = j.y; });
+    document.querySelectorAll('[data-jsp]').forEach(function (e) {
+      if (e.hasAttribute('data-jalt')) { if (!e.dataset.jorig) e.dataset.jorig = e.textContent; e.textContent = j.sp ? e.dataset.jorig : e.getAttribute('data-jalt'); }
+      else e.hidden = !j.sp;
+    });
+    document.title = document.title.replace(/20\d\d/g, j.y);
+    document.querySelectorAll('meta[name="description"],meta[property="og:description"],meta[property="og:title"]').forEach(function (m) { m.setAttribute('content', String(m.getAttribute('content')).replace(/20\d\d/g, j.y)); });
+    ['coach', 'rep'].forEach(function (k) { if (shown[k] !== cur[k]) { swapPhone(shown[k], cur[k]); shown[k] = cur[k]; } });
+  }
+  apply();
+  try {
+    fetch(API + '?key=' + KEY + '&action=joinInfo&_t=' + Math.floor(Date.now() / 600000)).then(function (r) { return r.json(); }).then(function (o) {
+      if (!o || o.result !== 'success') return;
+      merge(o); try { localStorage.setItem(SK, JSON.stringify({ coach: cur.coach, rep: cur.rep, cut: cur.cut })); } catch (e) {}
+      apply();
+    }).catch(function () {});
+  } catch (e) {}
+})();
+</script>
+<script>window.JQ_BASE='../';
+// 🔳 신입 모집 QR 크게 보기 (v2.166.0) — 모집 페이지 dybbr.github.io/join/ 로 가는 QR
+window.JQ = (function () {
+  var U = 'https://dybbr.github.io/join/', B = (window.JQ_BASE || ''), IN = /\/join\/?$/.test(location.pathname);
+  function el() {
+    var o = document.getElementById('jqOv'); if (o) return o;
+    o = document.createElement('div'); o.id = 'jqOv'; o.className = 'jq-ov'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+    var jy = window.JY ? JY() : { y: 2027, sp: true };
+    o.innerHTML = '<div class="jq-card"><div class="t">' + jy.y + ' 대연초 야구부<br><em>신입 선수 모집</em></div>' + (jy.sp ? '<div class="s">특별 모집 · 12월까지 선착순</div>' : '')
+      + '<img class="jq-qr" src="' + B + 'join/img/qr-join.svg" alt="신입 모집 페이지 QR 코드">'
+      + '<div class="jq-url">dybbr.github.io/join</div><div class="jq-tip">휴대폰 카메라로 찍으면 모집 안내가 열려요</div>'
+      + '<div class="jq-btns">' + (IN ? '' : '<a class="p" href="' + B + 'join/" target="_blank" rel="noopener">🌐 모집 페이지 열기</a>')
+      + '<a href="' + B + 'join/img/qr-join.png" download="대연초야구부_신입모집_QR.png">⬇ QR 그림 받기</a><button type="button" data-a="share">🔗 주소 보내기</button>'
+      + '<button type="button" class="x" data-a="x">닫기</button></div><div class="jq-done" hidden>주소를 복사했어요. 카톡에 붙여 넣어 주세요.</div></div>';
+    o.addEventListener('click', function (e) {
+      var a = e.target.closest('[data-a]');
+      if (e.target === o || (a && a.getAttribute('data-a') === 'x')) return close();
+      if (a && a.getAttribute('data-a') === 'share') share(o);
+    });
+    document.body.appendChild(o); return o;
+  }
+  function share(o) {
+    var d = { title: '대연초 야구부 신입 선수 모집', text: '기본기부터, 함께 · 대연초 야구부 신입 선수 모집 (12월까지 선착순)', url: U };
+    if (navigator.share) { navigator.share(d).catch(function () {}); return; }
+    var m = o.querySelector('.jq-done'); function ok() { m.hidden = false; setTimeout(function () { m.hidden = true; }, 4000); }
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(U).then(ok, function () {});
+  }
+  function esc(e) { if (e.key === 'Escape') close(); }
+  function open() { el().classList.add('on'); document.addEventListener('keydown', esc); }
+  function close() { var o = document.getElementById('jqOv'); if (o) o.classList.remove('on'); document.removeEventListener('keydown', esc); }
+  return { open: open, close: close };
+})();
+
+</script>
+<script>
+(function(){var b=document.getElementById('shareBtn'),m=document.getElementById('shareMsg'),u='https://dybbr.github.io/join/';
+if(!b)return;b.addEventListener('click',function(){
+ var d={title:'대연초 야구부 신입 선수 모집',text:'기본기부터, 함께 · 대연초 야구부 신입 선수 모집 (12월까지 선착순)',url:u};
+ if(navigator.share){navigator.share(d).catch(function(){});return;}
+ function ok(){m.hidden=false;setTimeout(function(){m.hidden=true},4000)}
+ if(navigator.clipboard&&window.isSecureContext){navigator.clipboard.writeText(u).then(ok,function(){prompt('아래 주소를 복사해 주세요',u)})}
+ else{var t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();try{document.execCommand('copy');ok()}catch(e){}t.remove()}
+});})();
+</script>
+</body>
+</html>
