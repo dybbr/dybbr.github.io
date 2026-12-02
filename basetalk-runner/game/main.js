@@ -116,7 +116,7 @@ if (M) {
   const head = $('selHead'), mTop = document.createElement('div'), posRow = document.createElement('div'); // A안: 1줄 처음으로+저장 막대 · 2줄 학년 탭 · 3줄 곡 위치
   mTop.className = 'mTop'; posRow.className = 'mPosRow';
   $('selPos').before(posRow); posRow.append($('selPos'));
-  mTop.append($('toTitle'), $('dlBar')); head.prepend(mTop);
+  mTop.append($('toTitle'), $('toTut'), $('dlBar')); head.prepend(mTop);
   $('mSheetClose').onclick = () => sheet.classList.remove('on');
   sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove('on'); }; // 시트 바깥(어두운 곳)을 누르면 닫힘
   addEventListener('contextmenu', e => e.preventDefault()); // 길게 누르기 메뉴 막기
@@ -179,6 +179,7 @@ function show(id) {
   setPaused(id === 'play'); // 게임 중엔 뒤에서 받기 멈춤 (끊김 방지)
   keepAwake(id === 'play');
   if (id === 'select' && DL.web && !store.get('dlAsked', false)) openDlSetup(); // 받기 모드로 처음 켰을 때 한 번
+  if (id === 'select') maybeTutAsk(); // [D6-03] 폰에서 처음이면 튜토리얼을 한 번 권함
   fitScreen();
 }
 // 결과·설정 화면: 창 배율로 키운 뒤에도 세로로 넘치면 넘치지 않을 때까지 조금씩 줄임
@@ -321,7 +322,7 @@ function closeDlSetup(o) {
   store.set('dlAsked', true); store.set('dlGrades', dg);
   store.set('dlMode', o === 2 ? 'all' : o === 1 && dg.length ? 'grade' : 'song'); // 나중에 = 한 곡씩
   $('dlSetup').classList.remove('on');
-  applyDlMode(); renderSelect();
+  applyDlMode(); renderSelect(); maybeTutAsk();
 }
 function dlKey(e) {
   if ($('dlSetup').classList.contains('on')) {
@@ -904,7 +905,7 @@ $('pPause').onclick = playEsc;
 $('pSpDn').onclick = () => G && setSpeed(opt.hs - 0.5);
 $('pSpUp').onclick = () => G && setSpeed(opt.hs + 0.5);
 $('pzGo').onclick = () => G && setPause(false);
-$('pzRetry').onclick = () => { if (!G) return; stopAudio(); setPause(false); startGame(); };
+$('pzRetry').onclick = () => { if (!G) return; stopAudio(); setPause(false); T ? tutRun() : startGame(); };
 $('pzQuit').onclick = () => G && quitToSelect();
 // 싱크: 원을 탭해도 스페이스와 같음 · 가사 편집: 버튼으로도 찍기
 $('syncDot').addEventListener('pointerdown', e => { e.preventDefault(); syncTap(); });
@@ -999,11 +1000,11 @@ function fitCanvas() {
   g.setTransform(K, 0, 0, K, 0, 0);
 }
 
-async function startGame() {
-  const song = opt.song;
+async function startGame(ov) { // ov = 튜토리얼: { song, load() → [채보, 음원, 가사], from(ms부터 재생), fade }
+  const song = ov?.song || opt.song;
   $('msg').textContent = '불러오는 중…';
   try {
-    const [chart, buf, lrc] = await Promise.all([loadChart(song, opt.diff), loadBuffer(song), loadLrc(song)]);
+    const [chart, buf, lrc] = await (ov?.load ? ov.load() : Promise.all([loadChart(song, opt.diff), loadBuffer(song), loadLrc(song)]));
     if (!chart) throw new Error(`${opt.keys}키 ${dn(opt.diff)} 채보 준비 중`);
     setMode(chart.keys);
     dmBg = null; // 레인 위치가 모드마다 달라 다이아몬드 배경은 판마다 새로 그림
@@ -1014,24 +1015,27 @@ async function startGame() {
     const filter = ctx.createBiquadFilter(), vol = ctx.createGain();
     filter.type = 'lowpass'; filter.frequency.value = 20000;
     src.buffer = buf; src.connect(filter).connect(vol).connect(ctx.destination);
-    const startAt = ctx.currentTime + 1.5; // 1.5초 준비 시간
-    src.start(startAt);
-    const P = createPlay(chart.notes, opt.judge, chart.bpm, chart.keys, { noFail: opt.practice });
+    const from = (ov?.from || 0) / 1000, startAt = ctx.currentTime + 1.5 - from; // 1.5초 준비 시간 (튜토리얼 4단계는 곡 중간부터)
+    src.start(startAt + from, from);
+    const P = createPlay(chart.notes, opt.judge, chart.bpm, chart.keys, { noFail: opt.practice || !!T });
     const endT = Math.max(...chart.notes.map(n => n.t + (n.len || 0))) + 1500;
+    if (ov?.fade) { vol.gain.setValueAtTime(1, startAt + (endT - 1400) / 1000); vol.gain.linearRampToValueAtTime(0.0001, startAt + endT / 1000); }
     G = { song, chart, P, src, filter, vol, startAt, endT, capsule: createCapsule(), beamOn: Array(KEYS.length).fill(false), beamAt: Array(KEYS.length).fill(0), beamOff: Array(KEYS.length).fill(-1e9), prevCombo: 0, sparkT: [], milestone: null, chord: null, lastT: 0, crisis: false, beatAt: 0, counterAt: 0, deadAt: 0, deadSong: 0, tdbg: [], practice: opt.practice, mods: MODS.filter(k => opt.mods.includes(k)), vhs: opt.hs, auto: AUTO, lat: outLat(), dbg: DEBUG ? [] : null, frames: DEBUG ? [] : null, fps: { last: 0, list: [], at: 0 }, pressed: Array(KEYS.length).fill(false), last: null, comboAt: 0, autoI: 0, paused: false };
     $('msg').textContent = '';
     $('pNo').textContent = `No.${song.no} ${song.player}`;
     $('pTitle').textContent = song.title;
-    $('pInfo').textContent = `${chart.keys}KEY · ${dn(opt.diff)} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
+    $('pInfo').textContent = T ? `튜토리얼 ${T.step + 1}단계` : `${chart.keys}KEY · ${dn(opt.diff)} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
     // 노래방 가사: lyrics.lrc가 있을 때만 (현재 줄 크게 + 다음 줄 작게)
     $('lyrics').style.display = lrc?.length ? '' : 'none';
     G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc, M, LYV) : null; // 여러 줄 + 단어 타이밍 칠하기
     cv.style.filter = cv.style.transform = '';
     resetFx();
     $('dbgBox').hidden = !DEBUG; $('dbgLog').textContent = '';
+    $('play').classList.toggle('tut', !!T); tutUI();
     show('play');
     requestAnimationFrame(frame);
   } catch (e) {
+    if (T) { T = null; tutUI(); renderSelect(); show('select'); }
     $('msg').textContent = '불러오기 실패: ' + e.message;
     cards.forEach(c => c.classList.remove('launch'));
   }
@@ -1049,6 +1053,7 @@ function handle(evs) {
     if (e.holdEnd) { holdEndFx(LANE_X[e.lane] + LANE_W[e.lane] / 2, JY, at, e.ok); continue; } // 롱노트 끝: 성공 섬광
     if (e.empty || e.locked) { G.tap = { lane: e.lane, at, text: e.empty ? '공타' : 'LOCK' }; continue; } // v10 공타·난타 잠금
     if (e.judgment !== 'out') G.comboAt = at;
+    if (T && e.judgment && e.judgment !== 'out' && !e.tick) tutHit(at);
     const cx = LANE_X[e.lane] + LANE_W[e.lane] / 2;
     if (e.tick) tickFx(cx, JY, at); // 틱: 불티·펄스 + 콤보 튐
     else if (e.judgment) {
@@ -1141,7 +1146,8 @@ function frame() {
     if (G.auto) autoPlay(now);
     handle(G.P.tick(now));
     if (!G.deadAt) lifeState();
-    if (G.P.finished() && now > G.endT) return endGame();
+    if (T?.doneAt && performance.now() - T.doneAt > 1500) { stopAudio(); T.step++; tutRun(); return; } // 다음 단계
+    if (G.P.finished() && now > G.endT) return T ? tutEnd() : endGame();
   }
   draw(now);
   side(now);
@@ -1508,6 +1514,7 @@ function draw(now) {
   if (G.auto) { g.textAlign = 'left'; g.font = '900 20px Impact,sans-serif'; g.fillStyle = '#FF2E88'; g.fillText('AUTO', 8, 26); g.textAlign = 'center'; }
   if (now < 0) { g.font = '900 48px Impact,sans-serif'; g.fillStyle = '#FFD23F'; g.fillText('READY', W / 2, 360); }
   drawLife(t, now);
+  if (T) drawTut(now, t);
 }
 
 function drawLife(t, now) {
@@ -1579,7 +1586,101 @@ function setPause(on) {
   on ? ctx.suspend() : ctx.resume();
 }
 
-function quitToSelect() { stopAudio(); setPause(false); G = null; renderSelect(); show('select'); }
+function quitToSelect() { stopAudio(); setPause(false); G = null; T = null; tutUI(); renderSelect(); show('select'); }
+
+// ---------- [D6-03] 튜토리얼 모드 (하코 선택 A안: 단계별 따라하기, 약 2분) ----------
+// 1~3단계는 노래 없이 박자 소리(딸깍+쿵)에 맞춰 연습, 단계마다 5번 성공하면 다음 단계. 4단계는 고른 응원곡 입문 채보 20초.
+// 탈락 없음, 기록·랭킹 저장 없음. 끝나면 「이제 진짜 곡에 도전!」 → 입문 난이도로 곡 선택
+const TUT_BPM = 96, TUT_GOAL = 5, TUT_N = 40;
+const TUT = [
+  { title: '1단계 · 가운데 두 칸', msg: '공이 아래 줄에 닿을 때 톡!', lanes: [1, 2], every: 2, pat: i => [1, 1, 2, 2, 1, 2, 2, 1][i % 8] },
+  { title: '2단계 · 번갈아 치기', msg: '왼손, 오른손, 번갈아 톡! 톡!', lanes: [1, 2], every: 1, pat: i => 1 + (i % 2) },
+  { title: '3단계 · 네 칸 모두', msg: '공이 오는 칸을 찾아서 톡!', lanes: [0, 1, 2, 3], every: 2, pat: i => [1, 2, 0, 3, 1, 3, 0, 2, 2, 1, 3, 0][i % 12] },
+  { title: '4단계 · 진짜 응원곡', msg: '노래에 맞춰 20초! 신나게 톡톡', song: true },
+];
+let T = null; // { step, ok, okAt, doneAt }
+function tutChart(s) {
+  const beat = 60000 / TUT_BPM;
+  return { notes: Array.from({ length: TUT_N }, (_, i) => ({ t: Math.round((4 + i * s.every) * beat), lane: s.pat(i) })), bpm: TUT_BPM, keys: 4, level: 1, test: false };
+}
+function clickTrack(beats) { // 박자 소리: 첫 박은 높은 딸깍, 매 박 낮은 쿵 (음원 파일 없이 만듦)
+  const sr = audio().sampleRate, bt = 60 / TUT_BPM, len = Math.ceil((beats * bt + 1) * sr), b = ctx.createBuffer(1, len, sr), d = b.getChannelData(0);
+  for (let i = 0; i < beats; i++) {
+    const s0 = Math.round(i * bt * sr), acc = i % 4 === 0, f = acc ? 1568 : 1175;
+    for (let j = 0; j < sr * 0.18 && s0 + j < len; j++) {
+      const x = j / sr;
+      d[s0 + j] += Math.sin(2 * Math.PI * f * x) * Math.exp(-x / 0.014) * (acc ? 0.45 : 0.28)
+        + Math.sin(2 * Math.PI * (50 * x + 90 * 0.03 * (1 - Math.exp(-x / 0.03)))) * Math.exp(-x / 0.07) * 0.55;
+    }
+  }
+  return b;
+}
+function startTutorial() { store.set('tutAsked', true); $('tutAsk').classList.remove('on'); $('tutEnd').classList.remove('on'); T = { step: 0 }; tutRun(); }
+function tutRun() {
+  const s = TUT[T.step]; Object.assign(T, { ok: 0, okAt: 0, doneAt: 0 });
+  if (!s.song) { const ch = tutChart(s); return startGame({ load: async () => [ch, clickTrack(4 + TUT_N * s.every + 4), null] }); }
+  const song = opt.song; let from = 0;
+  return startGame({ song, fade: true, get from() { return from; }, load: async () => {
+    const [c, buf, lrc] = await Promise.all([loadChart(song, 'intro', 4).then(c => c || loadChart(song, 'intro', opt.keys)), loadBuffer(song), loadLrc(song)]);
+    if (!c?.notes.length) throw new Error('이 곡은 아직 채보가 없어요. 다른 곡을 고른 뒤 다시 해 주세요');
+    const t0 = c.notes[0].t; from = Math.max(0, t0 - 3000); // 긴 전주는 건너뛰고 첫 노트 3초 전부터
+    return [{ ...c, notes: c.notes.filter(n => n.t <= t0 + 20000) }, buf, lrc];
+  } });
+}
+function tutHit(at) {
+  T.ok++; T.okAt = at;
+  if (!TUT[T.step].song && T.ok >= TUT_GOAL && !T.doneAt) T.doneAt = at;
+  tutUI();
+}
+function tutEnd() { // 노트가 다 지나감: 1~3단계는 같은 단계를 다시, 4단계는 끝
+  if (!TUT[T.step].song) { stopAudio(); return tutRun(); }
+  stopAudio(); G = null; $('tutEnd').classList.add('on');
+}
+function tutQuit(go) { // 건너뛰기·끝: 입문 난이도로 곡 선택
+  $('tutEnd').classList.remove('on'); store.set('tutAsked', true);
+  if (G) stopAudio(); G = null; T = null; tutUI();
+  if (go) { opt.diff = 'intro'; store.set('diff', 'intro'); }
+  renderSelect(); show('select');
+}
+function tutUI() {
+  $('tut').hidden = !T; if (!T) return;
+  const s = TUT[T.step];
+  $('tutTitle').textContent = s.title; $('tutMsg').textContent = T.doneAt ? '잘했어요! 다음 단계로 가요 👏' : s.msg;
+  $('tutDots').innerHTML = s.song ? `<span class="tsong">성공 ${T.ok || 0}번</span>` : Array.from({ length: TUT_GOAL }, (_, i) => `<i class="${i < T.ok ? 'on' : ''}"></i>`).join('');
+  $('tutSteps').textContent = `${T.step + 1} / ${TUT.length}`;
+}
+function drawTut(now, t) { // 쓰지 않는 칸은 어둡게 + 다음 공 칸에 손가락 + 「지금 톡!」 말풍선
+  const s = TUT[T.step];
+  if (s.lanes) { g.fillStyle = 'rgba(2,4,14,.62)'; for (let l = 0; l < KEYS.length; l++) if (!s.lanes.includes(l)) { quad(LANE_X[l], LANE_X[l] + LANE_W[l], 0, H); g.fill(); } }
+  if (T.doneAt) { // 단계 성공
+    const k = Math.min(1, (t - T.doneAt) / 250);
+    g.globalAlpha = k; g.font = `900 ${Math.round(46 + 14 * (1 - k))}px "Malgun Gothic",sans-serif`; g.fillStyle = '#FFE27A'; g.strokeStyle = '#000'; g.lineWidth = 6;
+    g.strokeText('잘했어요!', W / 2, 430); g.fillText('잘했어요!', W / 2, 430); g.globalAlpha = 1; return;
+  }
+  const n = G.P.notes.find(n => !n.result);
+  if (!n || T.step >= 3 && T.ok >= 8) return; // 4단계는 처음 몇 번만 도와줌
+  const dt = n.t - now, cx = PX(LANE_X[n.lane] + LANE_W[n.lane] / 2, JY), near = Math.abs(dt) < 220;
+  if (dt > 2600) return;
+  const bob = near ? 0 : Math.sin(t / 140) * 6;
+  g.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+  g.globalAlpha = near ? 1 : 0.8; g.fillText('👆', cx, JY + 70 + bob + (near ? -10 : 0)); g.globalAlpha = 1;
+  if (dt < 700) { // 말풍선: 가까워질수록 커지고, 닿는 순간 노랗게
+    const k = near ? 1 : Math.max(0, 1 - (dt - 220) / 480), bw = 132 * (0.8 + 0.2 * k), bh = 46, by = JY - 118;
+    const bx = Math.max(PL + bw / 2, Math.min(PR - bw / 2, cx));
+    g.globalAlpha = 0.5 + 0.5 * k; g.fillStyle = near ? '#FFD23F' : 'rgba(255,255,255,.92)';
+    g.beginPath(); g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 23); g.fill();
+    g.beginPath(); g.moveTo(cx - 10, by + bh / 2 - 1); g.lineTo(cx + 10, by + bh / 2 - 1); g.lineTo(cx, by + bh / 2 + 14); g.fill();
+    g.fillStyle = '#1a1f3a'; g.font = '900 24px "Malgun Gothic",sans-serif'; g.fillText(near ? '지금 톡!' : '준비…', bx, by + 1); g.globalAlpha = 1;
+  }
+  g.textBaseline = 'alphabetic';
+}
+$('toTut').onclick = () => { cancelConfirm(); startTutorial(); };
+$('tutSkip').onclick = () => tutQuit(true);
+$('tutGo').onclick = () => tutQuit(true);
+$('tutAgain').onclick = () => startTutorial();
+$('tutYes').onclick = () => startTutorial();
+$('tutNo').onclick = () => { store.set('tutAsked', true); $('tutAsk').classList.remove('on'); };
+function maybeTutAsk() { if (M && !store.get('tutAsked', false) && !$('dlSetup').classList.contains('on') && $('select').classList.contains('on')) $('tutAsk').classList.add('on'); }
 
 addEventListener('keydown', e => {
   if (dlKey(e)) return; // 음원 받기 창이 열려 있으면 그 창만
@@ -1591,7 +1692,7 @@ addEventListener('keydown', e => {
     if (e.code === 'Escape') return playEsc();
     if (G.paused) {
       if (e.code === 'KeyQ') quitToSelect();
-      if (e.code === 'KeyR') { stopAudio(); setPause(false); startGame(); }
+      if (e.code === 'KeyR') { stopAudio(); setPause(false); T ? tutRun() : startGame(); }
       return;
     }
     if (e.code === 'ArrowUp' || e.code === 'ArrowDown') {
