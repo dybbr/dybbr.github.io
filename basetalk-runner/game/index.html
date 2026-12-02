@@ -505,6 +505,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m #play.tut aside:last-of-type { visibility:hidden; } /* 폰: 점수·라이프 줄 자리에 튜토리얼 안내 */
   html.m.ly-d #play.tut #lyrics { top:calc(env(safe-area-inset-top) + 150px); }
   .tutCard { text-align:center; max-width:420px; padding:22px 20px !important; } .tutCard .tIcon { font-size:54px; line-height:1.15; margin-bottom:6px; } .tutCard p { font-size:18px; color:#cfd6f0; margin:10px 0 16px; }
+  @media (max-width:480px) { html.m .mTop #toTitle, html.m .mTop #toTut { padding:0 10px; } html.m #dlBar { padding:6px 10px; gap:6px; } html.m #dlBar span { display:none; } html.m #dlBar b { white-space:nowrap; } html.m #dlBar b::before { content:"💾 "; } } /* 좁은 폰: 튜토리얼 버튼 자리 */
   html.m .tutCard { zoom:1 !important; width:calc(100vw - 48px); max-width:400px; box-sizing:border-box; } html.m .tutCard .big { font-size:26px; }
   .tutCard .row { flex-direction:column; gap:10px; } .tutCard .row button { width:100%; min-height:54px; font-size:19px; }
 </style>
