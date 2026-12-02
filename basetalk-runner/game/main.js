@@ -61,7 +61,7 @@ const LFX = LY !== 'd' ? 0 : ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('
 if (LFX) LYV.fx = LFX;
 if (M) document.documentElement.classList.add('ly-' + LY, ...(LFX ? ['lfx-' + LFX] : []));
 if (QS.get('photo') === '0') document.documentElement.classList.add('nophoto'); // [D6-04] 예전 그림 배경으로
-const RS = ['a', 'b', 'c'].includes(QS.get('rs')) ? QS.get('rs') : ''; // [D6-05] 결과 화면 게임풍 시안 ?rs=a|b|c
+const RS = ['a', 'b', 'c'].includes(QS.get('rs')) ? QS.get('rs') : QS.get('rs') === '0' ? '' : 'b'; // [D6-05] 결과 화면 게임풍: 하코 선택 B 네온 아케이드 (?rs=a|c 다른 시안, ?rs=0 예전 글자 모습)
 if (RS) document.documentElement.classList.add('rs-' + RS);
 const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
