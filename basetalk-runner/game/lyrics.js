@@ -25,19 +25,27 @@ export function karaoke(curEl, nextEl) {
 }
 
 // 플레이 화면 왼쪽 패널: 지난 줄 2개(흐리게) + 현재 줄(크게, 칠하기) + 다음 줄 4개(작게), 줄 바뀌면 위로 부드럽게 스크롤
-export function karaokeList(box, lines) {
+export function karaokeList(box, lines, top = false) { // top: 폰 위쪽 띠 — 지금 줄을 맨 위에 크게, 다음 줄 하나만 작게
   box.innerHTML = '<div class="ktrack"></div>';
   const track = box.firstChild, rows = lines.map(l => { const d = document.createElement('div'); d.className = 'kline'; d.textContent = l.text; track.append(d); return d; });
   let cur = -2, anchor = -2, chars = [], filled = -1, H = 0;
   // 지금 줄(또는 다음에 부를 줄)을 칸 세로 가운데에 둠
-  const center = () => { const r = rows[anchor]; if (r && H) track.style.transform = `translateY(${Math.round(H / 2 - r.offsetTop - r.offsetHeight / 2)}px)`; };
+  const center = () => {
+    const r = rows[anchor]; if (!r || !H) return;
+    if (top) { // 긴 줄은 글자를 줄여 칸 안에 (잘리지 않게)
+      rows.forEach(x => x !== r && x.style.fontSize && (x.style.fontSize = ''));
+      r.style.fontSize = ''; let fs = parseFloat(getComputedStyle(r).fontSize);
+      while (r.offsetHeight > H * 0.66 && fs > 14) r.style.fontSize = (fs -= 1) + 'px';
+    }
+    track.style.transform = `translateY(${Math.round(top ? 4 - r.offsetTop : H / 2 - r.offsetTop - r.offsetHeight / 2)}px)`;
+  };
   // 칸 크기에 맞춰 글자 크기: 다음 줄들 ≈ 칸 높이 1/18, 지금 줄은 1.7배 (칸 폭을 넘지 않게 폭으로도 제한)
   const fit = () => {
     const h = box.clientHeight, w = box.clientWidth;
     if (!h) return;
-    const f = Math.max(14, Math.min(h / 18, w / 20));
+    const f = top ? Math.max(15, Math.min(h * 0.2, w / 24, 18)) : Math.max(14, Math.min(h / 18, w / 20));
     box.style.setProperty('--kf', f.toFixed(1) + 'px');
-    box.style.setProperty('--kc', Math.max(20, Math.min(f * 1.7, w / 13)).toFixed(1) + 'px');
+    box.style.setProperty('--kc', (top ? Math.max(18, Math.min(h * 0.44, w / 12)) : Math.max(20, Math.min(f * 1.7, w / 13))).toFixed(1) + 'px');
     H = h; center();
   };
   box._ro?.disconnect(); box._ro = new ResizeObserver(fit); box._ro.observe(box); fit();

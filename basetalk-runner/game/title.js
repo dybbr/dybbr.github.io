@@ -234,10 +234,11 @@ function frame(now) {
     const breath = RM.matches ? 1 : 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * TAU * 2));
     g.globalAlpha = pe * breath;
     g.fillStyle = '#FFD23F'; g.shadowColor = '#FF2E88'; g.shadowBlur = 18;
-    g.font = `900 ${Math.round(Math.min(W * 0.034, 38))}px Impact,"Arial Black",sans-serif`;
-    g.fillText('PRESS ENTER', W / 2, H * 0.66);
+    const mob = /[?&]m(&|=|$)/.test(location.search); // 폰 모드: 키보드 안내 없이, 글자는 화면 폭에 맞춰 크게
+    g.font = `900 ${Math.round(Math.min(W * (mob ? 0.075 : 0.034), 38))}px Impact,"Arial Black",sans-serif`;
+    g.fillText(mob ? 'TOUCH START' : 'PRESS ENTER', W / 2, H * 0.66);
     g.shadowBlur = 0; g.fillStyle = '#e8ecff'; g.font = '600 15px "Malgun Gothic",sans-serif';
-    g.fillText('아무 키나 누르세요 · 클릭/터치도 돼요', W / 2, H * 0.66 + 28);
+    g.fillText(mob ? '화면을 터치하세요' : '아무 키나 누르세요 · 클릭/터치도 돼요', W / 2, H * 0.66 + 28);
     g.globalAlpha = 1;
   }
   drawTicker(t);

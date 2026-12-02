@@ -97,7 +97,63 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   @keyframes sheetUp { from { transform:translateY(100%); } } @media (prefers-reduced-motion: reduce) { .sheet { animation:none; } }
   .sheetHead { display:flex; align-items:center; justify-content:space-between; } .sheetHead b { font-size:20px; }
   .sheet button, .sheet .tg { min-height:44px; } .sheet button { min-width:44px; } .sheet .tg { height:auto; flex-wrap:wrap; } .sheet .chips button { height:auto; }
-  html.m #mSheet:not(.on) { display:none; }
+  html.m #mSheet:not(.on) { display:none; } html.m kbd { display:none; }
+  /* ----- 폰 모드 화면 다듬기 (BR-엔진-45): 글자 15px+, 버튼 48px+, 엄지 영역에 주요 버튼, 부드러운 전환 ----- */
+  html.m .screen.on { animation:mIn .28s ease-out; } html.m .overlay.on { animation:mFade .2s ease-out; }
+  @keyframes mIn { from { opacity:0; transform:translateY(14px); } } @keyframes mFade { from { opacity:0; } }
+  @media (prefers-reduced-motion: reduce) { html.m .screen.on, html.m .overlay.on { animation:none; } }
+  html.m button:not(.card) { min-height:48px; }
+  html.m .sh b { display:none; } html.m .sh span { font-size:15px; color:#cfd6f0; font-weight:700; }
+  html.m #gradeTabs button, html.m #selHead button { min-height:48px; font-size:15px; } html.m #selPos, html.m #selPos * { font-size:15px; } html.m #dlBar { font-size:15px; min-height:48px; }
+  html.m .dlb, html.m .dlo em, html.m .mTxt small, html.m .mTxt #offv, html.m .dlsh .muted { font-size:15px; }
+  html.m #selPanel .chips button { min-height:56px; font-size:17px; } html.m #selPanel .chips button small { font:600 15px "Malgun Gothic",sans-serif; }
+  html.m .ws-list #wheel .card .rp { font-size:15px; width:64px; }
+  html.m .ws-list #wheel .card .rd, html.m #selHead h1 { display:none; } /* 폰: 난이도는 아래 바에, 제목 대신 저장 막대 */
+  html.m #sync h1 { margin-top:auto; } html.m #syncDot { width:min(64vw, 260px); height:min(64vw, 260px); }
+  /* 설정 시트 */
+  .sheetHead { position:sticky; top:-14px; z-index:2; margin:-14px -14px 0; padding:22px 14px 10px; background:#0e1638; border-radius:18px 18px 0 0; touch-action:none; } /* 스크롤해도 손잡이·닫기가 위에 */ .sheetHead .grab { position:absolute; left:50%; top:8px; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:#3a4580; }
+  .mSec { display:flex; flex-direction:column; gap:6px; } .mSec h3 { margin:8px 2px 2px; font:700 17px "Malgun Gothic",sans-serif; color:#9fb0e6; }
+  .mItem { display:flex; align-items:center; gap:12px; min-height:56px; padding:8px 12px; border-radius:12px; background:rgba(255,255,255,.04); }
+  .mTxt { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; } .mTxt b { font-size:16px; color:#eef1ff; } .mTxt small, .mTxt #offv { font-size:14px; color:#9aa5cc; }
+  .mItem .speed { flex:none; display:flex; align-items:center; gap:8px; } .mItem .speed #hsv { font-size:32px; min-width:72px; text-align:center; } .mItem .speed button { min-width:52px; font-size:20px; }
+  .mItem #mods { flex:none; display:grid; grid-template-columns:repeat(2, 72px); gap:6px; height:auto; } .mItem #mods > span, .mItem .wsSeg > span, .mItem kbd { display:none; }
+  .mItem #mods button, .mItem .wsSeg button { width:72px; min-height:48px; font-size:15px; border-radius:10px !important; padding:0; }
+  .mItem .wsSeg { flex:none; display:flex; gap:6px; height:auto; } .mItem #sfxVol { width:140px; height:28px; }
+  .mItem:has(> #toStore[hidden]) { display:none; } .mItem > button { min-width:84px; font-size:15px; }
+  .mSw { flex:none; display:flex; align-items:center; min-height:48px; cursor:pointer; } .mSw input { position:absolute; opacity:0; pointer-events:none; }
+  .mSw i { width:52px; height:30px; border-radius:99px; background:#333a4e; position:relative; transition:.15s; box-shadow:inset 0 1px 3px #000; }
+  .mSw i::after { content:''; position:absolute; left:4px; top:4px; width:22px; height:22px; border-radius:50%; background:#bfc6dc; transition:.15s; }
+  .mSw input:checked + i { background:var(--cy); box-shadow:0 0 8px var(--cy); } .mSw input:checked + i::after { left:26px; background:#fff; } .mSw input:focus-visible + i { outline:2px solid var(--ye); }
+  .sheet #judges button { min-height:52px; font-size:16px; }
+  /* 일시정지: 반투명 판 위 큰 세로 버튼, 계속하기는 맨 아래(엄지 쪽) */
+  html.m #pause { justify-content:flex-end; padding:0 16px max(24px, env(safe-area-inset-bottom)); background:rgba(3,5,20,.72); } html.m #pause > * { zoom:1; }
+  html.m #pause .big { font-size:28px; margin-bottom:8px; }
+  html.m #pause .row { flex-direction:column-reverse; width:min(360px, 100%); gap:12px; padding:18px; border-radius:20px; background:rgba(14,22,56,.92); border:1px solid #2a3670; }
+  html.m #pause .row button { width:100%; min-height:58px; font-size:19px; border-radius:14px; }
+  /* 결과: 세로 한 줄 흐름 (등급 → 점수 → 판정 4칸 → 콤보·공타 → 내 기록·닉네임 → TOP10), 아래에 큰 버튼 2개 */
+  html.m #result { justify-content:flex-start; align-items:stretch; gap:10px; overflow-y:auto; touch-action:pan-y; padding-bottom:0; }
+  html.m #result > :not(canvas) { zoom:1; } html.m #result h1 { font-size:22px; margin:4px 0 0; text-align:center; letter-spacing:4px; }
+  html.m #rSong { font-size:15px; text-align:center; } html.m #rFail { font-size:20px; text-align:center; } html.m #result .grade { font-size:96px; text-align:center; } html.m #rScore { font-size:40px; text-align:center; }
+  html.m #rErr, html.m #rProgV, html.m #sync .muted { font-size:15px; } html.m #result .cols { flex-direction:column; flex-wrap:nowrap; gap:10px; }
+  html.m #rStats { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; min-width:0 !important; padding:10px; }
+  html.m #rStats .stat { display:flex; flex-direction:column; align-items:center; gap:2px; font-size:15px; } html.m #rStats .stat span:last-child { font-size:22px; font-weight:900; }
+  html.m #rStats .stat:nth-child(n+5) { grid-column:span 2; flex-direction:row; justify-content:space-between; font-size:15px; } html.m #rStats .stat:nth-child(n+5) span:last-child { font-size:17px; }
+  html.m #rBest { font-size:15px; } html.m #result .cols .row { flex-wrap:nowrap; } html.m #nick { flex:1; min-width:0; min-height:48px; font-size:16px; }
+  html.m #rTop { width:100%; font-size:15px; } html.m #rTop th:nth-child(n+5), html.m #rTop td:nth-child(n+5) { display:none; }
+  html.m #result > .row:last-of-type { position:sticky; bottom:0; margin:auto -8px 0; padding:10px 8px max(10px, env(safe-area-inset-bottom)); background:linear-gradient(transparent, #070b22 30%); flex-wrap:nowrap; }
+  html.m #result > .row:last-of-type button { flex:1; min-height:58px; font-size:18px; }
+  /* 탭 싱크 */
+  html.m #sync > * { zoom:1; } html.m #sync { gap:16px; font-size:16px; } html.m #sync h1 { font-size:26px; } html.m #syncDot { width:180px; height:180px; }
+  html.m #sync .row { width:100%; flex-wrap:nowrap; margin-top:auto; } html.m #sync .row button { flex:1; min-height:56px; font-size:17px; }
+  /* 받기 창 · 저장 공간 */
+  html.m .dlp small, html.m .dlp p, html.m .dlf > :first-child, html.m .dlgr small { font-size:15px; } html.m .dlp button { min-height:48px; font-size:15px; }
+  html.m .dlgr { grid-template-columns:1fr 1fr; } html.m .dlgr > b, html.m .dlgr > span { grid-column:1 / -1; }
+  /* 플레이 위쪽 띠: 가사 2줄 + 낮은 점수·라이프·일시정지 */
+  html.m #lyrics { background:rgba(0,0,0,.6); }
+  html.m #play .kline.prev { visibility:hidden; } html.m #play .kline.next { color:#b4bddf; opacity:1; }
+  html.m #play .kcur span { color:#d4d9ec; } html.m #play .kcur span.on { color:var(--ye); } html.m #play.skin-dugout .kcur span.on { color:#FFB000; }
+  html.m #play .kcur span.part { background:linear-gradient(90deg,var(--ye) var(--k,0%),#d4d9ec var(--k,0%)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  html.m #play.skin-dugout .kcur span.part { background:linear-gradient(90deg,#FFB000 var(--k,0%),#d4d9ec var(--k,0%)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   @media (orientation:landscape) { html.m #selHead h1, html.m #selPos { display:none; } html.m #selPanel { width:clamp(300px, 36vw, 420px); } }
   @media (orientation:portrait) {
     html.m #select { flex-direction:column; }
@@ -107,9 +163,12 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
     html.m #play aside { order:1; flex:none; width:100%; max-width:none; flex-direction:row; gap:6px; }
     html.m #play aside > * { zoom:1; } html.m #play .box { padding:6px 10px; border-radius:10px; }
     html.m #play aside:first-of-type > .box:first-child, html.m #pStats, html.m #dbgBox { display:none; }
-    html.m #lyrics { flex:1; min-height:0; height:3.4em; } html.m #play aside:last-of-type > .box { flex:1; min-width:0; }
-    html.m #pScore { font-size:22px; } html.m .pctl { flex:none !important; flex-wrap:nowrap; } html.m .pctl > span, html.m #pSpDn, html.m #pSpUp { display:none; } html.m #pPause { font-size:22px; }
-    html.m #cv { order:2; height:min(calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), calc((100vw - 16px) * 1.538)); }
+    html.m #lyrics { flex:1; min-height:0; height:92px; padding:6px 12px; } html.m #play aside:last-of-type > .box { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 10px; height:52px; }
+    html.m #play aside:last-of-type .muted, html.m #gaugeV { font-size:15px; } html.m #play aside:last-of-type > #pStats, html.m #play aside:last-of-type > #dbgBox { display:none; } /* 위 칸 규칙보다 우선 */
+    html.m #play .kline.next { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    html.m #play .kcur + .kline.next + .kline, html.m #play .kline.next + .kline.next + .kline { visibility:hidden; } /* 지금 줄 + 다음 줄 하나만 */ html.m #play aside:last-of-type .stat { margin:0; }
+    html.m #pScore { font-size:20px; line-height:1; } html.m .pctl { flex:none !important; flex-wrap:nowrap; } html.m .pctl > span, html.m #pSpDn, html.m #pSpUp { display:none; } html.m #pPause { font-size:22px; }
+    html.m #cv { order:2; flex:1 1 0; min-height:0; width:100%; height:auto; aspect-ratio:auto; } /* 화면 맨 아래(안전 영역 위)까지: main.js fitCanvas가 설계 높이를 늘림 */
   }
   @media (pointer:coarse) {
     #selPanel .col { overflow-y:auto; } #selPanel button, #selPanel .tg, #dlBar, .dlp button { min-height:44px; } #selPanel button { min-width:44px; flex:none; }

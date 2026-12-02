@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>베이스톡 러너 더그아웃 스킨 4키</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=Do+Hyeon&amp;family=Noto+Sans+KR:wght@500;700;900&amp;family=Chakra+Petch:wght@600;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#FFB000}a:hover{color:#fff}
+@keyframes b2spin{to{transform:rotate(360deg)}}
+@keyframes b2pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.b2spin{animation:b2spin 1.2s linear infinite}
+.b2pulse{animation:b2pulse .36s ease-in-out infinite}
+kbd{width:56px!important;background-image:linear-gradient(rgba(255,255,255,.3),rgba(0,0,0,.3))!important;box-shadow:inset 0 -6px 0 rgba(0,0,0,.35),0 6px 12px rgba(0,0,0,.6)!important}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #0B1A13; font-family: 'Noto Sans KR', sans-serif; color: #F2F2EE">
+  <!-- 레인 (왼쪽) -->
+  <div style="position: absolute; left: 32px; top: 0; width: 430px; height: 720px; background: #050B08; border-left: 3px solid #2F4A3B; border-right: 3px solid #2F4A3B">
+    <div style="position: absolute; left: 0; right: 0; top: 0; bottom: 110px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+      <div style="position: relative; border-right: 1px solid #16271E">
+        <div style="position: absolute; left: 4px; right: 4px; top: 130px; height: 14px; border-radius: 7px; height: 18px; background: radial-gradient(ellipse at 40% 30%, #ffffff, #d9d9d2 60%, #9a9a90); box-shadow: 0 4px 8px rgba(0,0,0,.6)"></div>
+      </div>
+      <div style="position: relative; border-right: 1px solid #16271E">
+        <div style="position: absolute; left: 4px; right: 4px; top: 330px; height: 14px; border-radius: 7px; height: 18px; background: linear-gradient(#d6ffe0, #3fae5e); box-shadow: 0 4px 8px rgba(0,0,0,.6), inset 0 -3px 0 rgba(0,0,0,.25)"></div>
+      </div>
+      <div style="position: relative; border-right: 1px solid #16271E">
+        <div style="position: absolute; left: 4px; right: 4px; top: 420px; height: 14px; border-radius: 7px; height: 18px; background: linear-gradient(#d6ffe0, #3fae5e); box-shadow: 0 4px 8px rgba(0,0,0,.6), inset 0 -3px 0 rgba(0,0,0,.25)"></div>
+      </div>
+      <div style="position: relative; border-right: 1px solid #16271E">
+        <div style="position: absolute; left: 4px; right: 4px; top: 260px; height: 14px; border-radius: 7px; height: 18px; background: radial-gradient(ellipse at 40% 30%, #ffffff, #d9d9d2 60%, #9a9a90); box-shadow: 0 4px 8px rgba(0,0,0,.6)"></div>
+      </div>
+      <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: #FFB000"></div>
+    </div>
+    <div style="position: absolute; left: 0; right: 0; top: 230px; display: flex; flex-direction: column; align-items: center">
+      <div style="font-family: 'Black Han Sans', sans-serif; font-size: 42px; color: #E0182D; text-shadow: 0 0 12px rgba(224,24,45,.6)">HOMERUN</div>
+      <div style="font-family: 'Chakra Petch', sans-serif; font-size: 56px; font-weight: 700; line-height: 1">256</div>
+    </div>
+    <div style="position: absolute; left: 0; right: 0; bottom: 0; height: 110px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; background: #0E1A14">
+      <div style="display: flex; justify-content: center"><kbd style="width: 40px; height: 60px; border-radius: 6px; background: #22362B; color: #A8C2B3; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; box-sizing: border-box; font: 700 12px 'Chakra Petch', sans-serif">D</kbd></div>
+      <div style="display: flex; justify-content: center"><kbd style="width: 40px; height: 60px; border-radius: 6px; background: #22362B; color: #A8C2B3; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; box-sizing: border-box; font: 700 12px 'Chakra Petch', sans-serif">F</kbd></div>
+      <div style="display: flex; justify-content: center"><kbd style="width: 40px; height: 60px; border-radius: 6px; background: #22362B; color: #A8C2B3; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; box-sizing: border-box; font: 700 12px 'Chakra Petch', sans-serif">J</kbd></div>
+      <div style="display: flex; justify-content: center"><kbd style="width: 40px; height: 60px; border-radius: 6px; background: #22362B; color: #A8C2B3; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 5px; box-sizing: border-box; font: 700 12px 'Chakra Petch', sans-serif">K</kbd></div>
+    </div>
+  </div>
+
+  <!-- 오른쪽 전광판 HUD -->
+  <div style="position: absolute; left: 494px; right: 32px; top: 24px; height: 92px; background: #050605; border: 3px solid #2F4A3B; border-radius: 8px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; padding: 0 20px; box-sizing: border-box">
+    <div style="display: flex; flex-direction: column"><span style="font: 700 11px 'Chakra Petch', sans-serif; color: #6F8A7C; letter-spacing: .2em">SCORE</span><span style="font: 700 32px 'Chakra Petch', sans-serif; color: #FFB000">1,284,300</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center"><span style="font: 700 11px 'Chakra Petch', sans-serif; color: #6F8A7C; letter-spacing: .2em">MAX COMBO</span><span style="font: 700 32px 'Chakra Petch', sans-serif">312</span></div>
+    <div style="display: flex; flex-direction: column; align-items: center"><span style="font: 700 11px 'Chakra Petch', sans-serif; color: #6F8A7C; letter-spacing: .2em">RATE</span><span style="font: 700 32px 'Chakra Petch', sans-serif; color: #7CD992">97.42%</span></div>
+    <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px"><span style="font: 700 11px 'Chakra Petch', sans-serif; color: #6F8A7C; letter-spacing: .2em">GAUGE</span><div style="width: 150px; height: 14px; border-radius: 7px; background: #1A2A21; overflow: hidden"><div style="width: 82%; height: 14px; background: #E0182D"></div></div></div>
+  </div>
+
+  <!-- 큰 배경 화면: 선수 + 가사 -->
+  <div class="b2pulse" style="position: absolute; left: 494px; right: 32px; top: 136px; bottom: 24px; border-radius: 14px; overflow: hidden; background: radial-gradient(500px 220px at 50% -10%, rgba(255,250,225,.35), transparent 70%), repeating-linear-gradient(90deg, rgba(0,0,0,.07) 0 2px, transparent 2px 5px), repeating-linear-gradient(100deg, #24603C 0 70px, #2C6E45 70px 140px); box-shadow: inset 0 0 120px rgba(0,0,0,.7); border: 3px solid #2F4A3B">
+    <div aria-hidden="true" style="position: absolute; left: 50%; bottom: -170px; width: 560px; height: 560px; margin-left: -280px; transform: rotate(45deg); border: 4px solid rgba(255,255,255,.18)"></div>
+    <div style="position: absolute; left: 36px; top: 30px; display: flex; flex-direction: column; gap: 4px">
+      <span style="display: flex; align-items: center; gap: 8px; margin-bottom: 10px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#FFB000" stroke-width="2.2" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z"/><path d="M12 7l5 5-5 5-5-5z"/></svg><span style="font: italic 700 18px 'Chakra Petch', sans-serif; letter-spacing: .06em">BASETALK RUNNER</span><span style="font: 700 12px 'Chakra Petch', sans-serif; color: #A8C2B3; letter-spacing: .2em">4KEY · 스킨 더그아웃 · 스마트폰 겸용</span></span>
+      <span style="font-family: 'Do Hyeon', sans-serif; font-size: 20px; color: #FFB000">NO.03 · 6학년 외야수</span>
+      <span style="font-family: 'Black Han Sans', sans-serif; font-size: 92px; line-height: .95">마성민</span>
+      <span style="font-family: 'Do Hyeon', sans-serif; font-size: 24px; color: #A8C2B3">♪ 질주 · 스피드 록 · 165 BPM</span>
+    </div>
+    <div style="position: absolute; right: 36px; top: 30px; width: 200px; height: 250px; border-radius: 14px; border: 2px dashed rgba(255,255,255,.35); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: #A8C2B3; font-size: 14px; font-weight: 700; text-align: center">
+      <svg width="44" height="44" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
+      선수 사진 자리<br>(보호자 동의 후)
+    </div>
+    <div style="position: absolute; left: 36px; right: 36px; bottom: 34px; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-family: 'Do Hyeon', sans-serif; font-size: 40px"><span style="color: #FFB000">타구가 뜨는 순간</span> 이미 달린다</span>
+      <span style="font-family: 'Do Hyeon', sans-serif; font-size: 24px; color: #A8C2B3">외야의 끝에서 바람이 된다</span>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

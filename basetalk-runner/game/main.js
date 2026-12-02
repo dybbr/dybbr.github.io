@@ -54,6 +54,7 @@ const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
 const SP = M ? 'brm.' : 'br.';
+const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
 
 const store = {
@@ -64,13 +65,52 @@ if (M) {
   document.documentElement.classList.add('m');
   const sheet = document.createElement('div');
   sheet.id = 'mSheet'; sheet.className = 'overlay';
-  sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="설정"><div class="sheetHead"><b>설정</b><button id="mSheetClose">닫기</button></div></div>';
+  sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="설정"><div class="sheetHead"><i class="grab"></i><b>설정</b><button id="mSheetClose">닫기</button></div></div>';
   document.body.append(sheet);
   const body = sheet.firstChild, secs = [...$('selOpts').children];
   secs[0].style.display = 'none'; // MODE: 폰은 4키만 (.sec의 display가 hidden 속성을 덮어서 style로)
-  for (const s of secs.slice(2)) body.append(s); // JUDGE · SPEED · OPTION · SYSTEM
-  $('sysBox').hidden = false; $('toKeys').hidden = $('toLrc').hidden = true; $('sysBtn').style.display = 'none'; $('pPause').textContent = '⏸'; $('pPause').setAttribute('aria-label', '일시정지'); $('start').textContent = 'PLAY BALL!';
-  $('toSync').textContent = '탭 싱크 맞추기 (블루투스 이어폰이면 꼭)';
+  // 설정 시트: 한 줄에 하나 (왼쪽 이름·설명, 오른쪽 스위치·버튼). 컨트롤은 원래 요소를 옮겨 와서 id·동작 그대로, 빈 원래 칸은 숨김
+  const el = (tag, cls, html = '') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
+  const item = (name, desc, ...ctl) => { const d = el('div', 'mItem', `<div class="mTxt"><b>${name}</b>${desc ? `<small>${desc}</small>` : ''}</div>`); d.append(...ctl); return d; };
+  const sec = (title, ...nodes) => { const d = el('section', 'mSec', `<h3>${title}</h3>`); d.append(...nodes); body.append(d); };
+  const sw = id => { const inp = $(id), l = el('label', 'mSw'); l.setAttribute('aria-label', id); l.append(inp, inp.nextElementSibling); return l; }; // 체크박스 + 스위치 그림
+  sec('판정', $('judges'));
+  sec('배속', item('노트 속도', '빠를수록 노트 간격이 넓어져요', $('hsv').closest('.speed')));
+  sec('플레이', item('연습 모드', '탈락 없음 · TOP10에는 안 올라가요', sw('practice')), item('판정 오차 표시', 'FAST · SLOW와 ±ms', sw('showMs')), item('보기 효과', '가속 · 히든 · 서든', $('mods')));
+  sec('화면', item('곡 목록 모양', '', $('wsSeg')));
+  sec('소리', item('타격음', '', sw('sfxOn')), item('타격음 크기', '', $('sfxVol')));
+  const syncItem = item('탭 싱크 맞추기', '블루투스 이어폰이면 꼭 맞춰 주세요', $('toSync')); syncItem.firstChild.append($('offv'));
+  sec('싱크 · 저장 공간', syncItem, item('노래 저장 공간', '받아 둔 곡 보기 · 지우기', $('toStore')));
+  for (const s of secs.slice(2)) s.style.display = 'none';
+  $('toSync').textContent = '맞추기'; $('toStore').textContent = '열기';
+  for (const id of ['toSync', 'toStore']) $(id).addEventListener('click', () => sheet.classList.remove('on')); // 시트에서 다른 화면으로 가면 시트는 닫음
+  $('sysBox').hidden = false; $('pPause').textContent = '⏸'; $('pPause').setAttribute('aria-label', '일시정지'); $('start').textContent = 'PLAY BALL!';
+  // 아래로 끌어내려도 닫힘 (위쪽 손잡이·제목 줄)
+  { let y0 = null; const reset = () => { y0 = null; body.style.transform = ''; };
+    body.addEventListener('pointerdown', e => { if (e.target.closest('.sheetHead') && !e.target.closest('button')) { y0 = e.clientY; body.setPointerCapture(e.pointerId); } });
+    body.addEventListener('pointermove', e => { if (y0 != null) body.style.transform = `translateY(${Math.max(0, e.clientY - y0)}px)`; });
+    body.addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; reset(); if (dy > 70) sheet.classList.remove('on'); });
+    body.addEventListener('pointercancel', reset); }
+  // 일시정지: 큰 세로 버튼 (아이콘) · 결과·싱크 글자
+  $('pzGo').textContent = '▶  계속하기'; $('pzRetry').textContent = '↻  다시 하기'; $('pzQuit').textContent = '☰  곡 선택으로';
+  $('toTitle').textContent = '⌂ 처음으로'; $('again').textContent = '↻ 다시 도전'; $('back').textContent = '곡 선택 ☰';
+  $('sync').querySelector('h1').textContent = '탭 싱크 맞추기'; $('result').querySelector('h1').textContent = '결과'; $('pause').querySelector('.big').textContent = '일시정지';
+  document.querySelector('#play aside:last-of-type .box .muted').textContent = '점수'; $('gaugeV').previousElementSibling.textContent = '라이프';
+  $('nick').addEventListener('focus', () => setTimeout(() => $('nick').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)); // 키보드가 올라와도 입력칸이 보이게
+  // 뒤로가기(안드로이드 뒤로 버튼·브라우저 뒤로): 앱 안에서 이전 화면으로, 플레이 중이면 일시정지, 타이틀에서는 앱 밖으로
+  history.replaceState({ br: 1 }, ''); history.pushState({ br: 2 }, '');
+  addEventListener('popstate', () => {
+    const scr = document.querySelector('.screen.on')?.id;
+    if (scr === 'title' && !document.querySelector('.overlay.on')) return history.back();
+    history.pushState({ br: 2 }, '');
+    if ($('dlSet').classList.contains('on')) return closeDlSet(); // 맨 위 창부터
+    if ($('dlSetup').classList.contains('on')) return closeDlSetup(0);
+    if ($('mSheet').classList.contains('on')) return $('mSheet').classList.remove('on');
+    if (scr === 'play') return G && !G.deadAt && playEsc();
+    if (scr === 'result') return $('back').click();
+    if (scr === 'sync') return $('syncBack').click();
+    if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
+  });
   const row = document.createElement('div'); row.className = 'mRow';
   const set = document.createElement('button'); set.id = 'mSet'; set.textContent = '⚙ 설정';
   $('start').before(row); row.append(set, $('start'));
@@ -78,12 +118,29 @@ if (M) {
   $('mSheetClose').onclick = () => sheet.classList.remove('on');
   sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove('on'); }; // 시트 바깥(어두운 곳)을 누르면 닫힘
   addEventListener('contextmenu', e => e.preventDefault()); // 길게 누르기 메뉴 막기
+  const KH = [[/\s*\((Enter|Esc|R|Q|P|W|S|T|F|←|→|⌫|Space)\)/g, ''], [/Enter로 다시/g, '눌러서 다시'], [/←→ 학년 · Space 고르기/g, '학년을 눌러 고르기'],
+    [/Enter·PLAY 한 번 더 · /g, 'PLAY를 한 번 더 누르면 시작 · '], [/Esc·여기 누르면 취소/g, '이 상자를 누르면 취소'], [/ · 플레이 중 ↑↓/g, ''], [/↑↓·1~8\s*/g, ''], [/↓ 받기/g, '받기'], [/↓ (?=\d)/g, '받기 '], [/^↓$/, '⬇']]; // 화살표도 키처럼 보여서 뺌
+  const strip = root => { const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { let t = n.data; for (const [re, s] of KH) t = t.replace(re, s); if (t !== n.data) n.data = t; } };
+  const mo = new MutationObserver(ms => ms.forEach(m => strip(m.target.nodeType === 3 ? m.target.parentNode : m.target)));
+  for (const id of ['select', 'mSheet', 'dlSetup', 'dlSet', 'pause', 'result', 'sync', 'play']) { strip($(id)); mo.observe($(id), { subtree: true, childList: true, characterData: true }); }
+  $('sync').querySelector('div').textContent = '딸깍 소리에 맞춰 화면을 탭하세요 (8번 이상). 첫 4박은 듣기만.';
+  $('confirm').lastElementChild.textContent = 'PLAY를 한 번 더 누르면 시작 · 이 상자를 누르면 취소';
 }
 const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', 'NORMAL'), hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
 const audio = () => (ctx ||= new AudioContext());
+// 폰 브라우저는 손가락을 '뗄 때'(touchend·pointerup·click)만 소리를 켜 줌 (누르는 순간 pointerdown은 안 됨).
+// 꺼진 채로 남으면 판정 시계(ctx.currentTime)가 멈춰 노트가 안 움직임 → 뗄 때마다 꺼져 있으면 켬
+if (navigator.audioSession) navigator.audioSession.type = 'playback'; // 아이폰 무음 스위치가 켜져 있어도 게임 소리
+let audioOpened = false;
+const openAudio = () => {
+  const c = audio();
+  if (c.state !== 'running') c.resume().catch(() => {});
+  if (!audioOpened) { audioOpened = true; const s = c.createBufferSource(); s.buffer = c.createBuffer(1, 1, 22050); s.connect(c.destination); s.start(0); } // 아이폰: 무음 한 번으로 잠금 해제
+};
+for (const k of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(k, () => { if (!G?.paused) openAudio(); }, { capture: true, passive: true });
 const buffers = new Map();
 let songs = [], allSongs = [], tab = store.get('tab', 0); // songs = 지금 학년 탭의 곡 (휠에 도는 목록)
 
@@ -108,6 +165,7 @@ function fitScreen() {
   const el = document.querySelector('#result.on, #lrced.on, #keyset.on, #sync.on');
   if (!el) return;
   let z = 1; el.style.setProperty('--z', z);
+  if (M) return; // 폰: 줄이지 않고 세로로 스크롤
   while (z > 0.5 && el.scrollHeight > el.clientHeight + 1) el.style.setProperty('--z', (z -= 0.05).toFixed(2));
 }
 
@@ -805,12 +863,13 @@ async function loadBuffer(song) {
 
 // ---------- 플레이 ----------
 const cv = $('cv'), g = cv.getContext('2d');
-const W = 520, H = 800, JY = 640; // 오른쪽 여백에 라이프 캡슐
+const W = 520; let H = 800, JY = 640; // 오른쪽 여백에 라이프 캡슐. 폰 세로(?m)는 화면 비율대로 H가 커짐
 let G = null; // 현재 판
 let K = 1; // 캔버스 실제 픽셀 ÷ 설계 픽셀 (보이는 크기 × devicePixelRatio) — 그리기는 계속 W×H 좌표
 function fitCanvas() {
-  const k = Math.max(0.5, cv.clientHeight * (devicePixelRatio || 1) / H);
-  if (cv.width !== Math.round(W * k)) { K = k; cv.width = Math.round(W * K); cv.height = Math.round(H * K); dmBg = dugBg = null; }
+  const h = M && cv.clientWidth ? Math.round(Math.min(1400, Math.max(800, W * cv.clientHeight / cv.clientWidth))) : 800;
+  const k = Math.max(0.5, cv.clientHeight * (devicePixelRatio || 1) / h);
+  if (h !== H || cv.width !== Math.round(W * k)) { H = h; JY = H - 160; K = k; cv.width = Math.round(W * K); cv.height = Math.round(H * K); dmBg = dugBg = null; }
   g.setTransform(K, 0, 0, K, 0, 0);
 }
 
@@ -833,14 +892,14 @@ async function startGame() {
     src.start(startAt);
     const P = createPlay(chart.notes, opt.judge, chart.bpm, chart.keys, { noFail: opt.practice });
     const endT = Math.max(...chart.notes.map(n => n.t + (n.len || 0))) + 1500;
-    G = { song, chart, P, src, filter, vol, startAt, endT, capsule: createCapsule(), beamOn: Array(KEYS.length).fill(false), beamAt: Array(KEYS.length).fill(0), beamOff: Array(KEYS.length).fill(-1e9), prevCombo: 0, sparkT: [], milestone: null, chord: null, lastT: 0, crisis: false, beatAt: 0, counterAt: 0, deadAt: 0, deadSong: 0, practice: opt.practice, mods: MODS.filter(k => opt.mods.includes(k)), vhs: opt.hs, auto: AUTO, lat: outLat(), dbg: DEBUG ? [] : null, frames: DEBUG ? [] : null, fps: { last: 0, list: [], at: 0 }, pressed: Array(KEYS.length).fill(false), last: null, comboAt: 0, autoI: 0, paused: false };
+    G = { song, chart, P, src, filter, vol, startAt, endT, capsule: createCapsule(), beamOn: Array(KEYS.length).fill(false), beamAt: Array(KEYS.length).fill(0), beamOff: Array(KEYS.length).fill(-1e9), prevCombo: 0, sparkT: [], milestone: null, chord: null, lastT: 0, crisis: false, beatAt: 0, counterAt: 0, deadAt: 0, deadSong: 0, tdbg: [], practice: opt.practice, mods: MODS.filter(k => opt.mods.includes(k)), vhs: opt.hs, auto: AUTO, lat: outLat(), dbg: DEBUG ? [] : null, frames: DEBUG ? [] : null, fps: { last: 0, list: [], at: 0 }, pressed: Array(KEYS.length).fill(false), last: null, comboAt: 0, autoI: 0, paused: false };
     $('msg').textContent = '';
     $('pNo').textContent = `No.${song.no} ${song.player}`;
     $('pTitle').textContent = song.title;
     $('pInfo').textContent = `${chart.keys}KEY · ${opt.diff.toUpperCase()} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
     // 노래방 가사: lyrics.lrc가 있을 때만 (현재 줄 크게 + 다음 줄 작게)
     $('lyrics').style.display = lrc?.length ? '' : 'none';
-    G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc) : null; // 여러 줄 + 단어 타이밍 칠하기
+    G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc, M) : null; // 여러 줄 + 단어 타이밍 칠하기
     cv.style.filter = cv.style.transform = '';
     resetFx();
     $('dbgBox').hidden = !DEBUG; $('dbgLog').textContent = '';
@@ -1064,7 +1123,7 @@ function drawDiamondKeys() {
     g.fillStyle = sh; g.beginPath(); g.roundRect(cx - cw / 2, top, cw, ch, 6); g.fill();
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(cx - cw / 2, top + ch - 4, cw, 4, [0, 0, 6, 6]); g.fill();
     g.fillStyle = white ? '#0A1230' : '#ffffff'; g.font = '700 22px Consolas,"Arial Black",sans-serif'; g.textAlign = 'center';
-    g.fillText(LABELS[l], cx, top + ch * 0.62);
+    if (!M) g.fillText(LABELS[l], cx, top + ch * 0.62);
   }
   // 홈플레이트 (가운데, 판정선 바로 아래)
   const hx = gap ? GX + gap / 2 : (PL + PR) / 2, hw = (gap || 30) + 16;
@@ -1139,7 +1198,7 @@ function drawDugoutKeys() {
     g.fillStyle = sh; g.beginPath(); g.roundRect(cx - cw / 2, top, cw, ch, 6); g.fill();
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(cx - cw / 2, top + ch - 6, cw, 6, [0, 0, 6, 6]); g.fill(); // 아래 두께
     g.fillStyle = p ? '#C9D9CF' : '#A8C2B3'; g.font = `700 ${up ? 18 : zigzag ? 30 : 26}px Consolas,"Arial Black",sans-serif`; g.textAlign = 'center';
-    g.fillText(LABELS[l], cx, top + ch - 14);
+    if (!M) g.fillText(LABELS[l], cx, top + ch - 14);
   }
 }
 
@@ -1167,7 +1226,7 @@ function draw(now) {
     if (COLORS[l] === BLUE) { g.fillStyle = S.tint; quad(x, x + w, 0, JY); g.fill(); }
     g.fillStyle = S.sep; quad(x, x + 1, 0, JY); g.fill(); quad(x + w - 1, x + w, 0, JY); g.fill();
     g.fillStyle = S.floor; g.font = '900 34px "Arial Black",sans-serif'; g.textAlign = 'center';
-    g.fillText(LABELS[l], PX(x + w / 2, JY - 30), JY - 30); // 레인 바닥 글자
+    if (!M) g.fillText(LABELS[l], PX(x + w / 2, JY - 30), JY - 30); // 레인 바닥 글자 (폰은 없음)
     const on = G.pressed[l]; // 키 빔: 누르면 아래에서 위로 자라고, 떼면 0.15초 페이드
     if (on && !G.beamOn[l]) G.beamAt[l] = t;
     if (!on && G.beamOn[l]) G.beamOff[l] = t;
@@ -1244,6 +1303,17 @@ function draw(now) {
 
   // 판정 폭발 (틱은 작은 반짝임)
   drawFx(g, t, G.lastT ? Math.min(50, t - G.lastT) : 16, H);
+  if (TDBG) { // 진단 점: 1.5초 동안 보임
+    G.tdbg = G.tdbg.filter(p => t - p.at < 1500);
+    g.textAlign = 'center'; g.font = '700 17px Consolas,monospace';
+    for (const p of G.tdbg) {
+      g.globalAlpha = 1 - (t - p.at) / 1500;
+      g.fillStyle = 'rgba(54,230,255,.18)'; g.fillRect(LANE_X[p.l], 0, LANE_W[p.l], JY);
+      g.fillStyle = '#36E6FF'; g.beginPath(); g.arc(p.x, p.y, 13, 0, 6.29); g.fill();
+      g.fillStyle = '#fff'; g.fillText(`${p.l + 1}번 ${p.empty ? '공타' : p.d == null ? '-' : (p.d > 0 ? '+' : '') + p.d + 'ms ' + p.judg}`, Math.min(W - 70, Math.max(70, p.x)), p.y - 22);
+    }
+    g.globalAlpha = 1;
+  }
   G.lastT = t;
 
   // 큰 네모 키캡 (누르면 내려가고 어두워짐)
@@ -1265,7 +1335,7 @@ function draw(now) {
     g.fillStyle = c === WHITE ? '#ffffff' : '#5c8cff'; if (!p) g.fillRect(x, y, w, 5);
     g.fillStyle = c === WHITE ? '#0a1030' : '#ffffff';
     g.font = `900 ${Math.round((up ? 32 : 40) * (rk || 1))}px "Arial Black",sans-serif`; g.textAlign = 'center';
-    g.fillText(LABELS[l], x + w / 2, y + hh * 0.64);
+    if (!M) g.fillText(LABELS[l], x + w / 2, y + hh * 0.64);
     if (rk === 1) { // 홈포지션 돌기 (F·J): 글자 아래 볼록한 짧은 막대
       const bx = x + w / 2 - 9, by = y + hh * 0.8;
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(bx, by + 1.5, 18, 4, 2); g.fill(); // 그림자
@@ -1339,7 +1409,7 @@ function drawLife(t, now) {
     }
     if (k >= 1500) {
       g.globalAlpha = 0.55 + 0.45 * Math.sin(k / 160); g.font = '700 20px "Malgun Gothic",sans-serif'; g.fillStyle = '#FFD23F';
-      g.fillText('Enter · 터치: 결과 보기', W / 2, 500); g.globalAlpha = 1;
+      g.fillText(M ? '화면을 터치하면 결과 보기' : 'Enter · 터치: 결과 보기', W / 2, 500); g.globalAlpha = 1;
     }
   }
 }
@@ -1424,6 +1494,7 @@ function lanePress(l, lag = 0, code = '') {
   const at = songNow() - lag, ev = G.P.press(l, at);
   if (G.dbg) dbgPress(code, l, at, lag, ev);
   handle(ev);
+  return ev;
 }
 // 디버그: 누른 순간 그 레인에서 가장 가까운 노트와의 차이·판정·처리 경로를 기록
 function dbgPress(code, l, at, lag, ev) {
@@ -1446,7 +1517,8 @@ cv.addEventListener('pointerdown', e => {
   let l = 0; // 가장 가까운 레인 (분리대를 눌러도 옆 레인으로)
   LANE_X.forEach((lx, i) => { if (Math.abs(x - lx - LANE_W[i] / 2) < Math.abs(x - LANE_X[l] - LANE_W[l] / 2)) l = i; });
   e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
-  fingers.set(e.pointerId, l); lanePress(l, evLag(e), 'touch');
+  fingers.set(e.pointerId, l); const ev = lanePress(l, evLag(e), 'touch');
+  if (TDBG) { const j = ev.find(v => v.judgment && !v.tick); G.tdbg.push({ x, y: (e.clientY - r.top) * H / r.height, l, d: j ? Math.round(j.delta) : null, empty: !!ev[0]?.empty, judg: j?.judgment, at: performance.now() }); }
 });
 const fingerUp = e => { const l = fingers.get(e.pointerId); if (l == null) return; fingers.delete(e.pointerId); if (G && !G.paused && !G.deadAt) laneRelease(l, evLag(e)); };
 cv.addEventListener('pointerup', fingerUp);

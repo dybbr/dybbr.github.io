@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>베이스톡 러너 결과와 TOP10</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&amp;family=Noto+Sans+KR:wght@500;700;900&amp;family=Chakra+Petch:wght@500;700&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#36E6FF}a:hover{color:#fff}
+@keyframes brNew{0%,100%{opacity:1}50%{opacity:.4}}
+.brNew{animation:brNew .8s ease-in-out infinite}
+</style>
+</helmet>
+<div style="width: 1280px; height: 720px; position: relative; overflow: hidden; background: #06061A; font-family: 'Noto Sans KR', sans-serif; color: #EEF0FF">
+  <div aria-hidden="true" style="position: absolute; left: 0; right: 0; top: 0; height: 120px; background: radial-gradient(60px 40px at 90px 30px, rgba(255,250,230,.7), transparent 70%), radial-gradient(60px 40px at 1190px 30px, rgba(255,250,230,.7), transparent 70%)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; box-shadow: inset 0 0 160px rgba(0,0,0,.85)"></div>
+  <div aria-hidden="true" style="position: absolute; inset: 0; background: conic-gradient(from 200deg at 0% 100%, transparent 0deg, rgba(255,46,136,.18) 8deg, transparent 16deg), conic-gradient(from 110deg at 100% 100%, transparent 0deg, rgba(54,230,255,.18) 8deg, transparent 16deg)"></div>
+
+  <!-- 로고 -->
+  <div style="position: absolute; left: 40px; top: 28px; display: flex; align-items: center; gap: 10px">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#36E6FF" stroke-width="2.2" aria-hidden="true"><path d="M12 2l10 10-10 10L2 12z"/><path d="M12 7l5 5-5 5-5-5z"/></svg>
+    <span style="font: italic 700 22px 'Chakra Petch', sans-serif; letter-spacing: .06em">BASETALK RUNNER</span>
+    <span style="font: 700 13px 'Chakra Petch', sans-serif; color: #B7BCE0; letter-spacing: .25em; margin-left: 10px">RESULT</span>
+  </div>
+
+  <!-- 왼쪽: 내 결과 -->
+  <div style="position: absolute; left: 40px; top: 80px; width: 580px; height: 300px; border: 2px solid #2A2E5C; border-radius: 16px; background: rgba(10,10,34,.85); padding: 22px 26px; box-sizing: border-box; display: flex; gap: 26px">
+    <div style="display: flex; flex-direction: column; align-items: center; gap: 6px; width: 150px">
+      <div style="font-family: 'Black Han Sans', sans-serif; font-size: 130px; line-height: 1; color: #FFD23F; background: linear-gradient(#fff6cf, #ffd451 40%, #b37a00 70%, #ffe08a); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(0 6px 10px rgba(0,0,0,.7)) drop-shadow(0 0 18px rgba(255,210,63,.45))">S</div>
+      <div class="brNew" style="font: 700 14px 'Chakra Petch', sans-serif; color: #06061A; background: #FF2E88; border-radius: 6px; padding: 3px 10px; letter-spacing: .1em">NEW RECORD</div>
+    </div>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px; min-width: 0">
+      <div style="font-size: 15px; font-weight: 700; color: #B7BCE0">NO.03 마성민 · 6KEY · NORMAL</div>
+      <div style="font-family: 'Black Han Sans', sans-serif; font-size: 36px; line-height: 1.1">질주</div>
+      <div style="font: 700 46px 'Chakra Petch', sans-serif; line-height: 1">1,284,300</div>
+      <div style="font: 700 14px 'Chakra Petch', sans-serif; color: #8BFF9E">내 최고 기록 +12,400</div>
+      <div style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; margin-top: 8px; font: 700 14px 'Chakra Petch', sans-serif; text-align: center">
+        <span style="border: 1px solid #3A3F70; border-radius: 8px; padding: 4px 0"><span style="color: #FFD23F; display: block; font-size: 11px">HOMERUN</span>412</span>
+        <span style="border: 1px solid #3A3F70; border-radius: 8px; padding: 4px 0"><span style="color: #36E6FF; display: block; font-size: 11px">HIT</span>58</span>
+        <span style="border: 1px solid #3A3F70; border-radius: 8px; padding: 4px 0"><span style="color: #8BFF9E; display: block; font-size: 11px">BUNT</span>6</span>
+        <span style="border: 1px solid #3A3F70; border-radius: 8px; padding: 4px 0"><span style="color: #FF5A6E; display: block; font-size: 11px">OUT</span>2</span>
+      </div>
+      <div style="display: flex; gap: 18px; font: 700 14px 'Chakra Petch', sans-serif; color: #B7BCE0; margin-top: 4px">
+        <span>MAX COMBO <b style="color: #EEF0FF">312</b></span>
+        <span>RATE <b style="color: #EEF0FF">97.42%</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 왼쪽 아래: 소소한 경쟁 기록 -->
+  <div style="position: absolute; left: 40px; top: 400px; width: 580px; display: flex; flex-direction: column; gap: 10px">
+    <div style="font-size: 16px; font-weight: 900">내 기록</div>
+    <div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px">
+      <div style="border: 1px solid #2A2E5C; border-radius: 12px; background: rgba(10,10,34,.85); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #B7BCE0; font-weight: 700">풀콤보</span><span style="font: 700 26px 'Chakra Petch', sans-serif">12곡</span></div>
+      <div style="border: 1px solid #2A2E5C; border-radius: 12px; background: rgba(10,10,34,.85); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #B7BCE0; font-weight: 700">최대 콤보</span><span style="font: 700 26px 'Chakra Petch', sans-serif">512</span></div>
+      <div style="border: 1px solid #2A2E5C; border-radius: 12px; background: rgba(10,10,34,.85); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #B7BCE0; font-weight: 700">이번 주 플레이</span><span style="font: 700 26px 'Chakra Petch', sans-serif">34판</span></div>
+      <div style="border: 1px solid #2A2E5C; border-radius: 12px; background: rgba(10,10,34,.85); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #B7BCE0; font-weight: 700">연속 출석</span><span style="font: 700 26px 'Chakra Petch', sans-serif">5일</span></div>
+      <div style="border: 1px solid #2A2E5C; border-radius: 12px; background: rgba(10,10,34,.85); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #B7BCE0; font-weight: 700">마성민 응원곡 마스터</span><span style="font: 700 26px 'Chakra Petch', sans-serif">7 / 10</span></div>
+      <div style="border: 1px solid #FF2E88; border-radius: 12px; background: rgba(255,46,136,.12); padding: 12px 14px; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 13px; color: #FFB3D4; font-weight: 700">이번 주 순위</span><span style="font: 700 26px 'Chakra Petch', sans-serif">7위 ▲3</span></div>
+    </div>
+    <div style="display: flex; gap: 10px; margin-top: 6px">
+      <button style="flex: 1; height: 52px; border-radius: 12px; border: 2px solid #3A3F70; background: transparent; color: #EEF0FF; font: 900 17px 'Noto Sans KR', sans-serif">곡 선택</button>
+      <button style="flex: 1; height: 52px; border-radius: 12px; border: 0; background: #36E6FF; color: #06061A; font: 900 17px 'Noto Sans KR', sans-serif">다시 하기</button>
+    </div>
+  </div>
+
+  <!-- 오른쪽: TOP10 -->
+  <div style="position: absolute; left: 660px; top: 80px; right: 40px; bottom: 40px; border: 2px solid #36E6FF; border-radius: 16px; background: rgba(4,4,16,.92); box-shadow: 0 0 30px rgba(54,230,255,.2); padding: 18px 22px; box-sizing: border-box; display: flex; flex-direction: column; gap: 12px">
+    <div style="display: flex; align-items: center; gap: 10px">
+      <span style="font-family: 'Black Han Sans', sans-serif; font-size: 28px">TOP 10</span>
+      <span style="font-size: 14px; font-weight: 700; color: #B7BCE0">질주 · 6KEY · NORMAL · 키 모드별 랭킹</span>
+    </div>
+    <div role="tablist" aria-label="랭킹 범위" style="display: flex; gap: 6px">
+      <button role="tab" aria-selected="true" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 0; background: #36E6FF; color: #06061A; font: 700 14px 'Noto Sans KR', sans-serif">이번 주</button>
+      <button role="tab" aria-selected="false" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #3A3F70; background: transparent; color: #EEF0FF; font: 700 14px 'Noto Sans KR', sans-serif">역대</button>
+      <button role="tab" aria-selected="false" style="height: 36px; padding: 0 16px; border-radius: 999px; border: 1px solid #3A3F70; background: transparent; color: #EEF0FF; font: 700 14px 'Noto Sans KR', sans-serif">전체 곡 합계</button>
+    </div>
+    <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; font: 700 12px 'Chakra Petch', sans-serif; color: #6E739C; letter-spacing: .1em; padding: 0 10px">
+      <span>#</span><span>NICKNAME</span><span>RANK</span><span>COMBO</span><span style="text-align: right">SCORE</span>
+    </div>
+    <div style="display: flex; flex-direction: column; gap: 2px; font-size: 16px; font-weight: 700">
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px; border-radius: 8px; background: rgba(255,210,63,.14)"><span style="font: 700 20px 'Chakra Petch', sans-serif; color: #FFD23F">1</span><span>홈런왕</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">FC</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,412,800</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font: 700 20px 'Chakra Petch', sans-serif; color: #D6DAF5">2</span><span>도루천재</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">498</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,398,150</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font: 700 20px 'Chakra Petch', sans-serif; color: #E0A070">3</span><span>외야바람</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">455</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,350,020</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">4</span><span>삼진머신</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">402</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,331,700</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">5</span><span>포수마스크</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">377</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,310,400</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">6</span><span>끝내기</span><span style="color: #FFD23F">S</span><span style="font-family: 'Chakra Petch', sans-serif">350</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,296,880</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px; border-radius: 8px; background: #36E6FF; color: #06061A"><span style="font-family: 'Chakra Petch', sans-serif">7</span><span>나 · 성민03 <small style="background: #FF2E88; color: #fff; border-radius: 4px; padding: 1px 6px; font-size: 11px">NEW</small></span><span>S</span><span style="font-family: 'Chakra Petch', sans-serif">312</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,284,300</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">8</span><span>번트요정</span><span style="color: #36E6FF">A</span><span style="font-family: 'Chakra Petch', sans-serif">290</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,201,550</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">9</span><span>직구최고</span><span style="color: #36E6FF">A</span><span style="font-family: 'Chakra Petch', sans-serif">266</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,188,000</span></div>
+      <div style="display: grid; grid-template-columns: 44px minmax(0, 1fr) 50px 80px 120px; align-items: center; height: 38px; padding: 0 10px"><span style="font-family: 'Chakra Petch', sans-serif">10</span><span>빠른발</span><span style="color: #36E6FF">A</span><span style="font-family: 'Chakra Petch', sans-serif">241</span><span style="text-align: right; font-family: 'Chakra Petch', sans-serif">1,150,320</span></div>
+    </div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":720}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
