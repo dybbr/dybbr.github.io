@@ -50,7 +50,8 @@ function setMode(k) {
 }
 const JCOLOR = { homerun: '#FFD23F', hit: '#36E6FF', bunt: '#7CFF9B', out: '#FF2E88' };
 const JNAME = { homerun: 'HOMERUN', hit: 'HIT', bunt: 'BUNT', out: 'OUT' };
-const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
+const DIFFS = ['intro', 'easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
+const dn = d => d === 'intro' ? '입문' : d.toUpperCase(); // [D6-03] 입문 = EASY 채보를 솎아 만든 가장 쉬운 단계
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
 const SP = M ? 'brm.' : 'br.';
@@ -59,6 +60,9 @@ const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, 
 const LFX = LY !== 'd' ? 0 : ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('lfx') : 2; // [D6-02] D안 가사 효과: 기본 2(글자 톡톡), 시안 확인 ?lfx=1(박자 빛) 3(떠오르기)
 if (LFX) LYV.fx = LFX;
 if (M) document.documentElement.classList.add('ly-' + LY, ...(LFX ? ['lfx-' + LFX] : []));
+if (QS.get('photo') === '0') document.documentElement.classList.add('nophoto'); // [D6-04] 예전 그림 배경으로
+const RS = ['a', 'b', 'c'].includes(QS.get('rs')) ? QS.get('rs') : ''; // [D6-05] 결과 화면 게임풍 시안 ?rs=a|b|c
+if (RS) document.documentElement.classList.add('rs-' + RS);
 const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
 
@@ -143,7 +147,7 @@ addEventListener('popstate', () => {
   if (scr === 'keyset' || scr === 'lrced') return dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
   if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
 });
-const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', M ? 'EASY' : 'NORMAL') /* [D6-02] 폰은 판정 EASY 기본 (설정에서 바꿀 수 있음) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
+const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', M ? 'intro' : 'normal') /* [D6-03] 폰은 입문 기본 */, judge: store.get('judge', M ? 'EASY' : 'NORMAL') /* [D6-02] 폰은 판정 EASY 기본 (설정에서 바꿀 수 있음) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
@@ -446,7 +450,7 @@ function cardHTML(s) {
     const x = r?.[d], lv = lvOf(s, x);
     const best = store.get(`rank.${s.id}.${opt.keys}k.${d}`, []).filter(q => !nick || q.nickname === nick).sort((a, b) => b.score - a.score)[0];
     // 레벨 게이지 (시안 A): 난이도 태그 + 큰 레벨 숫자 + 노트 수, 아래 칸 10개가 레벨만큼 참
-    return `<div class="lv d-${d} ${d === opt.diff ? 'sel' : ''}"><div class="lh"><span class="tag">${d.toUpperCase()}</span><span class="lvn">${lv || '-'}</span>`
+    return `<div class="lv d-${d} ${d === opt.diff ? 'sel' : ''}"><div class="lh"><span class="tag">${dn(d)}</span><span class="lvn">${lv || '-'}</span>`
       + `<span class="nt">${x ? x.n + ' 노트' : x === null ? '준비 중' : ''}</span><em>${best ? `${best.score.toLocaleString()} ${gradeHTML(best)}${badgeHTML(best)}` : 'BEST -'}</em></div>`
       + `<div class="gg">${'<i class="on"></i>'.repeat(lv)}${'<i></i>'.repeat(10 - lv)}</div></div>`;
   }).join('');
@@ -563,7 +567,7 @@ function requestStart() {
   if (M && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
   const now = performance.now(); // rAF가 멈춘 숨은 탭에서도 막히지 않게 시간으로 판단
   if (now - movedAt < 500 || (tw && now < tw.t0 + tw.dur) || flick) return; // 곡을 바꾼 직후·굴러가는 중엔 무시
-  if (hasChart(opt.song, opt.keys, opt.diff) === false) { $('msg').textContent = `준비 중: 이 곡의 ${opt.keys}KEY ${opt.diff.toUpperCase()} 채보가 아직 없어요`; return; }
+  if (hasChart(opt.song, opt.keys, opt.diff) === false) { $('msg').textContent = `준비 중: 이 곡의 ${opt.keys}KEY ${dn(opt.diff)} 채보가 아직 없어요`; return; }
   if (DL.web && !DL.saved.has(opt.song.id)) { // 아직 안 받은 곡: 받기부터 (다 받으면 시작)
     if (!navigator.onLine) $('msg').textContent = '인터넷이 없어요 · 저장된 곡만 시작할 수 있어요';
     else { $('msg').textContent = '받는 중이에요 · 다 받으면 시작할 수 있어요'; download(opt.song).catch(() => {}); }
@@ -644,7 +648,7 @@ function renderSelect() {
   pickRow($('modes'), MODE_KEYS, opt.keys, k => { opt.keys = k; store.set('keys', k); }, k => `<span class="ki">${'<i></i>'.repeat(k)}</span>${k}K${avail(k) ? '' : '<small>준비 중</small>'}`);
   [...$('modes').children].forEach((b, i) => (b.disabled = !avail(MODE_KEYS[i])));
   const ci = info.get(opt.song?.id)?.[opt.keys];
-  pickRow($('diffs'), DIFFS, opt.diff, d => { opt.diff = d; store.set('diff', d); }, d => { const x = ci?.[d]; return `${d.toUpperCase()}<small>${x ? `Lv.${lvOf(opt.song, x)} · ${x.n}` : x === null ? '준비 중' : '…'}</small>`; });
+  pickRow($('diffs'), DIFFS, opt.diff, d => { opt.diff = d; store.set('diff', d); }, d => { const x = ci?.[d]; return `${dn(d)}<small>${x ? `Lv.${lvOf(opt.song, x)} · ${x.n}` : x === null ? '준비 중' : '…'}</small>`; });
   pickRow($('judges'), JUDGES, opt.judge, j => { opt.judge = j; store.set('judge', j); });
   $('hsv').textContent = 'x' + opt.hs.toFixed(1);
   renderSongBox(); renderPos(); fitSelect();
@@ -660,7 +664,7 @@ function renderSongBox() {
   const s = opt.song; if (!s) return;
   const x = info.get(s.id)?.[opt.keys]?.[opt.diff], nick = store.get('nick', '');
   $('songInfo').innerHTML = `<div class="si-t">${esc(s.title)}</div><div class="si-m">${esc(s.player)} · No.${s.no}${s.grade ? ` · ${s.grade}학년` : ''}</div><div class="si-m">${esc(s.version || '')} · ${esc(s.genre)}</div><div class="si-m">${Math.round(songBpm(s) ?? s.bpm)} BPM · ${fmtTime(s.durationSec)}</div>`
-    + `<div class="si-m">${opt.keys}KEY <b>${opt.diff.toUpperCase()}</b> ${x ? `Lv.${lvOf(s, x)} · ${x.n} 노트` : x === null ? '준비 중' : '…'}</div>`;
+    + `<div class="si-m">${opt.keys}KEY <b>${dn(opt.diff)}</b> ${x ? `Lv.${lvOf(s, x)} · ${x.n} 노트` : x === null ? '준비 중' : '…'}</div>`;
   const list = store.get(`rank.${s.id}.${opt.keys}k.${opt.diff}`, []);
   const mine = list.filter(q => !nick || q.nickname === nick).sort((a, b) => b.score - a.score)[0];
   $('bestWho').textContent = nick ? `내 기록 (${nick})` : '내 기록';
@@ -736,7 +740,7 @@ function batchEnd() {
     + rows.map(r => (r.miss ? `<tr><td></td><td colspan="5">${esc(r.miss)}</td></tr>`
       : `<tr><td></td><td>${r.score.toLocaleString()}</td><td>${gradeHTML(r)}</td><td>${r.counts.out}</td><td>${r.empty}</td><td>${r.failed ? '탈락 ' + r.progress + '%' : '완주'}</td></tr>`)).join('');
   [...$('batchTable').rows].slice(1).forEach((tr, i) => (tr.cells[0].textContent = rows[i].title));
-  $('batchHead').textContent = `전곡 오토 결과 · ${opt.keys}KEY ${opt.diff.toUpperCase()} · 판정 ${opt.judge}${done ? '' : ' (중단됨)'}`;
+  $('batchHead').textContent = `전곡 오토 결과 · ${opt.keys}KEY ${dn(opt.diff)} · 판정 ${opt.judge}${done ? '' : ' (중단됨)'}`;
   $('batchSum').classList.add('on');
   renderSelect(); show('select');
 }
@@ -957,11 +961,21 @@ $('ksBack').onclick = () => { ks.wait = -1; renderSelect(); show('select'); };
 
 // ---------- 채보·음원 ----------
 async function loadChart(song, diff, keys = opt.keys) {
+  if (diff === 'intro') { const c = await loadChart(song, 'easy', keys); return c && { ...c, notes: introNotes(c.notes, c.bpm, c.keys), level: 1 }; }
   try {
     const r = await fetch(`../charts/${song.id}/${keys}k-${diff}.json`, { cache: 'no-cache' });
     if (r.ok) { const c = await r.json(); return { notes: c.notes, bpm: c.bpm || song.bpm, keys: c.keys || keys, level: c.level, test: false }; }
   } catch {}
   return null; // 채보가 없으면 '준비 중' (144곡 채보를 차례로 만드는 중이라 테스트 채보 대체는 쓰지 않음)
+}
+
+// [D6-03] 입문 채보: EASY에서 동시치기·롱노트를 빼고, 노트 사이를 넉넉히(빠른 곡은 2박) 벌림.
+// 처음 40%는 가운데 두 칸만 쓰고(왼쪽 반 → 왼쪽 가운데, 오른쪽 반 → 오른쪽 가운데), 그 뒤로 모든 칸을 씀
+function introNotes(notes, bpm, keys) {
+  const beat = 60000 / (bpm || 120), gap = Math.max(520, beat * (bpm > 125 ? 2 : 1)), out = [];
+  for (const n of [...notes].sort((a, b) => a.t - b.t)) if (!out.length || n.t - out.at(-1).t >= gap - 5) out.push({ t: n.t, lane: n.lane });
+  const L = Math.floor((keys - 1) / 2), R = Math.ceil((keys - 1) / 2) === L ? L + 1 : Math.ceil((keys - 1) / 2), cut = out.length * 0.4;
+  return out.map((n, i) => i < cut ? { t: n.t, lane: n.lane < keys / 2 ? L : R } : n);
 }
 
 async function loadBuffer(song) {
@@ -990,7 +1004,7 @@ async function startGame() {
   $('msg').textContent = '불러오는 중…';
   try {
     const [chart, buf, lrc] = await Promise.all([loadChart(song, opt.diff), loadBuffer(song), loadLrc(song)]);
-    if (!chart) throw new Error(`${opt.keys}키 ${opt.diff.toUpperCase()} 채보 준비 중`);
+    if (!chart) throw new Error(`${opt.keys}키 ${dn(opt.diff)} 채보 준비 중`);
     setMode(chart.keys);
     dmBg = null; // 레인 위치가 모드마다 달라 다이아몬드 배경은 판마다 새로 그림
     $('play').classList.remove('skin-arena', 'skin-dugout', 'skin-diamond'); $('play').classList.add('skin-' + SKIN);
@@ -1008,7 +1022,7 @@ async function startGame() {
     $('msg').textContent = '';
     $('pNo').textContent = `No.${song.no} ${song.player}`;
     $('pTitle').textContent = song.title;
-    $('pInfo').textContent = `${chart.keys}KEY · ${opt.diff.toUpperCase()} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
+    $('pInfo').textContent = `${chart.keys}KEY · ${dn(opt.diff)} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
     // 노래방 가사: lyrics.lrc가 있을 때만 (현재 줄 크게 + 다음 줄 작게)
     $('lyrics').style.display = lrc?.length ? '' : 'none';
     G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc, M, LYV) : null; // 여러 줄 + 단어 타이밍 칠하기
@@ -1166,6 +1180,16 @@ function drawNote(l, y, alpha = 1) {
   g.shadowBlur = 0; g.globalAlpha = 1;
 }
 
+// [D6-04] 실사 배경(힉스필드, 밤 프로야구장): 레인 캔버스는 세로 사진(_t)을 깔고 위에 원래 무늬를 반투명으로. ?photo=0 이면 예전 그림
+const PHOTO = QS.get('photo') !== '0', camImgs = {};
+function camImg(skin) {
+  if (!PHOTO) return null;
+  let im = camImgs[skin];
+  if (!im) { im = camImgs[skin] = new Image(); im.onload = () => { dmBg = dugBg = null; }; im.src = `assets/bg/${skin}_t.jpg`; }
+  return im.complete && im.naturalWidth ? im : null;
+}
+function drawCover(x, im, w, h, ay = 0.5) { const k = Math.max(w / im.naturalWidth, h / im.naturalHeight), iw = im.naturalWidth * k, ih = im.naturalHeight * k; x.drawImage(im, (w - iw) / 2, (h - ih) * ay, iw, ih); }
+
 // ---------- 다이아몬드 스킨 (8키) ----------
 let dmBg = null, dmCrowd = null;
 function drawDiamondBg(t) {
@@ -1173,7 +1197,9 @@ function drawDiamondBg(t) {
     dmBg = document.createElement('canvas'); dmBg.width = W * K; dmBg.height = H * K;
     const x = dmBg.getContext('2d'); x.scale(K, K);
     x.fillStyle = '#0A1230'; x.fillRect(0, 0, W, H);
+    const ph = camImg('diamond'); if (ph) { drawCover(x, ph, W, H); x.globalAlpha = 0.4; }
     for (let i = 0; i * 40 < W; i++) { x.fillStyle = i % 2 ? '#237A47' : '#1E6B3E'; x.fillRect(i * 40, 150, 40, H - 150); } // 세로 잔디 줄무늬
+    x.globalAlpha = 1;
     for (const lx of [40, W - 40]) { // 경기장 조명 두 개
       const lg = x.createRadialGradient(lx, 10, 0, lx, 10, 150);
       lg.addColorStop(0, 'rgba(255,244,210,.6)'); lg.addColorStop(1, 'rgba(255,244,210,0)');
@@ -1251,9 +1277,11 @@ function drawDugoutBg(t) {
     dugBg = document.createElement('canvas'); dugBg.width = W * K; dugBg.height = H * K;
     const x = dugBg.getContext('2d'); x.scale(K, K);
     x.fillStyle = '#0B1A13'; x.fillRect(0, 0, W, H);
+    const ph = camImg('dugout'); if (ph) { drawCover(x, ph, W, H); x.globalAlpha = 0.45; }
     x.save(); x.translate(W / 2, H / 2); x.rotate(-10 * Math.PI / 180); // 비스듬한 잔디 깎은 줄
     for (let i = -12; i < 12; i++) { x.fillStyle = i % 2 ? '#24603C' : '#2C6E45'; x.fillRect(i * 70, -H, 70, H * 2); }
     x.restore();
+    x.globalAlpha = 1;
     x.fillStyle = 'rgba(0,0,0,.07)'; for (let i = 0; i < W; i += 5) x.fillRect(i, 0, 2, H); // 잔디 결
     x.strokeStyle = 'rgba(255,255,255,.16)'; x.lineWidth = 4; // 다이아몬드 라인
     x.save(); x.translate(W / 2, H + 120); x.rotate(Math.PI / 4); x.strokeRect(-280, -280, 560, 560); x.restore();
@@ -1322,7 +1350,8 @@ function draw(now) {
   else {
     const bg = g.createLinearGradient(0, 0, 0, H);
     bg.addColorStop(0, fever ? '#3a0a3a' : '#060a24'); bg.addColorStop(1, fever ? '#5a3a08' : '#0e1650');
-    g.fillStyle = bg; g.fillRect(0, 0, W, H);
+    const ph = camImg('arena'); if (ph) { drawCover(g, ph, W, H, 0.35); g.globalAlpha = 0.62; }
+    g.fillStyle = bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   }
   if (fever) { // 피버: 핑크·노랑 조명이 박자처럼 출렁임
     g.globalAlpha = 0.25 + 0.15 * Math.sin(t / 120);
@@ -1654,23 +1683,26 @@ function endGame() {
   R.title = G.song.title; R.auto = G.auto; R.dbg = G.dbg; R.frames = G.frames; // 화면용, 저장 땐 뺀다
   window.__lastResult = { grade: R.grade, score: R.score, counts: R.counts, empty: R.empty, outWhy: R.outWhy, errMean: R.errMean, failed: R.failed, progress: R.progress, mods: R.mods }; // 확인용 (사람 경로 봇)
   G = null;
-  $('rSong').textContent = `No.${opt.song.no} ${opt.song.player} · ${R.title} · ${R.keys}KEY ${R.difficulty.toUpperCase()} · 판정 ${R.judge}${R.mods.length ? ' · 효과 ' + R.mods.map(k => MOD_SHORT[k]).join('/') : ''}`;
-  $('rFail').textContent = R.failed ? `탈락 · 곡 진행 ${R.progress}%` : R.practice ? '연습 모드 (TOP10 제외)' : '';
+  $('rSong').textContent = `No.${opt.song.no} ${opt.song.player} · ${R.title} · ${R.keys}KEY ${dn(R.difficulty)} · 판정 ${R.judge}${R.mods.length ? ' · 효과 ' + R.mods.map(k => MOD_SHORT[k]).join('/') : ''}`;
+  $('rFail').textContent = R.failed ? (RS ? 'GAME OVER · 탈락' : `탈락 · 곡 진행 ${R.progress}%`) : R.practice ? '연습 모드 (TOP10 제외)' : '';
   $('rProg').classList.toggle('on', R.failed);
   $('rProgBar').style.width = R.progress + '%';
   $('rProgV').textContent = `곡 진행 ${R.progress}%`;
   $('again').textContent = R.failed ? '다시 도전' : '다시 하기';
   $('rGrade').textContent = R.grade;
-  $('rGrade').className = 'grade ' + gradeClass(R.grade);
+  $('rGrade').className = 'grade ' + gradeClass(R.grade) + (RS ? ' stamp' : '');
   const b = badge(R);
   $('rBadge').innerHTML = b ? badgeHTML(R) : '';
   $('rPerfect').classList.toggle('on', b === 'PERFECT');
   if (b === 'PERFECT') setTimeout(perfectShow, 50);
   $('rScore').textContent = R.score.toLocaleString();
+  if (RS && !matchMedia('(prefers-reduced-motion: reduce)').matches) countUp($('rScore'), R.score, 900);
   $('rStats').innerHTML = statsHTML(R.counts, R.maxCombo, R.empty);
+  if (RS === 'b') { const tot = Math.max(1, Object.values(R.counts).reduce((a, b) => a + b, 0)); for (const k of Object.keys(JNAME)) $('rStats').querySelector('.c-' + k)?.insertAdjacentHTML('beforeend', `<span class="bar"><i style="width:${(R.counts[k] / tot * 100).toFixed(1)}%"></i></span>`); }
   const em = R.errMean, w = R.outWhy;
-  $('rErr').textContent = (em == null ? '평균 오차 -' : `평균 오차 ${em > 0 ? '+' : ''}${em}ms (${em < 0 ? 'FAST 빨리 침' : em > 0 ? 'SLOW 늦게 침' : '딱 맞음'})`)
-    + ` · OUT 원인: 이름 ${w.early} · 늦음 ${w.late} · 놓침 ${w.miss} · 공타 ${R.empty}`;
+  const errTxt = em == null ? '평균 오차 -' : `평균 오차 ${em > 0 ? '+' : ''}${em}ms (${em < 0 ? 'FAST 빨리 침' : em > 0 ? 'SLOW 늦게 침' : '딱 맞음'})`, outTxt = `OUT 원인: 이름 ${w.early} · 늦음 ${w.late} · 놓침 ${w.miss}`;
+  if (RS) { $('rErr').innerHTML = ''; for (const t of [errTxt, outTxt, `공타 ${R.empty}`]) { const c = document.createElement('span'); c.className = 'chip'; c.textContent = t; $('rErr').append(c); } }
+  else $('rErr').textContent = errTxt + ` · ${outTxt} · 공타 ${R.empty}`;
   $('applySync').hidden = !!R.auto || R.errN < 10 || Math.abs(em) < 5; // 10개 이상 맞혔고 5ms 넘게 치우쳤을 때만
   $('applySync').disabled = false;
   $('applySync').textContent = `싱크 보정에 반영 (${-em > 0 ? '+' : ''}${-em}ms)`;
@@ -1694,6 +1726,11 @@ function renderRank(savedAt) {
 }
 
 let fxRaf = 0;
+function countUp(el, to, ms) { // 점수가 0부터 올라감 (끝 값은 그대로)
+  const t0 = performance.now(), step = now => { const k = Math.min(1, (now - t0) / ms), v = Math.round(to * (1 - (1 - k) ** 3)); el.textContent = v.toLocaleString(); if (k < 1 && el.isConnected) requestAnimationFrame(step); };
+  requestAnimationFrame(step);
+}
+
 function perfectShow() {
   if (RM.matches || !$('result').classList.contains('on')) return;
   const c = $('rfx'), x = c.getContext('2d'), w = (c.width = innerWidth), h = (c.height = innerHeight), t0 = performance.now();
@@ -1803,7 +1840,7 @@ function tickerText() {
   const items = [];
   for (const s of songs) for (const k of MODE_KEYS) for (const d of DIFFS) {
     const top = store.get(`rank.${s.id}.${k}k.${d}`, []).filter(rankable).sort((a, b) => b.score - a.score)[0];
-    if (top) items.push(`⚾ ${s.title} ${k}KEY ${d.toUpperCase()} 1위 ${top.nickname} ${top.score.toLocaleString()}`);
+    if (top) items.push(`⚾ ${s.title} ${k}KEY ${dn(d)} 1위 ${top.nickname} ${top.score.toLocaleString()}`);
   }
   return items.length ? items.join('      ') : '⚾ 첫 기록의 주인공이 되어 보세요!  ⚾ 대연초 야구부 파이팅!';
 }
