@@ -54,9 +54,9 @@ const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
 const SP = M ? 'brm.' : 'br.';
-const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'a'; // [D6-02] 폰 가사 시안 확인용 ?ly=a|b|c|d (d = 레인 위에 흐릿하게)
+const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'd'; // [D6-02] 폰 가사: 하코 선택 D-2(레인 위에 흐릿하게 + 글자 톡톡). 다른 시안은 ?ly=a|b|c
 const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 }, d: { lead: 0, shown: 2 } }[LY];
-const LFX = LY === 'd' && ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('lfx') : 0; // [D6-02] D안 가사 효과 시안 ?lfx=1(박자 빛) 2(글자 톡톡) 3(떠오르기)
+const LFX = LY !== 'd' ? 0 : ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('lfx') : 2; // [D6-02] D안 가사 효과: 기본 2(글자 톡톡), 시안 확인 ?lfx=1(박자 빛) 3(떠오르기)
 if (LFX) LYV.fx = LFX;
 if (M) document.documentElement.classList.add('ly-' + LY, ...(LFX ? ['lfx-' + LFX] : []));
 const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
