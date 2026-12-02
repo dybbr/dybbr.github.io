@@ -54,6 +54,9 @@ const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
 const SP = M ? 'brm.' : 'br.';
+const LY = ['a', 'b', 'c'].includes(QS.get('ly')) ? QS.get('ly') : 'a'; // [D6-02] 폰 가사 띠 시안 확인용 ?ly=a|b|c
+const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 } }[LY];
+if (M) document.documentElement.classList.add('ly-' + LY);
 const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
 
@@ -99,20 +102,6 @@ if (M) {
   $('sync').querySelector('h1').textContent = '탭 싱크 맞추기'; $('result').querySelector('h1').textContent = '결과'; $('pause').querySelector('.big').textContent = '일시정지';
   document.querySelector('#play aside:last-of-type .box .muted').textContent = '점수'; $('gaugeV').previousElementSibling.textContent = '라이프';
   $('nick').addEventListener('focus', () => setTimeout(() => $('nick').scrollIntoView({ block: 'center', behavior: 'smooth' }), 350)); // 키보드가 올라와도 입력칸이 보이게
-  // 뒤로가기(안드로이드 뒤로 버튼·브라우저 뒤로): 앱 안에서 이전 화면으로, 플레이 중이면 일시정지, 타이틀에서는 앱 밖으로
-  history.replaceState({ br: 1 }, ''); history.pushState({ br: 2 }, '');
-  addEventListener('popstate', () => {
-    const scr = document.querySelector('.screen.on')?.id;
-    if (scr === 'title' && !document.querySelector('.overlay.on')) return history.back();
-    history.pushState({ br: 2 }, '');
-    if ($('dlSet').classList.contains('on')) return closeDlSet(); // 맨 위 창부터
-    if ($('dlSetup').classList.contains('on')) return closeDlSetup(0);
-    if ($('mSheet').classList.contains('on')) return $('mSheet').classList.remove('on');
-    if (scr === 'play') return G && !G.deadAt && playEsc();
-    if (scr === 'result') return $('back').click();
-    if (scr === 'sync') return $('syncBack').click();
-    if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
-  });
   const row = document.createElement('div'); row.className = 'mRow';
   const set = document.createElement('button'); set.id = 'mSet'; set.textContent = '⚙ 설정';
   $('start').before(row); row.append(set, $('start'));
@@ -133,7 +122,26 @@ if (M) {
   $('sync').querySelector('div').textContent = '딸깍 소리에 맞춰 화면을 탭하세요 (8번 이상). 첫 4박은 듣기만.';
   $('confirm').lastElementChild.textContent = 'PLAY를 한 번 더 누르면 시작 · 이 상자를 누르면 취소';
 }
-const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', 'NORMAL'), hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
+// 뒤로가기(안드로이드 뒤로 버튼·브라우저 뒤로): 앱 안에서 이전 화면으로. 플레이 중이면 일시정지, 일시정지 중이면 곡 선택으로, 타이틀에서는 앱 밖으로
+// [D6-02] 폰·태블릿·PC 모두. 크롬은 손짓(탭·키) 없이 넣은 기록을 뒤로가기 때 건너뛰어 페이지를 나가 버리므로, 손짓이 있을 때 막이를 다시 넣음
+let backArmed = false;
+const pushGuard = () => { history.pushState({ br: 2 }, ''); backArmed = navigator.userActivation ? navigator.userActivation.isActive : true; };
+history.replaceState({ br: 1 }, ''); pushGuard();
+for (const k of ['pointerup', 'touchend', 'keydown']) addEventListener(k, () => { if (!backArmed && navigator.userActivation?.isActive !== false) pushGuard(); }, true);
+addEventListener('popstate', () => {
+  const scr = document.querySelector('.screen.on')?.id;
+  if (scr === 'title' && !document.querySelector('.overlay.on')) return history.back();
+  pushGuard();
+  if ($('dlSet').classList.contains('on')) return closeDlSet(); // 맨 위 창부터
+  if ($('dlSetup').classList.contains('on')) return closeDlSetup(0);
+  if ($('mSheet')?.classList.contains('on')) return $('mSheet').classList.remove('on');
+  if (scr === 'play') { if (!G || G.deadAt) return; return G.paused ? $('pzQuit').click() : playEsc(); }
+  if (scr === 'result') return $('back').click();
+  if (scr === 'sync') return $('syncBack').click();
+  if (scr === 'keyset' || scr === 'lrced') return dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
+  if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
+});
+const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', M ? 'EASY' : 'NORMAL') /* [D6-02] 폰은 판정 EASY 기본 (설정에서 바꿀 수 있음) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
@@ -1001,7 +1009,7 @@ async function startGame() {
     $('pInfo').textContent = `${chart.keys}KEY · ${opt.diff.toUpperCase()} · 판정 ${opt.judge}${opt.practice ? ' · 연습 모드' : ''}${opt.mods.length ? ' · 효과 ' + MODS.filter(k => opt.mods.includes(k)).map(k => MOD_NAME[k]).join('·') : ''} · 노트 ${chart.notes.length} (틱 포함 ${P.total})${chart.test ? ' · 테스트 채보' : ''}`;
     // 노래방 가사: lyrics.lrc가 있을 때만 (현재 줄 크게 + 다음 줄 작게)
     $('lyrics').style.display = lrc?.length ? '' : 'none';
-    G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc, M) : null; // 여러 줄 + 단어 타이밍 칠하기
+    G.lrc = lrc; G.kara = lrc?.length ? karaokeList($('lyrics'), lrc, M, LYV) : null; // 여러 줄 + 단어 타이밍 칠하기
     cv.style.filter = cv.style.transform = '';
     resetFx();
     $('dbgBox').hidden = !DEBUG; $('dbgLog').textContent = '';

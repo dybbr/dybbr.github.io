@@ -25,7 +25,7 @@ export function karaoke(curEl, nextEl) {
 }
 
 // 플레이 화면 왼쪽 패널: 지난 줄 2개(흐리게) + 현재 줄(크게, 칠하기) + 다음 줄 4개(작게), 줄 바뀌면 위로 부드럽게 스크롤
-export function karaokeList(box, lines, top = false) { // top: 폰 위쪽 띠 — 지금 줄을 맨 위에 크게, 다음 줄 하나만 작게
+export function karaokeList(box, lines, top = false, { lead = 0, shown = 2 } = {}) { // top: 폰 위쪽 띠 — 지난 줄 lead개 + 지금 줄(크게) + 다음 줄, 합쳐 shown줄만 보임 [D6-02]
   box.innerHTML = '<div class="ktrack"></div>';
   const track = box.firstChild, rows = lines.map(l => { const d = document.createElement('div'); d.className = 'kline'; d.textContent = l.text; track.append(d); return d; });
   let cur = -2, anchor = -2, chars = [], filled = -1, H = 0;
@@ -35,17 +35,18 @@ export function karaokeList(box, lines, top = false) { // top: 폰 위쪽 띠 �
     if (top) { // 긴 줄은 글자를 줄여 칸 안에 (잘리지 않게)
       rows.forEach(x => x !== r && x.style.fontSize && (x.style.fontSize = ''));
       r.style.fontSize = ''; let fs = parseFloat(getComputedStyle(r).fontSize);
-      while (r.offsetHeight > H * 0.66 && fs > 14) r.style.fontSize = (fs -= 1) + 'px';
+      while (r.offsetHeight > H * (shown > 2 ? 0.42 : 0.66) && fs > 14) r.style.fontSize = (fs -= 1) + 'px';
     }
-    track.style.transform = `translateY(${Math.round(top ? 4 - r.offsetTop : H / 2 - r.offsetTop - r.offsetHeight / 2)}px)`;
+    const ref = top ? rows[Math.max(0, anchor - lead)] : r;
+    track.style.transform = `translateY(${Math.round(top ? 4 - ref.offsetTop : H / 2 - r.offsetTop - r.offsetHeight / 2)}px)`;
   };
   // 칸 크기에 맞춰 글자 크기: 다음 줄들 ≈ 칸 높이 1/18, 지금 줄은 1.7배 (칸 폭을 넘지 않게 폭으로도 제한)
   const fit = () => {
     const h = box.clientHeight, w = box.clientWidth;
     if (!h) return;
-    const f = top ? Math.max(15, Math.min(h * 0.2, w / 24, 18)) : Math.max(14, Math.min(h / 18, w / 20));
+    const f = top ? Math.max(15, Math.min(h * 0.2, w / 24, shown > 3 ? 16 : 18)) : Math.max(14, Math.min(h / 18, w / 20));
     box.style.setProperty('--kf', f.toFixed(1) + 'px');
-    box.style.setProperty('--kc', (top ? Math.max(18, Math.min(h * 0.44, w / 12)) : Math.max(20, Math.min(f * 1.7, w / 13))).toFixed(1) + 'px');
+    box.style.setProperty('--kc', (top ? Math.max(18, Math.min(h * (shown > 2 ? 0.26 : 0.44), w / (shown > 2 ? 15 : 12))) : Math.max(20, Math.min(f * 1.7, w / 13))).toFixed(1) + 'px');
     H = h; center();
   };
   box._ro?.disconnect(); box._ro = new ResizeObserver(fit); box._ro.observe(box); fit();
@@ -56,7 +57,7 @@ export function karaokeList(box, lines, top = false) { // top: 폰 위쪽 띠 �
       cur = a.cur; anchor = an; filled = -1;
       chars = cur >= 0 ? [...lines[cur].text].map(ch => { const s = document.createElement('span'); s.textContent = ch; return s; }) : [];
       if (cur >= 0) { rows[cur].textContent = ''; rows[cur].append(...chars); }
-      rows.forEach((r, i) => { const d = i - anchor; r.className = 'kline ' + (i === cur ? 'cur kcur' : d < -3 ? 'gone' : d < 0 ? 'prev' : 'next'); }); // 아래 줄은 칸이 허락하는 만큼 보임
+      rows.forEach((r, i) => { const d = i - anchor; r.className = 'kline ' + (i === cur ? 'cur kcur' : d < -3 ? 'gone' : d < 0 ? 'prev' : 'next') + (top && (d < -lead || d >= shown - lead) ? ' hid' : ''); }); // 아래 줄은 칸이 허락하는 만큼 보임 (폰 띠는 shown줄만)
       center();
     }
     const f = Math.min(chars.length, a.fill), n = Math.floor(f);
