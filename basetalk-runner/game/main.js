@@ -118,15 +118,10 @@ if (M) {
   $('start').before(row); row.append(set, $('start'));
   set.onclick = () => sheet.classList.add('on');
   // [D6-01] 곡 선택 위쪽: 절대 위치로 겹치던 탭·저장 막대·처음으로를 흐름 배치로 (목록은 그 아래 남은 칸에서만 보임)
-  const HD = ['a', 'b', 'c'].includes(QS.get('hd')) ? QS.get('hd') : 'a'; // 시안 확인용 ?hd=a|b|c
-  document.documentElement.classList.add('hd-' + HD);
-  const mk = cls => { const d = document.createElement('div'); d.className = cls; return d; };
-  const head = $('selHead'), mTop = mk('mTop'), posRow = mk('mPosRow');
+  const head = $('selHead'), mTop = document.createElement('div'), posRow = document.createElement('div'); // A안: 1줄 처음으로+저장 막대 · 2줄 학년 탭 · 3줄 곡 위치
+  mTop.className = 'mTop'; posRow.className = 'mPosRow';
   $('selPos').before(posRow); posRow.append($('selPos'));
-  if (HD === 'a') { mTop.append($('toTitle'), $('dlBar')); head.prepend(mTop); }
-  else if (HD === 'b') { row.prepend($('toTitle')); posRow.append($('dlBar')); }
-  else { mTop.append($('toTitle'), $('gradeTabs')); head.prepend(mTop); posRow.append($('dlBar')); }
-  if (HD !== 'a') { $('toTitle').textContent = '⌂'; $('toTitle').setAttribute('aria-label', '처음으로'); }
+  mTop.append($('toTitle'), $('dlBar')); head.prepend(mTop);
   $('mSheetClose').onclick = () => sheet.classList.remove('on');
   sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove('on'); }; // 시트 바깥(어두운 곳)을 누르면 닫힘
   addEventListener('contextmenu', e => e.preventDefault()); // 길게 누르기 메뉴 막기
@@ -972,10 +967,11 @@ const cv = $('cv'), g = cv.getContext('2d');
 const W = 520; let H = 800, JY = 640; // 오른쪽 여백에 라이프 캡슐. 폰 세로(?m)는 화면 비율대로 H가 커짐
 let G = null; // 현재 판
 let K = 1; // 캔버스 실제 픽셀 ÷ 설계 픽셀 (보이는 크기 × devicePixelRatio) — 그리기는 계속 W×H 좌표
+// [D6-01] 폰: 양손 엄지가 편하게 건반(판정선)을 화면 아래에서 높이의 8%만큼 올림
 function fitCanvas() {
   const h = M && cv.clientWidth ? Math.round(Math.min(1400, Math.max(800, W * cv.clientHeight / cv.clientWidth))) : 800;
   const k = Math.max(0.5, cv.clientHeight * (devicePixelRatio || 1) / h);
-  if (h !== H || cv.width !== Math.round(W * k)) { H = h; JY = H - 160; K = k; cv.width = Math.round(W * K); cv.height = Math.round(H * K); dmBg = dugBg = null; }
+  if (h !== H || cv.width !== Math.round(W * k)) { H = h; JY = H - 160 - (M ? Math.round(H * 0.08) : 0); K = k; cv.width = Math.round(W * K); cv.height = Math.round(H * K); dmBg = dugBg = null; }
   g.setTransform(K, 0, 0, K, 0, 0);
 }
 
