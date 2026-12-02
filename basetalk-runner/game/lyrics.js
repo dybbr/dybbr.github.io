@@ -25,7 +25,7 @@ export function karaoke(curEl, nextEl) {
 }
 
 // 플레이 화면 왼쪽 패널: 지난 줄 2개(흐리게) + 현재 줄(크게, 칠하기) + 다음 줄 4개(작게), 줄 바뀌면 위로 부드럽게 스크롤
-export function karaokeList(box, lines, top = false, { lead = 0, shown = 2 } = {}) { // top: 폰 위쪽 띠 — 지난 줄 lead개 + 지금 줄(크게) + 다음 줄, 합쳐 shown줄만 보임 [D6-02]
+export function karaokeList(box, lines, top = false, { lead = 0, shown = 2, fx = 0 } = {}) { // top: 폰 위쪽 띠 — 지난 줄 lead개 + 지금 줄(크게) + 다음 줄, 합쳐 shown줄만 보임 [D6-02]
   box.innerHTML = '<div class="ktrack"></div>';
   const track = box.firstChild, rows = lines.map(l => { const d = document.createElement('div'); d.className = 'kline'; d.textContent = l.text; track.append(d); return d; });
   let cur = -2, anchor = -2, chars = [], filled = -1, H = 0;
@@ -53,12 +53,18 @@ export function karaokeList(box, lines, top = false, { lead = 0, shown = 2 } = {
   return ms => {
     const a = lyricAt(lines, ms), an = a.cur >= 0 ? a.cur : a.next >= 0 ? a.next : lines.length - 1;
     if (a.cur !== cur || an !== anchor) {
+      if (fx === 3 && cur >= 0) { // 지난 줄은 복사본이 위로 흩어지며 사라짐
+        const r = rows[cur], g = r.cloneNode(true), b = box.getBoundingClientRect(), q = r.getBoundingClientRect();
+        g.className = 'kline cur kcur kghost'; g.style.cssText += `;position:absolute;left:${q.left - b.left}px;top:${q.top - b.top}px;width:${q.width}px;margin:0`;
+        g.querySelectorAll('span').forEach(x => (x.className = 'on')); box.append(g); g.addEventListener('animationend', () => g.remove());
+      }
       if (cur >= 0) rows[cur].textContent = lines[cur].text;
       cur = a.cur; anchor = an; filled = -1;
       chars = cur >= 0 ? [...lines[cur].text].map(ch => { const s = document.createElement('span'); s.textContent = ch; return s; }) : [];
       if (cur >= 0) { rows[cur].textContent = ''; rows[cur].append(...chars); }
       rows.forEach((r, i) => { const d = i - anchor; r.className = 'kline ' + (i === cur ? 'cur kcur' : d < -3 ? 'gone' : d < 0 ? 'prev' : 'next') + (top && (d < -lead || d >= shown - lead) ? ' hid' : ''); }); // 아래 줄은 칸이 허락하는 만큼 보임 (폰 띠는 shown줄만)
       center();
+      if (fx === 3 && cur >= 0) { rows[cur].classList.remove('kin'); void rows[cur].offsetWidth; rows[cur].classList.add('kin'); } // 새 줄은 흐릿하게 아래에서 떠오름
     }
     const f = Math.min(chars.length, a.fill), n = Math.floor(f);
     if (n !== filled) { chars.forEach((c, i) => (c.className = i < n ? 'on' : i === n ? 'part' : '')); filled = n; }
