@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.177.0 · 모집 페이지 선배 얼굴안";
+        const APP_VERSION = "v2.178.0 · 아래 탭 게임";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -1758,6 +1758,22 @@
 
         .app-section { display: none; }
         .main-tab .tab-ico { margin-right: 4px; }
+        /* 🎮 v2.178.0: 게임 탭 숨기기 창 · 다시 보이기 */
+        .main-tab.games-tab { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+        .gt-dim { position: fixed; inset: 0; background: rgba(15,23,42,0.45); z-index: 2147483000; }
+        .gt-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 2147483001; background: #ffffff; color: #0f172a; border-radius: 18px 18px 0 0; padding: 18px 18px calc(22px + env(safe-area-inset-bottom)); box-shadow: 0 -10px 40px rgba(0,0,0,0.25); max-width: 560px; margin: 0 auto; }
+        .gt-sheet h4 { margin: 0 0 6px; font-size: 18px; font-weight: 900; }
+        .gt-sheet p { margin: 0 0 14px; color: #64748b; font-size: 14px; line-height: 1.5; }
+        .gt-sheet .gt-btns { display: flex; gap: 10px; }
+        .gt-sheet .gt-btns button { flex: 1; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; }
+        .gt-sheet .gt-btns .gt-yes { background: var(--kbo-blue); border-color: var(--kbo-blue); color: #ffffff; }
+        .games-restore { margin: 18px 0 6px; text-align: center; font-size: 13.5px; color: #64748b; }
+        .games-restore button { border: 0; background: none; padding: 8px 4px; color: #1d4ed8; font-weight: 800; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
+        @media (prefers-color-scheme: dark) {
+            .gt-sheet { background: #1b2230; color: #e8ecf3; } .gt-sheet p { color: #9aa6b8; }
+            .gt-sheet .gt-btns button { background: #1b2230; color: #e8ecf3; border-color: #3a4558; }
+            .games-restore { color: #9aa6b8; } .games-restore button { color: #8fb4ff; }
+        }
         @media (max-width: 480px) {
             .main-tab { display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px; font-size: 12px; }
             .main-tab .tab-ico { margin-right: 0; font-size: 17px; line-height: 1.2; }
@@ -3566,6 +3582,7 @@
         <button type="button" class="main-tab active" data-tab="roster" onclick="showMainTab('roster')"><span class="tab-ico">👥</span><span class="tab-txt">명단</span></button>
         <button type="button" class="main-tab" data-tab="music" id="tabBtnMusic" onclick="showMainTab('music')"><span class="tab-ico">🎵</span><span class="tab-txt">음악</span></button>   <!-- 🎧 v2.106.0: 주제곡 플레이리스트 (로그인한 모든 분) -->
         <button type="button" class="main-tab" data-tab="venue" id="tabBtnVenue" onclick="showMainTab('venue')"><span class="tab-ico">🏟️</span><span class="tab-txt">구장</span></button>
+        <button type="button" class="main-tab games-tab" data-tab="games" id="tabBtnGames" style="display: none;"><span class="tab-ico">🎮</span><span class="tab-txt">게임</span></button>   <!-- 🎮 v2.178.0: 게임 모음(/games) — 길게 누르면 이 폰에서 숨기기 -->
         <button type="button" class="main-tab admin-tab" data-tab="admin" id="tabBtnAdmin" style="display: none;" onclick="showMainTab('admin')"><span class="tab-ico">⚙️</span><span class="tab-txt">관리</span></button>
     </nav>
     <div class="jq-band" id="jqBand" role="button" tabindex="0" hidden onclick="JQ.open()" onkeydown="if (event.key === 'Enter') JQ.open()"><img src="join/img/qr-join.svg" alt="" width="64" height="64"><div class="tx"><b><span data-jy>2027</span> 신입 선수 <em>모집 중</em></b><span>친구 부모님께 QR을 보여 주세요 · 12월까지 선착순</span></div><div class="go">QR 크게</div></div>   <!-- 🔳 v2.166.0: 신입 모집 QR 띠 (모든 탭 위 · 2027-01-01부터 저절로 숨김) -->
@@ -3637,6 +3654,7 @@
     <div class="roster-grid" id="cardContainer"></div>
 
     <div id="statusNotice" class="loading-notice"><div class="bk-state loading"><span class="bk-img" aria-hidden="true"></span><div class="bk-msg">선수 명단을 실시간으로 불러오고 있습니다...</div></div></div>
+    <p class="games-restore" id="gamesRestore" hidden>게임 탭을 숨겼어요 · <button type="button" onclick="GT.show()">🎮 게임 탭 다시 보이기</button></p>   <!-- 🎮 v2.178.0: 숨긴 사람에게만 -->
     </div>
 
     <!-- 📅 일정 탭 -->
@@ -3691,6 +3709,7 @@
                     <div class="admin-bar-btns">
             <button id="btnEmergencyContacts" class="btn-emergency-contact" onclick="openEmergencyContactsModal()">🚨 비상 연락</button>
             <button id="btnToggleUniform" class="btn-toggle-uniform" style="display: none;" onclick="toggleUniformFeature()">👕 접수 <span class="uni-st on">ON</span></button>
+            <button id="btnToggleGames" class="btn-toggle-uniform" style="display: none;" onclick="GT.toggleAll()" title="끄면 모든 학부모 화면에서 게임 탭이 사라져요">🎮 게임 탭 <span class="uni-st on">ON</span></button>   <!-- 🎮 v2.178.0: 대표님 · 개발자만 -->
             <button id="btnViewOrders" class="btn-orders-view" style="display: none;" onclick="openOrdersSummaryModal()">📋 주문 집계</button>
             <button id="btnManagePw" class="btn-manage-pw" style="display: none;" onclick="openPasswordManageModal()">🔑 비번 관리</button>
             <button id="btnSheetLink" class="btn-sheet-link" style="display: none;" onclick="window.open(GOOGLE_SHEET_EDIT_URL, '_blank')">📊 시트 편집</button>
@@ -5338,6 +5357,63 @@
         return noticeLoading;
     }
 
+    // ---------------- 🎮 v2.178.0: 게임 탭 ----------------
+    //   학부모 · 관리자 모두 아래 탭 오른쪽 끝(관리 앞)에 「게임」 → /games
+    //   길게 누르면 「이 폰에서 숨기기」(localStorage), 명단 맨 아래 「다시 보이기」
+    //   대표님 · 개발자: 관리 탭 「🎮 게임 탭 ON/OFF」 → 모든 사람 화면에서 켜기 · 끄기 (서버 GAMES_ON)
+    const GT = (() => {
+        const K_HIDE = 'daeyeon_games_hidden', K_ON = 'daeyeon_games_on';
+        const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) {} return null; };
+        let srvKnown = false, longFired = false, timer = 0, sx = 0, sy = 0;
+        const allOn = () => ls(K_ON) !== 'false';
+        const hidden = () => ls(K_HIDE) === '1';
+        function sync() {
+            const b = document.getElementById('tabBtnGames');
+            if (b) b.style.display = (isAuthValid() && allOn() && !hidden() && !musicMode()) ? '' : 'none';
+            const r = document.getElementById('gamesRestore');
+            if (r) r.hidden = !(isAuthValid() && allOn() && hidden() && !musicMode());
+            const t = document.getElementById('btnToggleGames');
+            if (t) { t.style.display = (srvKnown && isSuperOrDev()) ? 'inline-block' : 'none'; t.innerHTML = `🎮 게임 탭 <span class="uni-st ${allOn() ? 'on' : 'off'}">${allOn() ? 'ON' : 'OFF'}</span>`; }
+        }
+        function go() { location.href = 'games/'; }
+        function closeSheet() { document.querySelectorAll('.gt-dim,.gt-sheet').forEach(n => n.remove()); }
+        function ask() {
+            closeSheet();
+            const d = document.createElement('div'); d.className = 'gt-dim'; d.onclick = closeSheet;
+            const s = document.createElement('div'); s.className = 'gt-sheet'; s.setAttribute('role', 'dialog');
+            s.innerHTML = '<h4>🎮 게임 탭을 숨길까요?</h4><p>이 휴대폰에서만 숨겨요. 다시 보고 싶으면 명단 맨 아래 「게임 탭 다시 보이기」를 누르면 돼요.</p><div class="gt-btns"><button type="button" class="gt-no">그대로 두기</button><button type="button" class="gt-yes">숨기기</button></div>';
+            s.querySelector('.gt-no').onclick = closeSheet;
+            s.querySelector('.gt-yes').onclick = () => { ls(K_HIDE, '1'); closeSheet(); sync(); try { bkNotify('done', '게임 탭을 숨겼어캉', '명단 맨 아래에서 다시 보이게 할 수 있어요', { ms: 3500 }); } catch (e) {} };
+            document.body.append(d, s);
+        }
+        function show() { ls(K_HIDE, null); sync(); try { bkNotify('done', '게임 탭이 다시 보여캉! 🎮', null, { ms: 2500 }); } catch (e) {} }
+        function server(on) { srvKnown = true; ls(K_ON, on ? 'true' : 'false'); sync(); }
+        async function toggleAll() {
+            if (!isSuperOrDev()) return;
+            const next = !allOn();
+            ls(K_ON, next ? 'true' : 'false'); sync();
+            try { bkNotify('saving', `게임 탭 ${next ? 'ON' : 'OFF'} 저장하는 중이캉`); } catch (e) {}
+            try {
+                const r = await postApi({ action: 'setGamesOn', active: next });
+                if (r && typeof r.gamesOn === 'boolean') ls(K_ON, r.gamesOn ? 'true' : 'false');
+                sync();
+                bkNotify('done', `게임 탭 ${next ? 'ON — 모든 분께 보여요' : 'OFF — 모든 분께 숨겨요'} ✓`);
+            } catch (err) { ls(K_ON, next ? 'false' : 'true'); sync(); bkNotify('fail', null, err.message); }
+        }
+        function bind() {
+            const b = document.getElementById('tabBtnGames');
+            if (!b || b.dataset.gt) return; b.dataset.gt = '1';
+            const cancel = () => { clearTimeout(timer); timer = 0; };
+            b.addEventListener('pointerdown', e => { longFired = false; sx = e.clientX; sy = e.clientY; cancel(); timer = setTimeout(() => { longFired = true; timer = 0; try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} ask(); }, 600); });
+            b.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) cancel(); });
+            ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, cancel));
+            b.addEventListener('contextmenu', e => { e.preventDefault(); if (!longFired) { longFired = true; cancel(); ask(); } });
+            b.addEventListener('click', e => { e.preventDefault(); if (longFired) { longFired = false; return; } go(); });
+        }
+        if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
+        return { sync, show, server, toggleAll, ask };
+    })();
+
     // ---------------- 상단 탭 ----------------
     function refreshMainTabs() {
         const tabs = document.getElementById('mainTabs');
@@ -5347,6 +5423,7 @@
         document.getElementById('tabBtnNotice').style.display = nv ? '' : 'none';
         document.getElementById('tabBtnVenue').style.display = sv ? '' : 'none';
         document.getElementById('tabBtnAdmin').style.display = av ? '' : 'none';
+        try { GT.sync(); } catch (e) {}   // 🎮 v2.178.0
         tabs.style.display = (sv || nv || av || isAuthValid()) ? 'flex' : 'none';   // 🎧 v2.106.0: 음악 탭이 생겨 일반 열람자도 탭 막대(명단 · 음악)가 보임
         if (!sv) { schedEvents = []; schedVenues = []; schedLoaded = false; }
         if (!nv) { noticeList = []; noticeLoaded = false; }
@@ -9195,6 +9272,7 @@
                 isUniformActive = json.uniformActive;
                 try { const jc = parseInt(json.joinCut, 10); if (jc >= 1 && jc <= 12 && String(jc) !== localStorage.getItem('daeyeon_join_cut')) { localStorage.setItem('daeyeon_join_cut', String(jc)); jqBandSync(); } } catch (e) {}   // 🌐 v2.173.0
                 localStorage.setItem('daeyeon_uniform_active', isUniformActive ? 'true' : 'false');
+                if (typeof json.gamesOn === 'boolean') { try { GT.server(json.gamesOn); } catch (e) {} }   // 🎮 v2.178.0: 게임 탭 (모든 학부모) 켜기 · 끄기
                 if (json.jerseyColors) { const before = JSON.stringify(jerseyColors); applyJerseyColors(json.jerseyColors); if (JSON.stringify(jerseyColors) !== before && players.length) render(); renderJerseyPanel(); try { if (window.plJerseySync) window.plJerseySync(); } catch (e) {} }   // 🎧 v2.145.0: 음악 탭 등번호 색도 같이
                 return json;
             }
@@ -11622,6 +11700,7 @@
             document.getElementById('btnSheetLink').style.display = isSuperOrDev() ? 'inline-flex' : 'none';
             document.getElementById('btnPlayerStats').style.display = ['super', 'dev', 'sub', 'general'].indexOf(currentRole) !== -1 ? 'inline-flex' : 'none';   // 📊 v2.155.0: 선수 기록 순위표 — 운영진만
             document.getElementById('btnToggleUniform').style.display = isSuperOrDev() ? 'inline-block' : 'none';
+            try { GT.sync(); } catch (e) {}   // 🎮 v2.178.0: 게임 탭 전체 스위치 (서버가 아는 경우만)
             document.getElementById('btnViewOrders').style.display = isSuperOrDev() ? 'inline-block' : 'none';
             document.getElementById('btnManagePw').style.display = (isSuperOrDev() || currentRole === 'general' || isContactOnlyRole()) ? 'inline-block' : 'none';   // 총무님 · 부대표님 · 부총무님은 본인 비밀번호만
             document.getElementById('btnEmergencyContacts').style.display = canSeeContacts() ? 'inline-flex' : 'none';   // 대표님 · 총무님 · 부대표님 · 부총무님
