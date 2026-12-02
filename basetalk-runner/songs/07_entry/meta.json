@@ -1,0 +1,17 @@
+{
+  "id": "07_entry",
+  "no": 7,
+  "player": "여승우",
+  "grade": 6,
+  "version": "숏(등장곡)",
+  "title": "조용히, 뜨겁게",
+  "genre": "에픽 시네마틱 록",
+  "bpm": 120.0,
+  "measuredBpm": 123.0,
+  "firstBeatSec": 0.65,
+  "durationSec": 103.7,
+  "highlightStartSec": 40.43,
+  "lyrics": "[Intro]\n(오오오오~ 오오오오~)\n[Verse 1]\n단정한 앞머리 차분한 눈빛 소리치지 않아도 모두가 따른다\n마운드 위에서도 타석에서도 조용한 자신감으로 팀을 이끈다\n[Verse 2]\n동생들이 흔들릴 때 어깨를 두드리는 손 맏형이라는 이름의 무게\n여섯 번째 여름 마지막 마운드 그가 던지는 공에 모두가 숨을 멈춘다\n[Pre-Chorus]\n조용히 그러나 뜨겁게 지금 던져\n[Chorus]\n이끌어라 우리의 맏형 그 조용한 자신감으로\n네가 서면 우리는 흔들리지 않아\n여승우 오오오오~\n[Bridge]\n말보다 등으로 보여 준 여섯 해의 시간\n[Chorus]\n이끌어라 우리의 맏형 그 조용한 자신감으로\n네가 서면 우리는 흔들리지 않아\n여승우 오오오오~\n[Outro]\n(오오오오~ 여승우!)",
+  "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025161532_v9mr4e_0.mp3",
+  "sizeBytes": 3323078
+}

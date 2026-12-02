@@ -1,0 +1,17 @@
+{
+  "id": "08_entry",
+  "no": 8,
+  "player": "김민준",
+  "grade": 5,
+  "version": "숏(등장곡)",
+  "title": "이 밤의 주인",
+  "genre": "페스티벌 EDM",
+  "bpm": 128.0,
+  "measuredBpm": 129.2,
+  "firstBeatSec": 0.093,
+  "durationSec": 110.7,
+  "highlightStartSec": 5.5,
+  "lyrics": "[Intro]\n(오오오오~ 오오오오~)\n(오오오오~)\n[Verse 1]\n눈 밑에 검은 선을 그린 소년 미소 속에 승부욕을 감춘다\n수백 번 던진 새벽의 공들이 오늘 이 마운드로 그를 데려왔다\n[Verse 2]\n만루의 위기 흔들리는 벤치 모두의 눈이 그에게 향할 때\n숨을 고르고 하늘 한 번 보고 가장 뜨거운 공을 던진다\n[Build Up]\n하나 둘 셋 모두 일어나 팔을 들어 더 높이 더 높이!\n[Chorus]\n던져라 끝까지 우리의 심장으로\n이 밤의 주인은 바로 너야\n김민준 오오오오~ 가자!\n[Bridge]\n네가 서 있는 그 자리가 우리 모두의 꿈이야\n[Chorus]\n던져라 끝까지 우리의 심장으로\n이 밤의 주인은 바로 너야\n김민준 오오오오~ 가자!\n(오오오오~)\n[Outro]\n(오오오오~ 김민준!)\n(오오오오~)",
+  "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025151605_w7rn9f_0.mp3",
+  "sizeBytes": 3547104
+}
