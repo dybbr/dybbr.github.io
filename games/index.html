@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>대연초 야구부 게임</title>
+<meta name="theme-color" content="#070b22">
+<link rel="icon" href="../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../icons/apple-touch-icon.png">
+<style>
+@font-face { font-family:"BRGame"; src:url(../basetalk-runner/game/assets/fonts/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF, U+2000-206F; }
+:root { --bg:#070b22; --ink:#eef2ff; --sub:#a9b3d9; --cy:#36e6ff; --pk:#ff2e88; --ye:#ffd23f; --card:#0e1638; --line:#2a3670; }
+* { box-sizing:border-box; }
+html, body { margin:0; min-height:100%; }
+body { background:var(--bg); color:var(--ink); font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; word-break:keep-all; -webkit-tap-highlight-color:transparent; }
+a { color:inherit; text-decoration:none; }
+button { font:inherit; cursor:pointer; }
+.top { display:flex; align-items:center; gap:10px; padding:max(12px, env(safe-area-inset-top)) 16px 10px; }
+.top .home { display:inline-flex; align-items:center; gap:6px; min-height:44px; padding:0 14px; border-radius:12px; background:#ffffff10; border:1px solid var(--line); font-size:15px; color:var(--sub); }
+.top h1 { flex:1; margin:0; font-size:20px; letter-spacing:.5px; }
+.top h1 small { display:block; font:400 12px "BRGame",sans-serif; letter-spacing:3px; color:var(--cy); }
+.play { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:54px; padding:0 26px; border:0; border-radius:14px; font:900 20px/1 "BRGame","Noto Sans KR",sans-serif; letter-spacing:1px; color:#fff;
+  background:linear-gradient(180deg,#ff4fa0,#e0156f); box-shadow:0 0 0 2px #ff9ccb55, 0 8px 24px #ff2e8866; }
+.play:active { transform:scale(.97); }
+.alt { font-size:13px; color:var(--sub); } .alt a { text-decoration:underline; text-underline-offset:3px; }
+.tags { display:flex; flex-wrap:wrap; gap:6px; } .tags span { font-size:13px; padding:4px 10px; border-radius:99px; background:#ffffff12; border:1px solid #ffffff22; color:#dfe5ff; }
+.soon { opacity:.55; filter:grayscale(.6); }
+.lock { font:400 13px "BRGame",sans-serif; letter-spacing:2px; color:var(--sub); }
+footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px calc(24px + env(safe-area-inset-bottom)); }
+
+/* ===== A안: 오락실 진열장 ===== */
+.va main { max-width:1100px; margin:0 auto; padding:4px 16px 0; }
+.va .grid { display:grid; gap:16px; grid-template-columns:repeat(auto-fill, minmax(260px, 1fr)); }
+.va .cab { position:relative; border-radius:18px 18px 10px 10px; padding:10px; background:linear-gradient(180deg,#1b1f4a,#0b0f2c); border:2px solid #333c80; box-shadow:0 10px 30px #0008, inset 0 2px 0 #ffffff18; display:flex; flex-direction:column; gap:10px; }
+.va .marq { text-align:center; padding:8px; border-radius:10px; font:900 18px "BRGame",sans-serif; letter-spacing:3px; background:linear-gradient(90deg,#ff2e88,#36e6ff); color:#fff; text-shadow:0 2px 0 #0006; box-shadow:0 0 18px #ff2e8866; }
+.va .scr { aspect-ratio:4/3; border-radius:10px; overflow:hidden; border:4px solid #05071a; background:#000 center/cover; position:relative; box-shadow:inset 0 0 30px #000; }
+.va .scr::after { content:""; position:absolute; inset:0; background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px); }
+.va .scr b { position:absolute; left:0; right:0; bottom:10px; text-align:center; font:900 26px "BRGame",sans-serif; letter-spacing:2px; color:#fff; text-shadow:0 0 12px var(--pk), 0 2px 0 #000; z-index:1; }
+.va .cab h2 { margin:2px 4px 0; font-size:20px; } .va .cab p { margin:0 4px; color:var(--sub); font-size:14px; line-height:1.5; }
+.va .cab .play { width:100%; }
+.va .cab.soon .scr { display:grid; place-items:center; background:#0a0d24; } .va .cab.soon .scr span { font-size:46px; }
+.va .intro { margin:0 0 14px; color:var(--sub); font-size:15px; }
+
+/* ===== B안: 큰 배너 + 게임 목록 ===== */
+.vb .hero { position:relative; min-height:min(72vh, 560px); display:flex; align-items:flex-end; overflow:hidden; }
+.vb .hero .ph { position:absolute; inset:0; background:url(../basetalk-runner/game/assets/bg/title_night_w.jpg) center 40%/cover; animation:kb 24s ease-in-out infinite alternate; }
+@media (orientation:portrait) { .vb .hero .ph { background-image:url(../basetalk-runner/game/assets/bg/title_night_t.jpg); } }
+@keyframes kb { to { transform:scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .vb .hero .ph { animation:none; } }
+.vb .hero::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#070b2299 0%,#070b2200 30%,#070b22cc 72%,#070b22 100%); }
+.vb .hero .in { position:relative; z-index:1; width:100%; max-width:1100px; margin:0 auto; padding:0 20px 26px; display:flex; flex-direction:column; gap:12px; }
+.vb .badge { align-self:flex-start; font:700 13px "BRGame","Noto Sans KR",sans-serif; letter-spacing:1px; padding:5px 10px; border-radius:6px; background:var(--ye); color:#1a1300; }
+.vb .hero h2 { margin:0; font:900 clamp(38px, 7vw, 72px)/1 "BRGame",sans-serif; letter-spacing:2px; background:linear-gradient(90deg,#fff,#9ff3ff 40%,#ff7bbd); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 4px 14px #000); }
+.vb .hero h2 small { display:block; font:800 18px "Noto Sans KR",sans-serif; letter-spacing:0; color:#fff; -webkit-text-fill-color:#fff; margin-top:8px; }
+.vb .hero p { margin:0; max-width:560px; font-size:16px; line-height:1.55; color:#e3e8ff; text-shadow:0 1px 6px #000; }
+.vb .acts { display:flex; flex-wrap:wrap; align-items:center; gap:12px 16px; }
+.vb .top { position:absolute; left:0; right:0; top:0; z-index:2; }
+.vb main { max-width:1100px; margin:0 auto; padding:18px 16px 0; }
+.vb h3 { margin:0 0 10px; font-size:17px; color:var(--sub); font-weight:700; }
+.vb .list { display:grid; gap:12px; grid-template-columns:repeat(auto-fill, minmax(240px, 1fr)); }
+.vb .tile { display:flex; gap:12px; align-items:center; padding:10px; border-radius:16px; background:var(--card); border:1px solid var(--line); min-height:84px; }
+.vb .tile .th { flex:none; width:64px; height:64px; border-radius:14px; background:#000 center/cover; display:grid; place-items:center; font-size:30px; }
+.vb .tile b { display:block; font-size:16px; } .vb .tile span { font-size:13px; color:var(--sub); }
+.vb .tile.on { border-color:var(--pk); box-shadow:0 0 0 1px var(--pk), 0 0 18px #ff2e8833; }
+
+/* ===== C안: 게임기 선택 화면 (넘기기) ===== */
+.vc body, body.vc { background:radial-gradient(ellipse at 50% 0%, #1c2a7a 0%, #070b22 60%); min-height:100vh; }
+.vc main { padding:6px 0 0; }
+.vc .rail { display:flex; gap:16px; overflow-x:auto; scroll-snap-type:x mandatory; padding:8px max(16px, calc(50vw - 260px)) 18px; scrollbar-width:none; }
+.vc .rail::-webkit-scrollbar { display:none; }
+.vc .slide { flex:none; width:min(86vw, 520px); scroll-snap-align:center; border-radius:24px; overflow:hidden; background:var(--card); border:2px solid var(--line); display:flex; flex-direction:column; transition:transform .25s, opacity .25s; }
+.vc .slide.cur { border-color:var(--cy); box-shadow:0 0 0 2px #36e6ff55, 0 20px 50px #0009; }
+.vc .slide .art { aspect-ratio:16/10; background:#000 center/cover; position:relative; }
+.vc .slide .art .no { position:absolute; left:14px; top:12px; font:400 13px "BRGame",sans-serif; letter-spacing:3px; color:#fff; background:#0008; padding:4px 10px; border-radius:6px; }
+.vc .slide .body { padding:16px 18px 18px; display:flex; flex-direction:column; gap:10px; }
+.vc .slide h2 { margin:0; font:900 30px "BRGame","Noto Sans KR",sans-serif; letter-spacing:1px; } .vc .slide h2 small { display:block; font:700 15px "Noto Sans KR",sans-serif; color:var(--sub); letter-spacing:0; margin-top:4px; }
+.vc .slide p { margin:0; color:#d5dcf7; font-size:15px; line-height:1.55; }
+.vc .slide .play { width:100%; }
+.vc .slide.soon .art { display:grid; place-items:center; background:linear-gradient(135deg,#141a44,#0a0d24); font-size:64px; }
+.vc .dots { display:flex; justify-content:center; gap:10px; padding:4px 0 6px; } .vc .dots i { width:10px; height:10px; border-radius:50%; background:#ffffff33; } .vc .dots i.on { background:var(--cy); width:26px; border-radius:5px; }
+.vc .hint { text-align:center; color:var(--sub); font-size:13px; }
+.vc .nav { display:none; } @media (min-width:900px) { .vc .nav { display:flex; justify-content:center; gap:12px; padding-top:6px; } .vc .nav button { min-width:54px; min-height:48px; border-radius:12px; border:1px solid var(--line); background:#ffffff10; color:#fff; font-size:20px; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요</footer>
+<script>
+// [D6-06] 게임 모음 (하코 선택 B안: 큰 배너 + 게임 목록, ?v=a·c 는 다른 시안). 게임이 늘면 GAMES에 한 줄 추가 (hidden:true 로 숨김), 배너는 맨 앞 게임
+const GAMES = [
+  { id: 'runner', title: 'BASETALK RUNNER', ko: '베이스톡 러너', genre: '리듬게임',
+    desc: '우리 팀 응원곡에 맞춰 떨어지는 공을 톡톡! 처음이면 튜토리얼로 2분 만에 배워요.',
+    tags: ['응원곡 381곡', '입문~HARD', '튜토리얼', '1인용'],
+    art: '../basetalk-runner/game/assets/bg/title_night_w.jpg', pc: '../basetalk-runner/', phone: '../basetalk-runner/m/' },
+  { id: 'soon1', soon: true, title: 'COMING SOON', ko: '새 게임 준비 중', desc: '다음 게임을 만들고 있어요. 조금만 기다려 주세요!', icon: '⚾' },
+  { id: 'soon2', soon: true, title: 'COMING SOON', ko: '새 게임 준비 중', desc: '아이디어가 있으면 감독님께 알려 주세요!', icon: '🎮' },
+].filter(g => !g.hidden);
+const QS = new URLSearchParams(location.search);
+const V = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : 'b';
+document.body.classList.add('v' + V);
+// 휴대폰·태블릿(손가락 화면)은 폰 버전, 마우스 화면은 PC 버전으로
+const touch = matchMedia('(pointer:coarse)').matches || /Android|iPhone|iPad|Mobile/i.test(navigator.userAgent);
+const go = g => touch ? g.phone : g.pc;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const alt = g => `<div class="alt">${touch ? `PC 화면으로 하려면 <a href="${g.pc}">PC 버전</a>` : `휴대폰 화면으로 하려면 <a href="${g.phone}">폰 버전</a>`}</div>`;
+const HEAD = `<header class="top"><a class="home" href="../">⌂ 홈</a><h1><small>GAMES</small>대연초 야구부 게임</h1></header>`;
+const tags = g => `<div class="tags">${(g.tags || []).map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
+const R = {
+  a() {
+    return HEAD + `<main><p class="intro">오락실처럼 게임을 골라 보세요. 지금은 리듬게임 1개, 앞으로 늘어나요.</p><div class="grid">${GAMES.map(g => g.soon
+      ? `<div class="cab soon"><div class="marq">${esc(g.title)}</div><div class="scr"><span>${g.icon}</span></div><h2>${esc(g.ko)}</h2><p>${esc(g.desc)}</p><div class="lock">LOCKED</div></div>`
+      : `<div class="cab"><div class="marq">${esc(g.genre)}</div><div class="scr" style="background-image:url(${g.art})"><b>${esc(g.title)}</b></div><h2>${esc(g.ko)}</h2><p>${esc(g.desc)}</p>${tags(g)}<a class="play" href="${go(g)}">▶ PLAY</a>${alt(g)}</div>`).join('')}</div></main>`;
+  },
+  b() {
+    const f = GAMES.find(g => !g.soon);
+    return `<section class="hero"><div class="ph"></div>${HEAD}<div class="in"><span class="badge">NEW · ${esc(f.genre)}</span><h2>${esc(f.title)}<small>${esc(f.ko)}</small></h2><p>${esc(f.desc)}</p>${tags(f)}<div class="acts"><a class="play" href="${go(f)}">▶ 지금 하기</a>${alt(f)}</div></div></section>
+      <main><h3>모든 게임</h3><div class="list">${GAMES.map(g => g.soon
+        ? `<div class="tile soon"><div class="th" style="background:#141a44">${g.icon}</div><div><b>${esc(g.ko)}</b><span>${esc(g.desc)}</span></div></div>`
+        : `<a class="tile on" href="${go(g)}"><div class="th" style="background-image:url(${g.art})"></div><div><b>${esc(g.ko)}</b><span>${esc(g.genre)} · 지금 할 수 있어요</span></div></a>`).join('')}</div></main>`;
+  },
+  c() {
+    return HEAD + `<main><div class="rail" id="rail">${GAMES.map((g, i) => g.soon
+      ? `<div class="slide soon"><div class="art">${g.icon}</div><div class="body"><h2>${esc(g.title)}<small>${esc(g.ko)}</small></h2><p>${esc(g.desc)}</p><div class="lock">LOCKED</div></div></div>`
+      : `<div class="slide"><div class="art" style="background-image:url(${g.art})"><span class="no">GAME ${String(i + 1).padStart(2, '0')}</span></div><div class="body"><h2>${esc(g.title)}<small>${esc(g.ko)} · ${esc(g.genre)}</small></h2><p>${esc(g.desc)}</p>${tags(g)}<a class="play" href="${go(g)}">▶ START</a>${alt(g)}</div></div>`).join('')}</div>
+      <div class="dots" id="dots">${GAMES.map(() => '<i></i>').join('')}</div><div class="nav"><button id="pv" aria-label="이전 게임">◀</button><button id="nx" aria-label="다음 게임">▶</button></div><p class="hint">옆으로 넘겨서 게임을 골라요</p></main>`;
+  },
+};
+document.getElementById('app').innerHTML = R[V]();
+if (V === 'c') {
+  const rail = document.getElementById('rail'), sl = [...rail.children], dots = [...document.getElementById('dots').children];
+  const cur = () => { const c = rail.scrollLeft + rail.clientWidth / 2; let k = 0; sl.forEach((s, i) => { if (Math.abs(s.offsetLeft + s.offsetWidth / 2 - c) < Math.abs(sl[k].offsetLeft + sl[k].offsetWidth / 2 - c)) k = i; }); sl.forEach((s, i) => s.classList.toggle('cur', i === k)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); return k; };
+  rail.addEventListener('scroll', () => requestAnimationFrame(cur), { passive: true }); cur();
+  const to = k => sl[Math.max(0, Math.min(sl.length - 1, k))].scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+  document.getElementById('pv').onclick = () => to(cur() - 1); document.getElementById('nx').onclick = () => to(cur() + 1);
+  addEventListener('keydown', e => { if (e.key === 'ArrowLeft') to(cur() - 1); if (e.key === 'ArrowRight') to(cur() + 1); });
+}
+</script>
+</body>
+</html>
