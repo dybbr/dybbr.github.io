@@ -109,6 +109,33 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m #selPanel .chips button { min-height:56px; font-size:17px; } html.m #selPanel .chips button small { font:600 15px "Malgun Gothic",sans-serif; }
   html.m .ws-list #wheel .card .rp { font-size:15px; width:64px; }
   html.m .ws-list #wheel .card .rd, html.m #selHead h1 { display:none; } /* 폰: 난이도는 아래 바에, 제목 대신 저장 막대 */
+  /* [D6-01] 폰 곡 선택: 위쪽(탭·저장 막대·처음으로)은 흐름 배치, 목록은 그 아래 남은 칸 안에서만 (겹침 없음) */
+  html.m #selMain { justify-content:flex-start; }
+  html.m #selHead { position:relative; top:auto; left:auto; right:auto; width:100%; box-sizing:border-box; flex:none; display:flex; flex-direction:column; gap:6px; padding:2px 2px 6px; }
+  html.m .selNav { display:none; } html.m #gradeTabs { margin-top:0; }
+  html.m #gradeTabs { -webkit-mask-image:linear-gradient(90deg, #000 88%, transparent); mask-image:linear-gradient(90deg, #000 88%, transparent); }
+  html.m .mTop { display:flex; gap:8px; align-items:center; min-width:0; }
+  html.m .mPosRow { display:flex; gap:8px; align-items:center; min-width:0; }
+  html.m #selPos { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  html.m #dlBar { position:static; zoom:1; min-width:0; box-sizing:border-box; }
+  html.m #dlBar { flex:1; justify-content:space-between; } html.m #dlBar i { flex:1; min-width:24px; }
+  html.m #toTitle { flex:none; padding:0 14px; }
+  html.m .ws-list #wheelBox { flex:1 1 0; min-height:0; width:100%; position:relative; display:block; overflow:hidden; scale:none;
+    -webkit-mask-image:linear-gradient(transparent, #000 9%, #000 91%, transparent); mask-image:linear-gradient(transparent, #000 9%, #000 91%, transparent); }
+  html.m .ws-list #wheel { position:absolute; left:50%; top:50%; height:0; transform:translateX(-50%) scale(var(--wk,1)); transform-origin:50% 0; }
+  html.m .ws-list #wheel .card { will-change:transform; }
+  html.m .ws-list #wheel .card.cur .rt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:17px; line-height:1.15; } /* 고른 곡 제목은 두 줄까지 (잘림 방지) */
+  /* [D6-01] 점검 수정: 안내 글이 난이도 칸을 덮지 않게 · 받기 창·저장 공간 좁은 폰 · 결과 표 */
+  html.m #selCols { order:0; } html.m #msg { order:1; position:static; padding:0 4px; font-size:14px; } html.m #msg:empty { display:none; } html.m #selPanel .mRow { order:2; }
+  html.m .dlp { width:calc(100vw - 16px); padding:16px 14px; gap:10px; } html.m .dlp h2 { font-size:20px; }
+  html.m .dlo { padding:12px; gap:8px; line-height:1.3; } html.m button.dlo { height:auto; min-height:56px; gap:10px; } html.m .dlo b { font-size:16px; } html.m .dlo strong { font-size:20px; flex:none; }
+  html.m .dlo em { display:inline-block; margin:2px 0 0 4px; } html.m .dlgs { padding-left:0; }
+  html.m .dlf .go { flex:1; } html.m .dlf > :first-child { min-width:100%; }
+  html.m .dlsh { align-items:center; gap:8px; } html.m .dlsh > small:first-child, html.m .dlsh > .muted:first-child { display:none; } html.m .dlsh h2 { flex:1; min-width:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; } html.m .dlsh button { flex:none; white-space:nowrap; padding:0 14px; }
+  html.m .seg3 button { white-space:nowrap; font-size:14px; padding:8px 2px; }
+  html.m .dlgr { grid-template-columns:46px 1fr; } html.m .dlgr button { white-space:nowrap; }
+  html.m #rTop { table-layout:fixed; } html.m #rTop th:first-child, html.m #rTop td:first-child { width:36px; } html.m #rTop th, html.m #rTop td { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  html.m #rStats .stat:nth-child(n+5) { background:#0e1638; border-radius:8px; padding:6px 10px; }
   html.m #sync h1 { margin-top:auto; } html.m #syncDot { width:min(64vw, 260px); height:min(64vw, 260px); }
   /* 설정 시트 */
   .sheetHead { position:sticky; top:-14px; z-index:2; margin:-14px -14px 0; padding:22px 14px 10px; background:#0e1638; border-radius:18px 18px 0 0; touch-action:none; } /* 스크롤해도 손잡이·닫기가 위에 */ .sheetHead .grab { position:absolute; left:50%; top:8px; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:#3a4580; }
@@ -163,7 +190,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
     html.m #play aside { order:1; flex:none; width:100%; max-width:none; flex-direction:row; gap:6px; }
     html.m #play aside > * { zoom:1; } html.m #play .box { padding:6px 10px; border-radius:10px; }
     html.m #play aside:first-of-type > .box:first-child, html.m #pStats, html.m #dbgBox { display:none; }
-    html.m #lyrics { flex:1; min-height:0; height:92px; padding:6px 12px; } html.m #play aside:last-of-type > .box { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 10px; height:52px; }
+    html.m #lyrics { flex:1; min-height:0; height:106px; padding:6px 12px; } html.m #play aside:last-of-type > .box { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 10px; height:52px; }
     html.m #play aside:last-of-type .muted, html.m #gaugeV { font-size:15px; } html.m #play aside:last-of-type > #pStats, html.m #play aside:last-of-type > #dbgBox { display:none; } /* 위 칸 규칙보다 우선 */
     html.m #play .kline.next { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
     html.m #play .kcur + .kline.next + .kline, html.m #play .kline.next + .kline.next + .kline { visibility:hidden; } /* 지금 줄 + 다음 줄 하나만 */ html.m #play aside:last-of-type .stat { margin:0; }

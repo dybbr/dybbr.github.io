@@ -229,16 +229,16 @@ function frame(now) {
     g.fillText('대연초 야구부 응원곡 리듬 게임', W / 2, ly + logo.h * 0.8 + 30);
     g.shadowBlur = 0; g.globalAlpha = 1;
   }
-  const pe = clamp((t - 2.4) / 0.4);
+  const pe = clamp((t - 2.4) / 0.4), py = Math.min(H - 84, Math.max(H * 0.66, ly + logo.h * 0.8 + 30 + 52)); // [D6-01] 가로로 넓은 화면에서 부제목과 겹치지 않게
   if (pe) { // 120BPM(0.5초) 박자에 맞춰 숨쉬듯
     const breath = RM.matches ? 1 : 0.35 + 0.65 * (0.5 + 0.5 * Math.cos(t * TAU * 2));
     g.globalAlpha = pe * breath;
     g.fillStyle = '#FFD23F'; g.shadowColor = '#FF2E88'; g.shadowBlur = 18;
     const mob = /[?&]m(&|=|$)/.test(location.search); // 폰 모드: 키보드 안내 없이, 글자는 화면 폭에 맞춰 크게
     g.font = `900 ${Math.round(Math.min(W * (mob ? 0.075 : 0.034), 38))}px Impact,"Arial Black",sans-serif`;
-    g.fillText(mob ? 'TOUCH START' : 'PRESS ENTER', W / 2, H * 0.66);
+    g.fillText(mob ? 'TOUCH START' : 'PRESS ENTER', W / 2, py);
     g.shadowBlur = 0; g.fillStyle = '#e8ecff'; g.font = '600 15px "Malgun Gothic",sans-serif';
-    g.fillText(mob ? '화면을 터치하세요' : '아무 키나 누르세요 · 클릭/터치도 돼요', W / 2, H * 0.66 + 28);
+    g.fillText(mob ? '화면을 터치하세요' : '아무 키나 누르세요 · 클릭/터치도 돼요', W / 2, py + 28);
     g.globalAlpha = 1;
   }
   drawTicker(t);

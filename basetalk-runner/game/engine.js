@@ -5,9 +5,9 @@ export const WINDOWS = {
   HARD:   { homerun: 22, hit: 55,  bunt: 90,  out: 120 },
 };
 export const WEIGHT = { homerun: 1, hit: 0.5, bunt: 0.15, out: 0 };
-// 라이프 (SPEC v6): 0~100, 시작 60. 감소량만 판정 레벨 배율. 콤보 50마다 +5
+// 라이프 (SPEC v6): 0~100, 시작 100 (D6-01에서 60 → 100). 감소량만 판정 레벨 배율. 콤보 50마다 +5
 export const LIFE = { homerun: 0.8, hit: 0.4, bunt: -1, out: -6, tick: 0.2, empty: -2 }; // empty = 공타 (v10)
-export const LIFE_START = 60;
+export const LIFE_START = 100; // [D6-01] 60 → 100: 초반 실수 몇 번에 바로 탈락하지 않게 (하코 요청)
 export const LIFE_MUL = { EASY: 0.7, NORMAL: 1, HARD: 1.3 };
 export const FEVER_COMBO = 100; // 피버: 콤보 100 이상, 끊기면 해제
 
