@@ -177,7 +177,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m .dlgr { grid-template-columns:1fr 1fr; } html.m .dlgr > b, html.m .dlgr > span { grid-column:1 / -1; }
   /* 플레이 위쪽 띠: 가사 2줄 + 낮은 점수·라이프·일시정지 */
   html.m #lyrics { background:rgba(0,0,0,.6); }
-  html.m #play .kline.prev { visibility:hidden; } html.m #play .kline.next { color:#b4bddf; opacity:1; }
+  html.m #play .kline.hid { visibility:hidden; } html.m #play .kline.prev { color:#8d97c9; opacity:.7; } html.m #play .kline.next { color:#b4bddf; opacity:1; }
   html.m #play .kcur span { color:#d4d9ec; } html.m #play .kcur span.on { color:var(--ye); } html.m #play.skin-dugout .kcur span.on { color:#FFB000; }
   html.m #play .kcur span.part { background:linear-gradient(90deg,var(--ye) var(--k,0%),#d4d9ec var(--k,0%)); -webkit-background-clip:text; background-clip:text; color:transparent; }
   html.m #play.skin-dugout .kcur span.part { background:linear-gradient(90deg,#FFB000 var(--k,0%),#d4d9ec var(--k,0%)); -webkit-background-clip:text; background-clip:text; color:transparent; }
@@ -192,8 +192,9 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
     html.m #play aside:first-of-type > .box:first-child, html.m #pStats, html.m #dbgBox { display:none; }
     html.m #lyrics { flex:1; min-height:0; height:106px; padding:6px 12px; } html.m #play aside:last-of-type > .box { flex:1; min-width:0; display:flex; flex-direction:column; justify-content:center; padding:4px 10px; height:52px; }
     html.m #play aside:last-of-type .muted, html.m #gaugeV { font-size:15px; } html.m #play aside:last-of-type > #pStats, html.m #play aside:last-of-type > #dbgBox { display:none; } /* 위 칸 규칙보다 우선 */
-    html.m #play .kline.next { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-    html.m #play .kcur + .kline.next + .kline, html.m #play .kline.next + .kline.next + .kline { visibility:hidden; } /* 지금 줄 + 다음 줄 하나만 */ html.m #play aside:last-of-type .stat { margin:0; }
+    html.m #play .kline.next, html.m #play .kline.prev { white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    html.m #play aside:last-of-type .stat { margin:0; } /* [D6-02] 보이는 줄 수는 lyrics.js karaokeList(shown)가 정함 */
+    html.m.ly-a #lyrics, html.m.ly-b #lyrics { height:132px; } html.m.ly-c #lyrics { height:160px; } html.m #play .kline { margin-bottom:.3em; }
     html.m #pScore { font-size:20px; line-height:1; } html.m .pctl { flex:none !important; flex-wrap:nowrap; } html.m .pctl > span, html.m #pSpDn, html.m #pSpUp { display:none; } html.m #pPause { font-size:22px; }
     html.m #cv { order:2; flex:1 1 0; min-height:0; width:100%; height:auto; aspect-ratio:auto; } /* 화면 맨 아래(안전 영역 위)까지: main.js fitCanvas가 설계 높이를 늘림 */
   }
