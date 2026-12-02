@@ -54,8 +54,8 @@ const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
 const SP = M ? 'brm.' : 'br.';
-const LY = ['a', 'b', 'c'].includes(QS.get('ly')) ? QS.get('ly') : 'a'; // [D6-02] 폰 가사 띠 시안 확인용 ?ly=a|b|c
-const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 } }[LY];
+const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'a'; // [D6-02] 폰 가사 시안 확인용 ?ly=a|b|c|d (d = 레인 위에 흐릿하게)
+const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 }, d: { lead: 0, shown: 2 } }[LY];
 if (M) document.documentElement.classList.add('ly-' + LY);
 const TDBG = QS.has('touchdebug'); // 진단: 탭한 곳·인식된 레인·판정 오차(±ms)를 화면에 점으로
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
