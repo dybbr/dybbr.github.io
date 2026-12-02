@@ -490,6 +490,23 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   #ksMsg { min-height:24px; color:#cfd6ff; } #ksMsg.warn { color:var(--pk); font-weight:700; }
   #sync { flex-direction:column; align-items:center; justify-content:center; gap:14px; text-align:center; }
   #syncDot { width:90px; height:90px; border-radius:50%; background:#16205a; transition:background .05s; }
+
+  /* [D6-03] 튜토리얼 모드 */
+  .tutBtn { background:linear-gradient(180deg,#2fbf71,#1c8a4e) !important; color:#fff !important; border-color:#7ff0b0 !important; font-weight:800; }
+  #tut { position:absolute; z-index:30; left:50%; top:calc(max(10px, env(safe-area-inset-top)) + 4px); transform:translateX(-50%); width:min(440px, calc(100% - 24px)); box-sizing:border-box;
+    padding:10px 14px 12px; border-radius:16px; background:rgba(8,14,40,.86); border:2px solid #2fbf71; box-shadow:0 8px 30px rgba(0,0,0,.5); text-align:center; pointer-events:auto; }
+  #tut .tHead { display:flex; align-items:center; gap:8px; } #tut .tHead b { flex:1; font-size:19px; color:#7ff0b0; text-align:left; }
+  #tutSteps { font:800 13px/1 sans-serif; color:#0b1a12; background:#7ff0b0; border-radius:99px; padding:5px 9px; }
+  #tutSkip { min-height:40px; padding:0 12px; font-size:14px; border-radius:10px; }
+  #tutMsg { font-size:20px; font-weight:800; color:#fff; margin:6px 0 8px; word-break:keep-all; }
+  #tutDots { display:flex; justify-content:center; gap:10px; } #tutDots i { width:22px; height:22px; border-radius:50%; border:2px solid #7ff0b0; background:transparent; transition:background .2s, transform .2s; }
+  #tutDots i.on { background:#FFD23F; border-color:#FFD23F; transform:scale(1.15); } #tutDots .tsong { font-weight:800; color:#FFD23F; }
+  #play.tut .pctl button:not(#pPause) { display:none; }
+  html.m #play.tut aside:last-of-type { visibility:hidden; } /* 폰: 점수·라이프 줄 자리에 튜토리얼 안내 */
+  html.m.ly-d #play.tut #lyrics { top:calc(env(safe-area-inset-top) + 150px); }
+  .tutCard { text-align:center; max-width:420px; padding:22px 20px !important; } .tutCard .tIcon { font-size:54px; line-height:1.15; margin-bottom:6px; } .tutCard p { font-size:18px; color:#cfd6f0; margin:10px 0 16px; }
+  html.m .tutCard { zoom:1 !important; width:calc(100vw - 48px); max-width:400px; box-sizing:border-box; } html.m .tutCard .big { font-size:26px; }
+  .tutCard .row { flex-direction:column; gap:10px; } .tutCard .row button { width:100%; min-height:54px; font-size:19px; }
 </style>
 </head>
 <body>
@@ -504,7 +521,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   <div id="selMain">
     <div id="selHead"><h1>BASETALK RUNNER</h1><div class="muted">베이스톡 러너 · 곡 선택 · ↑↓ 곡 · ←→ 선수 · Q E 학년 · Enter 시작 · Esc 타이틀</div>
       <div id="gradeTabs"></div><div id="selPos"></div>
-      <div class="row selNav"><button id="toTitle">← 타이틀 (Esc)</button><button id="plPrev">◀ 이전 선수 (←)</button><button id="plNext">다음 선수 (→) ▶</button></div></div>
+      <div class="row selNav"><button id="toTitle">← 타이틀 (Esc)</button><button id="toTut" class="tutBtn">🔰 튜토리얼</button><button id="plPrev">◀ 이전 선수 (←)</button><button id="plNext">다음 선수 (→) ▶</button></div></div>
     <button id="dlBar" hidden title="저장 공간"></button>
     <div id="wheelBox"><div id="wheel"></div><div id="selDetail"></div></div>
     <div id="confirm"><div id="confirmCount">3</div><div>시작하기: <b>Enter</b>·PLAY 한 번 더 · <b>Esc</b>·여기 누르면 취소</div></div>
@@ -549,6 +566,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
     <div class="box" id="lyrics"></div>
   </aside>
   <canvas id="cv" width="520" height="800"></canvas>
+  <div id="tut" hidden><div class="tHead"><span id="tutSteps"></span><b id="tutTitle"></b><button id="tutSkip">건너뛰기 ⏭</button></div><div id="tutMsg"></div><div id="tutDots"></div></div>
   <aside>
     <div class="box"><div class="muted">SCORE</div><div class="big" id="pScore">0</div></div>
     <div class="box"><div class="stat"><span class="muted">LIFE</span><span id="gaugeV"></span></div>
@@ -563,6 +581,8 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
 
 <div id="dlSetup" class="overlay"></div>
 <div id="dlSet" class="overlay"></div>
+<div id="tutAsk" class="overlay"><div class="box tutCard"><div class="tIcon">🔰</div><div class="big">리듬게임이 처음이에요?</div><p>공이 내려올 때 맞춰 누르는 법을<br>2분 만에 배워요.</p><div class="row"><button id="tutYes" class="go">튜토리얼 해 보기</button><button id="tutNo">괜찮아요</button></div></div></div>
+<div id="tutEnd" class="overlay"><div class="box tutCard"><div class="tIcon">🎉</div><div class="big">튜토리얼 끝!</div><p>이제 「입문」 난이도로<br>내 응원곡에 도전해 봐요.</p><div class="row"><button id="tutGo" class="go">이제 진짜 곡에 도전!</button><button id="tutAgain">한 번 더 연습</button></div></div></div>
 <div id="pause" class="overlay">
   <div class="big">PAUSE</div>
   <div class="row"><button id="pzGo" class="go">계속하기 (Esc)</button><button id="pzRetry">다시 하기 (R)</button><button id="pzQuit">곡 선택으로 (Q)</button></div>
