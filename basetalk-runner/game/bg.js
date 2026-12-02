@@ -9,6 +9,9 @@ let on = false, bpm = 120, hue = 220, hueT = 220, W = 0, H = 0, parts = [], curI
 export const genreHue = s => /피아노|발라드/.test(s) ? 215 : /록|rock/i.test(s) ? 350 : /박수|스톰프|응원/.test(s) ? 45
   : [...s].reduce((a, c) => a + c.charCodeAt(0), 0) % 360;
 
+const PHOTO = new URLSearchParams(location.search).get('photo') !== '0', photos = {};
+const photo = () => { if (!PHOTO) return null; const k = W > H ? 'w' : 't'; let im = photos[k]; if (!im) { im = photos[k] = new Image(); im.src = `assets/bg/select_${k}.jpg`; } return im.complete && im.naturalWidth ? im : null; };
+
 function resize() {
   W = innerWidth; H = innerHeight;
   cv.width = W; cv.height = H;
@@ -19,7 +22,13 @@ function draw(t) {
   const beat = t * bpm / 60, ph = beat % 1, horizon = H * 0.66;
   const bg = g.createLinearGradient(0, 0, 0, H);
   bg.addColorStop(0, `hsl(${hue},55%,9%)`); bg.addColorStop(1, `hsl(${hue},70%,3%)`);
-  g.fillStyle = bg; g.fillRect(0, 0, W, H);
+  const im = photo();
+  if (im) { // [D6-04] 실사 배경: 아주 천천히 다가가는 사진 위에 곡 장르 색을 반투명하게
+    const z = 1.03 + (RM.matches ? 0 : 0.03 * (0.5 - 0.5 * Math.cos(t * Math.PI / 12))), k = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z;
+    g.drawImage(im, (W - im.naturalWidth * k) / 2, (H - im.naturalHeight * k) / 2, im.naturalWidth * k, im.naturalHeight * k);
+    g.globalAlpha = 0.6;
+  }
+  g.fillStyle = bg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   g.save(); g.globalCompositeOperation = 'lighter';
   // 경기장 조명 스윕: 8박에 한 번 왕복
   for (const side of [-1, 1]) {
@@ -41,6 +50,7 @@ function draw(t) {
     g.beginPath(); g.arc(p.x + Math.sin(t + p.p) * 10, y, p.r, 0, 6.28); g.fill();
   }
   g.restore();
+  if (im) return; // 사진에는 진짜 잔디가 있어 그림 잔디는 생략
   // 잔디 원근 스크롤 (2박에 한 칸 다가옴)
   const gg = g.createLinearGradient(0, horizon, 0, H);
   gg.addColorStop(0, 'hsl(140,45%,6%)'); gg.addColorStop(1, 'hsl(135,55%,16%)');

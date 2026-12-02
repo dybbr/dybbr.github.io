@@ -7,6 +7,18 @@ const easeOut = v => 1 - (1 - v) ** 3;
 
 let W = 0, H = 0, dots = [], heads = [], logo, shine, tmp;
 let active = false, leaving = 0, start = 0, skip = 0, ticker = '', cb = null;
+// [D6-04] 실사 배경: assets/bg/title_<스타일>_<w|t>.jpg (가로 화면 w, 세로 화면 t). 시안 확인 ?tbg=night|dusk|school, ?tbg=0 이면 예전 그림
+const TBG = new URLSearchParams(location.search).get('tbg') ?? (new URLSearchParams(location.search).get('photo') === '0' ? '0' : 'night'); // 하코 선택: 밤 프로야구장
+const photos = {};
+const photo = () => { if (!TBG || TBG === '0') return null; const k = W > H ? 'w' : 't'; if (!(k in photos)) { const im = new Image(); im.src = `assets/bg/title_${TBG}_${k}.jpg`; photos[k] = im; } const im = photos[k]; return im.complete && im.naturalWidth ? im : null; };
+function drawPhoto(im, t, L) { // 화면을 덮게 맞추고 아주 천천히 다가감(20초 왕복) + 조명 깜빡임 + 글자 자리 어둡게
+  const z = 1.04 + (RM.matches ? 0 : 0.04 * (0.5 - 0.5 * Math.cos(t * TAU / 20))), s = Math.max(W / im.naturalWidth, H / im.naturalHeight) * z;
+  const w = im.naturalWidth * s, h = im.naturalHeight * s;
+  g.drawImage(im, (W - w) / 2, (H - h) * 0.45, w, h);
+  g.fillStyle = `rgba(0,4,16,${0.42 - 0.12 * Math.min(L, 1)})`; g.fillRect(0, 0, W, H);
+  const top = g.createLinearGradient(0, 0, 0, H * 0.55); top.addColorStop(0, 'rgba(0,3,14,.55)'); top.addColorStop(1, 'rgba(0,3,14,0)');
+  g.fillStyle = top; g.fillRect(0, 0, W, H * 0.55);
+}
 
 function resize() {
   const d = Math.min(2, devicePixelRatio || 1);
@@ -208,9 +220,9 @@ function frame(now) {
   const sky = g.createLinearGradient(0, 0, 0, H * 0.6);
   sky.addColorStop(0, '#02030a'); sky.addColorStop(1, '#0a1230');
   g.fillStyle = sky; g.fillRect(0, 0, W, H);
-  drawTowers(t, Math.min(L, 1.4));
-  const yF = drawStands(t);
-  drawField(yF, Math.min(L, 1));
+  const im = photo();
+  if (im) drawPhoto(im, t, L);
+  else { drawTowers(t, Math.min(L, 1.4)); drawField(drawStands(t), Math.min(L, 1)); }
   drawFogVignette(t);
   if (!on) { g.fillStyle = 'rgba(0,0,0,.82)'; g.fillRect(0, 0, W, H); }
 

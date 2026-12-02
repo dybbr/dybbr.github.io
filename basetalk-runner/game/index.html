@@ -169,6 +169,10 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m #rTop { width:100%; font-size:15px; } html.m #rTop th:nth-child(n+5), html.m #rTop td:nth-child(n+5) { display:none; }
   html.m #result > .row:last-of-type { position:sticky; bottom:0; margin:auto -8px 0; padding:10px 8px max(10px, env(safe-area-inset-bottom)); background:linear-gradient(transparent, #070b22 30%); flex-wrap:nowrap; }
   html.m #result > .row:last-of-type button { flex:1; min-height:58px; font-size:18px; }
+  /* [D6-05] 결과: 앞 카메라(펀치홀)에 제목이 가리지 않게 위를 넉넉히, 닉네임 칸과 저장 버튼 높이 맞춤 */
+  html.m #result { padding-top:calc(max(30px, env(safe-area-inset-top)) + 10px); }
+  html.m #result .cols .row { align-items:stretch; gap:8px; } html.m #nick, html.m #save { height:50px; min-height:50px !important; box-sizing:border-box; } html.m #save { flex:none; padding:0 18px; white-space:nowrap; }
+  html.m #applySync { min-height:44px !important; padding:6px 16px; font-size:15px; }
   /* 탭 싱크 */
   html.m #sync > * { zoom:1; } html.m #sync { gap:16px; font-size:16px; } html.m #sync h1 { font-size:26px; } html.m #syncDot { width:180px; height:180px; }
   html.m #sync .row { width:100%; flex-wrap:nowrap; margin-top:auto; } html.m #sync .row button { flex:1; min-height:56px; font-size:17px; }
@@ -241,7 +245,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   .ttl { font:900 40px/1.1 "Malgun Gothic",sans-serif; color:#fff; text-shadow:0 0 18px hsla(var(--h),100%,60%,.8); }
   .meta { color:#b8c3e6; font-size:14px; margin-bottom:6px; }
   /* 난이도 레벨 게이지 (시안 A): 쉬움 초록 · 보통 주황 · 어려움 빨강 */
-  .d-easy { --c:#3ddc84; } .d-normal { --c:#ffb020; } .d-hard { --c:#ff4d6d; }
+  .d-intro { --c:#5ec8ff; } .d-easy { --c:#3ddc84; } .d-normal { --c:#ffb020; } .d-hard { --c:#ff4d6d; }
   .lv { display:flex; flex-direction:column; gap:3px; padding:3px 10px 5px; border-radius:8px; background:#0b1230; opacity:.75; font-size:12px; white-space:nowrap; color:#a9b3d9; }
   .lv .lh { display:flex; align-items:center; gap:10px; }
   .lv .tag { min-width:62px; text-align:center; padding:1px 8px; border-radius:5px; background:var(--c); color:#08102a; font:900 12px "Malgun Gothic",sans-serif; }
@@ -273,7 +277,8 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   .seg .ki { display:flex; gap:1px; height:calc(var(--u) * 1.1); } .seg .ki i { width:calc(var(--u) * .45); background:currentColor; opacity:.65; border-radius:1px; }
   .seg small { font:calc(var(--u) * 1.2) "Malgun Gothic",sans-serif; letter-spacing:0; }
   .seg button.sel { color:#fff; background:linear-gradient(hsl(var(--hue),90%,58%),hsl(var(--hue),90%,30%)); box-shadow:inset 0 0 12px rgba(255,255,255,.55), 0 0 18px hsl(var(--hue),100%,60%); text-shadow:0 0 8px #fff; position:relative; z-index:1; }
-  .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:calc(var(--u) * .6); }
+  .chips { display:grid; grid-template-columns:repeat(3,1fr); gap:calc(var(--u) * .6); } #diffs { grid-template-columns:repeat(4,1fr); } /* [D6-03] 입문 추가로 4칸 */
+  html.m #diffs button { font-size:15px; } html.m #diffs button small { font-size:12px !important; }
   .chips button { --c:var(--cy); min-width:0; height:calc(var(--u) * 7); padding:0 2px; border-radius:8px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; background:#121724; border:2px solid color-mix(in srgb,var(--c) 40%,#1c2130); color:var(--c); font:900 calc(var(--u) * 2.1) "Malgun Gothic",sans-serif; white-space:nowrap; overflow:hidden; }
   .chips button small { font:calc(var(--u) * 1.35) Consolas,monospace; color:#b8c3e6; }
   .chips button.sel { background:var(--c); border-color:var(--c); color:#111; box-shadow:0 0 14px var(--c); } .chips button.sel small { color:#222; }
@@ -427,6 +432,41 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   #rfx { position:fixed; inset:0; pointer-events:none; display:none; z-index:50; } #rfx.on { display:block; }
   @media (prefers-reduced-motion: reduce) { #rPerfect.on { animation:none; } }
   #result .cols { display:flex; gap:18px; flex-wrap:wrap; justify-content:center; }
+  @font-face { font-family:"BRGame"; src:url(assets/fonts/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF, U+2000-206F, U+2190-21FF; } /* Russo One (OFL) — 숫자·영문용 게임 글꼴 */
+  /* [D6-04] 실사 배경(밤 프로야구장): 화면마다 사진 + 글자 읽히게 어둡게 덮기. 세로 화면은 세로 사진. html.nophoto(?photo=0)면 예전 그대로 */
+  html:not(.nophoto) #result { --bgi:url(assets/bg/result_w.jpg); } html:not(.nophoto) #sync, html:not(.nophoto) #keyset, html:not(.nophoto) #lrced { --bgi:url(assets/bg/sync_w.jpg); }
+  html:not(.nophoto) #play.skin-arena { --bgi:url(assets/bg/arena_w.jpg); } html:not(.nophoto) #play.skin-dugout { --bgi:url(assets/bg/dugout_w.jpg); } html:not(.nophoto) #play.skin-diamond { --bgi:url(assets/bg/diamond_w.jpg); }
+  @media (orientation:portrait) { html:not(.nophoto) #result { --bgi:url(assets/bg/result_t.jpg); } html:not(.nophoto) #sync, html:not(.nophoto) #keyset, html:not(.nophoto) #lrced { --bgi:url(assets/bg/sync_t.jpg); }
+    html:not(.nophoto) #play.skin-arena { --bgi:url(assets/bg/arena_t.jpg); } html:not(.nophoto) #play.skin-dugout { --bgi:url(assets/bg/dugout_t.jpg); } html:not(.nophoto) #play.skin-diamond { --bgi:url(assets/bg/diamond_t.jpg); } }
+  html:not(.nophoto) #result, html:not(.nophoto) #sync, html:not(.nophoto) #keyset, html:not(.nophoto) #lrced, html:not(.nophoto) #play { background:linear-gradient(rgba(4,8,26,.55), rgba(4,8,26,.78)), var(--bgi, none) center / cover no-repeat, #070b22; }
+  html:not(.nophoto) #play .box { background:rgba(8,12,36,.72); -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+  /* [D6-05] 결과 화면 게임풍 시안 ?rs=a(전광판) b(네온 아케이드) c(카드) — 공통: 점수 올라가는 숫자, 등급 도장 */
+  #result .grade.stamp { animation:gstamp .55s cubic-bezier(.2,1.5,.4,1) both; } @keyframes gstamp { from { transform:scale(2.6) rotate(-12deg); opacity:0; } }
+  #rErr .chip { display:inline-block; padding:3px 10px; margin:2px; border-radius:999px; background:#121a4a; border:1px solid #2c3a85; font-size:.92em; white-space:nowrap; }
+  /* A 전광판: 야구장 전광판 LED 숫자 + 금속 테 */
+  html.rs-a #result h1 { font:900 26px "BRGame",Impact,"Arial Black",sans-serif; letter-spacing:8px; color:#ffd23f; text-shadow:0 0 12px #ff9d00; }
+  html.rs-a #rScore, html.rs-a #rStats .stat span:last-child, html.rs-a #rProgV { font-family:"BRGame",monospace; font-weight:900; color:#ffb020; text-shadow:0 0 6px #ff8a00, 0 0 18px #ff6a0088; letter-spacing:2px; }
+  html.rs-a #rScore { display:inline-block; padding:6px 22px; border-radius:10px; background:repeating-linear-gradient(0deg,#120a00 0 3px,#1c1000 3px 4px); border:3px solid #6b7486; box-shadow:inset 0 0 18px #000, 0 0 0 2px #232838, 0 6px 18px #0008; }
+  html.rs-a #rStats { background:repeating-linear-gradient(0deg,#0b0d14 0 3px,#10131c 3px 4px) !important; border:3px solid #6b7486 !important; box-shadow:inset 0 0 20px #000; }
+  html.rs-a #rStats .stat span:first-child { font:400 13px "BRGame",Impact,"Arial Black",sans-serif; letter-spacing:1px; color:#cfd6e6; }
+  html.rs-a #result .grade { font-family:"BRGame",Impact,"Arial Black",sans-serif; -webkit-text-stroke:3px #0008; filter:drop-shadow(0 0 14px currentColor); }
+  /* B 네온 아케이드: 리듬게임식 큰 네온 등급 + 기울어진 점수 + 판정 막대 */
+  html.rs-b #result h1 { font:italic 900 30px "BRGame",Impact,"Arial Black",sans-serif; letter-spacing:6px; background:linear-gradient(90deg,#36e6ff,#ff2e88); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 8px #ff2e8899); }
+  html.rs-b #result .grade { font:italic 900 140px/1 "BRGame",Impact,"Arial Black",sans-serif; filter:drop-shadow(0 0 18px #ff2e88) drop-shadow(0 0 40px #36e6ff88); }
+  html.rs-b #rScore { font:italic 900 48px/1 "BRGame",Impact,"Arial Black",sans-serif; background:linear-gradient(180deg,#fff7c2,#ffd23f 45%,#ff8a00); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 10px #ff9d0099); letter-spacing:2px; }
+  html.rs-b #rStats .stat { position:relative; } html.rs-b #rStats .stat span:first-child { font:italic 400 14px "BRGame",Impact,"Arial Black",sans-serif; letter-spacing:1px; }
+  html.rs-b #rStats .stat span:last-child { font-family:"BRGame",Impact,"Arial Black",sans-serif; font-style:italic; text-shadow:0 0 10px currentColor; }
+  html.rs-b #rStats { border:1px solid #ff2e8866 !important; box-shadow:0 0 18px #ff2e8833, inset 0 0 24px #36e6ff22; }
+  html.rs-b #rStats .bar { display:block; height:6px; margin-top:4px; border-radius:3px; background:#ffffff14; overflow:hidden; width:100%; } html.rs-b #rStats .bar i { display:block; height:100%; background:currentColor; box-shadow:0 0 8px currentColor; transform-origin:left; animation:barIn .8s .3s ease-out both; }
+  @keyframes barIn { from { transform:scaleX(0); } }
+  /* C 카드: 야구 카드처럼 테두리 있는 카드 한 장에 등급 원형 배지 */
+  html.rs-c #result h1 { font:900 22px "Malgun Gothic",sans-serif; letter-spacing:6px; color:#fff; padding:6px 22px; border-radius:999px; background:linear-gradient(90deg,#1F5BFF,#36e6ff); box-shadow:0 4px 14px #1f5bff66; align-self:center; }
+  html.rs-c #result .grade { position:relative; isolation:isolate; min-width:150px; height:150px; line-height:150px; padding:0 26px; box-sizing:border-box; text-align:center; align-self:center; font-size:96px !important; }
+  html.rs-c #result .grade::before { content:""; position:absolute; inset:0; z-index:-1; border-radius:999px; background:radial-gradient(circle at 35% 30%,#2a3a8a,#0b1240 70%); border:6px solid #ffd23f; box-shadow:0 0 0 4px #0b1240, 0 0 24px #ffd23f88; }
+  html.rs-c #rScore { font:900 44px/1 "BRGame",Impact,"Arial Black",sans-serif; color:#fff; text-shadow:0 3px 0 #1f5bff, 0 0 16px #36e6ff88; }
+  html.rs-c #rStats .stat:nth-child(-n+4) { border-radius:12px; padding:8px 4px; background:linear-gradient(180deg,#ffffff12,#ffffff04); border:1px solid currentColor; }
+  html.rs-c #rStats .stat span:last-child { font-family:"BRGame",Impact,"Arial Black",sans-serif; }
+  html.rs-c #result .cols > .box { border:2px solid #ffd23f55; background:linear-gradient(160deg,#14205a,#0a1038) !important; }
   table { border-collapse:collapse; min-width:420px; }
   td,th { padding:4px 10px; text-align:left; border-bottom:1px solid #222c66; }
   tr.me td { color:var(--ye); }
