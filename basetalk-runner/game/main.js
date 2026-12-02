@@ -4,7 +4,7 @@ import { DL, initAudioStore, songData, download, enqueue, dequeue, removeSongs, 
 import { bgStart, bgStop, bgSong, genreHue } from './bg.js';
 import { createCapsule } from './capsule.js';
 import { loadLrc, karaokeList, lyricEditor } from './lyrics.js';
-import { resetFx, judgeFx, tickFx, holdSpark, holdEndFx, chordFx, drawFx, drawJudge, drawMilestone } from './fx.js';
+import { resetFx, judgeFx, tickFx, holdSpark, holdEndFx, chordFx, drawFx, drawJudge, drawMilestone, setFxLow } from './fx.js';
 
 const $ = id => document.getElementById(id);
 // 피아노 건반식 흰/파랑 + 폭·모양 차이로 색 없이도 레인 구분 (S·L 공, D·K 얇은 막대, F·J 굵은 막대)
@@ -52,13 +52,34 @@ const JCOLOR = { homerun: '#FFD23F', hit: '#36E6FF', bunt: '#7CFF9B', out: '#FF2
 const JNAME = { homerun: 'HOMERUN', hit: 'HIT', bunt: 'BUNT', out: 'OUT' };
 const DIFFS = ['easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', 'HARD'];
 const QS = new URLSearchParams(location.search);
+const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
+const SP = M ? 'brm.' : 'br.';
 let AUTO = QS.has('auto'), AUTO_SKIP = +QS.get('auto') || 0; // 확인용 자동 플레이 (?auto, ?auto=8 이면 처음 8개는 일부러 놓침). 개발자 칸(Ctrl+Shift+D)에서도 바꿈
 
 const store = {
-  get: (k, d) => { const v = localStorage.getItem('br.' + k); return v === null ? d : JSON.parse(v); },
-  set: (k, v) => localStorage.setItem('br.' + k, JSON.stringify(v)),
+  get: (k, d) => { const v = localStorage.getItem(SP + k); return v === null ? d : JSON.parse(v); },
+  set: (k, v) => localStorage.setItem(SP + k, JSON.stringify(v)),
 };
-const opt = { song: null, keys: store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', 'NORMAL'), hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
+if (M) {
+  document.documentElement.classList.add('m');
+  const sheet = document.createElement('div');
+  sheet.id = 'mSheet'; sheet.className = 'overlay';
+  sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="설정"><div class="sheetHead"><b>설정</b><button id="mSheetClose">닫기</button></div></div>';
+  document.body.append(sheet);
+  const body = sheet.firstChild, secs = [...$('selOpts').children];
+  secs[0].style.display = 'none'; // MODE: 폰은 4키만 (.sec의 display가 hidden 속성을 덮어서 style로)
+  for (const s of secs.slice(2)) body.append(s); // JUDGE · SPEED · OPTION · SYSTEM
+  $('sysBox').hidden = false; $('toKeys').hidden = $('toLrc').hidden = true; $('sysBtn').style.display = 'none'; $('pPause').textContent = '⏸'; $('pPause').setAttribute('aria-label', '일시정지'); $('start').textContent = 'PLAY BALL!';
+  $('toSync').textContent = '탭 싱크 맞추기 (블루투스 이어폰이면 꼭)';
+  const row = document.createElement('div'); row.className = 'mRow';
+  const set = document.createElement('button'); set.id = 'mSet'; set.textContent = '⚙ 설정';
+  $('start').before(row); row.append(set, $('start'));
+  set.onclick = () => sheet.classList.add('on');
+  $('mSheetClose').onclick = () => sheet.classList.remove('on');
+  sheet.onclick = e => { if (e.target === sheet) sheet.classList.remove('on'); }; // 시트 바깥(어두운 곳)을 누르면 닫힘
+  addEventListener('contextmenu', e => e.preventDefault()); // 길게 누르기 메뉴 막기
+}
+const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', 'normal'), judge: store.get('judge', 'NORMAL'), hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
@@ -66,10 +87,19 @@ const audio = () => (ctx ||= new AudioContext());
 const buffers = new Map();
 let songs = [], allSongs = [], tab = store.get('tab', 0); // songs = 지금 학년 탭의 곡 (휠에 도는 목록)
 
+let wake = null;
+async function keepAwake(on) {
+  try {
+    if (on && !wake && navigator.wakeLock) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => (wake = null)); }
+    else if (!on && wake) { await wake.release(); wake = null; }
+  } catch {} // 안 되는 기기·권한 없음은 그냥 진행
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && $('play').classList.contains('on')) keepAwake(true); });
 function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   id === 'select' ? (selectEnter(), fitSelect()) : selectLeave();
   setPaused(id === 'play'); // 게임 중엔 뒤에서 받기 멈춤 (끊김 방지)
+  keepAwake(id === 'play');
   if (id === 'select' && DL.web && !store.get('dlAsked', false)) openDlSetup(); // 받기 모드로 처음 켰을 때 한 번
   fitScreen();
 }
@@ -274,18 +304,20 @@ $('toStore').onclick = () => openDlSet();
 
 // 휠 모양: 기본(3D 카드) · 리스트(세로 9곡 + 상세) · 다이얼(원호 + 상세). W 키·OPTION 버튼으로 돌아가며, 저장
 const WSTYLES = ['3d', 'list', 'dial'], WS_NAME = { '3d': '기본', list: '리스트', dial: '다이얼' };
-let wsty = WSTYLES.includes(store.get('wstyle')) ? store.get('wstyle') : '3d';
+let wsty = WSTYLES.includes(store.get('wstyle')) ? store.get('wstyle') : M ? 'list' : '3d'; // 폰은 큰 카드 목록이 기본
 function applyWs() {
   const m = $('selMain'); WSTYLES.forEach(w => m.classList.toggle('ws-' + w, w === wsty));
-  $('wsBtn').textContent = WS_NAME[wsty];
+  $('wsSeg').querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.ws === wsty));
 }
-function cycleWs() {
-  wsty = WSTYLES[(WSTYLES.indexOf(wsty) + 1) % WSTYLES.length]; store.set('wstyle', wsty);
+const cycleWs = () => setWs(WSTYLES[(WSTYLES.indexOf(wsty) + 1) % WSTYLES.length]);
+function setWs(w) {
+  if (w === wsty) return;
+  wsty = w; store.set('wstyle', wsty);
   applyWs();
   if (!RM.matches) { const b = $('wheelBox'); b.classList.remove('wsIn'); void b.offsetWidth; b.classList.add('wsIn'); }
   renderSelect(); layoutCards();
 }
-$('wsBtn').onclick = cycleWs;
+$('wsSeg').onclick = e => { const w = e.target.closest('button')?.dataset.ws; if (w) setWs(w); };
 const rowHTML = s => { const r = info.get(s.id)?.[opt.keys]; return `<span class="rn">${s.no}</span><span class="rp">${esc(s.player)}</span><span class="rt">${esc(s.title)}</span>${dlBadge(s)}<span class="rd">${DIFFS.map(d => `<i class="d-${d}${r && !r[d] ? ' off' : ''}"></i>`).join('')}</span>`; };
 const detailHTML = s => `<div class="dHead">${esc(s.player)} · ${s.grade}학년 · ${esc(s.version)}</div><div class="card cur${hasChart(s, opt.keys) === false ? ' na' : ''}" style="--h:${genreHue(s.genre)}">${cardHTML(s)}</div>`;
 // 화면 크기 맞춤: 오른쪽 패널은 넘치지 않을 때까지 k를 줄이고, 가운데 휠은 남은 폭·높이에 맞춰 확대·축소
@@ -293,12 +325,13 @@ function fitSelect() {
   if (!$('select').classList.contains('on')) return;
   const p = $('selPanel'), cols = [...p.querySelectorAll('.col')];
   let k = 1; p.style.setProperty('--k', k);
-  while (k > 0.5 && cols.some(c => c.scrollHeight > c.clientHeight + 1)) p.style.setProperty('--k', (k -= 0.04).toFixed(2));
+  if (matchMedia('(pointer:coarse)').matches) p.style.setProperty('--k', Math.max(1, 600 / innerHeight).toFixed(2)); // 손가락: 줄이지 않고 글자를 키움 (패널은 스크롤)
+  else while (k > 0.5 && cols.some(c => c.scrollHeight > c.clientHeight + 1)) p.style.setProperty('--k', (k -= 0.04).toFixed(2));
   const m = $('selMain');
   if (wsty === '3d') { m.style.paddingTop = ''; $('wheelBox').style.scale = Math.max(0.55, Math.min(1.6, (m.clientWidth - 60) / 660, (m.clientHeight - 150) / 640)).toFixed(3); return; }
   const top = $('selHead').getBoundingClientRect().bottom - m.getBoundingClientRect().top + 8; // 리스트·다이얼은 제목·탭 아래 남은 칸에 맞춤
   m.style.paddingTop = top + 'px';
-  $('wheelBox').style.scale = Math.max(0.45, Math.min(1.6, (m.clientWidth - 40) / 1076, (m.clientHeight - top - 20) / 560)).toFixed(3);
+  $('wheelBox').style.scale = Math.max(0.45, Math.min(1.6, (m.clientWidth - 40) / (M ? 410 : 1076), (m.clientHeight - top - 20) / (M ? 330 : 560))).toFixed(3);
 }
 // 창 크기 배율 --s (1366×768 = 1): 글자·칸은 CSS zoom으로 벡터 그대로 커져 흐리지 않음
 const fitScale = () => document.documentElement.style.setProperty('--s', Math.max(0.5, Math.min(2.5, innerWidth / 1366, innerHeight / 768)).toFixed(3));
@@ -351,7 +384,7 @@ function layoutCards() {
     const d = mod(i - pos + n / 2, n) - n / 2, a = Math.abs(d), m = Math.min(a, 1);
     if (a > lim) { if (c.style.display !== 'none') c.style.display = 'none'; return; } // 먼 카드는 숨기기만 (144장 매 프레임 스타일 쓰기 방지)
     if (wsty === 'list') { // 위아래로 멀수록 흐리고 오른쪽으로 들여 씀
-      c.style.transform = `translate(${m * 24 + a * 6}px, ${d * 56 + Math.sign(d) * m * 6}px) scale(${1 - m * 0.14})`;
+      c.style.transform = `translate(${m * 24 + a * 6}px, ${d * (M ? 66 : 56) + Math.sign(d) * m * 6}px) scale(${1 - m * 0.14})`;
       c.style.opacity = Math.max(0.3, 1 - a * 0.16) * Math.min(1, (lim - a) / 0.6);
     } else if (wsty === 'dial') { // 왼쪽 큰 원(반지름 520, 중심 x=-480)을 따라 놓임
       const ang = d * 0.15;
@@ -444,6 +477,7 @@ function selectLeave() { cancelConfirm(); if (!pv && !pvTimer) return bgStop(); 
 // 시작은 두 단계: PLAY BALL/Enter → 확인 상태(카드 확대 + 3초 카운트) → 한 번 더 → 시작. 자동 시작 없음
 let confirmAt = 0, confirmRaf = 0;
 function requestStart() {
+  if (M && !document.fullscreenElement) document.documentElement.requestFullscreen?.({ navigationUI: 'hide' }).catch(() => {});
   const now = performance.now(); // rAF가 멈춘 숨은 탭에서도 막히지 않게 시간으로 판단
   if (now - movedAt < 500 || (tw && now < tw.t0 + tw.dur)) return; // 곡을 바꾼 직후·굴러가는 중엔 무시
   if (hasChart(opt.song, opt.keys, opt.diff) === false) { $('msg').textContent = `준비 중: 이 곡의 ${opt.keys}KEY ${opt.diff.toUpperCase()} 채보가 아직 없어요`; return; }
@@ -570,6 +604,11 @@ $('showMs').onchange = e => { opt.showMs = e.target.checked; store.set('showMs',
 $('devAuto').onchange = e => { AUTO = e.target.checked; };
 let DEBUG = false; // 디버그 모드: 입력 로그·판정 범위 띠·CSV (기록 저장 안 함)
 $('devDebug').onchange = e => { DEBUG = e.target.checked; };
+let fxLow = false;
+function lowerFx() { // 입자 수를 줄이고 캔버스 빛 번짐(shadowBlur)을 끔 (이 판부터 계속)
+  fxLow = true; setFxLow(true);
+  Object.defineProperty(g, 'shadowBlur', { set() {}, get: () => 0 });
+}
 // 프레임 수 표시 (개발자 칸, 저장): 최근 3초의 프레임 시간으로 FPS(0.5초 평균)·최저 FPS·가장 긴 프레임. 판정·시계와 무관한 표시용
 let SHOW_FPS = store.get('fps', false);
 $('devFps').onchange = e => { SHOW_FPS = e.target.checked; store.set('fps', SHOW_FPS); };
@@ -578,6 +617,10 @@ function perfFrame(now) {
   F.last = t;
   if (!dt || dt > 1000) return; // 첫 프레임·탭 숨김 뒤는 건너뜀
   if (G.frames) G.frames.push([Math.round(now), dt.toFixed(1)]); // 디버그 CSV용
+  if (M && !fxLow) {
+    F.ema = F.ema ? F.ema * 0.95 + 50 / dt : 1000 / dt; // FPS 지수 평균
+    if (now > 2000 && F.ema < 50) { if (!F.lowAt) F.lowAt = t; else if (t - F.lowAt > 2000) lowerFx(); } else F.lowAt = 0;
+  }
   $('fps').hidden = !SHOW_FPS;
   if (!SHOW_FPS) return;
   F.list.push([t, dt]);
@@ -668,6 +711,32 @@ function hitSound() {
   o.connect(lp).connect(og).connect(ctx.destination); o.start(t); o.stop(t + 0.08);
 }
 $('start').onclick = () => requestStart();
+$('toTitle').onclick = () => { cancelConfirm(); goTitle(false); };
+$('plPrev').onclick = () => moveSel(playerStep(-1));
+$('plNext').onclick = () => moveSel(playerStep(1));
+$('confirm').onclick = () => cancelConfirm();
+// 휴대폰: 곡 휠을 손가락으로 위아래로 밀어 넘기기 (민 거리만큼 여러 곡)
+{ let y0 = null, swiped = false;
+  $('selMain').addEventListener('pointerdown', e => { if (e.pointerType === 'touch') { y0 = e.clientY; swiped = false; } });
+  $('selMain').addEventListener('pointerup', e => { if (y0 == null) return; const dy = e.clientY - y0; y0 = null; if (Math.abs(dy) > 30) { swiped = true; moveSel(-Math.sign(dy) * Math.min(5, Math.round(Math.abs(dy) / 70) || 1)); } });
+  $('selMain').addEventListener('click', e => { if (swiped) { swiped = false; e.stopPropagation(); } }, true); // 민 뒤엔 카드 클릭으로 치지 않음
+  $('selMain').style.touchAction = 'none'; }
+// 개발자 칸: 곡 선택 제목을 1초 길게 누르기 (Ctrl+Shift+D와 같음)
+{ let t = 0; const h = $('selHead').querySelector('h1');
+  h.addEventListener('pointerdown', () => { t = setTimeout(() => { $('devBox').hidden = !$('devBox').hidden; fitSelect(); }, 1000); });
+  ['pointerup', 'pointerleave', 'pointercancel'].forEach(k => h.addEventListener(k, () => clearTimeout(t))); }
+// 플레이: 일시정지·배속 버튼, 일시정지 창 버튼
+function playEsc() { if (!G) return; if (batch) { stopAudio(); setPause(false); G = null; return batchEnd(); } if (!G.deadAt) setPause(!G.paused); }
+$('pPause').onclick = playEsc;
+$('pSpDn').onclick = () => G && setSpeed(opt.hs - 0.5);
+$('pSpUp').onclick = () => G && setSpeed(opt.hs + 0.5);
+$('pzGo').onclick = () => G && setPause(false);
+$('pzRetry').onclick = () => { if (!G) return; stopAudio(); setPause(false); startGame(); };
+$('pzQuit').onclick = () => G && quitToSelect();
+// 싱크: 원을 탭해도 스페이스와 같음 · 가사 편집: 버튼으로도 찍기
+$('syncDot').addEventListener('pointerdown', e => { e.preventDefault(); syncTap(); });
+if (M) $('sync').addEventListener('pointerdown', e => { if (!e.target.closest('button') && e.target.id !== 'syncDot') { e.preventDefault(); syncTap(); } });
+document.querySelectorAll('[data-lekey]').forEach(b => (b.onclick = () => LE.key({ code: b.dataset.lekey, repeat: false, preventDefault() {} })));
 $('toSync').onclick = () => { show('sync'); syncLog(); };
 const LE = lyricEditor({ $, audio, loadBuffer, offset: () => opt.offset, onBack: () => { renderSelect(); show('select'); } });
 $('toLrc').onclick = () => { show('lrced'); LE.open(opt.song); };
@@ -714,7 +783,7 @@ function keysetKey(e) {
   ks.wait = -1;
   renderKeyset();
 }
-$('ksReset').onclick = () => { localStorage.removeItem(`br.keymap.${ks.k}`); ks.wait = -1; renderKeyset(`${ks.k}KEY 기본값으로 되돌렸습니다`); };
+$('ksReset').onclick = () => { localStorage.removeItem(`${SP}keymap.${ks.k}`); ks.wait = -1; renderKeyset(`${ks.k}KEY 기본값으로 되돌렸습니다`); };
 $('ksBack').onclick = () => { ks.wait = -1; renderSelect(); show('select'); };
 
 // ---------- 채보·음원 ----------
@@ -1270,7 +1339,7 @@ function drawLife(t, now) {
     }
     if (k >= 1500) {
       g.globalAlpha = 0.55 + 0.45 * Math.sin(k / 160); g.font = '700 20px "Malgun Gothic",sans-serif'; g.fillStyle = '#FFD23F';
-      g.fillText('Enter: 결과 보기', W / 2, 500); g.globalAlpha = 1;
+      g.fillText('Enter · 터치: 결과 보기', W / 2, 500); g.globalAlpha = 1;
     }
   }
 }
@@ -1307,7 +1376,7 @@ addEventListener('keydown', e => {
   if (batch && e.code === 'Escape') { e.preventDefault(); if (G) { stopAudio(); setPause(false); G = null; } return batchEnd(); }
   if (scr === 'play' && G) {
     if (G.deadAt) { if (e.code === 'Enter' && !e.repeat && performance.now() - G.deadAt >= 1500) endGame(); return; } // 탈락 연출 중엔 입력 막음
-    if (e.code === 'Escape') return setPause(!G.paused);
+    if (e.code === 'Escape') return playEsc();
     if (G.paused) {
       if (e.code === 'KeyQ') quitToSelect();
       if (e.code === 'KeyR') { stopAudio(); setPause(false); startGame(); }
@@ -1370,6 +1439,7 @@ function laneRelease(l, lag = 0) { G.pressed[l] = false; handle(G.P.release(l, s
 // 터치 (스마트폰 가로 겸용): 레인을 손가락으로 누르면 누름, 떼면 뗌. 손가락마다 따로라 롱노트·동시치기 가능
 const fingers = new Map();
 cv.addEventListener('pointerdown', e => {
+  if (G?.deadAt && !G.paused && performance.now() - G.deadAt >= 1500) return endGame();
   if (!G || G.paused || G.deadAt || (e.pointerType === 'mouse' && e.button !== 0)) return;
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) * W / r.width;
   if (x < PL - 30 || x > PR + 30) return; // 레인 밖(라이프 캡슐 쪽)은 무시

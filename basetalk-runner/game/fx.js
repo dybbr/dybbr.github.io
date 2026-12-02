@@ -13,7 +13,9 @@ function spawn(x, y, vx, vy, life, color, size, grav, drag, trail) {
   Object.assign(p, { x, y, vx, vy, life, max: life, color, size, grav, drag, trail });
 }
 const col = (o, a, t) => (o.hue != null ? `hsla(${(o.hue + t * 0.5) % 360},100%,${o.li || 66}%,${a})` : `rgba(${o.color},${a})`);
-const count = n => Math.max(1, Math.round(n * (RM.matches ? 0.3 : 1)));
+let low = false; // 저사양 폰: 입자 줄임 (main.js가 FPS를 보고 켬)
+export const setFxLow = v => (low = v);
+const count = n => Math.max(1, Math.round(n * (RM.matches || low ? 0.3 : 1)));
 
 // lv: HOMERUN 강도 1~5 (연속 HOMERUN·피버로 상승), dir: 공이 날아갈 방향 (-1 왼쪽 / 1 오른쪽)
 export function judgeFx(judgment, x, y, laneX, laneW, t, lv = 1, dir = 1, fever = false) {
