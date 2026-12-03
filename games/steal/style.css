@@ -1,0 +1,123 @@
+/* [D15-01] 연타! 도루왕 — 화면 모양 */
+@font-face { font-family: "SG"; src: url(assets/fonts/russo-one-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: "SK"; src: url(assets/fonts/steal-ko.woff2) format("woff2"); font-weight: 100 900; font-display: swap; }
+:root { --red: #e8232e; --red2: #b3101a; --gold: #ffd23f; --ink: #0b2240; --sky: #2f8fff; --blue: #2f5bff; --deck: 0px; --sat: env(safe-area-inset-top); --sab: env(safe-area-inset-bottom); }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #1f7ae0; }
+body { font-family: "Noto Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif; color: var(--ink); word-break: keep-all; }
+button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+#stage { position: fixed; inset: 0; overflow: hidden; user-select: none; -webkit-user-select: none; touch-action: none; }
+#cv { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+
+/* 잠깐 멈춤 단추 */
+.ib { position: absolute; z-index: 5; top: calc(8px + var(--sat)); right: 10px; width: 44px; height: 44px; border-radius: 50%; background: #0b2240cc; border: 2px solid #fff; display: none; align-items: center; justify-content: center; gap: 5px; }
+.ib i { width: 5px; height: 16px; background: #fff; border-radius: 2px; }
+.playing .ib { display: flex; }
+.duo .ib { top: calc(50% - 22px); right: 6px; }
+.duo.wide .ib { top: calc(8px + var(--sat)); right: calc(50% - 22px); }
+
+/* ===== A안 조작판 ===== */
+#deck { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--deck); display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 10px max(14px, env(safe-area-inset-left)) calc(10px + var(--sab));
+  background: linear-gradient(180deg, #17407c, #0b2240); border-top: 5px solid var(--gold); box-shadow: 0 -6px 18px #0005; }
+.mode-a.playing #deck { display: flex; }
+.arc { flex: 1 1 0; height: 100%; max-width: 46%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; touch-action: none; }
+.arc .dome { width: min(100%, calc(var(--deck) - 62px)); aspect-ratio: 1; max-width: 190px; border-radius: 50%; display: grid; place-items: center; position: relative;
+  box-shadow: 0 10px 0 #0007, inset 0 -12px 18px #0005, inset 0 10px 16px #fff5; border: 5px solid #fff; transition: transform .04s; }
+.arc.rd .dome { background: radial-gradient(circle at 35% 28%, #ff8a8f, #e8232e 55%, #a80d17); }
+.arc.bl .dome { background: radial-gradient(circle at 35% 28%, #8fb2ff, #2f5bff 55%, #1433b5); }
+.arc .dome b { font: 400 clamp(30px, 9vw, 54px)/1 "SK", sans-serif; color: #fff; text-shadow: 0 3px 0 #0006; }
+.arc small { font-size: 14px; font-weight: 800; color: #cfe0ff; letter-spacing: 1px; }
+.arc.on .dome { transform: translateY(7px) scale(.97); box-shadow: 0 3px 0 #0007, inset 0 -8px 14px #0006, inset 0 6px 12px #fff3; }
+.arc.next .dome { outline: 4px solid var(--gold); outline-offset: 4px; }
+.sld { flex: 0 0 auto; align-self: center; width: clamp(84px, 24vw, 150px); padding: 14px 6px; border-radius: 18px; background: #5a6a86; border: 4px solid #cbd5e6; color: #e7edf8; box-shadow: 0 7px 0 #0007; display: flex; flex-direction: column; align-items: center; gap: 3px; touch-action: none; }
+.sld b { font: 400 clamp(17px, 4.8vw, 24px)/1.1 "SK", sans-serif; }
+.sld small { font-size: 11px; font-weight: 700; opacity: .85; }
+.sld.hot { background: linear-gradient(180deg, #ffe680, #ffb800); border-color: #fff; color: #3a2400; animation: hot .28s ease-in-out infinite alternate; }
+.sld.on { transform: translateY(5px); box-shadow: 0 2px 0 #0007; }
+@keyframes hot { to { transform: scale(1.08); box-shadow: 0 7px 0 #0007, 0 0 26px #ffd23f; } }
+
+/* ===== B안 조작판 ===== */
+#pad { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--deck); display: none; align-items: center; justify-content: center; padding-bottom: var(--sab); pointer-events: none;
+  background: linear-gradient(180deg, #17407c, #0b2240); border-top: 5px solid var(--gold); }
+.mode-b.playing.tall #pad { display: flex; }
+#pad .ring { height: 78%; aspect-ratio: 1; max-height: 200px; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; background: radial-gradient(circle at 35% 28%, #ff8a8f, #e8232e 55%, #a80d17); border: 6px solid #fff; box-shadow: 0 10px 0 #0007, inset 0 -12px 18px #0005, inset 0 10px 16px #fff5; color: #fff; transition: transform .04s; }
+#pad .ring b { font: 400 clamp(26px, 8vw, 44px)/1 "SK", sans-serif; text-shadow: 0 3px 0 #0006; }
+#pad .ring small { font-size: 12px; font-weight: 700; opacity: .92; max-width: 76%; text-align: center; line-height: 1.25; }
+#pad.on .ring { transform: translateY(6px) scale(.96); box-shadow: 0 3px 0 #0007, inset 0 -8px 14px #0006; }
+
+/* 가로 화면: 조작판을 화면 위에 겹침 */
+.wide #deck { background: none; border: 0; box-shadow: none; height: 0; padding: 0; pointer-events: none; }
+.wide #deck > * { position: absolute; bottom: calc(18px + var(--sab)); pointer-events: auto; }
+.wide #bL { left: max(22px, env(safe-area-inset-left)); width: clamp(110px, 17vh, 170px); height: auto; max-width: none; }
+.wide #bR { right: max(22px, env(safe-area-inset-right)); width: clamp(110px, 17vh, 170px); height: auto; max-width: none; }
+.wide .arc .dome { width: 100%; opacity: .93; }
+.wide .arc small { color: #fff; text-shadow: 0 1px 4px #000; }
+.wide #bS { left: 50%; transform: translateX(-50%); width: clamp(140px, 20vw, 230px); }
+.wide #bS.on { transform: translateX(-50%) translateY(5px); }
+.wide .sld.hot { animation: hotw .28s ease-in-out infinite alternate; }
+@keyframes hotw { to { transform: translateX(-50%) scale(1.08); box-shadow: 0 7px 0 #0007, 0 0 26px #ffd23f; } }
+
+/* ===== 겹쳐 뜨는 화면들 ===== */
+.ov { position: absolute; inset: 0; z-index: 10; display: none; flex-direction: column; align-items: center; padding: calc(14px + var(--sat)) 16px calc(14px + var(--sab)); overflow: hidden; }
+.ov.on { display: flex; }
+.ov.dim { background: #06163399; justify-content: center; backdrop-filter: blur(3px); }
+.grow { flex: 1; }
+
+#title { background: #2f8fff; gap: 8px; }
+#title .art { position: absolute; inset: 0; background: center/cover no-repeat; }
+#title .art::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, #0b224055 0%, #0b224000 26%, #0b224000 48%, #0b2240d9 78%, #0b2240 100%); }
+#title > *:not(.art) { position: relative; z-index: 1; }
+.logo { text-align: center; margin-top: clamp(4px, 3vh, 34px); filter: drop-shadow(0 5px 0 #0b2240) drop-shadow(0 10px 14px #0006); }
+.logo .en { display: block; font: 400 clamp(15px, 4.4vw, 26px)/1 "SG", sans-serif; letter-spacing: 6px; color: var(--gold); -webkit-text-stroke: 1px #0b2240; }
+.logo .ko { display: block; margin-top: 4px; font: 400 clamp(46px, 13.5vw, 104px)/1.02 "SK", sans-serif; color: #fff; -webkit-text-stroke: 3px #0b2240; paint-order: stroke fill; letter-spacing: -1px; }
+.logo .ko em { font-style: normal; color: var(--gold); }
+.logo .tag { margin: 8px 0 0; font-size: clamp(13px, 3.6vw, 18px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 #0b2240, 0 0 8px #0b2240; }
+.modes { display: flex; gap: 6px; width: min(100%, 520px); }
+.modes button { flex: 1; min-height: 46px; padding: 6px 4px; border-radius: 14px; background: #0b2240cc; border: 2px solid #ffffff88; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.2; }
+.modes button small { display: block; font: 400 11px "SG", sans-serif; letter-spacing: 2px; color: var(--gold); }
+.modes button.cur { background: #fff; color: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 3px #ffd23f88; }
+.modes button.cur small { color: var(--red); }
+.mdesc { width: min(100%, 520px); min-height: 40px; text-align: center; color: #e7f0ff; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.starts { display: flex; gap: 10px; width: min(100%, 520px); }
+.start { flex: 1; min-height: 62px; padding: 8px 14px; border-radius: 20px; background: linear-gradient(180deg, #ff5a63, var(--red)); border: 4px solid #fff; color: #fff; font: 400 clamp(22px, 6.2vw, 30px)/1.1 "SK", sans-serif; box-shadow: 0 7px 0 var(--red2), 0 14px 22px #0006; text-shadow: 0 2px 0 #0005; }
+.start small { display: block; font: 700 12px "Noto Sans KR", system-ui, sans-serif; opacity: .95; margin-top: 2px; }
+.start.alt { background: linear-gradient(180deg, #5c86ff, var(--blue)); box-shadow: 0 7px 0 #1433b5, 0 14px 22px #0006; }
+.start:active { transform: translateY(5px); box-shadow: 0 2px 0 var(--red2); }
+.best { font: 400 14px "SG", "Noto Sans KR", sans-serif; letter-spacing: 1px; color: var(--gold); min-height: 18px; text-align: center; }
+.row { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.sm { min-height: 44px; padding: 0 16px; border-radius: 14px; background: #fff; border: 2px solid var(--ink); color: var(--ink); font-size: 14px; font-weight: 800; display: inline-flex; align-items: center; box-shadow: 0 3px 0 #0b224066; }
+.credit { margin: 2px 0 0; font-size: 11px; color: #b9cbec; text-align: center; }
+
+.panel { width: min(100%, 440px); max-height: 100%; overflow: auto; background: #fff; border: 4px solid var(--ink); border-radius: 26px; padding: 20px 18px 18px; display: flex; flex-direction: column; align-items: stretch; gap: 12px; box-shadow: 0 10px 0 #0b2240, 0 24px 40px #0008; text-align: center; }
+.panel h2 { margin: 0; font: 400 28px/1.1 "SK", sans-serif; color: var(--ink); }
+.panel ul { margin: 0; padding: 0; list-style: none; text-align: left; display: flex; flex-direction: column; gap: 9px; }
+.panel li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.45; font-weight: 600; }
+.panel li i { flex: none; width: 26px; height: 26px; border-radius: 50%; background: var(--red); color: #fff; font: 400 14px/26px "SG", sans-serif; text-align: center; font-style: normal; }
+.res .gs { font: 400 30px/1 "SG", "SK", sans-serif; letter-spacing: 2px; color: var(--red); }
+.rk { align-self: center; display: flex; align-items: baseline; gap: 8px; }
+.rk span { font: 400 84px/0.9 "SG", "SK", sans-serif; color: var(--gold); -webkit-text-stroke: 3px var(--ink); paint-order: stroke fill; filter: drop-shadow(0 5px 0 var(--ink)); }
+.rk em { font: 400 16px "SG", "SK", sans-serif; letter-spacing: 2px; color: var(--ink); font-style: normal; }
+.newrec { display: none; align-self: center; padding: 4px 14px; border-radius: 99px; background: var(--red); color: #fff; font: 400 15px "SK", sans-serif; animation: pop .5s ease-in-out infinite alternate; }
+.newrec.on { display: block; }
+@keyframes pop { to { transform: scale(1.1); } }
+.sc small { display: block; font: 400 12px "SG", "Noto Sans KR", sans-serif; letter-spacing: 3px; color: #5b6b86; }
+.sc b { font: 400 46px/1 "SG", "SK", sans-serif; color: var(--ink); }
+.stats { margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(92px, 1fr)); gap: 6px; }
+.stats div { background: #eef4ff; border-radius: 12px; padding: 7px 4px; }
+.stats dt { font-size: 12px; font-weight: 700; color: #5b6b86; }
+.stats dd { margin: 2px 0 0; font: 400 19px "SG", "SK", sans-serif; color: var(--ink); }
+.panel .start { flex: none; }
+
+/* 가로로 낮은 화면(휴대폰 눕힘): 첫 화면을 더 낮게 */
+@media (max-height: 480px) {
+  .wide #bL, .wide #bR { width: clamp(84px, 27vh, 124px); bottom: calc(10px + var(--sab)); } .wide .arc small { display: none; }
+  .wide #bS { width: 128px; padding: 8px 6px; bottom: calc(8px + var(--sab)); } .wide #bS small { display: none; }
+  .logo { margin-top: 0; } .logo .ko { font-size: clamp(34px, 9vh, 60px); } .logo .tag { display: none; }
+  .mdesc { min-height: 0; font-size: 12px; } .start { min-height: 48px; } .credit { display: none; }
+  .panel { padding: 12px; gap: 8px; } .rk span { font-size: 54px; } .sc b { font-size: 32px; }
+}
+@media (min-width: 900px) and (min-height: 600px) {
+  .logo { align-self: flex-start; text-align: left; margin-left: 4vw; }
+  .modes, .mdesc, .starts { width: min(100%, 620px); } .mdesc { font-size: 16px; }
+}
