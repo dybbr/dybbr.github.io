@@ -9,3 +9,5 @@
   `index.html` 이 `version.json` 을 먼저 읽어 그 번호로 파일을 받으므로, 번호가 바뀌면 사용자도 바로 새 판을 받는다.
 - 원본을 묶지 않고 바로 보기: `?dev`, 코스 통과 검사: `node dev/sim.mjs`.
 - 소리는 파일 없이 코드로 만든다 (`src/audio.js`). 글꼴은 Russo One, Black Han Sans (둘 다 OFL, `assets/fonts/`).
+
+- [D11-02] 튜토리얼: 처음 「게임 시작」을 누르면 연습 4단계(점프 → 2단 점프 → 베이스 터치 → 공·피버·아웃 설명)가 먼저 나온다. 장애물 앞에서 화면이 멈추고, 누르면 다시 달린다. 끝나거나 「건너뛰기」하면 기기에 `dash.tut` 로 기억. 첫 화면 「튜토리얼」, 게임 방법 안 「직접 따라 해 보기」로 다시 할 수 있다. 코드는 `src/main.js` 의 startTut·tutTick, 코스는 `src/game.js` 의 buildTutLeg.

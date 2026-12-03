@@ -32,6 +32,7 @@ const pick = a => a[(Math.random() * a.length) | 0];
 export class Game {
   constructor(opts = {}) {
     this.canSlide = opts.canSlide !== false;
+    this.tut = !!opts.tutorial;           // [D11-02] 튜토리얼: 정해진 짧은 코스
     this.reset();
   }
 
@@ -59,7 +60,27 @@ export class Game {
   get legProgress() { return Math.max(0, Math.min(1, (this.px - this.legStart) / (this.legEnd - this.legStart))); }
 
   // ---------- 코스 만들기: 베이스에서 다음 베이스까지 ----------
+  // [D11-02] 튜토리얼 코스: 낮은 장애물(점프) → 높은 장애물(2단 점프) → 베이스(터치) → 공만 있는 길
+  buildTutLeg() {
+    const start = this.legEnd, first = this.legIndex === 0;
+    const sp = this.target = 360, D = sp * 0.754;
+    const len = first ? 3300 : 2600, end = start + len;
+    this.legStart = start; this.legEnd = end;
+    if (first) {
+      for (let i = 0; i < 5; i++) this.addBall(start + 520 + i * 78, 42);
+      this.addObs('glove', start + 1350); this.arc(start + 1350 - D * 0.5, D, 5);
+      const p = this.addObs('batrack', start + 2350);
+      this.addBall(start + 2350, p.h + 70, true);
+    } else {
+      for (let x = start + 300; x < end - 300; x += 78) this.addBall(x, 42 + Math.sin(x / 120) * 18);
+    }
+    this.baseEnt = { type: 'base', x: end, y: 0, w: 104, h: 36, no: (this.baseNo % 4) + 1 };
+    this.ents.push(this.baseEnt);
+    this.ents.sort((a, b) => a.x - b.x);
+  }
+
   buildLeg() {
+    if (this.tut) return this.buildTutLeg();
     const li = this.legIndex;
     const sp = this.target = Math.min(K.SPEED_MAX, K.SPEED0 + li * K.SPEED_STEP);
     const D = sp * 0.754;                       // 한 번 점프로 가는 거리
