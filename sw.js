@@ -18,11 +18,35 @@ self.addEventListener('install', function (event) {
     self.skipWaiting();
 });
 
+// 🎮 D17-01 (v2.183.0): 게임 모음(/games/…) · 리듬게임(/basetalk-runner/…)은 들어갈 때마다 최신 버전으로
+//   - 화면 · 프로그램(.html · .js · .css · .json)은 서버 먼저 (안 바뀌었으면 짧은 답만 와서 빠름)
+//   - 3초 안에 답이 없거나 인터넷이 끊기면 받아 둔 것으로 (야구장처럼 신호가 약해도 게임은 뜸)
+//   - 그림 · 소리는 예전처럼 저장본 먼저 (용량이 커서)
+const GAME_PATH = /^\/(games|basetalk-runner)\//;
+const GAME_CODE = /(\/|\.html|\.js|\.css|\.json|\.webmanifest)$/i;
+const GAME_NET_WAIT = 3000;
+
 self.addEventListener('activate', function (event) {
     event.waitUntil(
-        caches.keys().then(function (keys) {
-            return Promise.all(keys.filter(function (k) { return KEEP_CACHES.indexOf(k) < 0; }).map(function (k) { return caches.delete(k); }));
-        }).then(function () { return self.clients.claim(); })
+        caches.has(CACHE_NAME).then(function (hadOld) {
+            return caches.keys().then(function (keys) {
+                return Promise.all(keys.filter(function (k) { return KEEP_CACHES.indexOf(k) < 0; }).map(function (k) { return caches.delete(k); }));
+            }).then(function () { return self.clients.claim(); }).then(function () {
+                // 🎮 D17-01: 옛 서비스워커가 옛 게임 화면을 막 띄운 경우 → 지금 보이는 게임 화면만 딱 한 번 새로 열기
+                //   (이 일은 새 서비스워커가 처음 켜질 때 한 번뿐이라 무한 새로 고침이 생기지 않음 · 처음 설치한 기기는 이미 최신이라 안 함)
+                //   ⚠️ 새로 열기는 켜지기(activate)가 끝난 뒤에 해야 함 — 기다리게 하면 새로 여는 요청이 켜지기를 기다려 서로 멈춤
+                if (!hadOld) return;
+                self.clients.matchAll({ type: 'window' }).then(function (list) {
+                    list.forEach(function (c) {
+                        try {
+                            const u = new URL(c.url);
+                            if (u.origin !== self.location.origin || !GAME_PATH.test(u.pathname) || c.visibilityState !== 'visible') return;
+                            setTimeout(function () { c.navigate(c.url).catch(function () {}); }, 0);
+                        } catch (e) {}
+                    });
+                });
+            });
+        })
     );
 });
 
@@ -78,6 +102,20 @@ self.addEventListener('fetch', function (event) {
         });
     };
 
+    // 🎮 D17-01: 게임 화면 · 프로그램은 서버 먼저 (3초 넘으면 저장본)
+    if (GAME_PATH.test(url.pathname) && (isNav || GAME_CODE.test(url.pathname))) {
+        event.respondWith(new Promise(function (resolve) {
+            let done = false;
+            const give = function (res) { if (!done && res) { done = true; resolve(res); } };
+            const net = fromNet();
+            net.then(give).catch(function () { offline().then(give); });
+            setTimeout(function () {
+                if (done) return;
+                fromCache().then(function (hit) { if (hit) give(hit); else net.then(give).catch(function () { offline().then(give); }); });
+            }, GAME_NET_WAIT);
+        }));
+        return;
+    }
     // ① 서버 먼저 (예전 방식): 새 버전 적용 · 새로고침(?r=) 화면, 데이터 파일(.json)
     if ((isNav && url.searchParams.has('r')) || /\.json$/i.test(url.pathname)) {
         event.respondWith(fromNet().catch(offline));

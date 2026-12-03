@@ -87,6 +87,17 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
 <div id="app"></div>
 <footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gtHide" class="gthide" hidden></div></footer>
 <script>
+// [D17-01] 게임 목록을 켜 둔 채 오래(30분 넘게) 다른 데 있다 돌아오면 한 번 새로 고침 → 새 게임 · 바뀐 목록이 바로 보이게 (목록 화면이라 하던 게임은 없음)
+(function () {
+  let hiddenAt = 0; const LONG = 30 * 60 * 1000;
+  document.addEventListener('visibilitychange', function () {
+    if (document.hidden) { hiddenAt = Date.now(); return; }
+    if (hiddenAt && Date.now() - hiddenAt > LONG) location.reload();
+  });
+  window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });   // 뒤로 가기로 돌아올 때 옛 화면 그대로 꺼내지 않게
+})();
+</script>
+<script>
 // [D6-09] 대연초 앱 아래 「게임」 탭 숨기기 · 다시 보이기 (앱과 같은 저장소 daeyeon_games_hidden) — 이 기기에서 대연초 앱에 들어온 적 있을 때만
 (function () {
   const el = document.getElementById('gtHide'); let ls = null;
