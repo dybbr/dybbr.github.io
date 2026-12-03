@@ -143,3 +143,5 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 @keyframes tutShrink { 0% { transform:scale(1.5); opacity:.4; } 80% { transform:scale(1); opacity:1; } 100% { transform:scale(1); opacity:1; } }
 @keyframes tutPulse { 0%,100% { transform:scale(1.25); opacity:0; } 60% { transform:scale(1); opacity:1; } }
 #tPractice { width:100%; min-height:44px; font-size:15px; }
+/* [D7-06] 투수 종류 */
+#pitchInfo small { display:block; margin-top:2px; font-size:11px; color:#aab4d6; }
