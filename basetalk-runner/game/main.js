@@ -1826,6 +1826,11 @@ function endGame() {
   renderRank();
   show('result');
   if (batch) { batch.rows.push({ ...R }); const b0 = batch; setTimeout(() => batch === b0 && batchNext(), 3000); }
+  // [D16-01] 팀 순위 (../../games/rank.js) — 곡 × 키 수 × 난이도마다 따로. 공평하게: 판정 EASY(판정 넓힘) · 탈락 · 연습 · AUTO 판은 팀 순위 제외 (기기 순위만)
+  if (window.DYRank && !R.auto && !R.dbg && rankable(R)) {
+    const rm = rankMode(R); window.DYRank.setup({ game: 'runner', modes: { [rm]: R.title + ' · ' + R.keys + 'K ' + dn(R.difficulty) }, unit: '점' });
+    window.DYRank.submit(R.judge === 'EASY' ? { score: R.score, mode: rm, team: false, why: '판정 EASY 판은 팀 순위에 안 올라가요 (설정에서 판정 NORMAL)' } : { score: R.score, mode: rm });
+  }
 }
 
 function renderRank(savedAt) {
@@ -1892,6 +1897,8 @@ $('dbgCsv').onclick = () => { // 디버그 입력 로그 전체를 CSV로 (엑�
   a.download = `br-input-log-${R.song}-${R.keys}k-${R.difficulty}.csv`; document.body.append(a); a.click(); a.remove();
 };
 $('nick').oninput = () => renderRank();
+const rankMode = r => String(r.song).replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 24) + '-' + r.keys + 'k-' + r.difficulty;   // [D16-01] 팀 순위 칸 이름
+if (window.DYRank) { window.DYRank.setup({ game: 'runner', unit: '점' }); $('teamRank').onclick = () => { if (R) window.DYRank.setup({ game: 'runner', modes: { [rankMode(R)]: R.title + ' · ' + R.keys + 'K ' + dn(R.difficulty) }, unit: '점' }); window.DYRank.open(R ? { mode: rankMode(R) } : {}); }; } else $('teamRank').hidden = true;   // [D16-01]
 $('nick').onkeydown = e => { if (e.code === 'Enter') $('save').click(); };
 $('save').onclick = () => {
   const nick = $('nick').value.trim();

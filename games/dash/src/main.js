@@ -235,6 +235,7 @@ function showResult() {
   tick();
   snd.play('rank');
   if (rank === 'S' || rank === 'A' || isNew) R.confetti(70);
+  if (window.DYRank && !tut) window.DYRank.submit({ score });   // [D16-01] 팀 순위 (../rank.js)
 }
 
 // ---------- 게임에서 생긴 일 → 소리·연출 ----------
@@ -305,6 +306,7 @@ function bind() {
   tap('btnTut', startTut); tap('btnHowTut', startTut); tap('btnTutSkip', skipTut);
   $('btnTutSkip').addEventListener('pointerdown', e => e.stopPropagation()); tap('btnHow', () => { ui = 'howto'; show('howto'); }); tap('btnHowOk', () => { ui = 'title'; show('title'); });
   tap('btnSound', toggleSound); tap('btnSound2', toggleSound); tap('btnPause', pause); tap('btnResume', resume); tap('btnQuit', toTitle); tap('btnTitle', toTitle);
+  if (window.DYRank) { window.DYRank.setup({ game: 'dash', unit: '점' }); tap('btnRank', () => window.DYRank.open()); tap('btnRank2', () => window.DYRank.open()); } else { $('btnRank').hidden = true; $('btnRank2').hidden = true; }   // [D16-01]
   for (const id of ['btnPause', 'btnStart', 'btnRetry']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
 
   // 키보드

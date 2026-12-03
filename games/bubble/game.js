@@ -587,7 +587,7 @@ function showPause() {
 function showEnd() {
   const won = G.state === 'clear', endless = G.mode === 'endless', last = !endless && G.inning >= INNINGS.length, fin = !won || last;   // fin = 경기가 끝남
   const st = fin ? G.run : G.st, g = gradeOf(st), acc = st.shots ? Math.round(st.hits / st.shots * 100) : 0;
-  const d = INNINGS[Math.min(G.inning, INNINGS.length) - 1], qual = fin && !G.recorded && rankQual(G.mode, G.score), rec = G.score > 0 && G.score >= G.best;
+  const d = INNINGS[Math.min(G.inning, INNINGS.length) - 1], qual = !window.DYRank && fin && !G.recorded && rankQual(G.mode, G.score), rec = G.score > 0 && G.score >= G.best;
   const head = won ? (last ? L('경기 종료 · 승리!', 'YOU WIN!') : T.clear) : 'GAME OVER';
   const sub = endless ? L('끝없이 모드 · 레벨 ' + G.level, 'ENDLESS · LV ' + G.level) : T.inn(G.inning) + ' · ' + (EN ? d.en : d.ko);
   const B = (a, ko, en, cls, sm) => `<button class="btn ${cls || ''}" data-act="${a}">${L(ko, en)}${sm ? `<small>${sm}</small>` : ''}</button>`;
@@ -604,6 +604,7 @@ function showEnd() {
     <div class="stats"><div><small>${L('명중률', 'HIT %')}</small><b>${acc}%</b></div><div><small>${L('연속 최고', 'COMBO')}</small><b>${st.maxCombo}</b></div><div><small>${L('홈런', 'HR')}</small><b>${st.hr}</b></div><div><small>${L('삼진', 'K')}</small><b>${st.k}</b></div></div>
     ${btns}</div>`, won && last ? 'fin' : 'glass', won && last ? 'fireworks' : '');
   countUp($('.bigscore', ov));
+  if (window.DYRank && fin && !G.recorded && G.mode !== 'tutorial') { G.recorded = true; DYRank.submit({ score: Math.floor(G.score), mode: G.mode }); }   // [D16-01] 팀 순위
   if (won && last) SFX.k();
 }
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
@@ -634,7 +635,7 @@ function act(a, n) {
   else if (a === 'retry') { if (G.mode === 'tutorial') startTut(tutNext); else if (G.mode === 'endless') start('endless'); else { G.score = G.shown = G.startScore; beginInning(); } }
   else if (a === 'next') { G.inning++; beginInning(); }
   else if (a === 'title') { coach.hidden = true; if (G.mode === 'tutorial') G.mode = 'inning'; showTitle(); }
-  else if (a === 'rank') showRank();
+  else if (a === 'rank') { if (window.DYRank) DYRank.open({ mode: G.mode === 'endless' ? 'endless' : 'inning' }); else showRank(); }
   else if (a === 'how') showHow('');
   else if (a === 'howok') { LS.set('seenHow', 1); const nx = howNext; howNext = ''; if (nx) act(nx); else if (G.paused) showPause(); else showTitle(); }
   else if (a === 'set') showSet();
@@ -648,6 +649,7 @@ function act(a, n) {
   else if (a === 'iok') { const nm = ini.map(i => ABC[i]).join(''); LS.set('ini', nm); const at = G.mode === 'endless' ? G.level : G.inning; const me = rankAdd(G.mode, nm, Math.floor(G.score), at); G.recorded = true; signs(); showRank(G.mode, me); }
 }
 ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) act(b.dataset.act, b.dataset.n); });
+if (window.DYRank) { DYRank.setup({ game: 'bubble', modes: { inning: '9이닝', endless: '끝없이' }, unit: '점' }); ['inning', 'endless'].forEach(m => DYRank.importLocal(m, rankGet(m))); }   // [D16-01]
 
 // ---------- 배경 ----------
 let bgCv = null, bgKey = '';

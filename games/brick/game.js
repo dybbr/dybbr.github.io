@@ -367,9 +367,9 @@ function gameOver() {
   G.state = 'over'; G.balls = []; G.banner = null; if (G.won) SFX.clear(); else SFX.over(); AU.bgmStop(); store.set('best.' + V, G.best); $('btnRecall').hidden = true; keepAwake(false);
   // 기기 순위 (5위까지)
   const list = store.get('rank.' + V, []); G.rankAt = -1;
-  if (G.score > 0) { const e = { n: store.get('name', (TEAM.mascot || '부캉이').slice(0, 3)), s: G.score, st: G.stage, w: G.won ? 1 : 0, g: grade() }; let i = list.findIndex(r => G.score > r.s); if (i < 0) i = list.length; if (i < 5) { list.splice(i, 0, e); list.length = Math.min(5, list.length); G.rankAt = i; store.set('rank.' + V, list); } }
+  if (G.score > 0 && !window.DYRank) { const e = { n: store.get('name', (TEAM.mascot || '부캉이').slice(0, 3)), s: G.score, st: G.stage, w: G.won ? 1 : 0, g: grade() }; let i = list.findIndex(r => G.score > r.s); if (i < 0) i = list.length; if (i < 5) { list.splice(i, 0, e); list.length = Math.min(5, list.length); G.rankAt = i; store.set('rank.' + V, list); } }
   if (typeof CFG.onResult === 'function') { try { CFG.onResult({ variant: V, score: G.score, stage: G.stage, won: G.won, grade: grade() }); } catch (e) {} }
-  setTimeoutG(showResult, G.won ? 500 : 900);
+  setTimeoutG(() => { showResult(); if (window.DYRank) DYRank.submit({ score: G.score, mode: V }); }, G.won ? 500 : 900);   // [D16-01] 팀 순위
 }
 
 function stepAB(dt) {
@@ -686,7 +686,7 @@ function showTitle() {
   G.state = 'title'; ov.className = 'ov show title';
   ov.innerHTML = '<div class="tt"><span class="chipv">' + esc(CHIP) + '</span><h1><small>' + esc(TITLE.en) + '</small>' + esc(TITLE.ko) + '</h1><p class="subt">' + esc(MAIN ? (CFG.subtitle || VAR.sub) : VAR.sub) + '</p></div>'
     + '<img class="hero" src="' + esc(CH.swing || '') + '" alt="">'
-    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + (V !== 'c' ? '<button class="lnk" data-act="tut">조작 연습</button>' : '') + '</div></div>';
+    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (window.DYRank || store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + (V !== 'c' ? '<button class="lnk" data-act="tut">조작 연습</button>' : '') + '</div></div>';
 }
 function rankHtml(hi) {
   const list = store.get('rank.' + V, []);
@@ -708,12 +708,12 @@ function showResult() {
   ov.innerHTML = '<div class="card mid res"><div class="rtop"><img class="rb" src="' + esc((G.won || nb) ? (CH.cheer || CH.win) : CH.sad || '') + '" alt=""><div><h2>' + head + '</h2><div class="score"><small>SCORE</small><b>' + G.score.toLocaleString() + '</b></div></div><div class="grade g' + g + '"><small>등급</small><b>' + g + '</b></div></div>'
     + '<div class="row"><span>' + (V === 'c' ? 'ROUND ' + G.stage : (G.won ? '9회 완주' : G.stage + '회까지')) + '</span>' + (V === 'c' ? '<span>공 ' + G.c.n + '개</span>' : '<span>홈런 타구 ' + G.homers + '개</span>') + '<span>최고 ' + G.best.toLocaleString() + '</span></div>'
     + (at >= 0 ? '<label class="nm"><span>' + (at + 1) + '위! 별명(3글자)</span><input id="nmIn" maxlength="3" autocomplete="off" value="' + esc(store.get('name', (TEAM.mascot || '부캉이').slice(0, 3))) + '"></label>' : '')
-    + '<div id="rankBox">' + rankHtml(at) + '</div>'
+    + (window.DYRank ? '<button class="sec" data-act="rank">🏆 순위 보기</button>' : '<div id="rankBox">' + rankHtml(at) + '</div>')
     + '<button class="go" data-act="start">↻ 다시 하기</button><a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a></div>';
   const inp = $('nmIn');
   if (inp) inp.addEventListener('input', () => { const v = [...inp.value.trim()].slice(0, 3).join('') || (TEAM.mascot || '부캉이').slice(0, 3), list = store.get('rank.' + V, []); if (list[at]) { list[at].n = v; store.set('rank.' + V, list); store.set('name', v); $('rankBox').innerHTML = rankHtml(at); } });
 }
-ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') showRank(); else if (a === 'title') showTitle(); else if (a === 'tut') startTut(); });
+ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') { if (window.DYRank) DYRank.open({ mode: V }); else showRank(); } else if (a === 'title') showTitle(); else if (a === 'tut') startTut(); });
 
 // ───────── 조작 ─────────
 const keys = { dir: 0, l: false, r: false };
@@ -794,4 +794,6 @@ requestAnimationFrame(frame);
 if (AUTO) setTimeout(startGame, 400);
 // 시험용 손잡이
 window.__brick = { G, V, start: startGame, step, render, hud, sim(sec, bot) { botOn = bot !== false; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) step(1 / 120); botOn = false; hud(); render(); }, freeze(v) { frozen = v !== false; if (frozen) render(); }, swing, launch, showResult, showPause, take(type) { takeItem({ type, x: G.bat.x }); }, botCfg, grade, stageClear, bot(v) { botOn = v !== false; } };
+// [D16-01] 팀 순위 공통 모듈 (../rank.js)
+if (window.DYRank) { DYRank.setup({ game: 'brick', modes: { [V]: '' }, unit: '점' }); DYRank.importLocal(V, store.get('rank.' + V, [])); }
 })();

@@ -367,6 +367,7 @@ async function boot() {
     const best = store.get('best.a', 0), rec = S.score > best; if (rec) store.set('best.a', S.score);
     showResult({ head: 'GAME SET', rank, rankSub: 'RANK', label: 'SCORE', score: S.score.toLocaleString(), rec, win: S.score >= 3500,
       stats: [['도루 성공', S.steals + '번'], ['득점', S.runs + '점'], ['최고 속도', Math.round(S.topV * 3.6) + 'km/h'], ['최고 연타', S.topTps + '번/초'], ['딱 좋은 슬라이딩', S.perfects + '번'], ['가장 여유', S.best.toFixed(2) + '초']] });
+    if (window.DYRank && !TUT) window.DYRank.submit({ score: S.score, mode: 'a' });   // [D16-01] 팀 순위 (../rank.js) — 도루 대결만 (달리기 대회는 시간 기록, 대결은 승패)
   }
 
   // =====================================================================
@@ -703,6 +704,7 @@ async function boot() {
   $('btnPause').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pause(true); });
   $('btnResume').onclick = () => pause(false);
   $('btnQuit').onclick = toTitle; $('btnTitle').onclick = toTitle;
+  if (window.DYRank) { window.DYRank.setup({ game: 'steal', modes: { a: '도루 대결' }, unit: '점' }); $('btnRank').onclick = $('btnRank2').onclick = () => window.DYRank.open({ mode: 'a' }); } else { $('btnRank').hidden = true; $('btnRank2').hidden = true; }   // [D16-01]
   $('btnRetry').onclick = () => startGame(lastOpt);
   $('btnExit').href = C.links.exit; $('btnExit2').href = C.links.exit;
   document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pause(true); });

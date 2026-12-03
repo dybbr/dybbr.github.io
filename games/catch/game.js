@@ -661,7 +661,8 @@ function showResult() {
   else { $('#rsTitle').textContent = G.why === 'win' ? '9이닝 우승!' : G.inn + '회에서 끝!'; set(1, G.why === 'win' ? 9 : G.inn - 1, '깬 이닝'); set(2, G.caught, '잡은 공'); set(3, G.best, '최고 연속'); set(4, acc + '%', '정확도'); }
   // 이 기기 순위 (모드마다 5등까지)
   const rk = $('#rsRk'); rk.hidden = true; CUR.entry = null;
-  if (!G.bot && G.score > 0) {
+  if (!G.bot && window.DYRank) DYRank.submit({ score: G.score, mode: VIEW });   // [D16-01] 팀 순위 · 기기 순위 (rank.js)
+  else if (!G.bot && G.score > 0) {
     const list = rankGet(VIEW), d = new Date(), ent = { s: G.score, n: LS.get('name', ''), g, d: (d.getMonth() + 1) + '.' + d.getDate() };
     list.push(ent); list.sort((x, y) => y.s - x.s); const pos = list.indexOf(ent); list.length = Math.min(list.length, RANK_MAX);
     if (pos < RANK_MAX) { LS.set('rank.' + VIEW, list); CUR.entry = ent; CUR.list = list; CUR.view = VIEW; rk.hidden = false; $('#rsRkT').textContent = '🏆 이 기기 ' + (pos + 1) + '등!'; $('#rsName').value = ent.n; }
@@ -872,7 +873,8 @@ $('#bResume').onclick = () => pause(false);
 $('#bRetry').onclick = start; $('#bAgain').onclick = start;
 $('#bQuit').onclick = toTitle; $('#bRsHome').onclick = toTitle;
 $('#tSet').onclick = $('#bPSet').onclick = () => { auInit(); drawOpts(); clearArm(false); openTop('#sets'); };
-$('#tRank').onclick = () => showRank(VIEW); $('#bRsRank').onclick = () => showRank(VIEW);
+$('#tRank').onclick = $('#bRsRank').onclick = () => window.DYRank ? DYRank.open({ mode: VIEW }) : showRank(VIEW);   // [D16-01]
+if (window.DYRank) { DYRank.setup({ game: 'catch', modes: Object.fromEntries(MODES.map(v => [v, VIEW_INFO[v].name])), unit: '점' }); MODES.forEach(v => DYRank.importLocal(v, rankGet(v))); }
 $('#tHelp').onclick = showHelp;
 $('#bOther').onclick = () => { const v = $('#bOther').dataset.v; if (v) { setView(v); start(); } };
 $('#sSfx').onclick = () => { auInit(); setOpt('sfx', !AU.sfxOn); if (AU.sfxOn) SFX.catch(); };

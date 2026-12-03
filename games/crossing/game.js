@@ -360,7 +360,7 @@ function out(why) {
 function gameOver() {
   G.state = 'over'; bgmStop(); sfx('over'); $('#pad').hidden = true; $('#hint').hidden = true; hud.chain.hidden = true; gestHide(); HOLD = null;
   const best = LS.get('best', 0), isBest = G.score > best && G.score > 0; if (isBest) LS.set('best', G.score);
-  const rk = LS.get('rank', []), qual = G.score > 0 && (rk.length < 5 || G.score > rk[rk.length - 1].s);
+  const rk = LS.get('rank', []), qual = !window.DYRank && G.score > 0 && (rk.length < 5 || G.score > rk[rk.length - 1].s);   // [D16-01] 순위 · 이름은 rank.js 가 맡음
   const sc = G.score, r = sc >= 20000 ? 'S' : sc >= 11000 ? 'A' : sc >= 5500 ? 'B' : sc >= 2000 ? 'C' : 'D';
   $('#rsRank').textContent = r; $('#rsScore').textContent = sc.toLocaleString('en-US'); $('#rsNew').hidden = !isBest;
   $('#rsInn').textContent = G.inning; $('#rsRuns').textContent = G.runs; $('#rsChain').textContent = G.bestChain; $('#rsGold').textContent = G.gold;
@@ -368,7 +368,7 @@ function gameOver() {
   $('#rsImg').src = isBest ? CFG.sprites.cheer : (r === 'D' || r === 'C' ? CFG.sprites.sad : CFG.sprites.win);
   const nm = $('#rsName'); nm.hidden = !qual; G.qual = qual; G.saved = false;
   if (qual) { const last = LS.get('name', 'AAA'); [...nm.querySelectorAll('.ini b')].forEach((b, i) => { b.textContent = last[i] || 'A'; }); }
-  setTimeout(() => { $('#result').hidden = false; }, 650);
+  setTimeout(() => { $('#result').hidden = false; if (window.DYRank && G && !G.tut) DYRank.submit({ score: sc }); }, 650);
 }
 function saveRank() {
   if (!G || !G.qual || G.saved) return; G.saved = true;
@@ -788,10 +788,11 @@ function showSet() {
 }
 function syncSnd() { const on = AU.sfxOn || AU.bgmOn; $('#tSnd').textContent = on ? '🔊' : '🔇'; $('#bPSnd').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
 function toggleSnd() { const on = !(AU.sfxOn || AU.bgmOn); AU.sfxOn = AU.bgmOn = on; LS.set('snd', on); LS.set('bgm', on); syncSnd(); if (on) { auInit(); sfx('ui'); } }
-$('#bStart').onclick = start; $('#bHow').onclick = () => showHow(() => {}, '닫기'); $('#bRank').onclick = showRank; $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
+$('#bStart').onclick = start; $('#bHow').onclick = () => showHow(() => {}, '닫기'); $('#bRank').onclick = () => window.DYRank ? DYRank.open() : showRank(); $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
 $('#bPause').onclick = () => setPause(true); $('#bResume').onclick = () => setPause(false);
 $('#bRetry').onclick = () => { $('#pause').hidden = true; newGame(); }; $('#bQuit').onclick = toTitle; $('#bPSnd').onclick = toggleSnd;
-$('#bAgain').onclick = again; $('#bRsHome').onclick = toTitle; $('#bRsRank').onclick = () => { saveRank(); showRank(); };
+$('#bAgain').onclick = again; $('#bRsHome').onclick = toTitle; $('#bRsRank').onclick = () => { saveRank(); if (window.DYRank) DYRank.open(); else showRank(); };
+if (window.DYRank) { DYRank.setup({ game: 'crossing', unit: '점' }); DYRank.importLocal('main', LS.get('rank', [])); }   // [D16-01]
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789♥★';
 for (const w of document.querySelectorAll('.ini > div')) { const b = w.querySelector('b'); w.onclick = e => { const btn = e.target.closest('button'); if (!btn) return; const i = ABC.indexOf(b.textContent), d = btn.dataset.s === '-' ? -1 : 1; b.textContent = ABC[(i + d + ABC.length) % ABC.length]; sfx('ui'); }; }
 
