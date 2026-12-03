@@ -1,0 +1,29 @@
+// [D7-01] 홈런 더비 팀 설정 — 이 파일 하나만 바꾸면 다른 팀 게임이 됩니다 (베이스톡 이전 대비)
+//   게임 코드(game.js)는 서버·팀 정보를 직접 알지 않고, 여기 값만 읽습니다.
+//   베이스톡(Firebase)으로 옮길 때: 팀마다 이 객체를 만들어 window.HR_CONFIG 로 넣어 주면 끝.
+window.HR_CONFIG = {
+  team: {
+    name: '대연초 야구부',          // 화면에 나오는 팀 이름
+    short: '대연초',
+    en: 'DAEYEON',                  // 전광판 영어 이름
+  },
+  colors: {                         // 네온 색 (전광판·버튼)
+    main: '#ff2e88', sub: '#36e6ff', gold: '#ffd23f', team: '#e0262f',
+  },
+  mascot: {                         // 팀 캐릭터 (없으면 null) — 투명 배경 그림
+    name: '부캉이',
+    cheer: 'assets/bk-megaphone.webp',
+    wow: 'assets/bk-surprise.webp',
+    love: 'assets/bk-heart.webp',
+  },
+  music: {                          // 응원가 (없으면 null → 효과음만)
+    index: '../../basetalk-runner/songs/index.json',     // 곡 id 목록
+    meta: id => `../../basetalk-runner/songs/${id}/meta.json`,   // { player, title, bpm, audioUrl, highlightStartSec ... }
+    chart: (id, lv) => `../../basetalk-runner/charts/${id}/4k-${lv}.json`, // 리듬 모드 박자 (notes[].t ms, lv = easy|normal|hard)
+    offsetKeys: ['brm.offset', 'br.offset'],   // 리듬게임에서 맞춘 싱크 보정값 같이 쓰기
+    lyrics: id => `../../basetalk-runner/songs/${id}/lyrics.lrc`,
+  },
+  sfx: { crowd: '../../sfx/cheer.mp3' },
+  storagePrefix: 'hr.',             // 기기 저장 이름 앞글자 (팀마다 다르게)
+  home: '../',                      // 「게임 목록」 버튼이 가는 곳
+};
