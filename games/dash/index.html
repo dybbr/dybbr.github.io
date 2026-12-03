@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#01133a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>베이스 대시 · BASE DASH</title>
+<link rel="icon" href="../../icons/favicon-48.png">
+<style>
+html,body{margin:0;height:100%;background:#01133a;overflow:hidden;overscroll-behavior:none}
+#loading{position:fixed;inset:0;display:grid;place-items:center;background:#01133a;color:#9ff3ff;font:700 15px system-ui,sans-serif;letter-spacing:3px;z-index:99}
+#loading i{display:block;width:180px;height:6px;margin:14px auto 0;border-radius:3px;background:#0e1b52;overflow:hidden}
+#loading i b{display:block;height:100%;width:0;background:linear-gradient(90deg,#36e6ff,#ff2e88);transition:width .2s}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="view">
+    <canvas id="cv"></canvas>
+    <button id="btnPause" class="ib" aria-label="잠깐 멈춤"><i></i><i></i></button>
+    <div id="keys"></div>
+    <div id="pads">
+      <button id="padSlide" class="pad cy" aria-label="슬라이딩"><b>▼</b><small>슬라이딩</small></button>
+      <button id="padJump" class="pad pk" aria-label="점프"><b>▲</b><small>점프</small></button>
+    </div>
+  </div>
+  <div id="deck">
+    <button id="deckSlide" class="arc cy" aria-label="슬라이딩"><span class="dome"><b>▼</b></span><small>슬라이딩</small></button>
+    <div class="plate"><span class="p1">1P</span><span class="tn" id="deckTeam"></span><span class="cr">CREDIT ∞</span></div>
+    <button id="deckJump" class="arc pk" aria-label="점프"><span class="dome"><b>▲</b></span><small>점프</small></button>
+  </div>
+
+  <section id="title" class="ov">
+    <div class="logo"><span class="en" id="tEn">BASE DASH</span><span class="ko" id="tKo">베이스 대시</span></div>
+    <p class="tag" id="tTag"></p>
+    <div class="grow"></div>
+    <button id="btnStart" class="start"><span id="tStart">게임 시작</span></button>
+    <p class="blink" id="tBlink">TOUCH START</p>
+    <div class="best">BEST <b id="tBest">0</b></div>
+    <div class="row">
+      <button id="btnHow" class="sm">게임 방법</button>
+      <button id="btnSound" class="sm">소리 켬</button>
+      <a id="btnExit" class="sm" href="../">게임 모음</a>
+    </div>
+    <p class="credit" id="tCredit"></p>
+  </section>
+
+  <section id="pause" class="ov">
+    <div class="panel">
+      <h2>잠깐 멈춤</h2>
+      <button id="btnResume" class="start">계속하기</button>
+      <div class="row">
+        <button id="btnSound2" class="sm">소리 켬</button>
+        <button id="btnQuit" class="sm">처음으로</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="result" class="ov">
+    <div class="panel res">
+      <h2 class="gs">GAME SET</h2>
+      <div class="rk"><span id="rRank">A</span><em>RANK</em></div>
+      <div class="newrec" id="rNew">NEW RECORD!</div>
+      <div class="sc"><small>SCORE</small><b id="rScore">0</b></div>
+      <dl class="stats">
+        <div><dt>득점</dt><dd id="rRuns">0</dd></div>
+        <div><dt>베이스</dt><dd id="rBases">0</dd></div>
+        <div><dt>PERFECT</dt><dd id="rPerf">0</dd></div>
+        <div><dt>공</dt><dd id="rBalls">0</dd></div>
+        <div><dt>MAX COMBO</dt><dd id="rCombo">0</dd></div>
+      </dl>
+      <button id="btnRetry" class="start">다시 하기</button>
+      <div class="row">
+        <button id="btnTitle" class="sm">처음으로</button>
+        <a id="btnExit2" class="sm" href="../">게임 모음</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="howto" class="ov">
+    <div class="panel">
+      <h2>게임 방법</h2>
+      <ul id="howList"></ul>
+      <button id="btnHowOk" class="start">알겠어요</button>
+    </div>
+  </section>
+</div>
+<div id="loading"><div>LOADING<i><b id="loadBar"></b></i></div></div>
+<script>
+// 새 버전이 올라오면 바로 새 파일을 받도록, 버전 번호를 먼저 읽고 그 번호를 붙여 불러온다
+(function () {
+  var dev = /[?&]dev(&|=|$)/.test(location.search);
+  fetch('version.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.json(); }).catch(function () { return { build: 'x' }; }).then(function (v) {
+    var b = dev ? 'dev' + Date.now() : v.build;
+    window.DASH_BUILD = b;
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = 'style.css?v=' + b; document.head.appendChild(l);
+    var s = document.createElement('script'); s.type = 'module'; s.src = (dev ? 'src/main.js' : 'dash.js') + '?v=' + b; document.body.appendChild(s);
+  });
+})();
+</script>
+</body>
+</html>
