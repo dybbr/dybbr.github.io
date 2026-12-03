@@ -54,6 +54,7 @@ def hole(src, dst, w, key, dark=40):
 sprite('ball.png', 'ball.webp', w=256)
 sprite('gold.png', 'gold.webp', w=256)
 sprite('iron.png', 'iron.webp', w=256)
+sprite('bomb.png', 'bomb.webp', h=300)
 sprite('clock.png', 'clock.webp', h=280)
 sprite('fire.png', 'fire.webp', h=460)
 sprite('bk-peek.png', 'bk-peek.webp', h=400)
