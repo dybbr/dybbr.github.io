@@ -141,7 +141,7 @@ function bgmDuck(v) { if (bgmEl) bgmEl.volume = v; }
 
 // ---------- 설정 ----------
 const opt = { diff: QS.get('diff') || store.get('diff', 'easy'), bgm: store.get('bgm', true), vib: store.get('vib', true), song: store.get('song', null) };
-const OUTS = 10;
+const OUTS = 3; // [D7-05] 3스트라이크 = 아웃 = 경기 끝 (하코 12-03, 처음엔 아웃 10개). 화면엔 스트라이크 3칸
 const WIN = { easy: { P: 60, G: 110, O: 170, F: 260 }, normal: { P: 45, G: 85, O: 135, F: 220 }, hard: { P: 35, G: 65, O: 105, F: 180 } }; // ms: 퍼펙트·그레이트·굿·파울
 const SPEED = { easy: 1.3, normal: 1, hard: .8 };
 const PITCH = {
@@ -166,7 +166,7 @@ function newGame() {
   FX.length = 0; fireworks.length = 0; cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   $('hud').hidden = false; $('hComboBox').hidden = MODE !== 'b' && false; hudOuts(); hud();
   $('pitchInfo').hidden = true; $('gauge').hidden = MODE !== 'c'; $('lyric').hidden = MODE !== 'b'; $('prog').hidden = MODE !== 'b';
-  $('hOutL').textContent = MODE === 'b' ? 'LIFE' : 'OUT';
+  $('hOutL').textContent = MODE === 'b' ? 'LIFE' : 'STRIKE';
   hint(MODE === 'a' ? '공이 동그라미에 딱 맞을 때 화면을 톡!' : MODE === 'c' ? '꾹 눌러 힘을 모으고, 공이 오면 손을 떼세요' : '공이 동그라미에 닿을 때 화면을 톡!');
   text('PLAY BALL!', W / 2, H * .42, { size: 1.1, c1: '#fff', c2: COL.cy, dur: 1300 });
   SFX.tick(); setTimeout(() => SFX.tick(true), 500);
@@ -234,7 +234,7 @@ function nextPitch() {
   S.pitches++; const lv = opt.diff, k = S.tut || S.pitches <= 2 ? 'fast' : pick(MIX[lv]);
   const ramp = S.tut ? 1 : Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
   const T = PITCH[k].T * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000; // 연습은 아주 느린 직구
-  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 아웃 1개 지움)
+  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 스트라이크 1개 지움)
   if (S.swing) { const p = batPose(now()), k = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = k === SWF.idle ? null : { k, t: now() }; } // 스윙 끝 자세 → 타격 자세로 스르륵
   S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950); S.swing = null; S.hit = null; S.charge = null;
 }
@@ -254,7 +254,7 @@ function swing(t) {
   const w = { ...WIN[S.tut ? 'easy' : opt.diff] };
   if (MODE === 'c') { const m = lerp(1.4, .85, pow); for (const k in w) w[k] *= m; }
   const j = judgeMs(d, w);
-  if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 아웃
+  if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 스트라이크
   b.hitAt = t; contact(j, d, w, pow);
 }
 function contact(j, d, w, pow) {
@@ -300,7 +300,7 @@ function landHit() {
     if (S.combo >= 3 && !S.fever) { S.fever = true; text('FEVER!', W / 2, H * .3, { size: 1.2, c1: COL.ye, c2: COL.pk, dur: 1500, sub: '연속 홈런! 점수 1.5배' }); }
     const pts = h.dist * 10 * (1 + Math.min(S.combo - 1, 10) * .1) * (S.fever ? 1.5 : 1) * (h.gold ? 2 : 1);
     S.score += pts;
-    if (h.gold) { if (S.outs > 0) { S.outs--; hudOuts(); } text('GOLDEN BALL!', W / 2, H * .36 - V.md * .16, { size: .55, c1: '#fff6c2', c2: '#ffb300', dur: 1700, sub: '점수 2배 · 아웃 1개 지움', rise: 0 }); }
+    if (h.gold) { if (S.outs > 0) { S.outs--; hudOuts(); } text('GOLDEN BALL!', W / 2, H * .36 - V.md * .16, { size: .55, c1: '#fff6c2', c2: '#ffb300', dur: 1700, sub: '점수 2배 · 스트라이크 1개 지움', rise: 0 }); }
     const big = h.dist >= 135;
     if (MODE === 'a') for (let i = 0; i < (big ? 70 : 40); i++) FX.push({ k: 'bulb', x: rnd(0, W), y: rnd(V.standY - H * .09, V.wallY - H * .01), t0: now() + rnd(0, 1500), dur: 170, r: V.md * rnd(.004, .009) }); // 관중석 카메라 플래시
     text(big ? 'BIG HOMERUN!' : 'HOMERUN!', W / 2, H * .36, { size: big ? 1.15 : 1, c1: COL.ye, c2: COL.pk, dur: 1700, sub: `${Math.round(h.dist)}m · +${fmt(pts)}` });
@@ -319,8 +319,9 @@ function landHit() {
 function strikeOut(kind) {
   if (S.tut) return tutMiss(kind);
   S.outs++; S.combo = 0; S.fever = false; S.judge.M++; hudOuts(); hud(); SFX.mitt(); setTimeout(SFX.out, 120); vib(60);
-  text(kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: kind === 'look' ? '안 쳤어요 · 아웃' : `${S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요'} · 아웃`, size: kind === 'look' ? 1 : .8 });
+  text(S.outs >= OUTS ? 'STRIKE OUT!' : kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: (kind === 'look' ? '안 쳤어요' : S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요') + ` · ${S.outs} 스트라이크`, size: kind === 'look' ? 1 : .8 });
   shake = 4;
+  if (S.outs === OUTS - 1) setTimeout(() => S.on && !S.ended && text('LAST CHANCE', W / 2, H * .3, { size: .7, c1: COL.ye, c2: '#ff3b5c', sub: `투 스트라이크! 마지막 기회`, dur: 1300 }), 1150); // 투아웃 긴장감
 }
 function stepPitch(t) {
   const el = t - S.phaseT;
@@ -723,19 +724,19 @@ function endGame() {
 }
 function rankOf() {
   if (MODE === 'b') { const s = S.score; return s >= 990000 ? 'SSS' : s >= 950000 ? 'S' : s >= 900000 ? 'A' : s >= 800000 ? 'B' : s >= 650000 ? 'C' : 'D'; }
-  const h = S.hr; return h >= 25 ? 'SSS' : h >= 15 ? 'S' : h >= 10 ? 'A' : h >= 6 ? 'B' : h >= 3 ? 'C' : 'D';
+  const h = S.hr; return h >= 12 ? 'SSS' : h >= 8 ? 'S' : h >= 5 ? 'A' : h >= 3 ? 'B' : h >= 1 ? 'C' : 'D'; // 3스트라이크 기준
 }
 function showResult() {
   S.on = false; keepAwake(false); $('hud').hidden = true; $('pitchInfo').hidden = true; $('gauge').hidden = true; $('lyric').hidden = true; $('prog').hidden = true;
-  const rk = rankOf(), key = MODE === 'b' ? `best.${RB.song?.id}.${opt.diff}` : `best.${opt.diff}`, best = store.get(key, null);
-  const isNew = !best || S.score > best.score;
+  const rk = rankOf(), key = MODE === 'b' ? `best.${RB.song?.id}.${opt.diff}` : `best3.${opt.diff}`, best = store.get(key, null); // 3스트라이크 기록은 예전 아웃 10개 기록과 따로
+  const isNew = S.score > 0 && (!best || S.score > best.score);
   if (isNew) store.set(key, { score: Math.round(S.score), hr: S.hr, rank: rk, at: new Date().toISOString().slice(0, 10) });
   $('rRank').textContent = rk; $('rNew').hidden = !isNew; $('rScore').textContent = fmt(S.score);
   const cell = (a, b) => `<div><small>${a}</small><b>${b}</b></div>`;
   $('rGrid').innerHTML = MODE === 'b'
     ? cell('HOMERUN', S.judge.P) + cell('HIT', S.judge.G) + cell('BUNT', S.judge.O) + cell('OUT', S.judge.M) + cell('MAX COMBO', S.maxCombo) + cell('곡', esc(RB.song ? RB.song.title : '-'))
     : cell('홈런', S.hr + '개') + cell('최장 비거리', Math.round(S.longest) + 'm') + cell('총 비거리', fmt(S.total) + 'm') + cell('최대 연속 홈런', S.maxCombo) + cell('안타', S.hits) + cell('던진 공', S.pitches);
-  const tk = key.replace('best.', 'top.'), me = { score: Math.round(S.score), hr: S.hr, rank: rk, at: new Date().toISOString().slice(5, 10).replace('-', '/') };
+  const tk = key.replace(/^best3?\./, m => m === 'best3.' ? 'top3.' : 'top.'), me = { score: Math.round(S.score), hr: S.hr, rank: rk, at: new Date().toISOString().slice(5, 10).replace('-', '/') };
   const top = [...store.get(tk, []), me].sort((a, b) => b.score - a.score).slice(0, 5); store.set(tk, top);
   $('rBest').innerHTML = `<b>이 기기 TOP 5</b>` + top.map((r, i) => `<span class="${r === me ? 'me' : ''}"><i>${i + 1}</i><em>${fmt(r.score)}</em><u>${MODE === 'b' ? r.rank : `홈런 ${r.hr}`}</u><s>${esc(r.at)}</s></span>`).join('');
   const sp = $('rSpray'); sp.hidden = MODE !== 'c'; if (MODE === 'c') drawSpray(sp);
@@ -772,7 +773,7 @@ addEventListener('popstate', () => {
 
 // ---------- 타이틀 ----------
 const HOW = {
-  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. 아웃 10개가 되면 끝나요.`,
+  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. <b>3스트라이크</b>면 삼진 아웃, 끝!`,
   b: '응원가 박자에 맞춰 공이 와요!<br>공이 <b>왼쪽 동그라미에 닿을 때</b> 톡. 리듬게임처럼 콤보를 이어 가요.',
   c: '야구장을 위에서 내려다봐요!<br><b>꾹 눌러 힘을 모으고</b> 공이 오면 손을 떼요. 빠르면 왼쪽, 늦으면 오른쪽으로 날아가요.',
 };
@@ -798,7 +799,7 @@ function titleInit() {
   $('pQuit').onclick = () => { if (S.tut) { S.tut = null; tutCoach(''); $('hud').classList.remove('tut'); } $('pause').classList.remove('on'); S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
 }
 function showBest() {
-  const b = MODE === 'b' ? (opt.song ? store.get(`best.${opt.song}.${opt.diff}`, null) : null) : store.get(`best.${opt.diff}`, null);
+  const b = MODE === 'b' ? (opt.song ? store.get(`best.${opt.song}.${opt.diff}`, null) : null) : store.get(`best3.${opt.diff}`, null);
   $('tBest').innerHTML = b ? `최고 기록 <b>${fmt(b.score)}</b> · ${b.rank}${MODE !== 'b' ? ` · 홈런 ${b.hr}개` : ''}` : '아직 기록이 없어요. 첫 홈런을 쳐 봐요!';
 }
 async function songCards(reroll) {
@@ -825,8 +826,8 @@ function tutCard(step) { // 0: 시작 안내, 1: 연습 끝 안내
     <div class="tBtns"><button class="sub" id="tutSkip">건너뛰기</button><button class="go" id="tutGo">연습 시작</button></div>`
   : `<small>READY</small><h2>잘했어요!</h2>
     <ol><li><i class="tF"></i><span><b>홈런 3번 연속</b>이면 FEVER! 점수 1.5배.</span></li>
-    <li><i class="tG"></i><span><b>금색 공</b>은 홈런이면 점수 2배 + 아웃 1개 지움.</span></li>
-    <li><i class="tO"></i><span>헛스윙·안 치면 아웃. <b>아웃 10개</b>면 끝나요.</span></li></ol>
+    <li><i class="tG"></i><span><b>금색 공</b>은 홈런이면 점수 2배 + 스트라이크 1개 지움.</span></li>
+    <li><i class="tO"></i><span>헛스윙·안 치면 스트라이크. <b>3스트라이크</b>면 삼진 아웃, 끝! (파울은 괜찮아요)</span></li></ol>
     <div class="tBtns"><button class="sub" id="tutAgain">다시 연습</button><button class="go" id="tutPlay">진짜 시작</button></div>`;
   $('tut').classList.add('on');
   const q = id => c.querySelector('#' + id);
