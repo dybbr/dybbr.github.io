@@ -673,11 +673,15 @@ function renderSongBox() {
   const x = info.get(s.id)?.[opt.keys]?.[opt.diff], nick = store.get('nick', '');
   $('songInfo').innerHTML = `<div class="si-t">${esc(s.title)}</div><div class="si-m">${esc(s.player)} · No.${s.no}${s.grade ? ` · ${s.grade}학년` : ''}</div><div class="si-m">${esc(s.version || '')} · ${esc(s.genre)}</div><div class="si-m">${Math.round(songBpm(s) ?? s.bpm)} BPM · ${fmtTime(s.durationSec)}</div>`
     + `<div class="si-m">${opt.keys}KEY <b>${dn(opt.diff)}</b> ${x ? `Lv.${lvOf(s, x)} · ${x.n} 노트` : x === null ? '준비 중' : '…'}</div>`;
-  const list = store.get(`rank.${s.id}.${opt.keys}k.${opt.diff}`, []);
-  const mine = list.filter(q => !nick || q.nickname === nick).sort((a, b) => b.score - a.score)[0];
+  let list = store.get(`rank.${s.id}.${opt.keys}k.${opt.diff}`, []);
+  if (!list.length) { // [D6-13] 자동 저장 전에 한 판: 순위판(rank.js)이 이 기기에 남긴 점수라도 보여 줌
+    let d = []; try { d = JSON.parse(localStorage.getItem('dyrank.l.runner|' + rankMode({ song: s.id, keys: opt.keys, difficulty: opt.diff })) || '[]'); } catch {}
+    list = (Array.isArray(d) ? d : []).filter(q => q && Number.isFinite(q.s)).map(q => ({ score: q.s, nickname: q.n || '', grade: grade(q.s), maxCombo: '-', fromRank: true }));
+  }
+  const mine = list.filter(q => !nick || q.nickname === nick).sort((a, b) => b.score - a.score)[0] || (list.every(q => q.fromRank) ? list.slice().sort((a, b) => b.score - a.score)[0] : null);
   $('bestWho').textContent = nick ? `내 기록 (${nick})` : '내 기록';
-  $('myBest').innerHTML = mine ? `<span class="sc">${mine.score.toLocaleString()}</span>${gradeHTML(mine)}${badgeHTML(mine)}<span class="mc">MAX COMBO ${mine.maxCombo}</span>` : '<span class="muted">기록 없음</span>';
-  const top = list.filter(rankable).sort((a, b) => b.score - a.score).slice(0, 3);
+  $('myBest').innerHTML = mine ? `<span class="sc">${mine.score.toLocaleString()}</span>${gradeHTML(mine)}${mine.fromRank ? '' : badgeHTML(mine)}<span class="mc">${mine.fromRank ? '순위판 기록' : 'MAX COMBO ' + mine.maxCombo}</span>` : '<span class="muted">기록 없음</span>';
+  const top = list.filter(q => q.fromRank || rankable(q)).sort((a, b) => b.score - a.score).slice(0, 3);
   $('top3').innerHTML = top.length ? top.map((q, i) => `<li><b>${i + 1}</b><span>${esc(q.nickname || '-')}</span><em>${q.score.toLocaleString()}</em></li>`).join('') : '<li class="muted"><b></b><span>아직 기록 없음</span></li>';
 }
 const selSpeed = v => { setSpeed(v); $('hsv').textContent = 'x' + opt.hs.toFixed(1); };
@@ -1808,6 +1812,15 @@ cv.addEventListener('pointercancel', fingerUp);
 let R = null;
 const rankable = r => !r.failed && !r.practice;
 const rankKey = r => `rank.${r.song}.${r.keys}k.${r.difficulty}`;
+// [D6-13] 이름: 러너 닉네임 > 순위판(rank.js) 이름 > '나'. 결과가 뜨면 기록을 이 기기에 바로 저장 (하코: 팀 순위엔 올라갔는데 곡 선택 「내 기록」이 비어 있던 것)
+const myNick = () => { let n = store.get('nick', ''); if (!n) try { n = JSON.parse(localStorage.getItem('dyrank.name') || '""') || ''; } catch {} return String(n || '').trim().slice(0, 12) || '나'; };
+function autoSave() {
+  const { title, auto, dbg, ...rec } = R;
+  if (auto || dbg || batch) return;
+  rec.nickname = myNick();
+  const list = store.get(rankKey(rec), []); list.push(rec); store.set(rankKey(rec), list);
+  R.savedAt = rec.playedAt; R.nickname = rec.nickname;
+}
 
 let resultAt = 0;
 function endGame() {
@@ -1844,10 +1857,11 @@ function endGame() {
   $('applySync').hidden = !!R.auto || R.errN < 10 || Math.abs(em) < 5; // 10개 이상 맞혔고 5ms 넘게 치우쳤을 때만
   $('applySync').disabled = false;
   $('applySync').textContent = `싱크 보정에 반영 (${-em > 0 ? '+' : ''}${-em}ms)`;
-  $('nick').value = store.get('nick', '');
-  $('save').disabled = !!(R.auto || R.dbg); $('save').textContent = R.auto ? 'AUTO 판은 저장 안 함' : R.dbg ? '디버그 판은 저장 안 함' : '기록 저장';
+  autoSave();
+  $('nick').value = R.savedAt ? R.nickname : store.get('nick', '');
+  $('save').disabled = !!(R.auto || R.dbg); $('save').textContent = R.auto ? 'AUTO 판은 저장 안 함' : R.dbg ? '디버그 판은 저장 안 함' : R.savedAt ? '저장됨 · 이름 바꾸기' : '기록 저장';
   $('dbgCsv').hidden = !R.dbg;
-  renderRank();
+  renderRank(R.savedAt);
   show('result');
   if (batch) { batch.rows.push({ ...R }); const b0 = batch; setTimeout(() => batch === b0 && batchNext(), 3000); }
   // [D16-01] 팀 순위 (../../games/rank.js) — 곡 × 키 수 × 난이도마다 따로. 공평하게: 판정 EASY(판정 넓힘) · 탈락 · 연습 · AUTO 판은 팀 순위 제외 (기기 순위만)
@@ -1921,20 +1935,21 @@ $('dbgCsv').onclick = () => { // 디버그 입력 로그 전체를 CSV로 (엑�
   a.download = `br-input-log-${R.song}-${R.keys}k-${R.difficulty}.csv`; document.body.append(a); a.click(); a.remove();
 };
 $('nick').oninput = () => renderRank();
-const rankMode = r => String(r.song).replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 24) + '-' + r.keys + 'k-' + r.difficulty;   // [D16-01] 팀 순위 칸 이름
+function rankMode(r) { return String(r.song).replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 24) + '-' + r.keys + 'k-' + r.difficulty; }   // [D16-01] 팀 순위 칸 이름
 if (window.DYRank && TAB) { $('selRank').hidden = false; $('selRank').onclick = () => { const s = opt.song; if (!s) return; const r = { song: s.id, keys: opt.keys, difficulty: opt.diff }, m = rankMode(r); window.DYRank.setup({ game: 'runner', modes: { [m]: s.title + ' · ' + opt.keys + 'K ' + dn(opt.diff) }, unit: '점' }); window.DYRank.open({ mode: m }); }; } // [D6-11] 태블릿 곡 선택에서 이 곡 팀 순위
 if (window.DYRank) { window.DYRank.setup({ game: 'runner', unit: '점' }); $('teamRank').onclick = () => { if (R) window.DYRank.setup({ game: 'runner', modes: { [rankMode(R)]: R.title + ' · ' + R.keys + 'K ' + dn(R.difficulty) }, unit: '점' }); window.DYRank.open(R ? { mode: rankMode(R) } : {}); }; } else $('teamRank').hidden = true;   // [D16-01]
 $('nick').onkeydown = e => { if (e.code === 'Enter') $('save').click(); };
 $('save').onclick = () => {
   const nick = $('nick').value.trim();
   if (!nick) return $('nick').focus();
-  const { title, auto, dbg, ...rec } = R;
+  const { title, auto, dbg, savedAt, ...rec } = R;
   if (auto || dbg) return; // 오토·디버그 판은 저장 안 함
   rec.nickname = nick;
   const list = store.get(rankKey(rec), []);
-  list.push(rec);
+  const i = savedAt ? list.findIndex(q => q.playedAt === savedAt) : -1; // [D6-13] 이미 자동 저장된 판은 이름만 바꿈 (두 번 저장 안 함)
+  if (i >= 0) list[i].nickname = nick; else list.push(rec);
   store.set(rankKey(rec), list);
-  store.set('nick', nick);
+  store.set('nick', nick); R.savedAt = rec.playedAt; R.nickname = nick;
   $('save').disabled = true; $('save').textContent = '저장됨';
   renderRank(rec.playedAt);
 };

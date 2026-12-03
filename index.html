@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.183.0 · 게임 최신 자동 반영";
+        const APP_VERSION = "v2.185.0 · 이번 시즌 1위 띠";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -121,8 +121,8 @@
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
     <link rel="stylesheet" href="scorebook.css?v=2.170.4">
     <script src="scorebook.js?v=2.170.3" defer></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.170.1">
-    <script src="player-stats.js?v=2.170.2" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
+    <link rel="stylesheet" href="player-stats.css?v=2.185.0">
+    <script src="player-stats.js?v=2.185.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.159.0">
     <script src="attend.js?v=2.159.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.174.0">
@@ -3595,6 +3595,7 @@
 
     <div id="rosterSection">
     <div class="bday-band" id="bdayBand" aria-live="polite"></div>
+    <div class="rkb" id="rkBand" hidden></div>   <!-- 🏅 v2.185.0: 이번 시즌 1위 띠 (player-stats.js PS.band) -->
     <div class="control-card">
         <div class="control-top">
             <div class="gsel-wrap" id="gradeSelWrap">
@@ -3734,6 +3735,12 @@
                     <div class="ofa-list" id="ofaList"><div class="ofa-msg">불러오는 중…</div></div>
                     <div class="ofa-foot"><span id="ofaChanged"></span><button type="button" onclick="openPasswordManageModal()">🔑 비번 관리</button></div>
                 </div>
+            </div>
+
+            <!-- 🏅 v2.185.0: 학부모 · 선수 화면 순위 보드 공개 설정 — 대표님 · 개발자만 (서버 RANK_PUB) -->
+            <div class="admin-group" id="adminGroupRank" style="display: none;">
+                <div class="admin-group-title">🏅 학부모 순위 보드</div>
+                <div class="rka" id="rkAdm"></div>
             </div>
 
             <!-- 🌐 v2.173.0: 모집 페이지(/join/) 연락처 · 연도 — 대표님 · 개발자만 -->
@@ -4806,6 +4813,7 @@
     async function ofaRefresh(force, noFetch) {
         try { if (window.MEAL) MEAL.refresh(); } catch (e) {}   // 🍱 v2.162.0: 관리 탭 「급식당번」 묶음
         try { jstRefresh(false); } catch (e) {}   // 🌐 v2.173.0: 모집 페이지 연락처 · 연도
+        try { rkAdmRefresh(); } catch (e) {}   // 🏅 v2.185.0: 학부모 순위 보드 공개 설정
         const grp = document.getElementById('adminGroupOfc');
         if (!grp) return;
         grp.style.display = ofaCan() ? '' : 'none';
@@ -4839,6 +4847,21 @@
     function joinYearOf(cut, at) { const d = new Date((at || Date.now()) + 9 * 3600000), y = d.getUTCFullYear(), m = d.getUTCMonth() + 1; return { y: m >= cut ? y + 1 : y, sp: m >= cut, m: m }; }
     window.JY = function () { return joinYearOf(joinCutNow()); };
     try { var _ljy = document.getElementById('ljYear'); if (_ljy) _ljy.textContent = JY().y; } catch (e) {}
+    // 🏅 v2.185.0 (D20-02): 학부모 순위 보드 공개 설정 — 저장은 서버 setRankPub (서버 v2.56.0)
+    function rkAdmRefresh() {
+        const grp = document.getElementById('adminGroupRank'); if (!grp) return;
+        const can = isSuperOrDev(); grp.style.display = can ? '' : 'none';
+        if (!can || !window.PS || !PS.admin) return;
+        PS.admin(document.getElementById('rkAdm'), async cfg => {
+            bkNotify('saving', '순위 보드 설정 저장하는 중이캉');
+            try {
+                const r = await postApi({ action: 'setRankPub', cfg: cfg });
+                if (!r || !r.rankPub) throw new Error('서버가 아직 이 설정을 몰라요 (서버 업데이트 뒤에 저장돼요)');
+                bkNotify('done', r.rankPub.on ? `순위 보드 켜짐 · ${r.rankPub.top === 1 ? '1위만' : 'TOP ' + r.rankPub.top} ✓` : '순위 보드 꺼짐 — 학부모 화면에서 숨겨요 ✓');
+                return r.rankPub;
+            } catch (err) { bkNotify('fail', null, err.message); throw err; }
+        });
+    }
     function jstToggle() { jstOpenSt = !jstOpenSt; jstFold(); if (jstOpenSt) jstRefresh(true); }
     function jstFold() {
         const b = document.getElementById('jstFoldBtn'), body = document.getElementById('jstBody'), sum = document.getElementById('jstSum'), lbl = document.getElementById('jstFoldLbl');
@@ -9303,7 +9326,8 @@
                 isUniformActive = json.uniformActive;
                 try { const jc = parseInt(json.joinCut, 10); if (jc >= 1 && jc <= 12 && String(jc) !== localStorage.getItem('daeyeon_join_cut')) { localStorage.setItem('daeyeon_join_cut', String(jc)); jqBandSync(); } } catch (e) {}   // 🌐 v2.173.0
                 localStorage.setItem('daeyeon_uniform_active', isUniformActive ? 'true' : 'false');
-                if (typeof json.gamesOn === 'boolean') { try { GT.server(json.gamesOn); } catch (e) {} }   // 🎮 v2.178.0: 게임 탭 (모든 학부모) 켜기 · 끄기
+                if (typeof json.gamesOn === 'boolean') { try { GT.server(json.gamesOn); } catch (e) {} }
+                if (json.rankPub) { try { if (window.PS && PS.setPub) PS.setPub(json.rankPub); else localStorage.setItem('daeyeon_rank_pub', JSON.stringify(json.rankPub)); } catch (e) {} }   // 🏅 v2.185.0   // 🎮 v2.178.0: 게임 탭 (모든 학부모) 켜기 · 끄기
                 if (json.jerseyColors) { const before = JSON.stringify(jerseyColors); applyJerseyColors(json.jerseyColors); if (JSON.stringify(jerseyColors) !== before && players.length) render(); renderJerseyPanel(); try { if (window.plJerseySync) window.plJerseySync(); } catch (e) {} }   // 🎧 v2.145.0: 음악 탭 등번호 색도 같이
                 return json;
             }
@@ -9960,8 +9984,11 @@
     applyBkMood();
     setInterval(applyBkMood, 5 * 60 * 1000);
 
+    function rkBandSync() { try { if (window.PS && PS.band) PS.band(document.getElementById('rkBand'), { photo: getPlayerPhotoUrl, go: goToPlayer, roster: () => players }); } catch (e) {} }
+    window.addEventListener('load', () => { if (players.length) rkBandSync(); });
     function render() {
-        try { if (window.plSync) window.plSync(); } catch (e) {}   // 🎧 v2.106.0: 플레이리스트 곡 목록 = 명단에 보이는 선수의 주제곡 (바뀐 게 없으면 그대로)
+        try { if (window.plSync) window.plSync(); } catch (e) {}
+        rkBandSync();   // 🏅 v2.185.0   // 🎧 v2.106.0: 플레이리스트 곡 목록 = 명단에 보이는 선수의 주제곡 (바뀐 게 없으면 그대로)
         const searchEl = document.getElementById('searchInput');
         const rawQuery = searchEl.value.trim().toLowerCase();
         const numberQuery = rawQuery.replace(/^(no\.?|번)\s*|\s*번$/gi, '').trim();
