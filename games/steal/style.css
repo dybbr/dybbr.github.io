@@ -127,3 +127,28 @@ a { color: inherit; text-decoration: none; }
 @media (min-width: 700px) and (min-height: 600px) {
   .mhead, .modes, .mdesc, .starts { width: min(100%, 620px); } .mdesc { font-size: 16px; } .mhead { font-size: 15px; } .modes button { min-height: 64px; font-size: 17px; } .modes button small { font-size: 12px; }
 }
+
+/* ===== 연습 안내 (D15-02) ===== */
+#coach, #coach2 { position: absolute; z-index: 6; left: 50%; display: none; align-items: stretch; gap: 0; width: min(calc(100% - 24px), 460px); transform: translateX(-50%); pointer-events: none; }
+#coach { bottom: calc(var(--deck) + 62px); }
+.tut #coach { display: flex; }
+.cbox { flex: 1; display: flex; flex-direction: column; gap: 3px; padding: 10px 14px 11px; border-radius: 16px 0 0 16px; background: #fffffff2; border: 3px solid var(--ink); border-right: 0; box-shadow: 0 6px 0 #0b224099, 0 10px 18px #0005; text-align: left; }
+#coach2 .cbox { border-radius: 16px; border-right: 3px solid var(--ink); }
+.cbox small { font: 400 11px "SG", "Noto Sans KR", sans-serif; letter-spacing: 1.5px; color: var(--red); }
+.cbox b { font: 400 clamp(18px, 5.2vw, 24px)/1.15 "SK", sans-serif; color: var(--ink); }
+.cbox span { font-size: 13px; font-weight: 700; line-height: 1.4; color: #3a4a66; }
+#cSkip { pointer-events: auto; flex: none; width: 64px; border-radius: 0 16px 16px 0; background: var(--ink); color: #fff; border: 3px solid var(--ink); font-size: 12px; font-weight: 800; line-height: 1.2; box-shadow: 0 6px 0 #0b224099, 0 10px 18px #0005; }
+#coach.pop { animation: cpop .35s ease-out; }
+@keyframes cpop { from { transform: translateX(-50%) scale(.86); opacity: .2; } }
+/* 둘이서 대결 세로: 아래 1P 반쪽의 아래, 위쪽 2P 에게는 거꾸로 한 장 더 */
+.tut.duo.tall #coach { bottom: 44px; }
+.tut.duo.tall #coach2 { display: flex; top: 44px; transform: translateX(-50%) rotate(180deg); }
+/* 가로 화면 A: 버튼이 아래 양쪽에 있으므로 위로 */
+.tut.wide.mode-a #coach { bottom: auto; top: 34%; }
+.tut.wide.mode-c #coach, .tut.wide.mode-b #coach { bottom: 46px; }
+/* 눌러야 할 버튼 반짝 */
+.tut-hl.arc .dome, .tut-hl.sld, #pad.tut-hl .ring { animation: tuthl .5s ease-in-out infinite alternate; }
+@keyframes tuthl { to { box-shadow: 0 0 0 6px #ffd23f, 0 0 30px 8px #ffd23f; } }
+.panel #btnHowOk { align-self: center; }
+@media (max-height: 480px) { .cbox { padding: 6px 10px; } .cbox span { font-size: 12px; } .tut.wide.mode-a #coach { top: 26%; } }
+@media (min-width: 900px) and (min-height: 600px) { #coach, #coach2 { width: min(calc(100% - 24px), 580px); } .cbox b { font-size: 28px; } .cbox span { font-size: 15px; } .cbox small { font-size: 13px; } #cSkip { width: 80px; font-size: 14px; } }
