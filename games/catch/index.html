@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="cv" aria-label="게임 화면"></canvas>
@@ -26,6 +26,8 @@
 </div>
 <div id="big" aria-live="polite"></div>
 <div id="toast" hidden></div>
+<!-- 튜토리얼 안내 -->
+<div id="tut" hidden><img id="tutImg" alt=""><div><small id="tutStep"></small><p id="tutTxt"></p></div><button id="tutSkip">건너뛰기</button></div>
 
 <!-- 타이틀 -->
 <section id="title" class="scr">
@@ -97,6 +99,7 @@
   <div class="box">
     <h2 id="hpTitle">하는 법</h2>
     <div class="hp-list" id="hpList"></div>
+    <button class="btn-sub" id="hpTut">🧤 연습해 보기 (튜토리얼)</button>
     <button class="btn-main" data-close>알겠어요!</button>
   </div>
 </section>
@@ -106,12 +109,13 @@
     <button class="sw" id="sSfx"><span>효과음</span><i></i></button>
     <button class="sw" id="sBgm"><span>배경 음악</span><i></i></button>
     <button class="sw" id="sVib"><span>진동</span><i></i></button>
+    <button class="btn-sub" id="sTut">🧤 튜토리얼 다시 하기</button>
     <button class="btn-sub" id="sClear">순위 · 최고 점수 지우기</button>
     <button class="btn-main" data-close>닫기</button>
   </div>
 </section>
 
-<script src="config.js?v=3"></script>
-<script src="game.js?v=3"></script>
+<script src="config.js?v=4"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
