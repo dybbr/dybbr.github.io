@@ -277,7 +277,7 @@ function setBk(name, dur) { G.bk = name; G.bkT = dur || 0; }
 
 // ---------- 진행 ----------
 function hud() {
-  $('#uiInn').textContent = G.mode === 'endless' ? (EN ? 'LV ' + G.level : 'Lv.' + G.level) : T.innS(G.inning);
+  $('#uiInn').textContent = G.mode === 'tutorial' ? L('연습', 'TRY') : G.mode === 'endless' ? (EN ? 'LV ' + G.level : 'Lv.' + G.level) : T.innS(G.inning);
   $('#uiBest').textContent = fmt(Math.max(G.best, G.score));
   [...$('#lampB').querySelectorAll('span')].forEach((s, i) => s.classList.toggle('on', i < G.B));
   [...$('#lampS').querySelectorAll('span')].forEach((s, i) => s.classList.toggle('on', i < G.S));
@@ -312,15 +312,16 @@ function setupBoard() {
   G.cur = pickColor(); G.next = pickColor(); G.reload = 0; G.sinceRow = 0; setBk('idle'); loadBg(); hud();
 }
 function swap() {
-  if (G.state !== 'play' || G.fire || G.cur < 0) return;
+  if (G.state !== 'play' || G.fire || G.cur < 0 || (G.mode === 'tutorial' && G.tut.busy)) return;
   const t = G.cur; G.cur = G.next; G.next = t; G.reload = .5; SFX.ui(); hud();
+  if (G.mode === 'tutorial') tutSwapped();
 }
 function shoot() {
-  if (G.state !== 'play' || G.shot || G.cur < 0) return;
+  if (G.state !== 'play' || G.shot || G.cur < 0 || (G.mode === 'tutorial' && G.tut.busy)) return;
   AU.init();
   G.shot = { x: LX, y: LY, dx: Math.sin(G.ang), dy: -Math.cos(G.ang), c: G.cur, fire: G.fire, rot: 0, trail: [], burned: 0 };
   if (G.fire) SFX.fire(); else SFX.shoot();
-  G.fire = false; G.cur = G.next; G.next = pickColor(); G.reload = 0; G.st.shots++; G.aiming = false; G.pull = 0;
+  G.fire = false; G.cur = G.next; G.next = G.mode === 'tutorial' ? G.cur : pickColor(); G.reload = 0; G.st.shots++; G.aiming = false; G.pull = 0;
   setBk('throw', .32); hud();
 }
 function removeCells(list, how, ox, oy) {
@@ -336,12 +337,13 @@ function removeCells(list, how, ox, oy) {
 function land(s) {
   const cell = snapCell(s.x, s.y) || snapCell(s.x - s.dx * 12, s.y - s.dy * 12);
   G.shot = null;
-  if (!cell) return miss();
+  if (!cell) return G.mode === 'tutorial' ? tutLand([], s.x, s.y) : miss();
   const [r, c] = cell; rowAt(r)[c] = mk(s.c); const nb = G.grid[r][c]; nb.pop = 1;
   const x = cellX(r, c), y = cellY(r);
   eachBall((b, rr, cc) => { const dx = cellX(rr, cc) - x, dy = cellY(rr) - y, d = Math.hypot(dx, dy); if (d > 0 && d < D * 3.2) { const k = 46 / (1 + d / D); b.vx += (s.dx * .6 + dx / d * .4) * k; b.vy += (s.dy * .6 + dy / d * .4) * k; } });
   SFX.stick();
   const grp = flood(r, c);
+  if (G.mode === 'tutorial') return tutLand(grp, x, y);
   if (grp.length >= 3) {
     removeCells(grp, 'pop');
     const fl = floating(); removeCells(fl, 'fall', x, y);
@@ -397,6 +399,99 @@ function afterShot() {
   if (!cs.includes(G.next)) G.next = pickColor();
   hud();
 }
+
+// ---------- 연습 판(튜토리얼): 직접 따라 하며 조작 익히기 ----------
+// 색 번호: 0 빨강 · 1 파랑 · 2 노랑 · 3 초록. 칸 = [줄, 칸], 줄 0 은 9칸, 줄 1 은 8칸(반 칸 밀림)
+const TUT = [
+  { rows: [[2, 0, 0, 2, 1, 1, 3, 3, 2]], cur: 0, next: 0, tgt: [1, 1] },
+  { rows: [[3, 3, 2, 0, 0, 3, 1, 1, 3]], cur: 2, next: 0, tgt: [1, 3], swap: true },
+  { rows: [[-1, -1, -1, 1, 1, -1, -1, -1, -1], [-1, -1, 2, 2, -1, -1, -1, -1], [-1, -1, 3, 3, -1, -1, -1, -1, -1]], cur: 1, next: 1, tgt: [0, 5], drop: true },
+];
+const coach = document.createElement('div'); coach.className = 'coach'; coach.hidden = true; $('#screen').appendChild(coach);
+let tutNext = '';
+function aimText(what) {
+  const wide = root.dataset.layout === 'wide';
+  if (CTRL === 'sling') return `공을 <b>아래로 당겼다가</b> 놓으면 반대쪽으로 날아가요. ${what}`;
+  if (CTRL === 'pad') return `<b>레버</b>로 방향을 잡고 빨간 <b>발사</b> 버튼! ${what}`;
+  if (wide) return `<b>마우스</b>로 방향을 잡고 <b>클릭</b>! ${what} <small>키보드 ← → 와 스페이스도 돼요</small>`;
+  return `화면을 <b>누른 채</b> 손가락을 움직여 겨누고, <b>손을 떼면</b> 던져요. ${what}`;
+}
+function tutSay(html, n) {
+  coach.innerHTML = `<i>${L('연습', 'PRACTICE')} ${n}/3</i><p>${html}</p><button type="button" data-skip>${L('건너뛰기', 'SKIP')}</button>`;
+  coach.hidden = false; coach.classList.remove('pop'); void coach.offsetWidth; coach.classList.add('pop');
+}
+coach.addEventListener('click', e => { if (e.target.closest('[data-skip]')) { SFX.ui(); tutEnd(); } });
+function startTut(next) {
+  AU.init(); tutNext = next || '';
+  G.mode = 'tutorial'; G.inning = 1; G.level = 1; G.score = 0; G.shown = 0; G.combo = 0; G.best = 0; G.run = newStat(); G.recorded = true;
+  G.tut = { step: 0, phase: 0, busy: false }; hidePanel(); G.paused = false; G.state = 'play'; BGM.play('play'); tutStep(0);
+}
+function tutStep(i) {
+  const d = TUT[i]; G.tut.step = i; G.tut.phase = d.swap ? 0 : 1; G.tut.busy = false;
+  G.colors = 4; G.grid = []; G.parity = 0; G.ceil = 0; G.shift = 0;
+  d.rows.forEach((cols, r) => { const row = rowAt(r); cols.forEach((v, c) => { if (v >= 0 && c < row.length) row[c] = mk(v); }); });
+  G.parts = []; G.falls = []; G.pops = []; G.texts = []; G.shot = null; G.ang = 0; G.B = 0; G.S = 0; G.fire = false; G.danger = false;
+  G.cur = d.cur; G.next = d.next; G.reload = 0; setBk('idle'); loadBg(); hud(); tutText();
+}
+function tutText() {
+  const i = G.tut.step, d = TUT[i];
+  if (i === 0) tutSay(aimText('<b>빨간 공 2개</b> 옆에 맞혀서 3개를 만들어요!'), 1);
+  else if (i === 1 && G.tut.phase === 0) tutSay(`지금 공은 <b>노란색</b>이라 맞는 짝이 없어요. ${CTRL === 'pad' ? '노란 <b>바꾸기</b> 버튼' : root.dataset.layout === 'wide' ? '왼쪽 <b>공 바꾸기</b>(또는 X 키)' : '아래 <b>공 바꾸기</b>나 왼쪽 작은 공'}을 눌러 다음 공과 바꿔요.`, 2);
+  else if (i === 1) tutSay('좋아요! 이제 <b>빨간 공 2개</b> 옆으로 던져요.', 2);
+  else tutSay('파란 공 3개를 터뜨리면 <b>밑에 매달린 공</b>까지 한꺼번에 떨어져요. 많이 떨어뜨리면 <b>홈런</b>!', 3);
+}
+function tutSwapped() { if (G.tut && G.tut.step === 1 && G.tut.phase === 0 && G.cur === 0) { G.tut.phase = 1; tutText(); } }
+function tutLand(grp, x, y) {
+  const d = TUT[G.tut.step]; G.tut.busy = true;
+  if (grp.length >= 3) {
+    removeCells(grp, 'pop'); const fl = floating(); removeCells(fl, 'fall', x, y);
+    grp.forEach((g, i) => SFX.pop(i)); if (fl.length) SFX.drop(fl.length);
+    callout(fl.length ? T.hit : T.strike, fl.length ? 'gold' : 'good'); setBk('cheer', 1); G.S = Math.min(2, G.S + 1); hud();
+    if (d.drop && fl.length) G.shake = .3;
+    coach.innerHTML = `<i>${L('연습', 'PRACTICE')} ${G.tut.step + 1}/3</i><p><b>${L('잘했어요!', 'NICE!')}</b> ${G.tut.step < 2 ? '다음으로 넘어가요.' : '연습 끝!'}</p>`;
+    setTimeout(() => { if (G.mode !== 'tutorial') return; if (G.tut.step < TUT.length - 1) tutStep(G.tut.step + 1); else tutEnd(true); }, 1300);
+  } else {
+    SFX.ball(); addText(x, y - 20, L('아깝다!', 'MISS'), '#3ddc84', 18); setBk('surprise', .8);
+    coach.innerHTML = `<i>${L('연습', 'PRACTICE')} ${G.tut.step + 1}/3</i><p>${G.tut.step === 1 && G.tut.phase === 0 ? '먼저 <b>공 바꾸기</b>를 눌러요.' : '<b>점선</b>이 같은 색 공에 닿게 겨눠 봐요.'} 다시 해 볼게요!</p>`;
+    setTimeout(() => { if (G.mode === 'tutorial') tutStep(G.tut.step); }, 1100);
+  }
+}
+function tutEnd(done) {
+  coach.hidden = true; LS.set('seenTut', 1); LS.set('seenHow', 1);
+  G.state = 'title'; G.mode = 'inning'; BGM.stop();
+  if (done) SFX.clear();
+  const nx = tutNext; tutNext = '';
+  panel(`<h2>${done ? L('연습 끝!', 'READY!') : L('연습 건너뜀', 'SKIPPED')}</h2>
+    <p>${L('경기에서는 이것도 기억해요', 'REMEMBER')}</p>
+    <ol class="how">
+      <li><span class="pic lampx b"><u></u><u></u><u></u></span><div><b>못 터뜨리면 볼</b><p>볼 4개면 볼넷, 한 줄이 내려와요. 같은 색 옆에 붙이면 파울이라 괜찮아요</p></div></li>
+      <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>다음 공이 불꽃 강속구가 되어 길을 뚫어요</p></div></li>
+    </ol>
+    <button class="btn pri" data-act="${nx === 'endless' ? 'endless' : 'inn'}" data-n="1">${nx === 'endless' ? L('끝없이 모드 시작', 'START ENDLESS') : L('1회 시작!', 'PLAY BALL')}</button>
+    <div class="row"><button class="btn" data-act="tut">${L('다시 연습', 'PRACTICE')}</button><button class="btn" data-act="title">${L('처음으로', 'TITLE')}</button></div>`, 'glass');
+}
+function drawTut() {   // 겨눌 곳 표시 + 손가락 따라 하기 그림
+  if (G.mode !== 'tutorial' || G.state !== 'play' || G.tut.busy || G.shot) return;
+  if (G.tut.step === 1 && G.tut.phase === 0) {   // 바꾸기 버튼 쪽 다음 공을 반짝
+    const p = .5 + .5 * Math.sin(G.t * 6); ctx.save(); ctx.strokeStyle = `rgba(255,210,63,${.5 + p * .5})`; ctx.lineWidth = 3; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 12;
+    ctx.beginPath(); ctx.arc(LX - 86, LY + 16, 24 + p * 5, 0, TAU); ctx.stroke(); ctx.restore(); return;
+  }
+  const [r, c] = TUT[G.tut.step].tgt, tx = cellX(r, c), ty = cellY(r), p = (G.t * .7) % 1;
+  ctx.save(); ctx.setLineDash([5, 5]); ctx.lineDashOffset = -G.t * 30; ctx.lineWidth = 2.5; ctx.strokeStyle = '#ffd23f'; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 10;
+  ctx.beginPath(); ctx.arc(tx, ty, R + 2 + Math.sin(G.t * 6) * 2, 0, TAU); ctx.stroke(); ctx.restore();
+  if (G.aiming) return;
+  // 손가락: 겨누기 = 공에서 목표 쪽으로 밀기, 새총 = 공에서 반대쪽 아래로 당기기, 레버 = 목표만 표시
+  if (CTRL === 'pad') return;
+  const a = Math.atan2(tx - LX, -(ty - LY)), dist = CTRL === 'sling' ? 60 : 120, dir = CTRL === 'sling' ? -1 : 1;
+  const k = p < .7 ? p / .7 : 1, fx = LX + Math.sin(a) * dist * k * dir, fy = LY - Math.cos(a) * dist * k * dir - (CTRL === 'sling' ? 0 : 20 * k);
+  const al = p < .7 ? 1 : 1 - (p - .7) / .3;
+  ctx.save(); ctx.globalAlpha = al * .9;
+  ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(fx, fy, 22, 0, TAU); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.shadowColor = '#36e6ff'; ctx.shadowBlur = 14; ctx.beginPath(); ctx.arc(fx, fy, 10, 0, TAU); ctx.fill();
+  if (p >= .7) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(fx, fy, 12 + (p - .7) * 80, 0, TAU); ctx.stroke(); }
+  ctx.restore();
+}
+
 const GRADES = ['D', 'C', 'B', 'A', 'S'];
 function gradeOf(st) {
   const acc = st.shots ? st.hits / st.shots : 0, p = acc * 75 + Math.min(st.maxCombo, 5) / 5 * 15 + Math.min(st.hr, 2) * 5;
@@ -465,7 +560,8 @@ function showHow(next) {
       <li><span class="pic lampx b"><u></u><u></u><u></u></span><div><b>못 터뜨리면 볼</b><p>볼 4개면 볼넷, 한 줄이 내려와요. 같은 색 옆에 붙이면 파울이라 괜찮아요</p></div></li>
       <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>다음 공이 불꽃 강속구가 되어 길을 뚫어요</p></div></li>
     </ol>
-    <button class="btn pri" data-act="howok">${next ? L('시작하기', 'PLAY BALL') : L('알겠어요', 'OK')}</button>`, 'glass');
+    <button class="btn pri" data-act="howok">${next ? L('시작하기', 'PLAY BALL') : L('알겠어요', 'OK')}</button>
+    ${G.paused ? '' : `<button class="btn sm" data-act="tut">${L('연습 판에서 직접 해 보기', 'PRACTICE')}</button>`}`, 'glass');
 }
 const CTRL_NAME = { aim: '겨누고 손 떼기', pad: '레버와 버튼', sling: '당겼다 놓기(새총)' };
 function showSet() {
@@ -474,6 +570,7 @@ function showSet() {
     <div class="sets">
       <button class="setb${AU.on ? ' on' : ''}" data-act="snd"><span>${L('효과음', 'SOUND')}</span><b>${onoff(AU.on)}</b></button>
       <button class="setb${BGM.on ? ' on' : ''}" data-act="bgm"><span>${L('배경 음악', 'MUSIC')}</span><b>${onoff(BGM.on)}</b></button>
+      <button class="setb" data-act="tut"><span>${L('연습 판 다시 하기', 'PRACTICE')}<small>조준·발사·공 바꾸기 따라 하기</small></span><b>${L('시작', 'GO')}</b></button>
       <button class="setb${OPT.shape ? ' on' : ''}" data-act="shape"><span>${L('공에 모양 표시', 'SHAPES')}<small>색 구별이 어려울 때</small></span><b>${onoff(OPT.shape)}</b></button>
       ${CC.choose ? `<button class="setb on" data-act="ctrl"><span>${L('조작 방식', 'CONTROL')}<small>누를 때마다 바뀌어요</small></span><b>${CTRL_NAME[CTRL]}</b></button>` : ''}
     </div>
@@ -529,13 +626,14 @@ function showRank(mode, me) {
 function setCtrl(c) { CTRL = c; root.dataset.ctrl = c; LS.set('ctrl', c); fit(); }
 function act(a, n) {
   AU.init(); SFX.ui();
-  if (a === 'go') { if (!LS.get('seenHow', 0)) showHow('go'); else if (LS.get('inning', 1) > 1) showSelect(); else start('inning', 1); }
+  if (a === 'go') { if (!LS.get('seenTut', 0)) startTut('go'); else if (LS.get('inning', 1) > 1) showSelect(); else start('inning', 1); }
   else if (a === 'inn') start('inning', clamp(n | 0, 1, Math.min(LS.get('inning', 1), INNINGS.length)));
-  else if (a === 'endless') { if (!LS.get('seenHow', 0)) showHow('endless'); else start('endless'); }
+  else if (a === 'endless') { if (!LS.get('seenTut', 0)) startTut('endless'); else start('endless'); }
   else if (a === 'resume') { G.paused = false; BGM.hold(false); hidePanel(); }
-  else if (a === 'retry') { if (G.mode === 'endless') start('endless'); else { G.score = G.shown = G.startScore; beginInning(); } }
+  else if (a === 'tut') startTut('');
+  else if (a === 'retry') { if (G.mode === 'tutorial') startTut(tutNext); else if (G.mode === 'endless') start('endless'); else { G.score = G.shown = G.startScore; beginInning(); } }
   else if (a === 'next') { G.inning++; beginInning(); }
-  else if (a === 'title') showTitle();
+  else if (a === 'title') { coach.hidden = true; if (G.mode === 'tutorial') G.mode = 'inning'; showTitle(); }
   else if (a === 'rank') showRank();
   else if (a === 'how') showHow('');
   else if (a === 'howok') { LS.set('seenHow', 1); const nx = howNext; howNext = ''; if (nx) act(nx); else if (G.paused) showPause(); else showTitle(); }
@@ -713,7 +811,7 @@ function render() {
   if (bgCv) ctx.drawImage(bgCv, 0, 0); else { ctx.fillStyle = '#050818'; ctx.fillRect(0, 0, cv.width, cv.height); }
   const sh = G.shake > 0 ? G.shake * 9 : 0;
   ctx.setTransform(k, 0, 0, k, (sh ? rnd(-sh, sh) : 0) * k, (sh ? rnd(-sh, sh) : 0) * k);
-  drawFrame(); drawGrid(); drawGuide(); drawLauncher(); drawShot(); drawFx(); drawCalls();
+  drawFrame(); drawGrid(); drawGuide(); drawLauncher(); drawShot(); drawTut(); drawFx(); drawCalls();
   if (G.flash > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${G.flash * .35})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 function drawFrame() {
