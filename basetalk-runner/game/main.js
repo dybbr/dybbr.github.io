@@ -149,7 +149,7 @@ addEventListener('popstate', () => {
   if (scr === 'keyset' || scr === 'lrced') return dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
   if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
 });
-const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', M ? 'intro' : 'normal') /* [D6-03] 폰은 입문 기본 */, judge: store.get('judge', M ? 'EASY' : 'NORMAL') /* [D6-02] 폰은 판정 EASY 기본 (설정에서 바꿀 수 있음) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
+const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', M ? 'intro' : 'normal') /* [D6-03] 폰은 입문 기본 */, judge: store.get('judge', 'NORMAL') /* [D6-11] 폰도 판정 NORMAL 기본 (하코 결정: 팀 순위 공정 · EASY는 연습용) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
@@ -652,7 +652,7 @@ function renderSelect() {
   [...$('modes').children].forEach((b, i) => (b.disabled = !avail(MODE_KEYS[i])));
   const ci = info.get(opt.song?.id)?.[opt.keys];
   pickRow($('diffs'), DIFFS, opt.diff, d => { opt.diff = d; store.set('diff', d); }, d => { const x = ci?.[d]; return `${dn(d)}<small>${x ? `Lv.${lvOf(opt.song, x)} · ${x.n}` : x === null ? '준비 중' : '…'}</small>`; });
-  pickRow($('judges'), JUDGES, opt.judge, j => { opt.judge = j; store.set('judge', j); });
+  pickRow($('judges'), JUDGES, opt.judge, j => { opt.judge = j; store.set('judge', j); }, j => j === 'EASY' ? 'EASY<small>연습용</small>' : j);
   $('hsv').textContent = 'x' + opt.hs.toFixed(1);
   renderSongBox(); renderPos(); fitSelect();
   $('offv').textContent = `자동 지연 ${ctx ? outLat() + 'ms' : '?'} + 보정 ${opt.offset > 0 ? '+' : ''}${opt.offset}ms`;
