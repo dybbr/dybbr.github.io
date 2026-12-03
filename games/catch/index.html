@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>나이스 캐치! · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#070b22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<canvas id="cv" aria-label="게임 화면"></canvas>
+
+<!-- 위쪽 점수판 -->
+<div id="hud" hidden>
+  <div class="h-sc"><small>SCORE</small><b id="hScore">0</b></div>
+  <div class="h-mid">
+    <div class="h-lbl"><b id="hMain"></b><span id="hSub"></span></div>
+    <div class="h-bar"><i id="hBar"></i></div>
+  </div>
+  <div class="h-rt"><small id="hRtL">연속</small><b id="hRt">0</b></div>
+  <button id="bPause" class="h-btn" aria-label="일시정지">II</button>
+</div>
+<div id="big" aria-live="polite"></div>
+<div id="toast" hidden></div>
+
+<!-- 타이틀 -->
+<section id="title" class="scr">
+  <div class="t-bg"></div>
+  <a class="t-back" id="tBack" href="../">‹ 게임 모음</a>
+  <button class="t-snd" id="tSnd" aria-label="소리 켜기·끄기">🔊</button>
+  <div class="t-logo">
+    <small id="tEn">NICE CATCH</small>
+    <h1 id="tKo">나이스 캐치!</h1>
+    <p id="tSub">튀어나오는 공을 글러브로 톡!</p>
+  </div>
+  <div class="t-foot">
+    <div class="t-pv" id="tPv" hidden>
+      <span>시안 바꿔 보기</span>
+      <div><button data-v="a"><b>A</b>구멍 9칸</button><button data-v="b"><b>B</b>포수 미트</button><button data-v="c"><b>C</b>오락실 기계</button></div>
+    </div>
+    <div class="t-how" id="tHow"></div>
+    <div class="t-hi">HI-SCORE <b id="tHi">0</b></div>
+    <button class="btn-start" id="bStart"><span>▶ 게임 시작</span><small id="tStartHint">TOUCH START</small></button>
+  </div>
+</section>
+
+<!-- 겹쳐 뜨는 창들 -->
+<section id="pause" class="ov" hidden>
+  <div class="box">
+    <h2>잠깐 멈춤</h2>
+    <button class="btn-main" id="bResume">▶ 계속하기</button>
+    <button class="btn-sub" id="bRetry">↻ 처음부터 다시</button>
+    <button class="btn-sub" id="bPSnd">🔊 소리 켜짐</button>
+    <button class="btn-sub" id="bQuit">⌂ 타이틀로</button>
+  </div>
+</section>
+<section id="result" class="ov" hidden>
+  <div class="box rs">
+    <div class="rs-top"><img id="rsImg" alt=""><div><small id="rsSmall">GAME SET</small><h2 id="rsTitle">경기 종료</h2></div><div class="rs-rank" id="rsRank">A</div></div>
+    <div class="rs-score"><small>SCORE</small><b id="rsScore">0</b><em id="rsNew" hidden>NEW RECORD!</em></div>
+    <div class="rs-grid">
+      <div><b id="rs1">0</b><span id="rs1L">잡은 공</span></div>
+      <div><b id="rs2">0</b><span id="rs2L">최고 연속</span></div>
+      <div><b id="rs3">0</b><span id="rs3L">황금공</span></div>
+      <div><b id="rs4">0</b><span id="rs4L">정확도</span></div>
+    </div>
+    <p class="rs-msg" id="rsMsg"></p>
+    <button class="btn-main" id="bAgain">↻ 한 판 더!</button>
+    <button class="btn-sub" id="bRsHome">⌂ 타이틀로</button>
+  </div>
+</section>
+
+<script src="config.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

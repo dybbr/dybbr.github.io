@@ -1,0 +1,134 @@
+/* [D14-01] 나이스 캐치! — 화면 꾸밈 (va 낮 구장 · vb 밤 포수 · vc 오락실) */
+@font-face { font-family:"BRGame"; src:url(assets/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF, U+2000-206F; }
+@font-face { font-family:"CatchKo"; src:url(assets/jua-subset.woff2) format("woff2"); font-display:swap; }
+:root { --bg:#070b22; --ink:#eef2ff; --sub:#a9b3d9; --cy:#36e6ff; --pk:#ff2e88; --ye:#ffd23f; --ac:#36e6ff; --ac2:#ff2e88;
+  --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px);
+  --ko:"CatchKo","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+body.va { --ac:#ffd23f; --ac2:#ff7a1a; }
+body.vb { --ac:#36e6ff; --ac2:#3d7bff; }
+body.vc { --ac:#ff4fd8; --ac2:#ff2e88; }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:var(--bg); color:var(--ink);
+  font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; word-break:keep-all;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; touch-action:manipulation; }
+[hidden] { display:none !important; }
+#cv { position:fixed; inset:0; width:100%; height:100%; display:block; }
+body.playing.mouse #cv { cursor:none; }
+
+/* ===== 위쪽 점수판 ===== */
+#hud { position:fixed; left:0; right:0; top:0; z-index:5; display:flex; align-items:center; gap:10px; padding:calc(6px + var(--st)) 10px 10px;
+  background:linear-gradient(180deg,#050817f2 0%,#050817c4 68%,#05081700 100%); pointer-events:none; }
+#hud small { display:block; font:400 10px/1 "BRGame",sans-serif; letter-spacing:2px; color:var(--ac); opacity:.95; }
+.h-sc { min-width:86px; }
+.h-sc b { display:block; font:400 26px/1.05 "BRGame",sans-serif; letter-spacing:1px; color:#fff; text-shadow:0 0 12px #ffffff55; font-variant-numeric:tabular-nums; }
+.h-sc b.pop { animation:pop .16s ease-out; }
+.h-mid { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.h-lbl { display:flex; align-items:baseline; gap:6px; font:400 15px/1 var(--ko); color:#fff; white-space:nowrap; text-shadow:0 1px 4px #000; }
+.h-lbl b { font:400 19px/1 "BRGame",var(--ko); color:var(--ye); text-shadow:0 0 10px #ffd23f88; }
+.h-bar { width:min(100%, 280px); height:9px; border-radius:99px; background:#ffffff1c; overflow:hidden; box-shadow:inset 0 0 0 1px #ffffff22; }
+.h-bar i { display:block; height:100%; width:100%; border-radius:99px; background:linear-gradient(90deg,#36e6ff,#7dffb0); transform-origin:left center; }
+.h-bar.low i { background:linear-gradient(90deg,#ff2e88,#ffb03f); animation:blink .5s steps(2) infinite; }
+.h-bar.fever i { background:linear-gradient(90deg,#ffd23f,#ff7a1a,#ff2e88); }
+.h-rt { min-width:52px; text-align:center; }
+.h-rt b { display:block; font:400 24px/1.1 "BRGame",sans-serif; color:var(--ye); text-shadow:0 0 12px #ffd23f99; }
+.h-rt b.pop { animation:pop .16s ease-out; }
+.h-rt .outs { display:flex; gap:5px; margin-top:5px; justify-content:center; }
+.h-rt .outs i { width:14px; height:14px; border-radius:50%; background:#3a0d1a; box-shadow:inset 0 0 0 1.5px #ff5c7a66; }
+.h-rt .outs i.on { background:#ff3355; box-shadow:0 0 10px #ff3355, inset 0 0 0 1.5px #ffd0d8; }
+.h-btn { pointer-events:auto; width:44px; height:44px; border-radius:12px; background:#ffffff14; border:1px solid #ffffff30; font:400 15px "BRGame",sans-serif; color:#fff; }
+.h-btn:active { transform:scale(.94); }
+@media (min-width:700px) {
+  #hud { padding-left:18px; padding-right:18px; } #hud small { font-size:12px; }
+  .h-sc { min-width:120px; } .h-sc b { font-size:36px; } .h-lbl { font-size:20px; } .h-lbl b { font-size:26px; } .h-bar { height:12px; width:min(100%, 380px); }
+  .h-rt { min-width:70px; } .h-rt b { font-size:32px; } .h-rt .outs i { width:18px; height:18px; } .h-btn { width:52px; height:52px; font-size:18px; }
+}
+/* 오락실 기계: 점수판을 전광판처럼 */
+body.vc #hud { left:50%; right:auto; transform:translateX(-50%); width:min(100%, var(--cabw, 100%)); background:linear-gradient(180deg,#12061f,#1b0a2e); border-bottom:2px solid #ff4fd8; box-shadow:0 0 18px #ff4fd866; border-radius:0 0 14px 14px; }
+body.vc .h-sc b, body.vc .h-rt b { color:#ffb000; text-shadow:0 0 10px #ff8a00, 0 0 2px #ffe08a; }
+body.vc .h-lbl b { color:#7dffb0; text-shadow:0 0 10px #2bff88; }
+
+#big { position:fixed; left:0; right:0; top:30%; z-index:6; text-align:center; pointer-events:none; }
+#big div { display:inline-block; padding:0 14px; font:400 clamp(38px, 11.5vw, 92px)/1.05 "BRGame",var(--ko); letter-spacing:1px; color:#fff;
+  -webkit-text-stroke:2px #10143c; paint-order:stroke fill;
+  text-shadow:0 0 18px var(--c, #36e6ff), 0 0 44px var(--c, #36e6ff), 0 5px 0 #000a; animation:bigIn 1.25s cubic-bezier(.2,1.4,.4,1) both; }
+#big div small { display:block; margin-top:8px; font:400 clamp(17px, 4.6vw, 28px)/1.25 var(--ko); letter-spacing:0; color:#fff; -webkit-text-stroke:0; text-shadow:0 2px 8px #000, 0 0 2px #000; }
+@keyframes bigIn { 0% { transform:scale(.3); opacity:0; } 18% { transform:scale(1.08); opacity:1; } 28% { transform:scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:scale(1.06); } }
+@keyframes pop { 0% { transform:scale(1.45); } 100% { transform:scale(1); } }
+@keyframes blink { 50% { opacity:.35; } }
+#toast { position:fixed; left:50%; bottom:calc(16px + var(--sb)); transform:translateX(-50%); z-index:6; max-width:92vw; padding:9px 16px; border-radius:99px; background:#050817dd; border:1px solid #ffffff33;
+  font:400 15px/1.3 var(--ko); color:#fff; white-space:nowrap; pointer-events:none; animation:toastIn .25s ease-out; }
+@keyframes toastIn { from { opacity:0; transform:translate(-50%, 10px); } }
+
+/* ===== 타이틀 ===== */
+.scr { position:fixed; inset:0; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:space-between; padding:calc(14px + var(--st)) 16px calc(16px + var(--sb)); overflow:hidden; }
+.t-bg { position:absolute; inset:0; background:#2a8be6 center 60%/cover no-repeat; animation:kb 22s ease-in-out infinite alternate; }
+.t-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#06245acc 0%,#06245a00 22%,#070b2200 40%,#070b22cc 66%,#070b22f5 100%); }
+@keyframes kb { to { transform:scale(1.06); } }
+@media (prefers-reduced-motion: reduce) { .t-bg { animation:none; } }
+.t-back, .t-snd { position:absolute; top:calc(12px + var(--st)); z-index:2; min-height:44px; display:inline-flex; align-items:center; padding:0 14px; border-radius:12px; background:#050817aa; border:1px solid #ffffff33; color:#e6ebff; font-size:15px; text-decoration:none; backdrop-filter:blur(6px); }
+.t-back { left:12px; } .t-snd { right:12px; min-width:44px; justify-content:center; font-size:18px; }
+.t-logo { position:relative; z-index:1; margin-top:50px; text-align:center; }
+.t-logo small { display:block; font:400 clamp(13px, 3.4vw, 20px)/1 "BRGame",sans-serif; letter-spacing:6px; color:#fff; text-shadow:0 0 12px #0a3a8a, 0 2px 4px #0a3a8a; }
+.t-logo h1 { margin:6px 0 4px; font:400 clamp(50px, 15vw, 118px)/1 var(--ko); letter-spacing:-1px; color:#fff;
+  -webkit-text-stroke:3px #7a2a00; paint-order:stroke fill; text-shadow:0 6px 0 #ff7a1a, 0 9px 0 #7a2a00, 0 14px 24px #0008; transform:rotate(-3deg); }
+.t-logo h1::first-letter { color:#ffe14a; }
+.t-logo p { margin:12px 0 0; display:inline-block; padding:6px 14px; border-radius:99px; background:#050817bb; border:1px solid #ffffff30; font:400 clamp(15px, 4vw, 19px)/1.2 var(--ko); color:#fff; }
+.t-foot { position:relative; z-index:1; width:100%; max-width:440px; display:flex; flex-direction:column; align-items:center; gap:10px; }
+.t-pv { width:100%; padding:8px; border-radius:16px; background:#050817d9; border:1px solid #ffffff33; backdrop-filter:blur(6px); }
+.t-pv span { display:block; margin:0 0 6px 4px; font-size:12px; font-weight:700; color:var(--sub); }
+.t-pv div { display:flex; gap:6px; }
+.t-pv button { flex:1; min-height:48px; padding:4px 2px; border-radius:12px; background:#ffffff10; border:1px solid #ffffff2c; font:400 14px/1.2 var(--ko); color:#cdd5f7; }
+.t-pv button b { display:block; font:400 15px/1.1 "BRGame",sans-serif; color:#fff; }
+.t-pv button.on { background:#ffd23f26; border-color:var(--ye); color:#fff; box-shadow:0 0 12px #ffd23f55; }
+.t-how { width:100%; display:grid; grid-template-columns:repeat(3, 1fr); gap:6px; }
+.t-how div { padding:8px 4px 7px; border-radius:14px; background:#050817d9; border:1px solid #ffffff2c; text-align:center; backdrop-filter:blur(6px); }
+.t-how img { height:42px; max-width:100%; object-fit:contain; display:block; margin:0 auto 4px; filter:drop-shadow(0 2px 4px #0008); }
+.t-how b { display:block; font:400 15px/1.2 var(--ko); color:#fff; }
+.t-how span { display:block; font-size:11.5px; line-height:1.3; color:var(--sub); }
+.t-how .no b { color:#ff8fa5; }
+.t-hi { font:400 15px "BRGame",sans-serif; letter-spacing:3px; color:var(--ye); text-shadow:0 0 10px #ffd23f88, 0 2px 4px #000; }
+.t-hi b { font-weight:400; color:#fff; margin-left:6px; }
+.btn-start { width:100%; min-height:74px; border-radius:20px; background:linear-gradient(180deg,#ffb52e,#ff6a00); border:2px solid #ffe6b0; color:#fff;
+  box-shadow:0 7px 0 #8a3200, 0 0 34px #ff8a00aa, inset 0 2px 0 #ffffff66; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; animation:glow 1.6s ease-in-out infinite; }
+.btn-start span { font:400 27px/1.1 var(--ko); letter-spacing:1px; text-shadow:0 2px 0 #0005; }
+.btn-start small { font:400 11px "BRGame",sans-serif; letter-spacing:4px; opacity:.9; animation:blink 1s steps(2) infinite; }
+.btn-start:active { transform:translateY(5px); box-shadow:0 2px 0 #8a3200, 0 0 20px #ff8a00aa; }
+.btn-start.wait { filter:grayscale(.7) brightness(.8); animation:none; }
+.btn-start.wait small { visibility:hidden; }
+@keyframes glow { 50% { box-shadow:0 7px 0 #8a3200, 0 0 54px #ffa52e, inset 0 2px 0 #ffffff66; } }
+@media (max-height:700px) { .t-logo { margin-top:44px; } .t-logo h1 { font-size:clamp(40px, 11vw, 80px); } .t-how img { height:32px; } .btn-start { min-height:62px; } }
+@media (min-width:900px) and (orientation:landscape) {
+  .scr { align-items:flex-start; padding-left:6vw; }
+  .t-logo { text-align:left; margin-top:8vh; } .t-logo h1 { font-size:clamp(60px, 8vw, 118px); } .t-foot { align-items:stretch; } .t-hi { text-align:left; }
+  .t-bg { background-position:center 40%; }
+  .t-bg::after { background:linear-gradient(90deg,#070b22d9 0%,#070b2277 34%,#070b2200 58%), linear-gradient(180deg,#070b2200 62%,#070b22aa 100%); }
+}
+
+/* ===== 겹쳐 뜨는 창 ===== */
+.ov { position:fixed; inset:0; z-index:20; display:flex; align-items:center; justify-content:center; padding:calc(14px + var(--st)) 14px calc(14px + var(--sb)); background:#03051299; backdrop-filter:blur(5px); touch-action:pan-y; }
+.box { width:100%; max-width:420px; max-height:100%; overflow:auto; padding:20px 18px; border-radius:22px; background:linear-gradient(180deg,#141c4c,#0a0f2c); border:2px solid #3b49a0;
+  box-shadow:0 0 0 1px #36e6ff33, 0 0 40px #36e6ff33, 0 24px 60px #000c; display:flex; flex-direction:column; gap:10px; }
+.box h2 { margin:0 0 4px; font:400 26px/1.2 var(--ko); text-align:center; }
+.box p { margin:0; font-size:15px; line-height:1.6; color:#d9e0ff; }
+.btn-main { min-height:58px; border-radius:16px; background:linear-gradient(180deg,#ffb52e,#ff6a00); border:2px solid #ffe6b0; font:400 22px/1.1 var(--ko); color:#fff; box-shadow:0 5px 0 #8a3200, 0 0 24px #ff8a0077; }
+.btn-main:active { transform:translateY(4px); box-shadow:0 1px 0 #8a3200; }
+.btn-sub { min-height:50px; border-radius:14px; background:#ffffff12; border:1px solid #ffffff30; font-size:16px; font-weight:700; }
+.btn-sub:active { background:#ffffff26; }
+
+/* 결과 */
+.rs-top { display:flex; align-items:center; gap:12px; }
+.rs-top img { width:84px; height:84px; object-fit:contain; filter:drop-shadow(0 4px 10px #000a); }
+.rs-top small { font:400 12px "BRGame",sans-serif; letter-spacing:4px; color:var(--cy); }
+.rs-top h2 { margin:2px 0 0; text-align:left; font-size:25px; }
+.rs-top > div:nth-child(2) { flex:1; }
+.rs-rank { font:400 64px/1 "BRGame",sans-serif; color:var(--ye); text-shadow:0 0 18px #ffd23f, 0 0 44px #ffd23f88, 0 4px 0 #6a4a00; padding-right:4px; }
+.rs-score { text-align:center; padding:10px 0 12px; border-radius:16px; background:#00000040; border:1px solid #ffffff1c; }
+.rs-score small { display:block; font:400 11px "BRGame",sans-serif; letter-spacing:4px; color:var(--cy); }
+.rs-score b { display:block; font:400 50px/1.1 "BRGame",sans-serif; color:#fff; text-shadow:0 0 18px #36e6ff99; font-variant-numeric:tabular-nums; }
+.rs-score em { display:inline-block; margin-top:4px; font:400 14px "BRGame",sans-serif; font-style:normal; letter-spacing:3px; color:var(--pk); text-shadow:0 0 12px #ff2e88; animation:blink .6s steps(2) infinite; }
+.rs-grid { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; }
+.rs-grid div { padding:8px 2px; border-radius:12px; background:#ffffff0e; text-align:center; }
+.rs-grid b { display:block; font:400 22px "BRGame",sans-serif; color:var(--ye); }
+.rs-grid span { font-size:11.5px; color:var(--sub); }
+.rs-msg { text-align:center; font:400 16px/1.4 var(--ko) !important; color:#fff !important; }
