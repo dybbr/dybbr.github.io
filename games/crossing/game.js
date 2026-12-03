@@ -414,7 +414,7 @@ function update(dt) {
     if (G.buf && p.hop >= 1) { const d = G.buf; G.buf = null; tryMove(d); }
     if (sw && p.hop >= 1 && !G.buf) {   // [D8-03] 누르고 있으면 계속 가기: 손가락을 멈추고 대고 있으면 마지막 방향(처음엔 앞)으로 이어서
       const now = performance.now(), still = now - sw.mt;
-      if (still > 260 && now - sw.last > (sw.rep ? 165 : 0)) { sw.last = now; sw.rep++; if (!sw.n && sw.rep === 1) fx('tap', sw.x, sw.y); tryMove(sw.dir); }
+      if (still > (sw.n ? 200 : 150) && now - sw.last > (sw.rep ? 165 : 0)) { sw.last = now; sw.rep++; if (!sw.n && sw.rep === 1) fx('tap', sw.x, sw.y); tryMove(sw.dir); }
     }
     if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > 170 && now - HOLD.side > 150) { HOLD.last = now; tryMove('up'); } }
     if (G.st > 2.6 && $('#gest').classList.contains('on') && !SHOT) gestHide();
@@ -598,7 +598,7 @@ addEventListener('keydown', e => {
   const d = KEY[e.code] || (e.code === 'Space' ? 'up' : null); if (d) { e.preventDefault(); auInit(); tryMove(d); }
 });
 /* [D8-02] 터치 조작 — 버튼 없이 화면 전체로 */
-let sw = null, HOLD = null; const ZP = new Map(), TFX = [];
+let sw = null, HOLD = null, SW_END = 0; const ZP = new Map(), TFX = [];
 const fx = (kind, x, y, x2, y2) => { TFX.push({ kind, x, y, x2, y2, life: 0 }); if (TFX.length > 24) TFX.shift(); };
 const ZONE = { side: 0.27, bot: () => Math.max(96, H * 0.15) };
 function zoneDir(x, y) { if (x < W * ZONE.side) return 'left'; if (x > W * (1 - ZONE.side)) return 'right'; if (y > H - ZONE.bot()) return 'down'; return 'up'; }
@@ -613,7 +613,8 @@ cv.addEventListener('pointerdown', e => {
     const z = { d, rep: 0 }; z.rep = setTimeout(() => { z.rep = setInterval(() => { if (playing()) tryMove(d); }, 150); }, 260); ZP.set(e.pointerId, z); return;
   }
   if (m === 'hold') { HOLD = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, last: 0, side: 0, back: false }; fx('tap', e.clientX, e.clientY); return; }
-  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now(), mt: performance.now(), dir: 'up', rep: 0, last: 0 };
+  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now(), mt: performance.now(), dir: 'up', rep: 0, last: 0, quick: performance.now() - SW_END < 650 };
+  if (sw.quick && playing()) { sw.rep = 1; sw.last = performance.now(); fx('tap', sw.x, sw.y); tryMove('up'); }   // [D8-04] 달리다 떼고 바로 다시 누르면 기다리지 않고 출발
 });
 cv.addEventListener('pointermove', e => {
   if (HOLD && e.pointerId === HOLD.id) {
@@ -636,6 +637,7 @@ const ptrEnd = e => {
   const z = ZP.get(e.pointerId); if (z) { clearTimeout(z.rep); clearInterval(z.rep); ZP.delete(e.pointerId); }
   if (HOLD && e.pointerId === HOLD.id) { HOLD = null; return; }
   if (!sw || e.pointerId !== sw.id) return;
+  if (sw.rep) SW_END = performance.now();
   if (!sw.n && !sw.rep && e.type === 'pointerup' && performance.now() - sw.t < 450) { fx('tap', sw.x, sw.y); if (playing()) tryMove('up'); }
   sw = null;
 };
