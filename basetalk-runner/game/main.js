@@ -61,7 +61,6 @@ let KB = !M; // 키보드로 치는 중 → 레인에 키 글자 (태블릿에 �
 const SP = M ? 'brm.' : 'br.';
 const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'd'; // [D6-02] 폰 가사: 하코 선택 D-2(레인 위에 흐릿하게 + 글자 톡톡). 다른 시안은 ?ly=a|b|c
 const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 }, d: { lead: 0, shown: 2 } }[LY];
-const PG = ['a', 'b', 'c'].includes(QS.get('pg')) ? QS.get('pg') : ''; // [D6-12] 곡 진행 표시 시안(하코 선택 대기, ?pg=로만 보임): a 위쪽 진행 바, b 왼쪽 세로 막대, c 베이스 한 바퀴
 const LFX = LY !== 'd' ? 0 : ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('lfx') : 2; // [D6-02] D안 가사 효과: 기본 2(글자 톡톡), 시안 확인 ?lfx=1(박자 빛) 3(떠오르기)
 if (LFX) LYV.fx = LFX;
 if (M) document.documentElement.classList.add('ly-' + LY, ...(LFX ? ['lfx-' + LFX] : []));
@@ -1523,48 +1522,24 @@ function draw(now) {
   if (G.auto) { g.textAlign = 'left'; g.font = '900 20px Impact,sans-serif'; g.fillStyle = '#FF2E88'; g.fillText('AUTO', 8, 26); g.textAlign = 'center'; }
   if (now < 0) { g.font = '900 48px Impact,sans-serif'; g.fillStyle = '#FFD23F'; g.fillText('READY', W / 2, 360); }
   drawLife(t, now);
-  if (!T && PG) drawProg(now, t);
+  if (!T) drawProg(now, t);
   if (T) drawTut(now, t);
 }
 
-// [D6-12] 곡 진행 표시 (하코: 노래가 언제 끝날지 모르는 느낌). 진행 = 지금 ÷ 곡 끝, 마지막 10초는 금색으로 깜빡
+// [D6-12] 곡 진행 표시 (하코: 노래가 언제 끝날지 모르는 느낌, 하코 선택 A 위쪽 진행 바). 진행 = 지금 ÷ 곡 끝, 마지막 10초는 금색으로 깜빡
 function drawProg(now, t) {
   const end = G.endT, cur = G.deadAt ? G.deadSong : now, p = Math.min(1, Math.max(0, cur / end));
   const left = Math.max(0, Math.ceil((end - Math.max(0, cur)) / 1000)), mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
   const last = left <= 10 && !G.deadAt && now > 0, hot = last && t % 500 < 250;
   const col = last ? (hot ? '#FFF3B0' : '#FFD23F') : '#36E6FF';
   g.save();
-  if (PG === 'a') { // 위쪽 끝에서 끝까지 얇은 진행 바 + 가운데 남은 시간
-    g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(0, 0, W, 7);
-    const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#36E6FF'); gr.addColorStop(1, last ? '#FFD23F' : '#B04BFF');
-    g.fillStyle = gr; g.fillRect(0, 0, W * p, 7);
-    g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillRect(W * p - 3, 0, 6, 9); g.shadowBlur = 0;
-    g.textAlign = 'center'; g.font = '800 17px sans-serif'; g.fillStyle = last ? col : 'rgba(244,248,255,.85)';
-    g.fillText(last ? `마지막 ${left}초!` : `남은 ${mm(left)}`, W / 2, 24);
-  } else if (PG === 'b') { // 왼쪽 빈칸에 세로 진행 막대 (오른쪽 라이프 캡슐과 짝), 아래에서 위로 차오름 + 남은 시간
-    const x = Math.max(8, PL / 2 - 7), top = 70, bot = JY - 40, h = bot - top;
-    g.fillStyle = 'rgba(6,10,36,.7)'; g.fillRect(x - 3, top - 3, 20, h + 6);
-    g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, top, 14, h);
-    const gr = g.createLinearGradient(0, bot, 0, top); gr.addColorStop(0, '#36E6FF'); gr.addColorStop(1, last ? '#FFD23F' : '#B04BFF');
-    g.fillStyle = gr; g.fillRect(x, bot - h * p, 14, h * p);
-    for (let i = 1; i < 4; i++) { g.fillStyle = 'rgba(255,255,255,.35)'; g.fillRect(x - 3, bot - h * i / 4, 20, 2); }
-    g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 12; g.fillRect(x - 3, bot - h * p - 2, 20, 4); g.shadowBlur = 0;
-    g.textAlign = 'center'; g.font = '900 17px sans-serif'; g.fillStyle = last ? col : '#F4F8FF';
-    g.fillText(mm(left), x + 7, bot + 24);
-  } else { // 베이스 한 바퀴: 홈 → 1루 → 2루 → 3루 → 홈, 주자가 돌아 홈인하면 곡 끝 (왼쪽 빈칸, 판정선 위)
-    const R = Math.max(18, Math.min(28, PL / 2 - 8)), cx = Math.max(R + 6, PL / 2), cy = JY - 150;
-    const B = [[cx, cy + R], [cx + R, cy], [cx, cy - R], [cx - R, cy], [cx, cy + R]];
-    g.beginPath(); B.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.fillStyle = 'rgba(30,110,60,.75)'; g.fill();
-    g.lineWidth = 3; g.strokeStyle = 'rgba(255,255,255,.35)'; g.stroke();
-    const seg = Math.min(3, Math.floor(p * 4)), f = p * 4 - seg, run = [B[seg][0] + (B[seg + 1][0] - B[seg][0]) * f, B[seg][1] + (B[seg + 1][1] - B[seg][1]) * f];
-    g.strokeStyle = col; g.lineWidth = 5; g.beginPath(); g.moveTo(...B[0]); for (let i = 1; i <= seg; i++) g.lineTo(...B[i]); g.lineTo(...run); g.stroke();
-    for (let i = 1; i < 4; i++) { g.fillStyle = i <= seg ? col : '#F4F8FF'; g.fillRect(B[i][0] - 5, B[i][1] - 5, 10, 10); }
-    g.fillStyle = '#F4F8FF'; g.beginPath(); g.moveTo(cx - 6, cy + R - 3); g.lineTo(cx + 6, cy + R - 3); g.lineTo(cx + 6, cy + R + 2); g.lineTo(cx, cy + R + 7); g.lineTo(cx - 6, cy + R + 2); g.fill();
-    g.beginPath(); g.arc(run[0], run[1], 8, 0, Math.PI * 2); g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 14; g.fill(); g.shadowBlur = 0;
-    g.textAlign = 'center'; g.font = '900 15px sans-serif'; g.fillStyle = last ? col : '#F4F8FF';
-    g.fillText(last ? `홈인 ${left}` : ['1루로', '2루로', '3루로', '홈으로'][seg], cx, cy - R - 12);
-    g.font = '900 17px sans-serif'; g.fillText(mm(left), cx, cy + R + 28);
-  }
+  // 하코 선택 A: 위쪽 끝에서 끝까지 얇은 진행 바 + 가운데 남은 시간
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(0, 0, W, 7);
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#36E6FF'); gr.addColorStop(1, last ? '#FFD23F' : '#B04BFF');
+  g.fillStyle = gr; g.fillRect(0, 0, W * p, 7);
+  g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillRect(W * p - 3, 0, 6, 9); g.shadowBlur = 0;
+  g.textAlign = 'center'; g.font = '800 17px sans-serif'; g.fillStyle = last ? col : 'rgba(244,248,255,.85)';
+  g.fillText(last ? `마지막 ${left}초!` : `남은 ${mm(left)}`, W / 2, 24);
   g.restore();
 }
 
