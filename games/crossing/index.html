@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>부캉이 홈인! · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#070b22">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="cv" aria-label="게임 화면"></canvas>
+
+<!-- 위쪽 점수판 -->
+<div id="hud" hidden>
+  <div class="h-sc"><small>SCORE</small><b id="hScore">0</b></div>
+  <div class="h-mid">
+    <div class="h-inn"><b id="hInn">1</b><span id="hGoal">회 · 1루까지</span></div>
+    <div class="h-bar"><i id="hTime"></i></div>
+  </div>
+  <div class="h-out"><small>OUT</small><span id="hOuts"></span></div>
+  <button id="bPause" class="h-btn" aria-label="일시정지">II</button>
+</div>
+<div id="chain" hidden><b>0</b><small>연속 진루</small></div>
+<div id="big" aria-live="polite"></div>
+<div id="hint" hidden></div>
+
+<!-- 화면 버튼 (조작 방식에 따라 보임) -->
+<div id="pad" hidden>
+  <div class="dpad">
+    <button data-d="up" aria-label="위">▲</button>
+    <button data-d="left" aria-label="왼쪽">◀</button>
+    <button data-d="right" aria-label="오른쪽">▶</button>
+    <button data-d="down" aria-label="아래">▼</button>
+  </div>
+  <div class="split sl"><button data-d="left" aria-label="왼쪽">◀</button><button data-d="right" aria-label="오른쪽">▶</button></div>
+  <div class="split sr"><button data-d="up" aria-label="위">▲</button><button data-d="down" aria-label="아래">▼</button></div>
+</div>
+
+<!-- 타이틀 -->
+<section id="title" class="scr">
+  <div class="t-bg"></div>
+  <a class="t-back" id="tBack" href="../">‹ 게임 모음</a>
+  <button class="t-snd" id="tSnd" aria-label="소리 켜기·끄기">🔊</button>
+  <div class="t-logo">
+    <small id="tEn">BUKANG HOME IN</small>
+    <h1 id="tKo">부캉이 홈인!</h1>
+    <p id="tSub">주자와 공을 피해서 홈까지!</p>
+  </div>
+  <div class="t-foot">
+    <div class="t-hi">HI-SCORE <b id="tHi">0</b></div>
+    <button class="btn-start" id="bStart"><span>▶ 게임 시작</span><small id="tStartHint">TOUCH START</small></button>
+    <div class="t-row">
+      <button id="bRank">🏆 순위</button>
+      <button id="bHow">❓ 하는 법</button>
+      <button id="bSet">⚙ 설정</button>
+    </div>
+  </div>
+</section>
+
+<!-- 겹쳐 뜨는 창들 -->
+<section id="sheet" class="ov" hidden><div class="box" id="sheetBox"></div></section>
+<section id="pause" class="ov" hidden>
+  <div class="box">
+    <h2>잠깐 멈춤</h2>
+    <button class="btn-main" id="bResume">▶ 계속하기</button>
+    <button class="btn-sub" id="bRetry">↻ 처음부터 다시</button>
+    <button class="btn-sub" id="bPSnd">🔊 소리 켜짐</button>
+    <button class="btn-sub" id="bQuit">⌂ 타이틀로</button>
+  </div>
+</section>
+<section id="result" class="ov" hidden>
+  <div class="box rs">
+    <div class="rs-top"><img id="rsImg" alt=""><div><small>GAME SET</small><h2 id="rsTitle">경기 종료</h2></div><div class="rs-rank" id="rsRank">A</div></div>
+    <div class="rs-score"><small>SCORE</small><b id="rsScore">0</b><em id="rsNew" hidden>NEW RECORD!</em></div>
+    <div class="rs-grid">
+      <div><b id="rsInn">1</b><span>이닝</span></div>
+      <div><b id="rsRuns">0</b><span>홈인</span></div>
+      <div><b id="rsChain">0</b><span>최고 연속 진루</span></div>
+      <div><b id="rsGold">0</b><span>황금공</span></div>
+    </div>
+    <div class="rs-name" id="rsName" hidden>
+      <span>순위에 올릴 이름 (3글자)</span>
+      <div class="ini"><div><button data-s="-" aria-label="앞 글자">▲</button><b>A</b><button data-s="+" aria-label="다음 글자">▼</button></div><div><button data-s="-" aria-label="앞 글자">▲</button><b>A</b><button data-s="+" aria-label="다음 글자">▼</button></div><div><button data-s="-" aria-label="앞 글자">▲</button><b>A</b><button data-s="+" aria-label="다음 글자">▼</button></div></div>
+      <small>▲▼ 를 눌러 글자를 골라요. 진짜 이름 대신 별명을 써요.</small>
+    </div>
+    <button class="btn-main" id="bAgain">↻ 한 판 더!</button>
+    <div class="t-row"><button id="bRsRank">🏆 순위</button><button id="bRsHome">⌂ 타이틀로</button></div>
+  </div>
+</section>
+
+<script src="config.js?v=2"></script>
+<script src="game.js?v=2"></script>
+</body>
+</html>
