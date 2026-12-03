@@ -33,6 +33,7 @@ const COL = { pk: CFG.colors?.main || '#ff2e88', cy: CFG.colors?.sub || '#36e6ff
 const SPR = { // 실사 선수 그림(힉스필드) — ax·ay = 발 가운데, body = 몸 높이(px)
   batF: { ax: 148.5, ay: 681.9, body: 600 }, // 홈런 뒤 타구 바라보기 (스윙은 assets/swing.webp 연속 그림)
   pit0: { ax: 49.8, ay: 325, body: 325 }, pit1: { ax: 45.3, ay: 325, body: 325 }, pit2: { ax: 51.8, ay: 323, body: 325 },
+  pitS1: { ax: 94.2, ay: 323, body: 325 }, pitS2: { ax: 105.3, ay: 304, body: 325 }, pitU1: { ax: 85.6, ay: 297, body: 325 }, pitU2: { ax: 101.6, ay: 296, body: 325 }, // [D7-06] 사이드암·언더핸드
 };
 const IMG = {};
 const loadImg = (k, src) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(i); }; i.onerror = () => res(null); i.src = src; });
@@ -144,14 +145,49 @@ const opt = { diff: QS.get('diff') || store.get('diff', 'easy'), bgm: store.get(
 const OUTS = 3; // [D7-05] 3스트라이크 = 아웃 = 경기 끝 (하코 12-03, 처음엔 아웃 10개). 화면엔 스트라이크 3칸
 const WIN = { easy: { P: 60, G: 110, O: 170, F: 260 }, normal: { P: 45, G: 85, O: 135, F: 220 }, hard: { P: 35, G: 65, O: 105, F: 180 } }; // ms: 퍼펙트·그레이트·굿·파울
 const SPEED = { easy: 1.3, normal: 1, hard: .8 };
+// [D7-06] 메이저리그 구종 — v: 구속(km/h, 메이저 평균), bx·by: 꺾이는 양(+bx = 투수 글러브 쪽), ex: 클수록 늦게 꺾임, hump: 처음에 떠오름, wob: 너클 흔들림, spin: 공 회전
 const PITCH = {
-  fast: { ko: '직구', T: .95, bx: 0, by: 0 },
-  curve: { ko: '커브', T: 1.15, bx: -.03, by: .11 },
-  slider: { ko: '슬라이더', T: 1.05, bx: .09, by: .03 },
-  change: { ko: '체인지업', T: 1.32, bx: .02, by: .05 },
-  slow: { ko: '아리랑볼', T: 1.75, bx: 0, by: -.02, lob: true },
+  four:    { ko: '포심', v: 152, bx: 0, by: -.015, ex: 1.6, spin: 1.3 },
+  two:     { ko: '투심', v: 149, bx: -.055, by: .03, ex: 2.3, spin: 1.2 },
+  sinker:  { ko: '싱커', v: 148, bx: -.045, by: .075, ex: 2.4, spin: 1.2 },
+  cutter:  { ko: '커터', v: 145, bx: .045, by: .01, ex: 3.2, spin: 1.2 },
+  slider:  { ko: '슬라이더', v: 138, bx: .1, by: .045, ex: 2.8, spin: 1.1 },
+  curve:   { ko: '커브', v: 127, bx: .045, by: .15, ex: 2, hump: .05, spin: .9 },
+  kcurve:  { ko: '너클커브', v: 132, bx: .035, by: .17, ex: 3.3, hump: .035, spin: 1 },
+  change:  { ko: '체인지업', v: 136, bx: -.035, by: .07, ex: 2.6, spin: .7 },
+  cchange: { ko: '서클체인지업', v: 134, bx: -.075, by: .075, ex: 2.6, spin: .7 },
+  fork:    { ko: '포크', v: 136, bx: 0, by: .16, ex: 3.6, spin: .35 },
+  knuckle: { ko: '너클볼', v: 120, bx: 0, by: .04, ex: 2, wob: .045, spin: .06 },
+  eephus:  { ko: '아리랑볼', v: 88, bx: 0, by: -.02, ex: 1, lob: true, spin: .5 },
 };
-const MIX = { easy: ['fast', 'fast', 'fast', 'fast', 'change', 'curve', 'slow'], normal: ['fast', 'fast', 'fast', 'change', 'curve', 'slider', 'slow'], hard: ['fast', 'fast', 'change', 'curve', 'slider', 'slider', 'curve', 'slow'] };
+// 투수 — set·wind·rel: 그림, rx·ry: 공을 놓는 손 위치(발 기준, 몸 높이 = 1), velo: 구속 배율, lefty: 좌우 뒤집기, arm: 팔 각도에 따른 꺾임 보정(가로·세로)
+const PITCHERS = {
+  rOver: { ko: '우완 오버스로', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .78, velo: 1, arm: [1, 1], mix: { four: 4, two: 2, slider: 2, curve: 2, change: 2, fork: 1 } },
+  lOver: { ko: '좌완 오버스로', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .78, velo: .98, lefty: true, arm: [1, 1], mix: { four: 4, cutter: 2, curve: 2, kcurve: 1, cchange: 3, slider: 1 } },
+  fire:  { ko: '우완 파이어볼러', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .8, velo: 1.06, arm: [.9, 1.1], mix: { four: 6, slider: 3, fork: 2, kcurve: 1 } },
+  side:  { ko: '우완 사이드암', set: 'pit0', wind: 'pitS1', rel: 'pitS2', rx: -.33, ry: .6, velo: .95, arm: [1.5, .7], mix: { two: 3, sinker: 3, slider: 3, change: 1, four: 2 } },
+  lSide: { ko: '좌완 사이드암', set: 'pit0', wind: 'pitS1', rel: 'pitS2', rx: -.33, ry: .6, velo: .93, lefty: true, arm: [1.5, .7], mix: { sinker: 3, slider: 3, cchange: 2, four: 2 } },
+  under: { ko: '우완 언더핸드', set: 'pit0', wind: 'pitU1', rel: 'pitU2', rx: -.26, ry: .22, velo: .86, rise: .06, arm: [1.2, .6], mix: { four: 3, sinker: 3, curve: 2, change: 2 } },
+  knuck: { ko: '너클볼러', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .76, velo: .9, arm: [1, 1], mix: { knuckle: 6, four: 2, curve: 1 } },
+};
+// 난이도 시안(시안 비교용 ?dz=a|b|c, 기본 c) — win: 판정 구간 배율, spread: 구종 사이 속도 차이 배율, brk: 꺾임 배율, jit: 같은 구종 속도 흔들림, roster: 나오는 투수
+const DZ_SET = {
+  a: { ko: 'A 판정 섬세하게', easy: { win: .85, spread: .45, brk: .7, jit: 0 }, normal: { win: .68, spread: .5, brk: .8, jit: 0 }, hard: { win: .52, spread: .55, brk: .9, jit: .01 } },
+  b: { ko: 'B 속도·변화 크게', easy: { win: 1, spread: 1.1, brk: 1.1, jit: .02 }, normal: { win: 1, spread: 1.55, brk: 1.4, jit: .04 }, hard: { win: 1, spread: 1.9, brk: 1.7, jit: .06 } },
+  c: { ko: 'C 섞은 안', easy: { win: 1, spread: .75, brk: .85, jit: .01 }, normal: { win: .85, spread: 1.15, brk: 1.15, jit: .025 }, hard: { win: .72, spread: 1.45, brk: 1.35, jit: .04 } },
+};
+const DZ = DZ_SET[QS.get('dz')] ? QS.get('dz') : (CFG.dz || 'c');
+const ROSTER = { easy: ['rOver', 'lOver', 'side'], normal: ['rOver', 'lOver', 'fire', 'side', 'under'], hard: ['rOver', 'lOver', 'fire', 'side', 'lSide', 'under', 'knuck'] };
+const EASY_OK = { four: 1, two: 1, sinker: 1, change: 1, curve: 1, slider: 1, eephus: 1 }; // 쉬움에 나오는 구종
+const PIT_EVERY = 3; // 공 3개마다 투수 교체
+function dzv() { return DZ_SET[DZ][S.tut ? 'easy' : opt.diff]; }
+function pickW(o) { let sum = 0; for (const k in o) sum += o[k]; let r = Math.random() * sum; for (const k in o) { r -= o[k]; if (r <= 0) return k; } return Object.keys(o)[0]; }
+function pickPitch(pt, lv) {
+  const m = { ...PITCHERS[pt].mix };
+  if (lv === 'easy') { for (const k in m) if (!EASY_OK[k]) delete m[k]; m.four = (m.four || 0) + 3; m.eephus = 1; }
+  if (lv === 'normal' && pt !== 'knuck') m.eephus = .5;
+  return pickW(m);
+}
 
 // ---------- 게임 상태 ----------
 const S = { on: false, paused: false };
@@ -161,7 +197,7 @@ let DT = 1, lastFrame = 0;
 let flash = 0, shake = 0, cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
 
 function newGame() {
-  Object.assign(S, { on: true, paused: false, t0: now(), score: 0, hr: 0, hits: 0, outs: 0, combo: 0, maxCombo: 0, fever: false, longest: 0, total: 0, pitches: 0,
+  Object.assign(S, { on: true, paused: false, t0: now(), score: 0, hr: 0, hits: 0, outs: 0, combo: 0, maxCombo: 0, fever: false, longest: 0, total: 0, pitches: 0, pt: null, ptNew: 0,
     phase: 'intro', phaseT: now(), ball: null, swing: null, hit: null, spray: [], judge: { P: 0, G: 0, O: 0, M: 0 }, bgmTitle: '', ended: false, charge: null, rec: null });
   FX.length = 0; fireworks.length = 0; cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   $('hud').hidden = false; $('hComboBox').hidden = MODE !== 'b' && false; hudOuts(); hud();
@@ -231,17 +267,24 @@ function earlyLate(d) { const a = Math.abs(d); if (a < 18) return '딱 맞음!';
 
 // ================= A·C: 투구 → 타격 =================
 function nextPitch() {
-  S.pitches++; const lv = opt.diff, k = S.tut || S.pitches <= 2 ? 'fast' : pick(MIX[lv]);
-  const ramp = S.tut ? 1 : Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
-  const T = PITCH[k].T * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000; // 연습은 아주 느린 직구
-  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 스트라이크 1개 지움)
+  S.pitches++; const lv = opt.diff, z = dzv();
+  if (S.tut || !S.pt) S.pt = 'rOver';
+  else if ((S.pitches - 1) % PIT_EVERY === 0 && S.pitches > 1) { const R = ROSTER[lv].filter(k => k !== S.pt); S.pt = pick(R); S.ptNew = now(); } // 투수 교체
+  const P = PITCHERS[S.pt];
+  const k = S.tut || S.pitches <= 2 ? 'four' : pickPitch(S.pt, lv);
+  const ramp = S.tut ? 1 : Math.max(.8, 1 - Math.floor(S.pitches / 6) * .035);
+  // 구속 → 걸리는 시간: 포심 152km/h = 기준 0.95초(보통). 구종 사이 차이는 spread 로 키우거나 줄임
+  const rel = PITCH.four.v / (PITCH[k].v * P.velo), jit = 1 + rnd(-1, 1) * z.jit;
+  const T = .95 * (1 + (rel - 1) * (PITCH[k].lob ? 1 : z.spread)) * jit * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000; // 연습은 아주 느린 직구
+  const kmh = Math.round(PITCH[k].v * P.velo * (2 - jit) + rnd(-1.5, 1.5));
+  S.ball = { k, pt: S.pt, T, kmh, rel: 0, arrive: 0, spin: 0, seed: rnd(0, 6.28), aim: [rnd(-.025, .025), rnd(-.02, .02)], gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 스트라이크 1개 지움)
   if (S.swing) { const p = batPose(now()), k = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = k === SWF.idle ? null : { k, t: now() }; } // 스윙 끝 자세 → 타격 자세로 스르륵
-  S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950); S.swing = null; S.hit = null; S.charge = null;
+  S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950) + (S.ptNew && now() - S.ptNew < 50 ? 900 : 0); S.swing = null; S.hit = null; S.charge = null;
+  if (S.ptNew && now() - S.ptNew < 50) text('투수 교체!', W / 2, H * .3, { size: .55, c1: '#fff', c2: COL.cy, dur: 1500, sub: P.ko, rise: 0 });
 }
 function releaseBall() {
   const b = S.ball; b.rel = now(); b.arrive = b.rel + b.T; S.phase = 'flight'; S.phaseT = now();
-  const kmh = Math.round(92 * PITCH.fast.T * 1000 / b.T); // 어린이 야구 느낌 구속 (쉬움 직구 ≈ 70km/h)
-  const pi = $('pitchInfo'); pi.innerHTML = `<b>${kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}`; pi.hidden = !!S.tut; if (b.gold) SFX.tick(true);
+  const pi = $('pitchInfo'); pi.innerHTML = `<b>${b.kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}<small>${PITCHERS[b.pt].ko}</small>`; pi.hidden = !!S.tut; if (b.gold) SFX.tick(true);
   if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700)); setTimeout(() => swing(b.arrive + err), b.T + err); }
 }
 function swing(t) {
@@ -251,7 +294,7 @@ function swing(t) {
   { const p = batPose(t); S.swing = { t, pow, from: p[2] >= .5 && p[1] != null ? p[1] : p[0] }; S.rec = null; } SFX.whoosh();
   if (S.phase !== 'flight') { S.swing.dry = true; return; } // 공 오기 전 헛스윙 = 연습 스윙(벌칙 없음)
   const b = S.ball, d = t - b.arrive;
-  const w = { ...WIN[S.tut ? 'easy' : opt.diff] };
+  const w = { ...WIN[S.tut ? 'easy' : opt.diff] }; { const m = S.tut ? 1 : dzv().win; for (const k in w) w[k] *= m; } // [D7-06] 난이도 시안별 판정 구간
   if (MODE === 'c') { const m = lerp(1.4, .85, pow); for (const k in w) w[k] *= m; }
   const j = judgeMs(d, w);
   if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 스트라이크
@@ -347,8 +390,15 @@ function stepPitch(t) {
 // ---------- A: 타자 시점 그리기 ----------
 function ballPosA(u) { // u: 0(손 떠남)~1(존 도착), 원근감 있게
   const b = S.ball, d = 18.4 * (1 - u) + 3, tt = (1 / d - 1 / 21.4) / (1 / 3 - 1 / 21.4);
-  const R = { x: V.mound.x - V.pitH * .1, y: V.mound.y - V.pitH * .78 }, p = PITCH[b.k];
-  let x = lerp(R.x, V.zone.x, tt) + p.bx * V.md * Math.pow(u, 2.6), y = lerp(R.y, V.zone.y, tt) + p.by * V.md * Math.pow(u, 2.6);
+  const P = PITCHERS[b.pt || 'rOver'], sx = P.lefty ? -1 : 1, p = PITCH[b.k], z = S.tut ? { brk: 1 } : dzv();
+  const R = { x: V.mound.x + P.rx * sx * V.pitH, y: V.mound.y - P.ry * V.pitH };
+  const Z = { x: V.zone.x + b.aim[0] * V.md, y: V.zone.y + b.aim[1] * V.md }, uu = Math.max(0, u), e = Math.pow(uu, p.ex);
+  // 꺾임은 실제 공처럼 '똑바른 길에서 벗어난 양'(e - u, 처음과 끝은 0)을 거리만큼 원근 크기(3/d)로 그림 → 마지막에 동그라미로 꺾여 들어옴
+  const sc = 3 / d * 1.1, Bx = p.bx * sx * P.arm[0] * z.brk * V.md, By = p.by * P.arm[1] * z.brk * V.md;
+  let x = lerp(R.x, Z.x, tt) + Bx * (e - uu) * sc, y = lerp(R.y, Z.y, tt) + By * (e - uu) * sc;
+  if (p.hump) y -= p.hump * z.brk * V.md * Math.sin(Math.PI * Math.min(1, uu)) * sc * .6;
+  if (P.rise && !p.lob) y -= P.rise * V.md * Math.sin(Math.PI * Math.min(1, uu)) * sc * (p.by < .05 ? 1 : .4); // 언더핸드: 밑에서 떠오르는 공
+  if (p.wob) { const q = uu * (1 - uu) * 2 * z.brk * sc; x += Math.sin(uu * 11 + b.seed) * p.wob * V.md * q; y += Math.sin(uu * 8.3 + b.seed * 1.7) * p.wob * .8 * V.md * q; }
   if (p.lob) y -= Math.sin(Math.PI * u) * V.md * .18;
   return { x, y, r: lerp(V.rFar, V.rNear, tt), tt, gy: lerp(V.mound.y, V.plate.y + V.rNear, tt) };
 }
@@ -401,12 +451,13 @@ function drawBatter(t, x, y, h, alpha = 1) {
   else if (m >= 1) drawPoseItem(b, x, y, h, alpha);
   else { drawPoseItem(a, x, y, h, alpha * Math.min(1, 2 * (1 - m))); drawPoseItem(b, x, y, h, alpha * Math.min(1, 2 * m)); }
 }
-function pitFrame(t) { if (S.phase === 'windup') return (t - S.phaseT) < 420 ? 'pit1' : 'pit2'; if (S.phase === 'flight' && t - S.ball.rel < 450) return 'pit2'; return 'pit0'; }
+function pitFrame(t) { const P = PITCHERS[S.pt || 'rOver']; if (S.phase === 'windup') return (t - S.phaseT) < 420 ? P.wind : P.rel; if (S.phase === 'flight' && t - S.ball.rel < 450) return P.rel; return P.set; }
 function drawA(t) {
   // 투수
   g.save(); const mg = g.createRadialGradient(V.mound.x, V.mound.y, 0, V.mound.x, V.mound.y, V.pitH * .9); mg.addColorStop(0, '#7a4a2ccc'); mg.addColorStop(.6, '#5a341f88'); mg.addColorStop(1, '#5a341f00');
   g.fillStyle = mg; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .9, V.pitH * .14, 0, 0, 7); g.fill(); g.fillStyle = '#0007'; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .3, V.pitH * .05, 0, 0, 7); g.fill(); g.restore();
-  drawSprite(pitFrame(t), V.mound.x, V.mound.y, V.pitH);
+  drawSprite(pitFrame(t), V.mound.x, V.mound.y, V.pitH, PITCHERS[S.pt || 'rOver'].lefty);
+  if (opt.zone !== false) drawZone(t);
   // 날아오는 공 (그림자 → 공)
   const b = S.ball, hh = S.phase === 'hit' ? S.hit : null;
   if (hh && t < hh.t0) { // 맞기 직전(공이 계속 옴) → 맞는 순간 멈칫(공이 찌그러지며 번쩍)
@@ -429,14 +480,35 @@ function drawA(t) {
     if (u < 1.08) { // 1.08 을 넘으면 공이 카메라(포수) 뒤로 지나감
       const p = ballPosA(u);
       g.save(); g.globalAlpha = .35 * p.tt; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, p.gy, p.r * 1.1, p.r * .3, 0, 0, 7); g.fill(); g.restore();
+      if (TRACE) drawTrace(u);
       drawRingA(t, u, p);
       drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
-      drawBall(p.x, p.y, p.r, t / 40, b.gold ? '#ffc400' : null); if (b.gold) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
+      drawBall(p.x, p.y, p.r, (t - b.rel) / 40 * (PITCH[b.k].spin ?? 1), b.gold ? '#ffc400' : null); if (b.gold) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
       return;
     }
   }
   drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
   if (S.phase === 'hit') drawHitA(t);
+}
+const TRACE = QS.has('trace'); // 시안 캡처용: 공이 지나갈 길을 점선으로
+const TCOL = ['#ff5a7a', '#ffd23f', '#36e6ff', '#8dff6a', '#c28bff', '#ff9a3c', '#ffffff', '#5ab0ff', '#ff7ad9', '#b6ff3c', '#ffb3b3', '#9fe'];
+function drawTraceAll() { // ?trace=all: 이 투수의 모든 구종 길을 한꺼번에
+  const b = S.ball, k0 = b.k, a0 = b.aim; b.aim = [0, 0]; let i = 0; g.save(); g.lineWidth = Math.max(2, V.md * .005); g.font = `700 ${Math.round(V.md * .026)}px sans-serif`; g.textAlign = 'left';
+  for (const k of Object.keys(PITCH)) { if (k === 'eephus') continue; b.k = k; const c = TCOL[i++ % TCOL.length]; g.strokeStyle = c; g.beginPath(); for (let j = 0; j <= 40; j++) { const q = ballPosA(j / 40); j ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); g.fillStyle = c; g.fillText(PITCH[k].ko, V.zone.x + V.md * .2, V.zone.y - V.md * .22 + i * V.md * .03); }
+  b.k = k0; b.aim = a0; g.restore();
+}
+function drawTrace(u) { if (QS.get('trace') === 'all') return drawTraceAll(); g.save(); g.strokeStyle = '#ffffffaa'; g.lineWidth = Math.max(2, V.md * .004); g.setLineDash([6, 6]); g.beginPath(); for (let i = 0; i <= 40; i++) { const q = ballPosA(i / 40); i ? g.lineTo(q.x, q.y) : g.moveTo(q.x, q.y); } g.stroke(); g.restore(); }
+function drawZone(t) { // [D7-06] 스트라이크 존 테두리 (하코 12-03) — 공이 가까워질수록 또렷하게
+  if (!S.on) return;
+  const b = S.ball, u = b && S.phase === 'flight' ? clamp((t - b.rel) / b.T, 0, 1) : 0, r = V.rNear, w = r * 6.2, h = r * 7.6, x = V.zone.x - w / 2, y = V.zone.y - h / 2;
+  const a = .32 + .4 * smooth(clamp((u - .4) / .5, 0, 1)), c = Math.min(w, h) * .2;
+  g.save(); g.globalAlpha = a; g.fillStyle = '#ffffff10'; g.fillRect(x, y, w, h);
+  g.strokeStyle = '#ffffff88'; g.lineWidth = Math.max(1, V.md * .002); g.setLineDash([4, 5]);
+  for (let i = 1; i < 3; i++) { g.beginPath(); g.moveTo(x + w * i / 3, y); g.lineTo(x + w * i / 3, y + h); g.moveTo(x, y + h * i / 3); g.lineTo(x + w, y + h * i / 3); g.stroke(); }
+  g.setLineDash([]); g.strokeStyle = '#fff'; g.lineWidth = Math.max(1.5, V.md * .003); g.strokeRect(x, y, w, h);
+  g.strokeStyle = COL.cy; g.shadowColor = COL.cy; g.shadowBlur = 8; g.lineWidth = Math.max(3, V.md * .006); g.beginPath();
+  for (const [px, py, dx, dy] of [[x, y, 1, 1], [x + w, y, -1, 1], [x, y + h, 1, -1], [x + w, y + h, -1, -1]]) { g.moveTo(px + dx * c, py); g.lineTo(px, py); g.lineTo(px, py + dy * c); }
+  g.stroke(); g.restore();
 }
 function drawRingA(t, u, p) {
   if (S.tut && !S.swing && t > S.ball.arrive - 200 && t < S.ball.arrive + 80) { const e = ballPosA(1), k = 1 - Math.min(1, Math.abs(t - S.ball.arrive) / 200); text('지금 톡!', e.x, e.y - V.rNear * 2.4, { tag: 'tutNow', size: .5 + .15 * k, c1: '#fff', c2: COL.pk, dur: 260, rise: 0 }); }
@@ -883,5 +955,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, PITCH, PITCHERS, DZ, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();
