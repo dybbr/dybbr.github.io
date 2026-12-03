@@ -21,6 +21,11 @@ html,body{margin:0;height:100%;background:#01133a;overflow:hidden;overscroll-beh
     <canvas id="cv"></canvas>
     <button id="btnPause" class="ib" aria-label="잠깐 멈춤"><i></i><i></i></button>
     <div id="keys"></div>
+    <div id="tut" aria-live="polite">
+      <div class="tbar"><span id="tutStep">연습 1 / 4</span><button id="btnTutSkip" class="sm">건너뛰기</button></div>
+      <div class="tmsg" id="tutMsg"></div>
+      <div class="tring"><i></i><i></i></div>
+    </div>
     <div id="pads">
       <button id="padSlide" class="pad cy" aria-label="슬라이딩"><b>▼</b><small>슬라이딩</small></button>
       <button id="padJump" class="pad pk" aria-label="점프"><b>▲</b><small>점프</small></button>
@@ -41,6 +46,7 @@ html,body{margin:0;height:100%;background:#01133a;overflow:hidden;overscroll-beh
     <div class="best">BEST <b id="tBest">0</b></div>
     <div class="row">
       <button id="btnHow" class="sm">게임 방법</button>
+      <button id="btnTut" class="sm">튜토리얼</button>
       <button id="btnSound" class="sm">소리 켬</button>
       <a id="btnExit" class="sm" href="../">게임 모음</a>
     </div>
@@ -83,6 +89,7 @@ html,body{margin:0;height:100%;background:#01133a;overflow:hidden;overscroll-beh
     <div class="panel">
       <h2>게임 방법</h2>
       <ul id="howList"></ul>
+      <button id="btnHowTut" class="sm tutgo">직접 따라 해 보기 (튜토리얼)</button>
       <button id="btnHowOk" class="start">알겠어요</button>
     </div>
   </section>

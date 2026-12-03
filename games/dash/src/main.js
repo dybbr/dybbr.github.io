@@ -12,6 +12,7 @@ const DEFAULT_VARIANT = 'a';
 const V = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : DEFAULT_VARIANT;
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 
+let tut = null;   // [D11-02] 튜토리얼 진행 상태 (null = 보통 게임)
 let cfg, R, snd, game, demo, ui = 'load', last = 0, slowT = 0, slowV = 1, overShown = false, readyBeeps = 0, rot = false;
 const store = {
   get(k, d) { try { const v = localStorage.getItem(cfg.storagePrefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -116,7 +117,8 @@ function layout() {
 function show(id) { for (const s of ['title', 'pause', 'result', 'howto']) $(s).classList.toggle('on', s === id); }
 function toTitle() {
   ui = 'title'; show('title');
-  $('stage').classList.remove('playing');
+  tut = null; tutUI(null); R.hint = TOUCH ? hintText() : '';
+  $('stage').classList.remove('playing', 'tutoring');
   demo = new Game({ canSlide: V !== 'a' }); demo.state = 'play'; demo.speed = 380; demo.demo = demo.god = true;
   R.showHud = false; R.banner = null;
   $('tBest').textContent = fmt(store.get('best', 0));
@@ -124,12 +126,14 @@ function toTitle() {
   soundLabel();
   if (snd.ctx) { snd.stopMusic(); }
 }
-function start() {
+function start(e, force) {
   snd.unlock(); snd.setOn(snd.on);
+  if (!force && !store.get('tut', 0)) return startTut();
+  tut = null; tutUI(null);
   game = new Game({ canSlide: V !== 'a' });
   ui = 'play'; show(null); overShown = false; readyBeeps = 0; slowT = 0;
   layout();
-  $('stage').classList.add('playing');
+  $('stage').classList.add('playing'); $('stage').classList.remove('tutoring'); R.hint = TOUCH ? hintText() : '';
   R.showHud = true; R.parts.length = 0; R.pops.length = 0; R.best = store.get('best', 0);
   R.say('READY', { dur: 1.9, colB: '#9ff3ff', glow: '#36e6ff', sub: `${game.inning}회 · ${cfg.team.mascot} 출발 준비` });
   snd.stopMusic(); snd.setTempo(cfg.music.bpm || 152); snd.fever = false;
@@ -137,6 +141,79 @@ function start() {
   // 손가락 화면: 전체 화면으로. C안은 가로로 고정해 보고, 안 되는 기기(아이폰 등)는 화면을 눕혀 그림
   if (TOUCH) { try { const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs) { const p = fs.call(el); if (p && p.then) p.then(() => { if (V === 'c' && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(() => {}); } } catch (e) {} }
 }
+// ---------- [D11-02] 튜토리얼: 멈춘 화면에서 직접 따라 하기 ----------
+const TAPW = () => TOUCH ? '화면을 톡!' : '스페이스!';
+function startTut() {
+  snd.unlock(); snd.setOn(snd.on);
+  game = new Game({ canSlide: V !== 'a', tutorial: true });
+  game.god = true; game.state = 'play';
+  tut = { step: 0, frozen: false, t: 0, hold: 0, done: 0, msgT: 0 };
+  ui = 'play'; show(null); overShown = false; slowT = 0;
+  $('stage').classList.add('playing', 'tutoring');
+  R.showHud = false; R.hint = ''; R.parts.length = 0; R.pops.length = 0; R.banner = null;
+  snd.stopMusic(); snd.setTempo((cfg.music.bpm || 152) - 20); snd.startMusic(); snd.duck(0.35);
+  tutUI(`${cfg.team.mascot}가 1루까지 달려요. 장애물이 오면 멈춰서 알려 줄게요!`, false, 2.6);
+}
+function tutUI(text, frozen, dur) {
+  const box = $('tut');
+  if (!text) { box.classList.remove('on', 'frozen'); return; }
+  box.classList.add('on'); box.classList.toggle('frozen', !!frozen);
+  $('tutMsg').innerHTML = text;
+  if (tut) tut.msgT = dur || 0;
+  const n = tut ? [1, 1, 2, 2, 3, 3, 4][Math.min(6, tut.step)] : 1;
+  $('tutStep').textContent = `연습 ${n} / 4`;
+}
+// 다음 장애물·베이스를 보고 멈출 때를 고른다
+function tutTick(g, dt) {
+  if (tut.hold > 0) { tut.hold -= dt; g.holdJump = true; if (tut.hold <= 0) g.releaseJump(); }
+  if (tut.msgT > 0) { tut.msgT -= dt; if (tut.msgT <= 0 && !tut.frozen && tut.step < 5) tutUI(null); }
+  if (tut.frozen) return;
+  const obs = n => g.ents.find(e => e.type === 'obs' && e.name === n);
+  const freeze = (msg, next) => { tut.frozen = true; tut.next = next; g.bufT = 0; tutUI(msg, true); snd.play('count'); };
+  if (tut.step === 0) {
+    const o = obs('glove'); if (!o) return;
+    const d = o.x - g.px;
+    if (o.x + o.hw < g.px - 30) { tut.step = 2; return; }         // 먼저 뛰어서 넘었으면 다음으로
+    if (g.onGround && d < g.speed * 0.36 + o.hw) freeze(`<b>${TAPW()}</b> 점프해서 넘어요`, 1);
+  } else if (tut.step === 1) {
+    const o = obs('glove'); if (o && o.x + o.hw < g.px - 30) { tut.step = 2; tutUI('좋아요! 공은 지나가면 저절로 모여요', false, 1.8); }
+  } else if (tut.step === 2) {
+    const o = obs('batrack'); if (!o) return;
+    const d = o.x - g.px;
+    if (o.x + o.hw < g.px - 30) { tut.step = 4; return; }
+    if (g.onGround && d < g.speed * 0.36 + o.hw) freeze(`높은 장애물! 먼저 <b>${TAPW()}</b>`, 3);
+  } else if (tut.step === 3) {
+    const o = obs('batrack');
+    if (!o || o.x + o.hw < g.px - 30) { tut.step = 4; tutUI('2단 점프 성공!', false, 1.6); return; }
+    if (!g.onGround && g.jumps === 1 && g.vy < 250) freeze(`공중에서 <b>한 번 더 ${TAPW()}</b><br><small>2단 점프</small>`, 31);
+  } else if (tut.step === 4) {
+    const b = g.baseEnt; if (!b || b.done) return;
+    const d = b.x - g.px;
+    if (d < 230 && d > 70 && g.y < 90 && g.diveT === 0) freeze(`베이스 바로 앞! <b>${TAPW()}</b><br><small>몸을 던지면 PERFECT</small>`, 5);
+  } else if (tut.step === 6) {
+    tut.t += dt;
+    if (tut.t > 2.8 && tut.done === 0) { tut.done = 1; tutUI(`장애물에 <b>3번</b> 부딪히면 쓰리 아웃!<br><small>1루·2루·3루를 돌아 홈에 오면 1득점</small>`, false, 3); }
+    if (tut.t > 5.9 && tut.done === 1) { tut.done = 2; tutUI(null); R.say('준비 완료!', { dur: 1.3, colB: '#ffd23f', glow: '#ff2e88', sub: '이제 진짜 경기!' }); snd.play('perfect'); store.set('tut', 1); }
+    if (tut.t > 7.3 && tut.done === 2) { tut.done = 3; start(null, true); }
+  }
+}
+// 멈춘 동안 누르면 다시 달린다
+function tutInput() {
+  if (!tut || !tut.frozen) return;
+  tut.frozen = false; tut.hold = 0.22;
+  const nx = tut.next;
+  if (nx === 31) tut.step = 4; else tut.step = nx;
+  if (nx === 1) tutUI('좋아요!', false, 0.9); else if (nx === 3) tutUI(null); else tutUI(null);
+  last = performance.now();
+}
+function tutBase(e) {
+  if (!tut || tut.step >= 6) return;
+  tut.step = 6; tut.t = 0; tut.done = 0;
+  const slideTip = V === 'b' ? '<br><small>날아오는 공은 파란 버튼으로 슬라이딩</small>' : V === 'c' ? '<br><small>날아오는 공은 아래로 쓸어 슬라이딩</small>' : '';
+  tutUI(`${e.perfect ? 'PERFECT! ' : ''}공을 많이 모으면 <b>FEVER</b>, 점수 2배!${slideTip}`, false, 3);
+}
+function skipTut() { store.set('tut', 1); start(null, true); }
+
 function pause() { if (ui !== 'play' || game.state === 'over') return; ui = 'pause'; show('pause'); snd.duck(0.12); soundLabel(); }
 function resume() { ui = 'play'; show(null); snd.duck(0.5); last = performance.now(); }
 function soundLabel() { for (const id of ['btnSound', 'btnSound2']) $(id).textContent = snd.on ? '소리 켬' : '소리 끔'; }
@@ -170,7 +247,7 @@ function onEvents(g, real) {
       case 'ball': snd.play(e.gold ? 'gold' : 'ball', e); break;
       case 'go': snd.play('go'); snd.startMusic(); R.say('PLAY BALL!', { dur: 1.0, colB: '#ffd23f', glow: '#ff2e88' }); break;
       case 'out': snd.play('out'); slow(0.3, 0.25); if (navigator.vibrate) navigator.vibrate(60); break;
-      case 'base': snd.play(e.perfect ? 'perfect' : 'base'); if (e.perfect) slow(0.2, 0.5); break;
+      case 'base': snd.play(e.perfect ? 'perfect' : 'base'); if (e.perfect) slow(0.2, 0.5); if (tut) tutBase(e); break;
       case 'home': snd.play('home'); slow(0.4, 0.4); snd.setTempo(Math.min(184, (cfg.music.bpm || 152) + (g.inning) * 4)); break;
       case 'fever': snd.play('fever'); snd.fever = true; break;
       case 'feverEnd': snd.fever = false; break;
@@ -207,6 +284,7 @@ function frame(now) {
     let gdt = dt;
     if (slowT > 0) { slowT -= dt; gdt *= slowV; }
     const g = game;
+    if (tut) { tutTick(g, dt); if (tut && tut.frozen) { if (g.bufT > 0 || g.diveT > 0) tutInput(); else { R.draw(g, dt * 0.15, 'play'); return; } } }
     if (g.state === 'ready') { const n = g.readyT < 0.3 ? 0 : g.readyT < 1.0 ? 1 : g.readyT < 1.7 ? 2 : 3; if (n > readyBeeps) { readyBeeps = n; snd.play('count'); } }
     g.update(gdt); onEvents(g, true);
     R.draw(g, gdt, 'play');
@@ -223,7 +301,9 @@ function frame(now) {
 function bind() {
   const stage = $('stage'), view = $('view');
   const tap = (id, fn) => $(id).addEventListener('click', e => { e.stopPropagation(); snd.unlock(); snd.play('click'); fn(e); });
-  tap('btnStart', start); tap('btnRetry', start); tap('btnHow', () => { ui = 'howto'; show('howto'); }); tap('btnHowOk', () => { ui = 'title'; show('title'); });
+  tap('btnStart', () => start()); tap('btnRetry', () => start());
+  tap('btnTut', startTut); tap('btnHowTut', startTut); tap('btnTutSkip', skipTut);
+  $('btnTutSkip').addEventListener('pointerdown', e => e.stopPropagation()); tap('btnHow', () => { ui = 'howto'; show('howto'); }); tap('btnHowOk', () => { ui = 'title'; show('title'); });
   tap('btnSound', toggleSound); tap('btnSound2', toggleSound); tap('btnPause', pause); tap('btnResume', resume); tap('btnQuit', toTitle); tap('btnTitle', toTitle);
   for (const id of ['btnPause', 'btnStart', 'btnRetry']) $(id).addEventListener('pointerdown', e => e.stopPropagation());
 
@@ -233,6 +313,7 @@ function bind() {
     const jump = ['Space', 'ArrowUp', 'KeyW', 'KeyX'].includes(e.code), slide = ['ArrowDown', 'KeyS', 'KeyZ'].includes(e.code);
     if (jump || slide) e.preventDefault();
     if (ui === 'title' && (jump || e.code === 'Enter')) return start();
+    if (tut && e.code === 'Escape' && ui === 'play') return skipTut();
     if (ui === 'result' && e.code === 'Enter') return start();
     if (ui === 'howto' && (e.code === 'Enter' || e.code === 'Escape')) { ui = 'title'; show('title'); return; }
     if (e.code === 'Escape' || e.code === 'KeyP') { if (ui === 'play') pause(); else if (ui === 'pause') resume(); return; }
