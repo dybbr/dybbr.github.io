@@ -170,7 +170,7 @@
         L0.forEach(x => { x.g = x.apps.length; x.ip = x.outs; x.era = x.outs ? (x.er || 0) * 27 / x.outs : null; x.whip = x.hbOuts ? (x.hS + x.bbS) * 3 / x.hbOuts : null; x.oav = x.bfS - x.bfBB > 0 ? x.bfH / (x.bfS - x.bfBB) : null; x.k9 = x.kOuts ? x.kS * 27 / x.kOuts : null; x.bb9 = x.hbOuts ? x.bbS * 27 / x.hbOuts : null; x.er = x.er || 0; x.pa = x.outs;
             ['hS', 'bbS', 'kS'].forEach(k => { x['_' + k] = k === 'kS' ? (x.kOuts ? x.kS : null) : (x.hbOuts ? x[k] : null); }); x._bfS = x.bfS || null; });
         const c = PCOLS.find(y => y[0] === rk.ps) || PCOLS[9], low = !!c[3], k = c[0];
-        const L = filt(L0); L.forEach(x => { x._v = ['hS', 'bbS', 'kS', 'bfS'].includes(k) ? x['_' + k] : x[k]; });
+        const L = filt(L0, 1); L.forEach(x => { x._v = ['hS', 'bbS', 'kS', 'bfS'].includes(k) ? x['_' + k] : x[k]; });
         const S = ranked(L, k, low, rk.pdir ? low : !low, () => 1);
         const gv = (x, y) => ['hS', 'bbS', 'kS', 'bfS'].includes(y[0]) ? x['_' + y[0]] : x[y[0]];
         const arrow = y => y[0] === k ? (rk.pdir ? (y[3] ? ' ▼' : ' ▲') : (y[3] ? ' ▲' : ' ▼')) : '';
@@ -186,7 +186,7 @@
 
     // ---------- B: 팀 순위표 (운영진) ----------
     // 🏅 v2.184.0 (D20-01): 정렬 · 분류 — 어느 항목이든 높은 순 · 낮은 순, 학년 · 포지션 · 규정 타석으로 거르기, 같은 기록은 같은 등수
-    //   rk.ui = 'A' 표 머리 누르기 · 'B' 정렬 패널 · 'C' 순위 보드 (시안 — 고른 뒤 하나만 남김)
+    //   하코 선택(12-03): B 정렬 패널 + 항목 이름 누르기 정렬. rk.ui 'C' 순위 보드는 학부모 · 선수용 화면 후보로 코드만 남겨 둠 ('A'는 쓰지 않음)
     const SORTS = [['avg', '타율', 1], ['ops', 'OPS', 1], ['rbi', '타점', 0], ['h', '안타', 0], ['obp', '출루율', 1], ['r', '득점', 0], ['sb', '도루', 0], ['hrAll', '홈런', 0], ['woba', 'wOBA', 1], ['iso', '순수장타율', 1]];
     // [키, 이름, 모양(0 수 · 1 .333 · 2 %), 묶음, 낮을수록 좋음]
     const COLS = [['avg', '타율', 1, 'b'], ['g', '경기', 0, 'b'], ['pa', '타석', 0, 'b'], ['ab', '타수', 0, 'b'], ['h', '안타', 0, 'b'], ['rbi', '타점', 0, 'b'], ['r', '득점', 0, 'b'], ['sb', '도루', 0, 'b'],
@@ -199,7 +199,6 @@
     const LSK = 'daeyeon_ps_rk';
     let rk = { sort: 'avg', dir: 0, st: null, open: null, tab: 'bat', recs: null, gr: 'all', pos: 'all', reg: 1, grp: 'b', ps: 'era', pdir: 0, full: 0, ui: 'B' };
     try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s) ['sort', 'dir', 'gr', 'pos', 'reg', 'grp', 'ps', 'pdir', 'full'].forEach(k => { if (s[k] != null) rk[k] = s[k]; }); } catch (e) {}
-    try { const u = new URLSearchParams(location.search).get('psui') || localStorage.getItem('daeyeon_ps_ui'); if (/^[ABC]$/.test(u || '')) rk.ui = u; } catch (e) {}
     function rkSave() { try { const o = {}; ['sort', 'dir', 'gr', 'pos', 'reg', 'grp', 'ps', 'pdir', 'full'].forEach(k => o[k] = rk[k]); localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
     // 명단(기기 저장본)에서 학년 · 포지션 — 서버에 안 물음
     function posKind(t) { t = String(t || ''); return t.includes('투수') ? '투수' : t.includes('포수') ? '포수' : /내야|1루|2루|3루|유격/.test(t) ? '내야' : /외야|좌익|중견|우익/.test(t) ? '외야' : ''; }
@@ -207,10 +206,10 @@
         const m = {}; (snapData().players || []).forEach(p => { const v = { gr: /^\d+$/.test(String(p.grade || '').trim()) ? String(p.grade).trim() : '', pos: String(p.pos || ''), bt: String(p.bt || '') }; m[String(p.no || '') + '|' + p.name] = v; if (!m['|' + p.name]) m['|' + p.name] = v; });
         return (no, name) => m[String(no || '') + '|' + name] || m['|' + name] || null;
     }
-    function filt(L) {
+    function filt(L, noPos) {
         const R = rosterMap();
         return L.filter(q => { const r = R(q.no, q.name); q.rgr = r ? r.gr : ''; q.rpos = r ? r.pos : ''; q.rbt = r ? r.bt : '';
-            return (rk.gr === 'all' || q.rgr === rk.gr) && (rk.pos === 'all' || (q.rpos && (rk.pos === '투수' ? posKind(q.rpos) === '투수' || q.rpos.includes('투수') : q.rpos.split(/[,\/· ]+/).some(s => posKind(s) === rk.pos)))); });
+            return (rk.gr === 'all' || q.rgr === rk.gr) && (noPos || rk.pos === 'all' || (q.rpos && (rk.pos === '투수' ? posKind(q.rpos) === '투수' || q.rpos.includes('투수') : q.rpos.split(/[,\/· ]+/).some(s => posKind(s) === rk.pos)))); });
     }
     function filtOpts(L) {
         const R = rosterMap(), grs = [...new Set(L.map(q => (R(q.no, q.name) || {}).gr).filter(Boolean))].sort((a, b) => b - a);
