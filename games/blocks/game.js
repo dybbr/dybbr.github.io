@@ -21,7 +21,7 @@ const C_MAIN = (CFG.colors && CFG.colors.main) || '#36e6ff', C_ACC = (CFG.colors
 const T = Object.assign({ en: 'DOUBLE PLAY', ko: '더블 플레이', sub: '블록 퍼즐' }, CFG.title);
 const TEAM = (CFG.team && CFG.team.name) || '';
 const GOLD = 9, GOLD_EVERY = CFG.rules && CFG.rules.goldEvery != null ? +CFG.rules.goldEvery : 4;
-const HELP = '<h4>조작</h4><kbd>←</kbd> <kbd>→</kbd> 옮기기<br><kbd>↑</kbd> 돌리기<br><kbd>↓</kbd> 빨리 내리기<br><kbd>Space</kbd> 한 번에 뚝<br><b>화면</b>: 끌어서 옮기고, 톡 누르면 돌아가요';
+const HELP = '<h4>조작</h4><b>끌기</b> 옮기기 · <b>톡</b> 돌리기<br><b>아래로 휙</b> 한 번에 뚝<br><b>천천히 끌어내리기</b> 빨리 내리기<br><span class="kb"><kbd>←</kbd> <kbd>→</kbd> 옮기기 <kbd>↑</kbd> 돌리기 <kbd>Space</kbd> 뚝</span>';
 
 // 난이도 3단계: 그림 가짓수와 떨어지는 빠르기가 다름. 최고 기록은 난이도마다 따로
 const DIFFS = [
@@ -195,12 +195,24 @@ function drawFx() {
   }
 }
 
-// ---------- 연습 모드: 3단계를 따라 하며 배운다 (틀리면 같은 단계를 다시) ----------
+// ---------- 조작 연습(튜토리얼): 손가락 그림을 따라 4단계 (틀리면 같은 단계를 다시) ----------
+// 처음 들어오면 저절로 시작, 시작 화면·멈춤 화면에서 언제든 다시 볼 수 있음
 const TUT = [
-  { tip: '<b>옮기기</b> 블록을 끌거나 ◀ ▶ 로 <b>야구공 옆</b>에 놓아요. 3개가 붙으면 팡!', rows: ['11....'], pair: [1, 2], target: [[2, 13], [2, 12]], goal: g => g.chain >= 1 },
-  { tip: '<b>돌리기</b> 화면을 톡 눌러 블록을 <b>눕혀요</b>. 글러브는 글러브 옆, 배트는 배트 옆!', rows: ['22..33'], pair: [2, 3], target: [[2, 13], [3, 13]], goal: () => isEmpty() },
-  { tip: '<b>연쇄</b> 야구공을 붙이면 위의 글러브가 떨어져 또 팡! 이게 <b>2루타</b>예요.', rows: ['.2....', '21....', '21....'], pair: [1, 4], target: [[2, 13], [2, 12]], goal: g => g.chain >= 2 },
+  { tip: '<b>끌어서 옮기기</b> 화면에 손가락을 대고 옆으로 끌어 <b>야구공 옆</b>에 놓아요. 3개가 붙으면 팡!', rows: ['11....'], pair: [1, 2], target: [[2, 13], [2, 12]], hand: 'drag', start: 4, goal: g => g.chain >= 1, miss: '야구공 바로 옆 칸에 놓아 봐요' },
+  { tip: '<b>톡 눌러 돌리기</b> 화면을 톡 누르면 블록이 돌아가요. <b>눕혀서</b> 글러브는 글러브 옆, 배트는 배트 옆!', rows: ['22..33'], pair: [2, 3], target: [[2, 13], [3, 13]], hand: 'tap', start: 2, goal: () => isEmpty(), miss: '톡 눌러서 눕혀 봐요' },
+  { tip: '<b>아래로 휙 떨어뜨리기</b> 손가락을 아래로 휙 쓸면 한 번에 뚝! 천천히 끌어내리면 빨리 내려가요.', rows: ['33....'], pair: [3, 4], target: [[2, 13], [2, 12]], hand: 'swipe', start: 2, slow: 0.25, goal: g => g.chain >= 1 && g.tutDrop, miss: '아래로 휙 쓸어 보세요' },
+  { tip: '<b>연쇄</b> 야구공을 붙이면 위의 글러브가 떨어져 또 팡! 연달아 터지면 <b>2루타</b>예요.', rows: ['.2....', '21....', '21....'], pair: [1, 4], target: [[2, 13], [2, 12]], hand: 'drag', start: 4, goal: g => g.chain >= 2, miss: '야구공 옆에 놓아 봐요' },
 ];
+function drawHand(x, y, press) {   // 손가락 안내 (동그라미 + 손끝)
+  const r = cell * 0.5;
+  ctx.save(); ctx.globalAlpha = 0.92;
+  if (press) { ctx.strokeStyle = 'rgba(255,255,255,' + (1 - press) + ')'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r * (1 + press * 1.4), 0, 7); ctx.stroke(); }
+  ctx.fillStyle = 'rgba(255,255,255,.28)'; ctx.beginPath(); ctx.arc(x, y, r * (press ? 0.8 : 1), 0, 7); ctx.fill();
+  ctx.fillStyle = '#fff'; ctx.strokeStyle = '#14061f'; ctx.lineWidth = Math.max(2, cell * 0.06);
+  ctx.beginPath(); ctx.ellipse(x, y + r * 0.05, r * 0.36, r * 0.46, 0, 0, 7); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x - r * 0.36, y + r * 0.05, r * 0.72, r * 1.5, r * 0.3); else ctx.rect(x - r * 0.36, y + r * 0.05, r * 0.72, r * 1.5); ctx.fill(); ctx.stroke();
+  ctx.restore();
+}
 
 // =====================================================================
 // 더블 플레이 규칙
@@ -209,12 +221,12 @@ const DX = [0, 1, 0, -1], DY = [-1, 0, 1, 0];
 const G = {
   reset() { this.kinds = diff.kinds[0]; this.next = [this.pair(), this.pair()]; this.p = null; this.phase = 'spawn'; this.spawnT = 0.9; this.chain = 0; this.maxChain = 0; this.bases = [0, 0, 0]; this.runs = 0; this.homers = 0; this.goldAt = GOLD_EVERY; this.dng = false; this.dngT = 0; this.after = null; this.mbox(); },
   pair() { return practice ? TUT[practice.i].pair.slice() : [1 + rnd(this.kinds), 1 + rnd(this.kinds)]; },
-  speed() { return practice ? 0.55 : Math.min(8, diff.sp + (level - 1) * diff.spK); },
+  speed() { return practice ? (TUT[practice.i].slow || 0.45) : Math.min(8, diff.sp + (level - 1) * diff.spK); },
   can(c, r, rot) { const c2 = c + DX[rot], r2 = r + DY[rot]; return c >= 0 && c < COLS && r >= 0 && r < ROWS && c2 >= 0 && c2 < COLS && r2 >= 0 && r2 < ROWS && !grid[r][c] && !grid[r2][c2]; },
   spawn() {
     if (grid[2][2] || grid[1][2]) return gameOver();
     const n = this.next.shift(); this.next.push(this.pair());
-    this.p = { a: n[0], b: n[1], c: 2, r: practice ? 5 : 2, rot: 0, frac: 0, lockT: 0, resets: 0, vrot: 0, pox: 0 };
+    this.p = { a: n[0], b: n[1], c: practice ? TUT[practice.i].start : 2, r: practice ? 5 : 2, rot: 0, frac: 0, lockT: 0, resets: 0, vrot: 0, pox: 0 };
     this.phase = 'control'; drawNext();
   },
   touchLock() { const p = this.p; if (p.lockT > 0 && p.resets < 10) { p.lockT = 0; p.resets++; } },
@@ -240,7 +252,7 @@ const G = {
   hardDrop() {
     const p = this.p; if (!p || this.phase !== 'control') return;
     let d = 0; while (this.can(p.c, p.r + 1, p.rot)) { p.r++; d++; }
-    p.frac = 0; addScore(d * 2); SFX.play('drop'); this.lock();
+    p.frac = 0; addScore(d * 2); SFX.play('drop'); if (practice && d >= 2) this.tutDrop = true; this.lock();
   },
   cells(p) { return [{ c: p.c, r: p.r, t: p.a }, { c: p.c + DX[p.rot], r: p.r + DY[p.rot], t: p.b }]; },
   lock() {
@@ -328,8 +340,8 @@ const G = {
     if (d) { this.dngT -= dt; if (this.dngT <= 0) { this.dngT = 0.9; SFX.play('warn'); } }
   },
   tutSetup(i) {
-    practice.i = i; const s = TUT[i]; put(s.rows); this.bases = [0, 0, 0]; this.mbox(); this.next = [s.pair.slice(), s.pair.slice()]; this.p = null; this.chain = 0; this.phase = 'spawn'; this.spawnT = 0.5;
-    setTip('<i>연습 ' + (i + 1) + '/' + TUT.length + '</i>' + s.tip); drawNext();
+    practice.i = i; practice.t0 = playT; const s = TUT[i]; put(s.rows); this.bases = [0, 0, 0]; this.mbox(); this.next = [s.pair.slice(), s.pair.slice()]; this.p = null; this.chain = 0; this.tutDrop = false; this.phase = 'spawn'; this.spawnT = 0.5;
+    setTip('<i>조작 연습 ' + (i + 1) + '/' + TUT.length + '</i>' + s.tip + '<button class="skip" id="bSkip">건너뛰기</button>'); $('bSkip').onclick = e => { e.stopPropagation(); tutDone(true); }; drawNext();
   },
   tutCheck() {
     const i = practice.i, last = i >= TUT.length - 1;
@@ -337,7 +349,7 @@ const G = {
       SFX.play('ok'); fireworks(2); masc('happy', '잘했어요!', 1500);
       setTimeout(() => { if (practice && state === 'play') banner('잘했어요!', last ? '연습 끝!' : '다음 연습으로 가요', C_GOLD, 1.1); }, fx.banner ? 900 : 0);
       this.wait(last ? 2.3 : 2.1, () => { if (last) tutDone(); else this.tutSetup(i + 1); });
-    } else { SFX.play('bad'); masc('normal', '괜찮아요, 다시!', 1500); this.wait(0.9, () => this.tutSetup(i)); }
+    } else { SFX.play('bad'); masc('normal', '괜찮아요! ' + (TUT[i].miss || '다시 해 봐요'), 2200); this.wait(1.2, () => this.tutSetup(i)); }
   },
   mbox() {
     const m = $('mbox');
@@ -375,6 +387,11 @@ const G = {
       ctx.shadowBlur = 0; const ax = (tg[0][0] + tg[tg.length - 1][0] + 1) / 2 * cell, ay = ty - cell * (0.55 + 0.18 * k);
       ctx.fillStyle = C_GOLD; ctx.beginPath(); ctx.moveTo(ax - cell * 0.26, ay - cell * 0.3); ctx.lineTo(ax + cell * 0.26, ay - cell * 0.3); ctx.lineTo(ax, ay + cell * 0.08); ctx.closePath(); ctx.fill();
       txt('여기!', ax, ay - cell * 0.56, cell * 0.4, '#fff', { stroke: '#14061f', sw: cell * 0.12 });
+      const st = TUT[practice.i], T0 = (playT - (practice.t0 || 0)) % 1.8, hx = (p.c + 0.5) * cell, hy = yOf(p.r + p.frac) + cell * 1.6;
+      if (st.hand === 'drag' && p.c !== tg[0][0]) { const k2 = clamp(T0 / 1.2, 0, 1), e = k2 * k2 * (3 - 2 * k2), tx = (tg[0][0] + 0.5) * cell; ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(hx, hy); ctx.lineTo(tx, hy); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; if (T0 < 1.5) drawHand(hx + (tx - hx) * e, hy, 0); }
+      else if (st.hand === 'tap' && p.rot % 2 === 0) { const pr = T0 < 0.5 ? T0 / 0.5 : 0; drawHand(W / 2, H * 0.55, pr); txt('톡!', W / 2, H * 0.55 - cell * 0.9, cell * 0.45, '#fff', { stroke: '#14061f', sw: cell * 0.12 }); }
+      else if (st.hand === 'swipe' && p.c === tg[0][0]) { const k2 = clamp(T0 / 0.7, 0, 1); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.setLineDash([6, 6]); ctx.beginPath(); ctx.moveTo(W / 2, H * 0.3); ctx.lineTo(W / 2, H * 0.62); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; if (T0 < 1.1) drawHand(W / 2, H * 0.3 + H * 0.32 * k2 * k2, 0); txt('휙!', W / 2 + cell * 0.9, H * 0.46, cell * 0.45, '#fff', { stroke: '#14061f', sw: cell * 0.12 }); }
+      else if (st.hand === 'swipe') { const k2 = clamp(T0 / 1.2, 0, 1), e = k2 * k2 * (3 - 2 * k2), tx = (tg[0][0] + 0.5) * cell; if (T0 < 1.5) drawHand(hx + (tx - hx) * e, hy, 0); }
     }
     for (const q of gh) { const x = q.c * cell, y = yOf(q.r), m = cell * 0.1; tile(q.t, x, y, cell, { al: 0.22 }); ctx.strokeStyle = q.t === GOLD ? C_GOLD : BlockArt.color(q.t); ctx.lineWidth = 2; ctx.globalAlpha = 0.8; ctx.setLineDash([cell * 0.14, cell * 0.1]); ctx.strokeRect(x + m, y + m, cell - m * 2, cell - m * 2); ctx.setLineDash([]); ctx.globalAlpha = 1; }
     if (p.a === GOLD) {   // 황금공이 닿으면 지워질 그림을 미리 반짝여 보여 줌
@@ -429,7 +446,7 @@ function wide() { return matchMedia('(min-width:700px)').matches; }
 function resize() {
   const m = $('masc'), wr = $('boardWrap'), pr = document.querySelector('.pR'), pd = $('pad');
   if (wide()) { if (m.parentNode !== pr) pr.insertBefore(m, $('help')); }
-  else if (m.parentNode !== pd) pd.insertBefore(m, pd.children[1] || null);
+  else if (m.parentNode !== pr) pr.appendChild(m);
   const pc = matchMedia('(min-width:1000px) and (orientation:landscape)').matches, pad = wide() ? 12 : 8;
   wr.style.minWidth = '';
   const r = wr.getBoundingClientRect(), availW = pc ? innerWidth - 2 * 220 - 2 * 24 - 2 * 24 : r.width;   // PC: 양옆 점수판 자리를 빼고 판을 높이에 맞춰 크게
@@ -488,7 +505,7 @@ function gameOver() {
   if (typeof CFG.onResult === 'function') { try { CFG.onResult({ score, best, newBest: !!hud.newBest, diff: diff.id, inning: level, runs: G.runs, maxChain: G.maxChain, homers: G.homers }); } catch (e) { } }
   setTimeout(() => { if (state === 'over') showOver(); }, 1300);
 }
-function tutDone() { store.set('tut', 1); practice = null; SFX.musicStop(); wake(false); showTitle('done'); }
+function tutDone(skip) { store.set('tut', 1); practice = null; state = 'title'; setTip(''); SFX.musicStop(); wake(false); newGrid(); G.reset(); score = 0; hudUpdate(); drawNext(); showTitle(skip ? '' : 'done'); }
 function pause() { if (state !== 'play') return; state = 'pause'; SFX.musicStop(); wake(false); input.soft = false; input.held = 0; showPause(); }
 function resume() { if (state !== 'pause') return; state = 'play'; hideOv(); last = performance.now(); SFX.musicStart(); wake(true); trap(); }
 function toTitle() { saveBest(); practice = null; SFX.musicStop(); wake(false); $('frame').classList.remove('danger'); newGrid(); G.reset(); score = 0; level = 1; best = bestOf(diff.id); fx.banner = null; hudUpdate(); drawNext(); showTitle(); draw(); }
@@ -501,7 +518,7 @@ function showTitle(kind) {
   state = 'title'; setTip('');
   const done = kind === 'done', first = !done && !store.get('tut', 0) && !store.get('played', 0);
   const dfs = DIFFS.map(d => '<button class="df' + (d === diff ? ' cur' : '') + '" data-d="' + d.id + '" style="--dc:' + d.c + '"><b>' + d.ko + '<small>' + d.en + '</small></b><span>' + d.tip + '</span><em>BEST <i>' + fmt(bestOf(d.id)) + '</i></em></button>').join('');
-  const tut = '<button class="' + (first ? 'go' : 'go2') + '" id="bTut">' + (first ? '▶ 연습부터 하기 (1분)' : '연습하기 (1분)') + '</button>';
+  const tut = '<button class="' + (first ? 'go' : 'go2') + '" id="bTut">' + (first ? '▶ 조작 연습부터 (1분)' : '👆 조작 연습 다시 보기 (1분)') + '</button>';
   showOv('<div class="card">' + mImg(done ? 'happy' : 'normal') + '<div class="en">' + T.en + '</div><h1>' + T.ko + '</h1><p class="sub">' + (done ? '연습 끝! 이제 진짜 경기를 해 볼까요?' : TEAM + ' ' + T.sub) + '</p>' +
     (first ? tut : '') + '<p class="pick">난이도를 고르면 바로 시작해요</p><div class="diffs">' + dfs + '</div>' + (first || done ? '' : tut) +
     '<p class="rule">같은 그림 <b>3개</b>를 붙이면 팡!<br>연달아 터지면 <b>2루타 · 3루타 · 홈런</b></p><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', first ? '#bTut' : '.df.cur');
@@ -512,8 +529,8 @@ const onoff = v => v ? '<b class="on">켜짐</b>' : '<b>꺼짐</b>';
 function showPause() {
   showOv('<div class="card"><div class="en">PAUSE</div><h1>잠깐 멈춤</h1><p class="sub">준비되면 이어서 해요</p><button class="go" id="bGo">▶ 이어서 하기</button>' +
     '<div class="tgs"><button class="tg" id="tgM">음악 ' + onoff(SFX.music) + '</button><button class="tg" id="tgS">효과음 ' + onoff(SFX.sfx) + '</button></div>' +
-    '<button class="go2" id="bRe">처음부터 다시</button><button class="go2" id="bTitle">' + (practice ? '연습 그만하기' : '난이도 바꾸기') + '</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', '#bGo');
-  $('bGo').onclick = resume; $('bRe').onclick = () => start(null, !!practice); $('bTitle').onclick = toTitle;
+    '<button class="go2" id="bRe">처음부터 다시</button>' + (practice ? '' : '<button class="go2" id="bHow">👆 조작 연습 다시 보기</button>') + '<button class="go2" id="bTitle">' + (practice ? '연습 그만하기' : '난이도 바꾸기') + '</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', '#bGo');
+  $('bGo').onclick = resume; $('bRe').onclick = () => start(null, !!practice); $('bTitle').onclick = toTitle; if ($('bHow')) $('bHow').onclick = () => start(null, true);
   $('tgM').onclick = () => { SFX.music = !SFX.music; flag.set('bgm', SFX.music); $('tgM').innerHTML = '음악 ' + onoff(SFX.music); };
   $('tgS').onclick = () => { SFX.sfx = !SFX.sfx; flag.set('sfx', SFX.sfx); $('tgS').innerHTML = '효과음 ' + onoff(SFX.sfx); SFX.play('sel'); };
 }
@@ -549,21 +566,17 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { const k = KEYS[e.key]; if (k && state === 'play') G.key(k, false); else if (k === 'down') input.soft = false; else if (k === 'L' || k === 'R') input.held = 0; });
 function ptr(e) { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * (W / r.width), (e.clientY - r.top) * (H / r.height)]; }
-cv.addEventListener('pointerdown', e => { if (state !== 'play') return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (x) { } const [x, y] = ptr(e); G.pointer('down', x, y); });
-cv.addEventListener('pointermove', e => { if (state !== 'play') return; const [x, y] = ptr(e); G.pointer('move', x, y); });
-const pup = e => { if (state !== 'play') return; const [x, y] = ptr(e); G.pointer('up', x, y); };
-cv.addEventListener('pointerup', pup); cv.addEventListener('pointercancel', pup);
-function bindPad() {
-  const pd = $('pad');
-  pd.innerHTML = '<div class="grp"><button class="ab cy" data-k="L" aria-label="왼쪽">' + ICO.left + '</button><button class="ab cy" data-k="R" aria-label="오른쪽">' + ICO.right + '</button></div>' +
-    '<div class="grp"><button class="ab ye" data-k="down" aria-label="빨리 내리기"><span>' + ICO.down + '<small>내리기</small></span></button><button class="ab pk" data-k="rot" aria-label="돌리기"><span>' + ICO.rot + '<small>돌리기</small></span></button></div>';
-  pd.querySelectorAll('[data-k]').forEach(b => {
-    const k = b.dataset.k;
-    const dn = e => { e.preventDefault(); b.classList.add('dn'); if (state === 'play') G.key(k, true); };
-    const up = () => { b.classList.remove('dn'); if (state === 'play') G.key(k, false); else { input.soft = false; input.held = 0; } };
-    b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
-    b.addEventListener('contextmenu', e => e.preventDefault());
-  });
+// 터치만으로 조작: 판과 그 둘레, 아래 안내 줄 어디를 만져도 됨 (끌기 = 옮기기, 톡 = 돌리기, 아래로 휙 = 뚝, 천천히 끌어내리기 = 빨리 내리기)
+let pid = null;
+const touchZones = [$('boardWrap'), $('pad')];
+touchZones.forEach(z => {
+  z.addEventListener('pointerdown', e => { if (state !== 'play' || pid !== null || e.target.closest('button')) return; e.preventDefault(); pid = e.pointerId; try { z.setPointerCapture(e.pointerId); } catch (x) { } const [x, y] = ptr(e); G.pointer('down', x, y); });
+  z.addEventListener('pointermove', e => { if (state !== 'play' || e.pointerId !== pid) return; const [x, y] = ptr(e); G.pointer('move', x, y); });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; if (state !== 'play') { input.soft = false; return; } const [x, y] = ptr(e); G.pointer('up', x, y); };
+  z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
+});
+function bindPad() {   // 아래 줄: 버튼 대신 조작 안내 한 줄
+  $('pad').innerHTML = '<div class="gest"><span><b>↔</b> 끌어서 옮기기</span><span><b>●</b> 톡 돌리기</span><span><b>↓</b> 휙 떨어뜨리기</span></div>';
 }
 document.addEventListener('contextmenu', e => { if (e.target.closest('#stage')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveBest(); pause(); } });
@@ -589,7 +602,7 @@ function init() {
   const fonts = document.fonts ? Promise.race([document.fonts.load('20px BRGame'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   Promise.all([BlockArt.load(), fonts]).then(() => {
     resize(); addEventListener('resize', resize); if (window.ResizeObserver) new ResizeObserver(resize).observe($('boardWrap'));
-    if (QS.has('demo')) demo(); else showTitle();
+    if (QS.has('demo')) demo(); else if (!store.get('tut', 0) && !store.get('played', 0) && !QS.has('notut')) { showTitle(); start(null, true); } else showTitle();
     requestAnimationFrame(loop);
   });
 }
