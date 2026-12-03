@@ -166,7 +166,17 @@ a { color:inherit; text-decoration:none; }
   .pL, .pR { width:100%; }
   .ttl { text-align:center; } .ttl small { font-size:14px; letter-spacing:6px; } .ttl b { font-size:28px; }
 }
-@media (min-width:1000px) and (orientation:landscape) and (pointer:fine) { .pad { display:none; } }
+/* PC(마우스): 누르는 버튼 + 키 안내 */
+.pad .grp { display:flex; gap:12px; align-items:center; }
+body.fine .pad { justify-content:center; gap:48px; }
+.ab { position:relative; width:76px; height:76px; border-radius:50%; display:grid; place-content:center; justify-items:center; gap:1px; color:#fff; cursor:pointer;
+  background:radial-gradient(circle at 35% 28%, #ffffffaa 0 8%, #0000 30%), radial-gradient(circle at 50% 45%, var(--c1), var(--c2)); border:3px solid #0b0f2c; box-shadow:0 0 0 2px var(--c1), 0 5px 0 #05071a, 0 8px 16px #000a; }
+.ab svg { width:26px; height:26px; } .ab small { font-size:11px; font-weight:800; line-height:1; text-shadow:0 1px 2px #0008; }
+.ab kbd { position:absolute; left:50%; top:calc(100% + 7px); transform:translateX(-50%); padding:1px 7px; border-radius:6px; background:#ffffff1a; border:1px solid #ffffff33; font:700 11px var(--kr); color:var(--sub); white-space:nowrap; }
+.ab:hover { filter:brightness(1.12); } .ab:active, .ab.dn { transform:translateY(4px); box-shadow:0 0 0 2px var(--c1), 0 1px 0 #05071a, 0 0 18px var(--c1); }
+.ab.cy { --c1:#36e6ff; --c2:#0a7fa6; } .ab.pk { --c1:#ff4fa0; --c2:#b00d55; } .ab.ye { --c1:#ffd23f; --c2:#b57b00; color:#231800; } .ab.ye small { text-shadow:none; }
+body.fine .pad { padding-bottom:22px; }
+body:not(.fine) .help .kb { display:none; }
 .boardWrap { touch-action:none; }
 @media (max-height:520px) { .masc { display:none; } }
 @media (min-width:700px) and (min-height:800px) {   /* 태블릿·PC: 덮는 화면도 크게 */
@@ -207,9 +217,9 @@ a { color:inherit; text-decoration:none; }
 </div>
 <div class="ov" id="ov"></div>
 <div class="rot" id="rot"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>휴대폰을 세로로 돌려 주세요</div></div>
-<script src="config.js?b=20261203-04"></script>
-<script src="art.js?b=20261203-04"></script>
-<script src="sfx.js?b=20261203-04"></script>
-<script src="game.js?b=20261203-04"></script>
+<script src="config.js?b=20261203-05"></script>
+<script src="art.js?b=20261203-05"></script>
+<script src="sfx.js?b=20261203-05"></script>
+<script src="game.js?b=20261203-05"></script>
 </body>
 </html>

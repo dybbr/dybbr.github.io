@@ -461,6 +461,7 @@ const G = {
 const ICO = {
   left: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4.5 7 12l8.5 7.5z"/></svg>',
   right: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M8.5 4.5 17 12l-8.5 7.5z"/></svg>',
+  drop: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 5.5 12 13l7.5-7.5z"/><rect x="4" y="16" width="16" height="3.2" rx="1.2"/></svg>',
   down: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M4.5 8.5 12 17l7.5-8.5z"/></svg>',
   rot: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12a7 7 0 1 1-2.2-5.1"/><path d="M19.5 3.5v4.5H15"/></svg>',
   sndOn: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.5v5h3.5L12 18.5v-13L7.5 9.5z" fill="currentColor"/><path d="M15.5 9a4.2 4.2 0 0 1 0 6M18 6.5a7.6 7.6 0 0 1 0 11"/></svg>',
@@ -608,9 +609,21 @@ touchZones.forEach(z => {
   const up = e => { if (e.pointerId !== pid) return; pid = null; if (state !== 'play') { input.soft = false; return; } const [x, y] = ptr(e); G.pointer('up', x, y); };
   z.addEventListener('pointerup', up); z.addEventListener('pointercancel', up);
 });
-function bindPad() {   // 아래 줄: 버튼 대신 조작 안내 한 줄
-  $('pad').innerHTML = '<div class="gest"><span><b>↔</b> 끌어서 옮기기</span><span><b>●</b> 톡 돌리기</span><span><b>↓</b> 휙 떨어뜨리기</span></div>';
+// 기기에 따라 자동: 손가락 화면(휴대폰·태블릿)은 버튼 없이 터치 안내만, 마우스 화면(PC)은 누르는 버튼 + 키 안내
+const mqFine = matchMedia('(hover:hover) and (pointer:fine)');
+function bindPad() {
+  const pd = $('pad'), fine = mqFine.matches; document.body.classList.toggle('fine', fine);
+  if (!fine) { pd.innerHTML = '<div class="gest"><span><b>↔</b> 끌어서 옮기기</span><span><b>●</b> 톡 돌리기</span><span><b>↓</b> 휙 떨어뜨리기</span></div>'; return; }
+  const B = (k, cls, ico, t, key) => '<button class="ab ' + cls + '" data-k="' + k + '" aria-label="' + t + '">' + ico + '<small>' + t + '</small><kbd>' + key + '</kbd></button>';
+  pd.innerHTML = '<div class="grp">' + B('L', 'cy', ICO.left, '왼쪽', '←') + B('R', 'cy', ICO.right, '오른쪽', '→') + '</div><div class="grp">' + B('rot', 'pk', ICO.rot, '돌리기', '↑') + B('down', 'ye', ICO.down, '내리기', '↓') + B('drop', 'ye', ICO.drop, '뚝', 'Space') + '</div>';
+  pd.querySelectorAll('[data-k]').forEach(b => {
+    const k = b.dataset.k;
+    const dn = e => { e.preventDefault(); b.classList.add('dn'); if (state === 'play') G.key(k, true); };
+    const up = () => { if (!b.classList.contains('dn')) return; b.classList.remove('dn'); if (state === 'play') G.key(k, false); else { input.soft = false; input.held = 0; } };
+    b.addEventListener('pointerdown', dn); b.addEventListener('pointerup', up); b.addEventListener('pointercancel', up); b.addEventListener('pointerleave', up);
+  });
 }
+try { mqFine.addEventListener('change', () => { bindPad(); resize(); }); } catch (e) { }
 document.addEventListener('contextmenu', e => { if (e.target.closest('#stage')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { saveBest(); pause(); } });
 addEventListener('pagehide', saveBest);
