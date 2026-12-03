@@ -26,4 +26,5 @@ window.HR_CONFIG = {
   sfx: { crowd: '../../sfx/cheer.mp3' },
   storagePrefix: 'hr.',             // 기기 저장 이름 앞글자 (팀마다 다르게)
   home: '../',                      // 「게임 목록」 버튼이 가는 곳
+  hc: 'c',                          // [D7-08] 홈런 카메라 연출: 'a' 중계 3컷 · 'b' 타격 순간만 · 'c' 시네마틱 4컷(하코 선택) · 'off' 고정 카메라
 };
