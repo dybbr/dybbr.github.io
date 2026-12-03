@@ -137,6 +137,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m #rTop { table-layout:fixed; } html.m #rTop th:first-child, html.m #rTop td:first-child { width:36px; } html.m #rTop th, html.m #rTop td { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   html.m #rStats .stat:nth-child(n+5) { background:#0e1638; border-radius:8px; padding:6px 10px; }
   html.m #sync h1 { margin-top:auto; } html.m #syncDot { width:min(64vw, 260px); height:min(64vw, 260px); }
+  .pcK { margin-left:8px; font-size:11px; opacity:.7; } html.m .pcK { display:none; }
   /* 설정 시트 */
   .sheetHead { position:sticky; top:-14px; z-index:2; margin:-14px -14px 0; padding:22px 14px 10px; background:#0e1638; border-radius:18px 18px 0 0; touch-action:none; } /* 스크롤해도 손잡이·닫기가 위에 */ .sheetHead .grab { position:absolute; left:50%; top:8px; width:44px; height:5px; margin-left:-22px; border-radius:3px; background:#3a4580; }
   .mSec { display:flex; flex-direction:column; gap:6px; } .mSec h3 { margin:8px 2px 2px; font:700 17px "Malgun Gothic",sans-serif; color:#9fb0e6; }
@@ -504,7 +505,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   #play.tut .pctl button:not(#pPause) { display:none; }
   html.m #play.tut aside:last-of-type { visibility:hidden; } /* 폰: 점수·라이프 줄 자리에 튜토리얼 안내 */
   html.m.ly-d #play.tut #lyrics { top:calc(env(safe-area-inset-top) + 150px); }
-  .tutCard { text-align:center; max-width:420px; padding:22px 20px !important; } .tutCard .tIcon { font-size:54px; line-height:1.15; margin-bottom:6px; } .tutCard p { font-size:18px; color:#cfd6f0; margin:10px 0 16px; }
+  .tutCard { text-align:center; max-width:420px; padding:22px 20px !important; } .tutCard .tIcon { font-size:54px; line-height:1.15; margin-bottom:6px; } .tutCard .big { word-break:keep-all; font-size:40px; } .tutCard p { font-size:18px; color:#cfd6f0; margin:10px 0 16px; }
   /* [D6-07] 폰: 「받는 중 · 남은 N곡」은 저장 칸 안 둘째 줄에 한 줄로 (세로로 한 글자씩 깨지던 것). 아주 좁은 폰은 막대 대신 숫자만 */
   @media (max-width:380px) { html.m #dlBar i { display:none; } }
   html.m #dlBar { flex-wrap:wrap; row-gap:0; align-content:center; } html.m #dlBar em { flex:1 0 100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; font-size:12px; line-height:1.25; text-align:left; }
@@ -546,7 +547,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
         <div class="tg wsSeg" id="wsSeg" role="group" aria-label="휠 모양"><span>휠 모양</span><button type="button" data-ws="3d">기본</button><button type="button" data-ws="list">리스트</button><button type="button" data-ws="dial">다이얼</button><kbd>W</kbd></div></div>
       <div class="sec sysSec"><button class="sys" id="sysBtn" aria-expanded="false">⚙ SYSTEM <span>싱크·키·가사</span><kbd>S</kbd></button>
         <div id="sysBox" hidden><div class="muted" id="offv"></div>
-          <div class="row"><button id="toSync">싱크 보정</button><button id="toKeys">키 설정</button><button id="toLrc">가사 타이밍</button><button id="toStore" hidden>저장 공간</button></div></div>
+          <div class="row"><button id="toTut2">🔰 튜토리얼</button><button id="toSync">싱크 보정</button><button id="toKeys">키 설정</button><button id="toLrc">가사 타이밍</button><button id="toStore" hidden>저장 공간</button></div></div>
         <div id="devBox" hidden><div class="muted">개발자 (Ctrl+Shift+D) · 오토 판은 기록 저장 안 함</div>
           <div class="row"><label><input id="devAuto" type="checkbox"> 오토</label> <label><input id="devDebug" type="checkbox"> 디버그</label> <label><input id="devFps" type="checkbox"> 프레임 수</label> 처음 <input id="devSkip" type="number" min="0" step="1" style="width:52px"> 개 놓치기</div>
           <div class="row"><button id="devAll">전곡 오토 연속</button><span class="muted">Esc 중단</span></div></div></div>
@@ -585,8 +586,8 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
 
 <div id="dlSetup" class="overlay"></div>
 <div id="dlSet" class="overlay"></div>
-<div id="tutAsk" class="overlay"><div class="box tutCard"><div class="tIcon">🔰</div><div class="big">리듬게임이 처음이에요?</div><p>공이 내려올 때 맞춰 누르는 법을<br>2분 만에 배워요.</p><div class="row"><button id="tutYes" class="go">튜토리얼 해 보기</button><button id="tutNo">괜찮아요</button></div></div></div>
-<div id="tutEnd" class="overlay"><div class="box tutCard"><div class="tIcon">🎉</div><div class="big">튜토리얼 끝!</div><p>이제 「입문」 난이도로<br>내 응원곡에 도전해 봐요.</p><div class="row"><button id="tutGo" class="go">이제 진짜 곡에 도전!</button><button id="tutAgain">한 번 더 연습</button></div></div></div>
+<div id="tutAsk" class="overlay"><div class="box tutCard"><div class="tIcon">🔰</div><div class="big">리듬게임이 처음이에요?</div><p>공이 내려올 때 맞춰 누르는 법을<br>2분 만에 배워요.</p><div class="row"><button id="tutYes" class="go">튜토리얼 해 보기<kbd class="pcK">Enter</kbd></button><button id="tutNo">괜찮아요<kbd class="pcK">Esc</kbd></button></div></div></div>
+<div id="tutEnd" class="overlay"><div class="box tutCard"><div class="tIcon">🎉</div><div class="big">튜토리얼 끝!</div><p>이제 「입문」 난이도로<br>내 응원곡에 도전해 봐요.</p><div class="row"><button id="tutGo" class="go">이제 진짜 곡에 도전!<kbd class="pcK">Enter</kbd></button><button id="tutAgain">한 번 더 연습<kbd class="pcK">R</kbd></button></div></div></div>
 <div id="pause" class="overlay">
   <div class="big">PAUSE</div>
   <div class="row"><button id="pzGo" class="go">계속하기 (Esc)</button><button id="pzRetry">다시 하기 (R)</button><button id="pzQuit">곡 선택으로 (Q)</button></div>

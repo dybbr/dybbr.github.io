@@ -141,6 +141,8 @@ addEventListener('popstate', () => {
   if ($('dlSet').classList.contains('on')) return closeDlSet(); // 맨 위 창부터
   if ($('dlSetup').classList.contains('on')) return closeDlSetup(0);
   if ($('mSheet')?.classList.contains('on')) return $('mSheet').classList.remove('on');
+  if ($('tutAsk').classList.contains('on')) return $('tutNo').click(); // [D6-10]
+  if ($('tutEnd').classList.contains('on')) return tutQuit(false);
   if (scr === 'play') { if (!G || G.deadAt) return; return G.paused ? $('pzQuit').click() : playEsc(); }
   if (scr === 'result') return $('back').click();
   if (scr === 'sync') return $('syncBack').click();
@@ -912,6 +914,7 @@ $('syncDot').addEventListener('pointerdown', e => { e.preventDefault(); syncTap(
 if (M) $('sync').addEventListener('pointerdown', e => { if (!e.target.closest('button') && e.target.id !== 'syncDot') { e.preventDefault(); syncTap(); } });
 document.querySelectorAll('[data-lekey]').forEach(b => (b.onclick = () => LE.key({ code: b.dataset.lekey, repeat: false, preventDefault() {} })));
 $('toSync').onclick = () => { show('sync'); syncLog(); };
+$('toTut2').onclick = () => { cancelConfirm(); startTutorial(); }; // [D6-10] 설정에서 튜토리얼 다시 보기
 const LE = lyricEditor({ $, audio, loadBuffer, offset: () => opt.offset, onBack: () => { renderSelect(); show('select'); } });
 $('toLrc').onclick = () => { show('lrced'); LE.open(opt.song); };
 $('toKeys').onclick = () => { ks.k = opt.keys; ks.wait = -1; held.clear(); heldMax = 0; show('keyset'); renderKeyset(); };
@@ -1645,7 +1648,7 @@ function tutQuit(go) { // 건너뛰기·끝: 입문 난이도로 곡 선택
 function tutUI() {
   $('tut').hidden = !T; if (!T) return;
   const s = TUT[T.step];
-  $('tutTitle').textContent = s.title; $('tutMsg').textContent = T.doneAt ? '잘했어요! 다음 단계로 가요 👏' : s.msg;
+  $('tutTitle').textContent = s.title; $('tutMsg').textContent = T.doneAt ? '잘했어요! 다음 단계로 가요 👏' : s.msg + (!M && s.lanes ? ` · 키보드 ${s.lanes.map(l => LABELS[l]).join(' ')}` : ''); // [D6-10] PC는 누를 키 이름
   $('tutDots').innerHTML = s.song ? `<span class="tsong">성공 ${T.ok || 0}번</span>` : Array.from({ length: TUT_GOAL }, (_, i) => `<i class="${i < T.ok ? 'on' : ''}"></i>`).join('');
   $('tutSteps').textContent = `${T.step + 1} / ${TUT.length}`;
 }
@@ -1663,14 +1666,22 @@ function drawTut(now, t) { // 쓰지 않는 칸은 어둡게 + 다음 공 칸에
   if (dt > 2600) return;
   const bob = near ? 0 : Math.sin(t / 140) * 6;
   g.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-  g.globalAlpha = near ? 1 : 0.8; g.fillText('👆', cx, JY + 70 + bob + (near ? -10 : 0)); g.globalAlpha = 1;
+  g.globalAlpha = near ? 1 : 0.8;
+  if (M) g.fillText('👆', cx, JY + 70 + bob + (near ? -10 : 0));
+  else { // [D6-10] PC: 손가락 대신 눌러야 할 키 모양
+    const kw = near ? 66 : 60, ky = JY + 85; // 건반 글자 위에 겹쳐서 「이 키」를 노랗게
+    g.fillStyle = near ? '#FFD23F' : 'rgba(255,255,255,.92)'; g.beginPath(); g.roundRect(cx - kw / 2, ky - kw / 2, kw, kw, 12); g.fill();
+    g.strokeStyle = 'rgba(0,0,0,.35)'; g.lineWidth = 3; g.stroke();
+    g.fillStyle = '#1a1f3a'; g.font = '900 30px "Malgun Gothic",sans-serif'; g.fillText(LABELS[n.lane], cx, ky + 1);
+  }
+  g.globalAlpha = 1;
   if (dt < 700) { // 말풍선: 가까워질수록 커지고, 닿는 순간 노랗게
     const k = near ? 1 : Math.max(0, 1 - (dt - 220) / 480), bw = 132 * (0.8 + 0.2 * k), bh = 46, by = JY - 118;
     const bx = Math.max(PL + bw / 2, Math.min(PR - bw / 2, cx));
     g.globalAlpha = 0.5 + 0.5 * k; g.fillStyle = near ? '#FFD23F' : 'rgba(255,255,255,.92)';
     g.beginPath(); g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 23); g.fill();
     g.beginPath(); g.moveTo(cx - 10, by + bh / 2 - 1); g.lineTo(cx + 10, by + bh / 2 - 1); g.lineTo(cx, by + bh / 2 + 14); g.fill();
-    g.fillStyle = '#1a1f3a'; g.font = '900 24px "Malgun Gothic",sans-serif'; g.fillText(near ? '지금 톡!' : '준비…', bx, by + 1); g.globalAlpha = 1;
+    g.fillStyle = '#1a1f3a'; g.font = '900 24px "Malgun Gothic",sans-serif'; g.fillText(near ? (M ? '지금 톡!' : `지금 ${LABELS[n.lane]}!`) : '준비…', bx, by + 1); g.globalAlpha = 1;
   }
   g.textBaseline = 'alphabetic';
 }
@@ -1680,10 +1691,12 @@ $('tutGo').onclick = () => tutQuit(true);
 $('tutAgain').onclick = () => startTutorial();
 $('tutYes').onclick = () => startTutorial();
 $('tutNo').onclick = () => { store.set('tutAsked', true); $('tutAsk').classList.remove('on'); };
-function maybeTutAsk() { if (M && !store.get('tutAsked', false) && !$('dlSetup').classList.contains('on') && $('select').classList.contains('on')) $('tutAsk').classList.add('on'); }
+function maybeTutAsk() { if (!store.get('tutAsked', false) && !G && !$('dlSetup').classList.contains('on') && $('select').classList.contains('on')) $('tutAsk').classList.add('on'); }
 
 addEventListener('keydown', e => {
   if (dlKey(e)) return; // 음원 받기 창이 열려 있으면 그 창만
+  if ($('tutAsk').classList.contains('on')) { if (e.code === 'Enter') { e.preventDefault(); startTutorial(); } else if (e.code === 'Escape') $('tutNo').click(); return; } // [D6-10] 튜토리얼 권함 창: Enter 해 보기 · Esc 괜찮아요
+  if ($('tutEnd').classList.contains('on')) { if (e.code === 'Enter') { e.preventDefault(); tutQuit(true); } else if (e.code === 'KeyR') startTutorial(); else if (e.code === 'Escape') tutQuit(false); return; }
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); $('devBox').hidden = !$('devBox').hidden; fitSelect(); return; }
   const scr = document.querySelector('.screen.on').id;
   if (batch && e.code === 'Escape') { e.preventDefault(); if (G) { stopAudio(); setPause(false); G = null; } return batchEnd(); }
