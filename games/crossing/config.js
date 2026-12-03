@@ -42,7 +42,7 @@ window.CROSSING_CONFIG = {
     lead: [12, 0, 7, 12, 15, 12, 7, 12, 14, 0, 7, 14, 12, 10, 7, 3],
   },
   // 화면 구성: a = 한 화면 이닝, b = 따라 올라가기, c = 입체 구장
-  defaultView: 'b',
+  defaultView: 'c',
   // 게임 규칙
   rules: { outs: 3, segTime: 30, hopMs: 105 },
 };

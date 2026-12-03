@@ -144,3 +144,5 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
 .ini button { width:56px; height:40px; border-radius:10px; background:#ffffff14; border:1px solid #ffffff30; font-size:15px; color:#cfe9ff; }
 .ini button:active { background:#36e6ff33; }
 #sheet { z-index:30; }
+.btn-start.wait { filter:grayscale(.7) brightness(.8); animation:none; }
+.btn-start.wait small { visibility:hidden; }

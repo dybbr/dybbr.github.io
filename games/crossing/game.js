@@ -14,7 +14,7 @@ const LS = {
 const TOUCH = QS.has('touch') ? QS.get('touch') !== '0' : (matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window);
 const SHOT = QS.get('shot');                       // 시안 캡처용: 타이틀 건너뛰고 정해진 장면
 const VIEWS = ['a', 'b', 'c'];
-let VIEW = VIEWS.includes(QS.get('v')) ? QS.get('v') : (VIEWS.includes(LS.get('view')) ? LS.get('view') : CFG.defaultView);
+let VIEW = VIEWS.includes(QS.get('v')) ? QS.get('v') : (VIEWS.includes(CFG.defaultView) ? CFG.defaultView : 'c');
 const CTL_DEF = { a: 'dpad', b: 'swipe', c: 'split' };
 let CTL = QS.get('ctl') || LS.get('ctl') || CTL_DEF[VIEW];
 const BASES = ['1루', '2루', '3루', '홈'];
@@ -99,13 +99,14 @@ function bgmStop() { if (AU.timer) { clearInterval(AU.timer); AU.timer = 0; } if
 /* ---------- 화면 크기·투영 ---------- */
 const cv = $('#cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
+const QUAL = { dpr: 2, slice: 2.6, acc: 0, n: 0 };   // 느린 기기면 자동으로 낮춤
 const L = {};                      // 화면 배치
 const cam = { y: 0 };
 let G = null;                      // 게임 상태
 function pickCols() { return VIEW === 'a' ? 9 : (innerWidth < 600 ? 7 : 9); }
 function safe(side) { const v = getComputedStyle(document.documentElement).getPropertyValue(side === 't' ? '--st' : '--sb'); return parseFloat(v) || 0; }
 function layout() {
-  W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, 2);
+  W = innerWidth; H = innerHeight; DPR = Math.min(window.devicePixelRatio || 1, QUAL.dpr);
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   const st = safe('t'), sb = safe('b'), top = 60 + st;
   L.cols = G ? G.cols : pickCols(); L.top = top; L.persp = VIEW === 'c';
@@ -315,7 +316,7 @@ function tryMove(dir) {
   let c = p.col, r = p.row;
   if (dir === 'up') r++; else if (dir === 'down') r--; else if (dir === 'left') c--; else c++;
   p.face = dir; p.idle = 0;
-  const minRow = Math.max(0, VIEW === 'a' ? 0 : Math.ceil(cam.y + (VIEW === 'c' ? 1 : 0.3)));
+  const minRow = Math.max(0, VIEW === 'a' ? 0 : VIEW === 'c' ? Math.max(G.cp, p.row - 1) : Math.ceil(cam.y + 0.3));
   if (c < 0 || c >= G.cols || r < minRow || r >= G.rows.length) { p.land = 0.08; return; }
   p.fc = p.col; p.fr = p.row; p.col = c; p.row = r; p.hop = 0; p.pose = '';
   sfx(dir === 'up' ? 'hop' : 'side');
@@ -443,7 +444,7 @@ function drawGround() {
   const span = L.by - L.hy, wyOf = y => cam.y + L.z0 * span / (y - L.hy) - L.z0, yCut = P(0, cam.y + L.far + 1).y;
   for (let r = r1; r >= r0; r--) {
     const c = strip(rowAt(r), ((r % 2) + 2) % 2), t = c.height, yT = Math.max(P(0, r + 1).y, yCut), yB = Math.min(P(0, r).y, H + 2);
-    if (yB <= yT || yT > H) continue; const h = yB - yT, k = clamp(Math.ceil(h / 2.6), 1, 60);
+    if (yB <= yT || yT > H) continue; const h = yB - yT, k = clamp(Math.ceil(h / QUAL.slice), 1, 60);
     for (let i = 0; i < k; i++) {
       const ya = yT + h * i / k, yb = ya + h / k, va = clamp(r + 1 - wyOf(ya), 0, 1), vb = clamp(r + 1 - wyOf(yb), 0, 1);
       const s = L.S0 * ((ya + yb) / 2 - L.hy) / span, dw = n * s;
@@ -568,7 +569,8 @@ function draw() {
 }
 let lastT = 0;
 function frame(ts) {
-  const dt = Math.min(0.05, (ts - lastT) / 1000 || 0); lastT = ts;
+  const raw = (ts - lastT) / 1000 || 0, dt = Math.min(0.05, raw); lastT = ts;
+  if (G && G.state === 'play' && raw < 0.25 && !SHOT) { QUAL.acc += raw; if (++QUAL.n >= 80) { const avg = QUAL.acc / QUAL.n; QUAL.acc = QUAL.n = 0; if (avg > 1 / 40) { if (QUAL.dpr > 1.01) { QUAL.dpr = Math.max(1, QUAL.dpr - 0.5); layout(); } else if (QUAL.slice < 5) QUAL.slice += 1.2; } } }
   if (G && G.state !== 'over') update(dt); else if (G) { G.st += dt; for (const c of G.conf) { c.y += c.vy * dt; } }
   draw(); requestAnimationFrame(frame);
 }
@@ -600,7 +602,9 @@ addEventListener('contextmenu', e => e.preventDefault());
 let wake = null;
 async function keepAwake(on) { try { if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
 function goFull() { if (!TOUCH || SHOT) return; const el = document.documentElement; try { if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {} }
+let READY = false;
 function start() {
+  if (!READY) return;
   auInit(); sfx('ui');
   if (!LS.get('how', false)) { LS.set('how', true); showHow(() => { goFull(); newGame(); }, '▶ 알겠어요, 시작!'); return; }
   goFull(); newGame();
@@ -612,7 +616,7 @@ addEventListener('popstate', () => {
   if (G.state === 'play' || G.state === 'ready') { setPause(true); history.pushState({ g: 1 }, ''); return; }
   toTitle();
 });
-function again() { saveRank(); auInit(); newGame(); }
+function again() { if (!READY) return; saveRank(); auInit(); newGame(); }
 function sheet(html, onClose, label) { $('#sheetBox').innerHTML = html + `<button class="btn-main" id="shClose">${label || '닫기'}</button>`; $('#sheet').hidden = false; $('#shClose').onclick = () => { $('#sheet').hidden = true; if (onClose) onClose(); }; }
 function showHow(onClose, label) {
   const A = CFG.art, S = CFG.sprites;
@@ -659,7 +663,9 @@ function initTitle() {
 }
 initTitle(); layout();
 window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove };
+$('#bStart').classList.add('wait'); $('#bStart span').textContent = '불러오는 중…';
 loadAll().then(() => {
+  READY = true; $('#bStart').classList.remove('wait'); $('#bStart span').textContent = '▶ 게임 시작';
   requestAnimationFrame(frame);
   if (SHOT) {   // 시안 캡처용 장면
     newGame(); G.fade = 0; G.state = 'play'; $('#big').innerHTML = '';
