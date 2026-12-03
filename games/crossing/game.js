@@ -415,9 +415,9 @@ function update(dt) {
     if (G.buf && p.hop >= 1) { const d = G.buf; G.buf = null; tryMove(d); }
     if (sw && p.hop >= 1 && !G.buf) {   // [D8-03] 누르고 있으면 계속 가기: 손가락을 멈추고 대고 있으면 마지막 방향(처음엔 앞)으로 이어서
       const now = performance.now(), still = now - sw.mt;
-      if (still > (sw.n ? 200 : 150) && now - sw.last > (sw.rep ? 165 : 0)) { sw.last = now; sw.rep++; if (!sw.n && sw.rep === 1) fx('tap', sw.x, sw.y); tryMove(sw.dir); }
+      if (still > (sw.n ? SENS.hold * 0.8 : SENS.hold) && now - sw.last > (sw.rep ? SENS.rep : 0)) { sw.last = now; sw.rep++; if (!sw.n && sw.rep === 1) fx('tap', sw.x, sw.y); tryMove(sw.dir); }
     }
-    if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > 170 && now - HOLD.side > 150) { HOLD.last = now; tryMove('up'); } }
+    if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > SENS.rep && now - HOLD.side > SENS.rep) { HOLD.last = now; tryMove('up'); } }
     if (G.st > 2.6 && $('#gest').classList.contains('on') && !SHOT) gestHide();
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
     if (G.tut) { p.inv = 99; G.segT = RULE.segTime; } else if (!SHOT) G.segT -= dt;
@@ -599,6 +599,9 @@ addEventListener('keydown', e => {
   const d = KEY[e.code] || (e.code === 'Space' ? 'up' : null); if (d) { e.preventDefault(); auInit(); tryMove(d); }
 });
 /* [D8-02] 터치 조작 — 버튼 없이 화면 전체로 */
+// [D8-06] 터치 민감도: 순위가 공평하도록 모두 같은 값(설정에서 바꾸지 않음, 하코 12-03)
+// 밀기 시작 거리(px)·한 칸 더 가는 거리·누르고 있으면 계속 가기까지 시간(ms)·계속 갈 때 간격(ms)·떼고 바로 다시 누를 때 즉시 출발 시간(ms)
+const SENS = { sw: 32, step: 0.16, stepMin: 60, hold: 300, rep: 195, quick: 500 };
 let sw = null, HOLD = null, SW_END = 0; const ZP = new Map(), TFX = [];
 const fx = (kind, x, y, x2, y2) => { TFX.push({ kind, x, y, x2, y2, life: 0 }); if (TFX.length > 24) TFX.shift(); };
 const ZONE = { side: 0.27, bot: () => Math.max(96, H * 0.15) };
@@ -611,26 +614,27 @@ cv.addEventListener('pointerdown', e => {
   try { cv.setPointerCapture(e.pointerId); } catch (er) {}
   if (m === 'zone') {
     const d = zoneDir(e.clientX, e.clientY); fx('zone', e.clientX, e.clientY, d); fx('tap', e.clientX, e.clientY); if (playing()) tryMove(d);
-    const z = { d, rep: 0 }; z.rep = setTimeout(() => { z.rep = setInterval(() => { if (playing()) tryMove(d); }, 150); }, 260); ZP.set(e.pointerId, z); return;
+    const z = { d, rep: 0 }; z.rep = setTimeout(() => { z.rep = setInterval(() => { if (playing()) tryMove(d); }, SENS.rep); }, SENS.hold); ZP.set(e.pointerId, z); return;
   }
   if (m === 'hold') { HOLD = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, last: 0, side: 0, back: false }; fx('tap', e.clientX, e.clientY); return; }
-  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now(), mt: performance.now(), dir: 'up', rep: 0, last: 0, quick: performance.now() - SW_END < 650 };
+  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now(), mt: performance.now(), dir: 'up', rep: 0, last: 0, quick: performance.now() - SW_END < SENS.quick };
   if (sw.quick && playing()) { sw.rep = 1; sw.last = performance.now(); fx('tap', sw.x, sw.y); tryMove('up'); }   // [D8-04] 달리다 떼고 바로 다시 누르면 기다리지 않고 출발
 });
 cv.addEventListener('pointermove', e => {
   if (HOLD && e.pointerId === HOLD.id) {
-    HOLD.x = e.clientX; HOLD.y = e.clientY; const dx = e.clientX - HOLD.ax, dy = e.clientY - HOLD.ay, step = Math.max(34, Math.min(W, 700) * 0.09);
+    HOLD.x = e.clientX; HOLD.y = e.clientY; const dx = e.clientX - HOLD.ax, dy = e.clientY - HOLD.ay, step = Math.max(SENS.stepMin * 0.75, Math.min(W, 700) * SENS.step * 0.75);
     if (Math.abs(dx) > step && Math.abs(dx) > Math.abs(dy)) { const d = dx > 0 ? 'right' : 'left'; fx('swipe', HOLD.ax, HOLD.ay, e.clientX, e.clientY); HOLD.ax += Math.sign(dx) * step; HOLD.ay = e.clientY; HOLD.side = performance.now(); if (playing()) tryMove(d); }
     else if (dy > 60 && Math.abs(dy) > Math.abs(dx) * 1.4 && !HOLD.back) { HOLD.back = true; fx('swipe', HOLD.ax, HOLD.ay, e.clientX, e.clientY); if (playing()) tryMove('down'); }
     else if (HOLD.back && dy < 20) { HOLD.back = false; HOLD.ay = e.clientY; }
     return;
   }
   if (!sw || e.pointerId !== sw.id) return;
+  if (Math.hypot(e.clientX - (sw.lx ?? sw.x), e.clientY - (sw.ly ?? sw.y)) > 6) { sw.mt = performance.now(); sw.lx = e.clientX; sw.ly = e.clientY; }   // 손가락이 움직이는 중이면 「가만히 누르기」로 보지 않음
   const dx = e.clientX - sw.ax, dy = e.clientY - sw.ay;
   if (!sw.axis) {
-    if (Math.hypot(dx, dy) < 20) return;
+    if (Math.hypot(dx, dy) < SENS.sw) return;
     sw.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
-  } else if ((sw.axis === 'h' ? Math.abs(dx) : Math.abs(dy)) < Math.max(44, Math.min(W, 700) * 0.12)) return;   // 계속 밀면 한 칸 더
+  } else if ((sw.axis === 'h' ? Math.abs(dx) : Math.abs(dy)) < Math.max(SENS.stepMin, Math.min(W, 700) * SENS.step)) return;   // 계속 밀면 한 칸 더
   const d = sw.axis === 'h' ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
   fx('swipe', sw.ax, sw.ay, e.clientX, e.clientY); sw.ax = e.clientX; sw.ay = e.clientY; sw.n++; sw.dir = d; sw.mt = sw.last = performance.now(); if (playing()) tryMove(d);
 });
