@@ -47,8 +47,6 @@ const BG = MODE === 'c' ? 'diamond' : 'arena';
 const ready = Promise.all([
   loadImg('bg_w', `assets/${BG}_w.webp`), loadImg('bg_t', `assets/${BG}_t.webp`),
   ...Object.keys(SPR).map(k => loadImg(k, `assets/${k}.webp?v=2`)), loadImg('swing', 'assets/swing.webp?v=3'), ...Object.keys(PV).map(k => loadImg('pv_' + k, `assets/pv_${k}.webp?v=2`)),
-  MODE === 'a' ? loadImg('air_w', 'assets/diamond_w.webp') : 0, MODE === 'a' ? loadImg('air_t', 'assets/diamond_t.webp') : 0, // [D7-08] 홈런 카메라: 하늘·외야석 앵글
-  MODE === 'a' ? loadImg('of_w', 'assets/outfield_w.webp') : 0, MODE === 'a' ? loadImg('of_t', 'assets/outfield_t.webp') : 0,
   CFG.mascot?.wow ? loadImg('mWow', CFG.mascot.wow) : 0, CFG.mascot?.cheer ? loadImg('mCheer', CFG.mascot.cheer) : 0,
 ]);
 // 공 그림 (미리 그려 두고 크기만 바꿔 씀)
@@ -67,7 +65,7 @@ let W = 0, H = 0, DPR = 1, PORT = true, V = null;
 function resize() {
   DPR = Math.min(2, window.devicePixelRatio || 1); W = innerWidth; H = innerHeight; PORT = W / H < 1.05;
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
-  layout();
+  layout(); hcLoad();
 }
 // 사진 위 위치 (사진 가로·세로 비율 0~1). w = 가로 사진, t = 세로 사진
 const SCN = {
@@ -564,16 +562,26 @@ function drawHitA(t) {
   // 거리 숫자
   if (h.res !== 'foul' && u < 1) { const m = Math.round(h.dist * e); bigNum(`${m}m`, x, y - V.md * .06, V.md * .05); }
 }
-// ---------- [D7-08] 홈런 카메라 연출 (하코 12-03: 여러 앵글 · 타격 순간 확대 · 카메라 전환) ----------
-// 시안: ?hc=a 중계 3컷 / b 한 앵글 슬로모션 추적 / c 시네마틱 / off 예전 고정 카메라 (config.js 의 hc 로 기본값)
-// 홈런 장면 중 화면을 톡 하면 바로 건너뜀. 연습 중·움직임 줄이기 설정이면 예전처럼 고정 카메라.
+// ---------- [D7-08] 홈런 카메라 연출 (하코 12-03: 여러 앵글 · 타격 순간 확대 · 카메라 전환 → 전부 실사 영상 컷) ----------
+// 힉스필드 실사 슬로모션 영상을 프레임 격자(assets/hc/<컷>_<p|s|l>.webp, 가로 4칸)로 넣고 캔버스에 이어 그림.
+//   p = 휴대폰 세로(432×768) · s = 태블릿·정사각(600×600) · l = 가로 화면(768×432) — 화면 비율에 맞는 한 벌만 불러옴
+// 시안: ?hc=a 중계 3컷 / b 타격 순간만 / c 시네마틱 4컷 / off 예전 고정 카메라 (config.js 의 hc 로 기본값)
+// 홈런 장면 중 화면을 톡 하면 바로 건너뜀. 연습 중·움직임 줄이기 설정·그림을 아직 못 받았으면 예전처럼 고정 카메라.
 const HC = ['a', 'b', 'c', 'off'].includes(QS.get('hc')) ? QS.get('hc') : (CFG.hc || 'off'); // 하코가 고르기 전까지 기본은 예전 그대로
+const HCV = { hit: 16, hero: 12, fly: 16, land: 12 }; // 컷마다 프레임 수
+const HC_SIZE = { p: [432, 768], s: [600, 600], l: [768, 432] };
 const HC_CUTS = {
-  a: [['slo', 650, '타격 순간 · 슬로모션'], ['air', 1150, '하늘 카메라'], ['of', 1000, '외야석 카메라']],
-  b: [['track', 0, '']],
-  c: [['slo', 800, 'SUPER SLOW'], ['bat', 800, ''], ['air', 1250, ''], ['of', 1250, '']],
+  a: [['hit', 1000, '슈퍼 슬로모션'], ['fly', 1150, '타구 추적'], ['land', 1150, '외야 관중석']],
+  b: [['hit', 1100, 'SUPER SLOW'], ['game', 1500, '']],
+  c: [['hit', 1100, 'SUPER SLOW'], ['hero', 950, ''], ['fly', 1200, ''], ['land', 1250, '']],
 };
-const SLO = .28, B_SLO = 600; // 슬로모션 = 0.28배속, B안은 처음 0.6초만
+let HSET = 'p';
+function hcLoad() { // 화면 비율에 맞는 프레임 묶음 불러오기 (게임 시작 뒤 뒤에서 조용히)
+  HSET = W / H < .62 ? 'p' : W / H < 1.3 ? 's' : 'l';
+  if (MODE !== 'a' || HC === 'off' || RM) return;
+  for (const [k] of HC_CUTS[HC]) { const id = `hc_${k}_${HSET}`; if (k !== 'game' && !IMG[id] && !hcLoad.req[id]) { hcLoad.req[id] = 1; loadImg(id, `assets/hc/${k}_${HSET}.webp?v=1`); } }
+}
+hcLoad.req = {};
 function hitLand(h) { // 공이 떨어질 자리 (A 화면 기준) — 처음 한 번 정함
   if (h.land) return;
   const dirx = Math.sin(h.ang * Math.PI / 180);
@@ -584,94 +592,58 @@ function hitLand(h) { // 공이 떨어질 자리 (A 화면 기준) — 처음 �
 }
 function cineNew(h) {
   if (MODE !== 'a' || S.tut || RM || HC === 'off') return null;
+  if (HC_CUTS[HC].some(([k]) => k !== 'game' && !IMG[`hc_${k}_${HSET}`])) return null; // 그림이 아직 없으면 예전 화면으로
   let len = 0;
-  const cuts = HC_CUTS[HC].map(([k, d, label]) => {
-    if (k === 'track') d = B_SLO * (1 - SLO) + h.stop + 1900; // 슬로모션으로 늦어진 만큼 + 원래 비행 시간
-    const c = { k, s: len, d, label }; len += d; return c;
-  });
+  const cuts = HC_CUTS[HC].map(([k, d, label]) => { const c = { k, s: len, d, label }; len += d; return c; });
   hint(''); // 아래 안내 글은 잠시 숨김 (자막·레터박스와 겹치지 않게)
-  return { cuts, len, hc: HC, ci: null, ct: 0 };
+  return { cuts, len, hc: HC, set: HSET, ci: null, ct: 0, flip: h.ang < -10 }; // 왼쪽으로 간 타구는 날아가는·떨어지는 장면을 좌우로 뒤집음
 }
-function hitWarp(h, ce, sloD) { return ce < sloD ? h.impact + ce * SLO : h.impact + sloD * SLO + (ce - sloD); }
-function camXf(fx, fy, z, rot, sx, sy) { // (fx, fy) 를 화면 가운데로, z 배 확대 (그림 밖이 보이지 않게 가장자리에서 멈춤)
-  const hw = W / 2 / z, hh = H / 2 / z, cx = clamp(fx, hw, W - hw), cy = clamp(fy, hh, H - hh);
-  g.translate(W / 2 + sx, H / 2 + sy); if (rot) g.rotate(rot); g.scale(z, z); g.translate(-cx, -cy);
+function cineSkip(h, t) { if (h.cine && t > h.impact + 250) h.cine.len = Math.max(0, t - h.impact); }
+function cineEnd(h) { hitLand(h); if (h.cine) { h.cine.done = true; flash = Math.max(flash, h.cine.hc === 'c' ? .2 : .4); } }
+function drawClip(key, set, k, flip, zoom, sx, sy) { // 프레임 사이를 겹쳐 이어서 부드럽게
+  const im = IMG[`hc_${key}_${set}`], n = HCV[key], [fw, fh] = HC_SIZE[set]; if (!im) return;
+  const f = clamp(k, 0, 1) * (n - 1), i = Math.floor(f), a = f - i;
+  const s = Math.max(W / fw, H / fh) * zoom, dw = fw * s, dh = fh * s, dx = (W - dw) / 2 + sx, dy = (H - dh) / 2 + sy;
+  g.save(); g.imageSmoothingQuality = 'high'; if (flip) { g.translate(W, 0); g.scale(-1, 1); }
+  const d = j => g.drawImage(im, (j % 4) * fw + .5, Math.floor(j / 4) * fh + .5, fw - 1, fh - 1, dx, dy, dw, dh);
+  d(i); if (a > .02 && i + 1 < n) { g.globalAlpha = a; d(i + 1); }
+  g.restore();
 }
-function cineSkip(h, t) { if (!h.cine) return; h.cine.len = Math.max(0, t - h.impact); }
-function cineEnd(h) { hitLand(h); if (h.cine) { h.cine.done = true; flash = Math.max(flash, h.cine.hc === 'c' ? .2 : .45); } }
 function drawCine(t, c, sx, sy) {
   const h = S.hit, ce = t - h.impact;
   let i = c.cuts.findIndex(q => ce < q.s + q.d); if (i < 0) i = c.cuts.length - 1;
   const cut = c.cuts[i], k = clamp((ce - cut.s) / cut.d, 0, 1);
-  if (c.ci !== i) { if (c.ci != null && c.hc === 'a') flash = Math.max(flash, .4); c.ci = i; c.ct = t; }
+  if (c.ci !== i) { // 컷이 바뀌는 순간
+    if (c.hc !== 'c' || c.ci == null) flash = Math.max(flash, c.ci == null ? .75 : .4);
+    if (cut.k === 'land') SFX.crowd(.7);
+    c.ci = i; c.ct = t;
+  }
   hitLand(h);
+  if (cut.k === 'game') { // B안: 타격 컷 뒤엔 원래 화면에서 공이 날아감 (비행 시간을 이 컷 길이에 맞춤)
+    const tw = h.t0 + (ce - cut.s) * 1900 / cut.d;
+    g.save(); g.translate(W / 2 + cam.x + sx, H / 2 + cam.y + sy); g.scale(cam.z, cam.z); g.translate(-W / 2, -H / 2);
+    drawBg(); drawA(tw); drawFireworks(t); drawFX(t, true); g.restore(); return;
+  }
   g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H);
-  if (cut.k === 'slo' || cut.k === 'track' || cut.k === 'bat') {
-    const sloD = cut.k === 'track' ? B_SLO : cut.d, tw = cut.k === 'bat' ? t : hitWarp(h, ce, sloD);
-    let z, fx, fy, rot = 0;
-    const zx = PORT ? .78 : 1, bfx = lerp(h.from.x, V.batFoot.x + V.batH * .15, PORT ? .62 : .5), bfy = lerp(h.from.y, V.batFoot.y - V.batH * .55, .5); // 타자와 공이 함께 보이게
-    if (cut.k === 'slo') { z = lerp(1.9, 1.6, smooth(k)) * zx; fx = bfx; fy = bfy; }
-    else if (cut.k === 'bat') { z = lerp(2.05, 2.3, k); fx = V.batFoot.x + V.batH * .05; fy = V.batFoot.y - V.batH * .7; rot = -.07; }
-    else { // B: 맞는 순간 확대 → 공을 따라 카메라가 빠지며 따라감
-      const e = smooth(clamp((ce - B_SLO) / 500, 0, 1)), cur = h.cur || h.from;
-      z = Math.max(1.15, (ce < B_SLO ? lerp(1.95, 1.7, smooth(clamp(ce / B_SLO, 0, 1))) : lerp(1.7, 1.22, e)) * zx);
-      fx = lerp(bfx, lerp(cur.x, W / 2, .3), e); fy = lerp(bfy, cur.y, e);
-    }
-    g.save(); camXf(fx, fy, z, rot, sx, sy); drawBg(); drawA(tw); drawFireworks(t); drawFX(t, true); g.restore();
-  } else if (cut.k === 'air') drawAir(t, k, c.hc === 'c' ? .085 : 0, sx, sy);
-  else drawOF(t, k, sx, sy);
-}
-function drawAir(t, k, tilt, sx, sy) { // 하늘에서 내려다보는 다이아몬드: 공이 펜스를 넘어감
-  const h = S.hit, im = PORT ? IMG.air_t : IMG.air_w; if (!im) return;
-  const sc = SCN.diamond[PORT ? 't' : 'w'], f = fit(im, sc.plate, [.5, PORT ? .84 : .92]), P = f.P(...sc.plate), fr = sc.fence.map(p => f.P(...p));
-  const s = clamp((h.ang + 45) / 90, 0, 1) * (fr.length - 1), i = Math.min(fr.length - 2, Math.floor(s)), e = s - i;
-  const F = { x: lerp(fr[i].x, fr[i + 1].x, e), y: lerp(fr[i].y, fr[i + 1].y, e) }, fr2 = Math.min(1.3, h.dist / h.fenceD);
-  const L = { x: lerp(P.x, F.x, fr2), y: lerp(P.y, F.y, fr2) };
-  const q = lerp(.05, .93, k), gx = lerp(P.x, L.x, q), gy = lerp(P.y, L.y, q), hgt = Math.sin(Math.PI * q) * V.md * .28, bx = gx, by = gy - hgt;
-  const z = tilt ? lerp(1.28, 1.48, k) : lerp(1.06, 1.3, k), fx = lerp((P.x + L.x) / 2, bx, .55), fy = lerp((P.y + L.y) / 2, by, .45);
-  g.save(); camXf(fx, fy, z, tilt, sx, sy);
-  g.drawImage(im, f.ox, f.oy, f.iw, f.ih);
-  // 펜스 네온 (공이 넘어가면 반짝)
-  const over = q * fr2 > 1; g.save(); g.lineWidth = V.md * .006; g.strokeStyle = over ? COL.ye : '#ffffff55'; g.shadowColor = COL.ye; g.shadowBlur = over ? 18 : 0; g.beginPath(); fr.forEach((p, j) => j ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)); g.stroke(); g.restore();
-  h.airT = h.airT || []; h.airT.push({ x: bx, y: by }); if (h.airT.length > 26) h.airT.shift();
-  const r = V.md * .016 * (1 + hgt / V.md * 2.2);
-  g.save(); g.globalAlpha = .38; g.fillStyle = '#000'; g.beginPath(); g.ellipse(gx, gy, r * .9, r * .45, 0, 0, 7); g.fill(); g.restore();
-  g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 1; j < h.airT.length; j++) { const a = j / h.airT.length; g.strokeStyle = `rgba(255,210,63,${a * .8})`; g.lineWidth = r * 1.3 * a + 1; g.beginPath(); g.moveTo(h.airT[j - 1].x, h.airT[j - 1].y); g.lineTo(h.airT[j].x, h.airT[j].y); g.stroke(); } g.restore();
-  drawBall(bx, by, r, t / 25, COL.ye);
-  bigNum(`${Math.round(h.dist * q)}m`, bx, by - V.md * .06, V.md * .05);
-  g.restore();
-  const vg = g.createRadialGradient(W / 2, H / 2, V.md * .35, W / 2, H / 2, Math.max(W, H) * .75); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#0009'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-}
-function drawOF(t, k, sx, sy) { // 외야석에서 홈 쪽을 보는 카메라: 공이 날아와 관중석에 떨어짐
-  const h = S.hit, im = PORT ? IMG.of_t : IMG.of_w; if (!im) return;
-  const pl = PORT ? [.501, .386] : [.5, .462], f = fit(im, pl, [.5, PORT ? .4 : .45]), P = f.P(...pl);
-  const dirx = Math.sin(h.ang * Math.PI / 180), L = { x: W / 2 - dirx * W * .4, y: f.P(0, PORT ? .9 : .93).y }; // 외야에서 보면 왼쪽·오른쪽이 바뀜
-  const s = clamp(k / .82, 0, 1), x0 = lerp(P.x, L.x, .18), y0 = P.y - H * (PORT ? .1 : .2);
-  const bx = lerp(x0, L.x, s * s), by = lerp(y0, L.y, Math.pow(s, 2.3)), r = V.md * lerp(.011, .065, Math.pow(s, 2.6));
-  if (s >= 1 && !h.ofHit) { h.ofHit = true; shake = 12; vib([20, 40, 30]); burst(L.x, L.y, 46, [COL.ye, '#fff', COL.pk], 1.6, 900); FX.push({ k: 'ring', x: L.x, y: L.y, t0: t, dur: 420, c: '#fff' }); SFX.crowd(.9);
-    for (let j = 0; j < 36; j++) FX.push({ k: 'bulb', x: L.x + rnd(-.45, .45) * W, y: L.y + rnd(-.16, .06) * H, t0: t + rnd(0, 500), dur: 170, r: V.md * rnd(.006, .012) }); }
-  const z = lerp(1.03, 1.2, smooth(k)), fx = lerp(W / 2, L.x, .35 * k), fy = lerp(H * .5, L.y, .3 * k);
-  g.save(); camXf(fx, fy, z, 0, sx, sy);
-  g.drawImage(im, f.ox, f.oy, f.iw, f.ih);
-  if (s < 1) {
-    h.ofT = h.ofT || []; h.ofT.push({ x: bx, y: by }); if (h.ofT.length > 14) h.ofT.shift();
-    g.save(); g.globalCompositeOperation = 'lighter'; for (let j = 1; j < h.ofT.length; j++) { const a = j / h.ofT.length; g.strokeStyle = `rgba(255,210,63,${a * .7})`; g.lineWidth = r * 1.5 * a + 1; g.beginPath(); g.moveTo(h.ofT[j - 1].x, h.ofT[j - 1].y); g.lineTo(h.ofT[j].x, h.ofT[j].y); g.stroke(); } g.restore();
-    drawBall(bx, by, r, t / 22, COL.ye);
-  } else bigNum(`${Math.round(h.dist)}m`, L.x, L.y - V.md * .12, V.md * .075);
-  drawFX(t, true);
-  g.restore();
+  drawClip(cut.k, c.set, k, c.flip && (cut.k === 'fly' || cut.k === 'land'), 1.04 + .05 * k, sx, sy);
+  const vg = g.createRadialGradient(W / 2, H / 2, V.md * .35, W / 2, H / 2, Math.max(W, H) * .78); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#0008'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
+  if (cut.k === 'fly' || cut.k === 'land') { // 비거리 숫자
+    const m = cut.k === 'fly' ? Math.round(h.dist * lerp(.15, .97, k)) : Math.round(h.dist), x = PORT ? W / 2 : W * .84, y = H * (PORT ? .8 : .7), sz = V.md * (cut.k === 'land' ? .1 : .085);
+    g.save(); g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = `800 ${sz * .3}px "Noto Sans KR", sans-serif`; g.lineWidth = 4; g.strokeStyle = '#000b'; g.strokeText('비거리', x, y - sz * .72); g.fillStyle = COL.ye; g.fillText('비거리', x, y - sz * .72); g.restore();
+    bigNum(`${m}m`, x, y, sz);
+  }
 }
 function cineOverlay(t, c) { // 방송 자막·레터박스·건너뛰기 안내 (화면 고정)
-  const h = S.hit, ce = t - h.impact, cut = c.cuts[c.ci ?? 0]; if (!cut) return;
+  const h = S.hit, ce = t - h.impact, cut = c.cuts[c.ci ?? 0]; if (!cut || cut.k === 'game') return;
   const fs = Math.max(12, Math.min(18, V.md * .032)), top = Math.max(64, H * .085);
   g.save(); g.textBaseline = 'middle';
   if (c.hc === 'c') { // 시네마틱: 위아래 검은 띠 + 컷마다 짧게 암전
-    const bh = H * (PORT ? .1 : .12) * smooth(clamp((ce + 60) / 260, 0, 1)); g.fillStyle = '#000'; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh);
-    const dip = clamp(1 - (t - c.ct) / 160, 0, 1); if (c.ci > 0 && dip > 0) { g.fillStyle = `rgba(0,0,0,${dip})`; g.fillRect(0, 0, W, H); }
+    const bh = H * (PORT ? .09 : .11) * smooth(clamp(ce / 220, 0, 1)); g.fillStyle = '#000'; g.fillRect(0, 0, W, bh); g.fillRect(0, H - bh, W, bh);
+    const dip = clamp(1 - (t - c.ct) / 170, 0, 1); if (c.ci > 0 && dip > 0) { g.fillStyle = `rgba(0,0,0,${dip})`; g.fillRect(0, 0, W, H); }
     g.font = `900 ${fs * 1.05}px HRGame, sans-serif`; g.fillStyle = COL.ye; g.textAlign = 'left'; g.fillText(cut.label || 'HOMERUN CAM', 16, H - bh / 2);
     g.textAlign = 'right'; g.fillStyle = '#fffa'; g.font = `700 ${fs * .8}px "Noto Sans KR", sans-serif`; g.fillText('톡 하면 건너뛰기', W - 16, H - bh / 2);
   } else {
-    const label = c.hc === 'a' ? `CAM ${c.ci + 1} · ${cut.label}` : ce < B_SLO ? 'SLOW MOTION' : '';
+    const label = c.hc === 'a' ? `CAM ${c.ci + 1} · ${cut.label}` : cut.label;
     if (label) { g.font = `800 ${fs}px "Noto Sans KR", sans-serif`; const tw = g.measureText(label).width, x = 14, y = top + fs;
       g.fillStyle = '#000a'; g.beginPath(); g.roundRect(x, y - fs * .95, tw + fs * 2.4, fs * 1.9, fs * .5); g.fill();
       g.fillStyle = Math.sin(t / 160) > 0 ? '#ff3b5c' : '#ff3b5c55'; g.beginPath(); g.arc(x + fs * .9, y, fs * .32, 0, 7); g.fill();
@@ -908,7 +880,7 @@ function frame() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
   { const k = 1 - Math.pow(.94, DT); cam.z = lerp(cam.z, cam.tz, k); cam.x = lerp(cam.x, cam.tx, k); cam.y = lerp(cam.y, cam.ty, k); }
   const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0; shake *= Math.pow(.86, DT); if (shake < .4) shake = 0;
-  const cine = MODE === 'a' && S.on && S.phase === 'hit' && S.hit && S.hit.cine && !S.hit.landed ? S.hit.cine : null; // [D7-08] 홈런 카메라
+  const cine = MODE === 'a' && S.on && S.phase === 'hit' && S.hit && S.hit.cine && !S.hit.landed && t >= S.hit.impact ? S.hit.cine : null; // [D7-08] 홈런 카메라
   if (cine) drawCine(t, cine, sx, sy); else {
   g.save(); g.translate(W / 2 + cam.x + sx, H / 2 + cam.y + sy); g.scale(cam.z, cam.z); g.translate(-W / 2, -H / 2);
   drawBg();
