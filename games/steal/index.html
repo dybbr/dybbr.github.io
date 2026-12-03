@@ -20,19 +20,20 @@ html,body{margin:0;height:100%;background:#1f7ae0;overflow:hidden;overscroll-beh
   <canvas id="cv"></canvas>
   <button id="btnPause" class="ib" aria-label="잠깐 멈춤"><i></i><i></i></button>
 
-  <!-- A안 조작판: 왼발 · 슬라이딩 · 오른발 -->
+  <!-- A 방식 조작판: 왼발 · 슬라이딩 · 오른발 -->
   <div id="deck">
     <button id="bL" class="arc rd" aria-label="왼발"><span class="dome"><b>왼</b></span><small>왼발</small></button>
     <button id="bS" class="sld" aria-label="슬라이딩"><b>슬라이딩</b><small>베이스 앞에서!</small></button>
     <button id="bR" class="arc bl" aria-label="오른발"><span class="dome"><b>오</b></span><small>오른발</small></button>
   </div>
-  <!-- B안 조작판: 큰 버튼 하나 (화면 아무 데나 눌러도 됨) -->
+  <!-- B 방식 조작판: 큰 버튼 하나 (화면 아무 데나 눌러도 됨) -->
   <div id="pad"><div class="ring"><b>연타!</b><small>화면 아무 데나 다다다닥</small></div></div>
 
   <section id="title" class="ov">
     <div class="art" id="tArt"></div>
     <div class="logo"><span class="en" id="tEn"></span><span class="ko" id="tKo"></span><p class="tag" id="tTag"></p></div>
     <div class="grow"></div>
+    <div class="mhead" id="tMhead"><i></i>경기 방식 고르기<i></i></div>
     <div class="modes" id="tModes"></div>
     <div class="mdesc" id="tDesc"></div>
     <div class="starts" id="tStarts"></div>
@@ -65,7 +66,7 @@ html,body{margin:0;height:100%;background:#1f7ae0;overflow:hidden;overscroll-beh
       <dl class="stats" id="rStats"></dl>
       <button id="btnRetry" class="start">다시 하기</button>
       <div class="row">
-        <button id="btnTitle" class="sm">처음으로</button>
+        <button id="btnTitle" class="sm">방식 바꾸기</button>
         <a id="btnExit2" class="sm" href="../">게임 모음</a>
       </div>
     </div>
