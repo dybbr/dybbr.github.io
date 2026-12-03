@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.178.0 · 아래 탭 게임";
+        const APP_VERSION = "v2.178.1 · 게임 탭 숨기기 안내";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -1767,6 +1767,10 @@
         .gt-sheet .gt-btns { display: flex; gap: 10px; }
         .gt-sheet .gt-btns button { flex: 1; min-height: 48px; border-radius: 12px; font-size: 15px; font-weight: 800; cursor: pointer; border: 1.5px solid #cbd5e1; background: #ffffff; color: #0f172a; }
         .gt-sheet .gt-btns .gt-yes { background: var(--kbo-blue); border-color: var(--kbo-blue); color: #ffffff; }
+        .gt-tip { position: fixed; z-index: 2147482000; background: #0b2240; color: #ffffff; font-size: 13px; font-weight: 800; line-height: 1.35; padding: 9px 12px; border-radius: 12px; box-shadow: 0 6px 18px rgba(0,0,0,0.3); max-width: 230px; cursor: pointer; animation: gtTipIn .25s ease-out; }
+        .gt-tip small { display: block; font-weight: 600; opacity: .8; font-size: 11.5px; margin-top: 2px; }
+        .gt-tip::after { content: ""; position: absolute; bottom: -6px; right: var(--ar, 24px); border: 6px solid transparent; border-bottom: 0; border-top-color: #0b2240; }
+        @keyframes gtTipIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
         .games-restore { margin: 18px 0 6px; text-align: center; font-size: 13.5px; color: #64748b; }
         .games-restore button { border: 0; background: none; padding: 8px 4px; color: #1d4ed8; font-weight: 800; font-size: 13.5px; text-decoration: underline; cursor: pointer; }
         @media (prefers-color-scheme: dark) {
@@ -5369,13 +5373,40 @@
         const hidden = () => ls(K_HIDE) === '1';
         function sync() {
             const b = document.getElementById('tabBtnGames');
-            if (b) b.style.display = (isAuthValid() && allOn() && !hidden() && !musicMode()) ? '' : 'none';
+            const vis = isAuthValid() && allOn() && !hidden() && !musicMode();
+            if (b) b.style.display = vis ? '' : 'none';
+            if (vis) tip(); else tipOff(false);
             const r = document.getElementById('gamesRestore');
             if (r) r.hidden = !(isAuthValid() && allOn() && hidden() && !musicMode());
             const t = document.getElementById('btnToggleGames');
             if (t) { t.style.display = (srvKnown && isSuperOrDev()) ? 'inline-block' : 'none'; t.innerHTML = `🎮 게임 탭 <span class="uni-st ${allOn() ? 'on' : 'off'}">${allOn() ? 'ON' : 'OFF'}</span>`; }
         }
-        function go() { location.href = 'games/'; }
+        function go() { tipOff(true); location.href = 'games/'; }
+        // v2.178.1: 처음 두 번은 게임 탭 위에 「길게 누르면 숨길 수 있어요」 말풍선 (6초 · 누르면 닫힘)
+        let tipT = 0;
+        function tipOff(seen) { clearTimeout(tipT); tipT = 0; document.querySelectorAll('.gt-tip').forEach(n => n.remove()); if (seen) ls('daeyeon_games_tip', '9'); }
+        function tip() {
+            if (tipT || document.querySelector('.gt-tip')) return;
+            const n = parseInt(ls('daeyeon_games_tip') || '0', 10) || 0;
+            if (n >= 2) return;
+            tipT = setTimeout(() => {
+                tipT = 0;
+                const b = document.getElementById('tabBtnGames');
+                if (!b || b.offsetParent === null || document.querySelector('.gt-sheet')) return;
+                const r = b.getBoundingClientRect();
+                if (!r.width) return;
+                ls('daeyeon_games_tip', String(n + 1));
+                const t = document.createElement('div'); t.className = 'gt-tip';
+                t.innerHTML = '🎮 게임 모음이 생겼어요!<small>필요 없으면 꾹 길게 눌러 숨길 수 있어요</small>';
+                t.onclick = () => tipOff(false);
+                document.body.append(t);
+                const w = t.offsetWidth, cx = r.left + r.width / 2;
+                const left = Math.max(8, Math.min(innerWidth - w - 8, cx - w / 2));
+                t.style.left = left + 'px'; t.style.bottom = (innerHeight - r.top + 8) + 'px';
+                t.style.setProperty('--ar', Math.max(10, Math.min(w - 22, left + w - cx - 6)) + 'px');
+                tipT = setTimeout(() => tipOff(false), 6000);
+            }, 1500);
+        }
         function closeSheet() { document.querySelectorAll('.gt-dim,.gt-sheet').forEach(n => n.remove()); }
         function ask() {
             closeSheet();
@@ -5404,7 +5435,7 @@
             const b = document.getElementById('tabBtnGames');
             if (!b || b.dataset.gt) return; b.dataset.gt = '1';
             const cancel = () => { clearTimeout(timer); timer = 0; };
-            b.addEventListener('pointerdown', e => { longFired = false; sx = e.clientX; sy = e.clientY; cancel(); timer = setTimeout(() => { longFired = true; timer = 0; try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} ask(); }, 600); });
+            b.addEventListener('pointerdown', e => { tipOff(true); longFired = false; sx = e.clientX; sy = e.clientY; cancel(); timer = setTimeout(() => { longFired = true; timer = 0; try { navigator.vibrate && navigator.vibrate(15); } catch (er) {} ask(); }, 600); });
             b.addEventListener('pointermove', e => { if (timer && Math.hypot(e.clientX - sx, e.clientY - sy) > 12) cancel(); });
             ['pointerup', 'pointercancel', 'pointerleave'].forEach(t => b.addEventListener(t, cancel));
             b.addEventListener('contextmenu', e => { e.preventDefault(); if (!longFired) { longFired = true; cancel(); ask(); } });
