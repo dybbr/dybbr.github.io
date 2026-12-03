@@ -15,8 +15,10 @@ const TOUCH = QS.has('touch') ? QS.get('touch') !== '0' : (matchMedia('(pointer:
 const SHOT = QS.get('shot');                       // 시안 캡처용: 타이틀 건너뛰고 정해진 장면
 const VIEWS = ['a', 'b', 'c'];
 let VIEW = VIEWS.includes(QS.get('v')) ? QS.get('v') : (VIEWS.includes(CFG.defaultView) ? CFG.defaultView : 'c');
-const CTL_DEF = { a: 'dpad', b: 'swipe', c: 'split' };
-let CTL = QS.get('ctl') || LS.get('ctl') || CTL_DEF[VIEW];
+// [D8-02] 조작: 터치 3가지(swipe 톡·밀기 / zone 칸 터치 / hold 꾹 달리기) + 예전 버튼(split·dpad)
+const CTLS = ['swipe', 'zone', 'hold', 'split', 'dpad'];
+let CTL = [QS.get('ctl'), LS.get('ctl2'), CFG.control, 'swipe'].find(v => CTLS.includes(v));
+const PADS = { split: 1, dpad: 1 };
 const BASES = ['1루', '2루', '3루', '홈'];
 
 /* ---------- 그림 불러오기 ---------- */
@@ -110,7 +112,7 @@ function layout() {
   cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
   const st = safe('t'), sb = safe('b'), top = 60 + st;
   L.cols = G ? G.cols : pickCols(); L.top = top; L.persp = VIEW === 'c';
-  const padOn = TOUCH && CTL !== 'swipe';
+  const padOn = TOUCH && !!PADS[CTL];
   if (VIEW === 'a') {
     L.rows = 13;
     const bot = (padOn && CTL === 'dpad' ? (W >= 700 ? 214 : 176) : (TOUCH ? 10 : 58)) + sb, avail = H - top - bot, block = L.rows + 0.3;
@@ -283,7 +285,7 @@ function newGame() {
 function spawn(row) { G.p = { col: Math.floor(G.cols / 2), row, fc: Math.floor(G.cols / 2), fr: row, hop: 1, face: 'up', land: 0, inv: 0, shield: G.p ? G.p.shield : false, pose: '', poseT: 0, idle: 0 }; }
 function goalName() { if (VIEW === 'a') return BASES[G.leg]; let b = 0; for (let r = 0; r <= G.p.row && r < G.rows.length; r++) if (G.rows[r].type === 'base') b = G.rows[r].base + 1; return BASES[Math.min(3, b)]; }
 function enterReady(first) {
-  G.state = 'ready'; G.st = 0; G.segT = RULE.segTime;
+  HOLD = null; G.state = 'ready'; G.st = 0; G.segT = RULE.segTime;
   const gn = goalName();
   big(first || (VIEW !== 'a') || G.leg === 0 ? `${G.inning}회` : gn, G.inning === 1 && G.leg === 0 ? 'PLAY BALL! ' + gn + '까지 달려요' : gn + (gn === '홈' ? '으로!' : '까지!'), CFG.colors.cyan);
   if (first) sfx('start');
@@ -299,8 +301,11 @@ function syncHud(force) {
 function showHint() {
   const h = $('#hint');
   if (!TOUCH) { h.innerHTML = '<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 방향키로 움직여요 · <kbd>P</kbd> 잠깐 멈춤'; h.hidden = false; }
-  else if (CTL === 'swipe') { h.innerHTML = '화면을 <b>톡</b> = 앞으로 · <b>밀기</b> = 옆·뒤로'; h.hidden = false; }
+  else if (CTL === 'swipe') { h.innerHTML = '<b>톡</b> = 앞으로 · <b>좌우로 밀기</b> = 옆으로 · <b>아래로</b> = 뒤로'; h.hidden = false; }
+  else if (CTL === 'zone') { h.innerHTML = '<b>가운데</b> = 앞으로 · <b>양쪽 끝</b> = 옆으로 · <b>맨 아래</b> = 뒤로'; h.hidden = false; }
+  else if (CTL === 'hold') { h.innerHTML = '<b>꾹 누르면</b> 달리고 · <b>떼면</b> 멈춰요 · 누른 채 <b>좌우로 끌기</b>'; h.hidden = false; }
   else h.hidden = true;
+  gestShow();
   if (!SHOT) setTimeout(() => { h.hidden = true; }, 6000);
 }
 function camTarget() {
@@ -315,7 +320,7 @@ function tryMove(dir) {
   const p = G.p; if (p.hop < 1) { G.buf = dir; return; }
   let c = p.col, r = p.row;
   if (dir === 'up') r++; else if (dir === 'down') r--; else if (dir === 'left') c--; else c++;
-  p.face = dir; p.idle = 0;
+  p.face = dir; p.idle = 0; if (GEST_ON) gestHide();
   const minRow = Math.max(0, VIEW === 'a' ? 0 : VIEW === 'c' ? Math.max(G.cp, p.row - 1) : Math.ceil(cam.y + 0.3));
   if (c < 0 || c >= G.cols || r < minRow || r >= G.rows.length) { p.land = 0.08; return; }
   p.fc = p.col; p.fr = p.row; p.col = c; p.row = r; p.hop = 0; p.pose = '';
@@ -346,13 +351,13 @@ function landed() {
 function out(why) {
   const p = G.p;
   if (p.shield && why !== 'time') { p.shield = false; p.inv = 1.3; G.shake = 0.25; sfx('save'); pop(p.col + 0.5, p.row + 1.2, 'SAVE!', CFG.colors.cyan); spark(p.col + 0.5, p.row + 0.6, '#36e6ff', 12); return; }
-  G.outs++; G.cleanInning = false; G.chain = 0; G.state = 'out'; G.st = 0; G.shake = 0.5; G.flash = 0.6; G.buf = null; sfx('hit');
+  HOLD = null; G.outs++; G.cleanInning = false; G.chain = 0; G.state = 'out'; G.st = 0; G.shake = 0.5; G.flash = 0.6; G.buf = null; sfx('hit');
   if (LS.get('vib', true) && navigator.vibrate) { try { navigator.vibrate(60); } catch (e) {} }
   big('OUT!', why === 'time' ? '시간 초과! 견제에 걸렸어요' : (G.outs >= RULE.outs ? '쓰리 아웃!' : RULE.outs - G.outs + '번 더 기회가 있어요'), '#ff3355');
   spark(p.col + 0.5, p.row + 0.6, '#ffffff', 16);
 }
 function gameOver() {
-  G.state = 'over'; bgmStop(); sfx('over'); $('#pad').hidden = true; $('#hint').hidden = true; hud.chain.hidden = true;
+  G.state = 'over'; bgmStop(); sfx('over'); $('#pad').hidden = true; $('#hint').hidden = true; hud.chain.hidden = true; gestHide(); HOLD = null;
   const best = LS.get('best', 0), isBest = G.score > best && G.score > 0; if (isBest) LS.set('best', G.score);
   const rk = LS.get('rank', []), qual = G.score > 0 && (rk.length < 5 || G.score > rk[rk.length - 1].s);
   const sc = G.score, r = sc >= 20000 ? 'S' : sc >= 11000 ? 'A' : sc >= 5500 ? 'B' : sc >= 2000 ? 'C' : 'D';
@@ -369,7 +374,7 @@ function saveRank() {
   const name = [...$('#rsName').querySelectorAll('.ini b')].map(b => b.textContent).join(''); LS.set('name', name);
   const rk = LS.get('rank', []); rk.push({ n: name, s: G.score, i: G.inning, d: Date.now() }); rk.sort((a, b) => b.s - a.s); LS.set('rank', rk.slice(0, 5)); G.myStamp = rk.find(x => x.s === G.score && x.n === name);
 }
-function toTitle() { saveRank(); bgmStop(); keepAwake(false); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
+function toTitle() { saveRank(); bgmStop(); keepAwake(false); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; gestHide(); $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
 function setPause(on) {
   if (!G || (G.state !== 'play' && G.state !== 'ready' && G.state !== 'pause')) return;
   if (on && G.state !== 'pause') { G.prev = G.state; G.state = 'pause'; $('#pause').hidden = false; bgmStop(); }
@@ -391,6 +396,7 @@ function update(dt) {
   G.shake = Math.max(0, G.shake - dt); G.flash = Math.max(0, G.flash - dt * 1.6);
   for (const a of G.parts) { a.life += dt; a.ox += a.vx * dt; a.oy += a.vy * dt; if (a.kind === 'spark') a.vy += 6 * dt; }
   G.parts = G.parts.filter(a => a.life < a.max);
+  for (const f of TFX) f.life += dt; while (TFX.length && TFX[0].life > 0.5) TFX.shift();
   for (const a of G.pops) a.life += dt; G.pops = G.pops.filter(a => a.life < 0.9);
   for (const c of G.conf) { c.x += c.vx * dt; c.y += c.vy * dt; c.r += c.vr * dt; } G.conf = G.conf.filter(c => c.y < H + 30);
   if (p.land > 0) p.land -= dt; if (p.inv > 0 && p.inv < 100) p.inv -= dt; if (p.poseT > 0) { p.poseT -= dt; if (p.poseT <= 0) p.pose = ''; }
@@ -406,6 +412,8 @@ function update(dt) {
   if (G.state === 'ready') { if (G.st > (SHOT ? 0 : 1.15)) { G.state = 'play'; G.st = 0; } }
   else if (G.state === 'play') {
     if (G.buf && p.hop >= 1) { const d = G.buf; G.buf = null; tryMove(d); }
+    if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > 170 && now - HOLD.side > 150) { HOLD.last = now; tryMove('up'); } }
+    if (G.st > 2.6 && $('#gest').classList.contains('on') && !SHOT) gestHide();
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
     if (!SHOT) G.segT -= dt;
     if (G.segT < 6 && G.segT > 0) { G.lowTick -= dt; if (G.lowTick <= 0) { G.lowTick = G.segT < 3 ? 0.25 : 0.5; sfx('tick'); } }
@@ -556,6 +564,7 @@ function drawOverlay() {
   for (const sx of [0.08, 0.92]) { const gr = g.createRadialGradient(W * sx, L.top - 30, 0, W * sx, L.top - 30, Math.max(W, H) * 0.7); gr.addColorStop(0, 'rgba(170,215,255,.20)'); gr.addColorStop(0.5, 'rgba(120,170,255,.05)'); gr.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   g.restore();
   for (const c of G.conf) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); g.restore(); }
+  drawTouch();
   if (G.flash > 0) { g.fillStyle = G.state === 'clear' ? `rgba(255,255,255,${G.flash * 0.5})` : `rgba(255,40,70,${G.flash * 0.45})`; g.fillRect(0, 0, W, H); }
   if (G.fade > 0) { g.fillStyle = `rgba(4,7,26,${G.fade})`; g.fillRect(0, 0, W, H); }
 }
@@ -584,11 +593,98 @@ addEventListener('keydown', e => {
   if (!$('#result').hidden && e.code === 'Enter') { again(); return; }
   const d = KEY[e.code] || (e.code === 'Space' ? 'up' : null); if (d) { e.preventDefault(); auInit(); tryMove(d); }
 });
-let sw = null;
-cv.addEventListener('pointerdown', e => { auInit(); if (!G || G.state !== 'play') return; if (TOUCH && CTL !== 'swipe' && e.pointerType !== 'mouse') return; sw = { x: e.clientX, y: e.clientY, id: e.pointerId, done: false, t: performance.now() }; });
-cv.addEventListener('pointermove', e => { if (!sw || sw.done || e.pointerId !== sw.id) return; const dx = e.clientX - sw.x, dy = e.clientY - sw.y; if (Math.hypot(dx, dy) > 26) { sw.done = true; tryMove(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up')); } });
-const swEnd = e => { if (!sw || e.pointerId !== sw.id) return; if (!sw.done && performance.now() - sw.t < 500) tryMove('up'); sw = null; };
-cv.addEventListener('pointerup', swEnd); cv.addEventListener('pointercancel', () => { sw = null; });
+/* [D8-02] 터치 조작 — 버튼 없이 화면 전체로 */
+let sw = null, HOLD = null; const ZP = new Map(), TFX = [];
+const fx = (kind, x, y, x2, y2) => { TFX.push({ kind, x, y, x2, y2, life: 0 }); if (TFX.length > 24) TFX.shift(); };
+const ZONE = { side: 0.27, bot: () => Math.max(96, H * 0.15) };
+function zoneDir(x, y) { if (x < W * ZONE.side) return 'left'; if (x > W * (1 - ZONE.side)) return 'right'; if (y > H - ZONE.bot()) return 'down'; return 'up'; }
+const ctlNow = e => (e.pointerType === 'mouse' || !TOUCH) ? 'swipe' : CTL;
+const playing = () => G && G.state === 'play';
+cv.addEventListener('pointerdown', e => {
+  auInit(); if (!G || (G.state !== 'play' && G.state !== 'ready')) return;
+  const m = ctlNow(e); if (PADS[m]) return;
+  try { cv.setPointerCapture(e.pointerId); } catch (er) {}
+  if (m === 'zone') {
+    const d = zoneDir(e.clientX, e.clientY); fx('zone', e.clientX, e.clientY, d); fx('tap', e.clientX, e.clientY); if (playing()) tryMove(d);
+    const z = { d, rep: 0 }; z.rep = setTimeout(() => { z.rep = setInterval(() => { if (playing()) tryMove(d); }, 150); }, 260); ZP.set(e.pointerId, z); return;
+  }
+  if (m === 'hold') { HOLD = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, last: 0, side: 0, back: false }; fx('tap', e.clientX, e.clientY); return; }
+  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now() };
+});
+cv.addEventListener('pointermove', e => {
+  if (HOLD && e.pointerId === HOLD.id) {
+    HOLD.x = e.clientX; HOLD.y = e.clientY; const dx = e.clientX - HOLD.ax, dy = e.clientY - HOLD.ay, step = Math.max(34, Math.min(W, 700) * 0.09);
+    if (Math.abs(dx) > step && Math.abs(dx) > Math.abs(dy)) { const d = dx > 0 ? 'right' : 'left'; fx('swipe', HOLD.ax, HOLD.ay, e.clientX, e.clientY); HOLD.ax += Math.sign(dx) * step; HOLD.ay = e.clientY; HOLD.side = performance.now(); if (playing()) tryMove(d); }
+    else if (dy > 60 && Math.abs(dy) > Math.abs(dx) * 1.4 && !HOLD.back) { HOLD.back = true; fx('swipe', HOLD.ax, HOLD.ay, e.clientX, e.clientY); if (playing()) tryMove('down'); }
+    else if (HOLD.back && dy < 20) { HOLD.back = false; HOLD.ay = e.clientY; }
+    return;
+  }
+  if (!sw || e.pointerId !== sw.id) return;
+  const dx = e.clientX - sw.ax, dy = e.clientY - sw.ay;
+  if (!sw.axis) {
+    if (Math.hypot(dx, dy) < 20) return;
+    sw.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
+  } else if ((sw.axis === 'h' ? Math.abs(dx) : Math.abs(dy)) < Math.max(44, Math.min(W, 700) * 0.12)) return;   // 계속 밀면 한 칸 더
+  const d = sw.axis === 'h' ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
+  fx('swipe', sw.ax, sw.ay, e.clientX, e.clientY); sw.ax = e.clientX; sw.ay = e.clientY; sw.n++; if (playing()) tryMove(d);
+});
+const ptrEnd = e => {
+  const z = ZP.get(e.pointerId); if (z) { clearTimeout(z.rep); clearInterval(z.rep); ZP.delete(e.pointerId); }
+  if (HOLD && e.pointerId === HOLD.id) { HOLD = null; return; }
+  if (!sw || e.pointerId !== sw.id) return;
+  if (!sw.n && e.type === 'pointerup' && performance.now() - sw.t < 450) { fx('tap', sw.x, sw.y); if (playing()) tryMove('up'); }
+  sw = null;
+};
+cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
+function drawTouch() {
+  if (!G) return;
+  const live = G.state === 'play' || G.state === 'ready' || SHOT;
+  g.save();
+  if (TOUCH && CTL === 'zone' && live) {      // 칸 터치: 화면 가장자리에 옅은 안내
+    const zs = W * ZONE.side, zb = ZONE.bot(), hit = d => TFX.some(f => f.kind === 'zone' && f.x2 === d && f.life < 0.22) ? 1 : 0;
+    const band = (x, y, w, h, gx0, gy0, gx1, gy1, on) => { const gr = g.createLinearGradient(gx0, gy0, gx1, gy1); gr.addColorStop(0, `rgba(54,230,255,${0.16 + on * 0.22})`); gr.addColorStop(1, 'rgba(54,230,255,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); };
+    band(0, L.top, zs, H - L.top - zb, 0, 0, zs, 0, hit('left')); band(W - zs, L.top, zs, H - L.top - zb, W, 0, W - zs, 0, hit('right')); band(0, H - zb, W, zb, 0, H, 0, H - zb, hit('down'));
+    g.strokeStyle = 'rgba(54,230,255,.35)'; g.setLineDash([6, 8]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(zs, L.top + 20); g.lineTo(zs, H - zb); g.moveTo(W - zs, L.top + 20); g.lineTo(W - zs, H - zb); g.moveTo(16, H - zb); g.lineTo(W - 16, H - zb); g.stroke(); g.setLineDash([]);
+    const chev = (x, y, d, a) => { g.save(); g.translate(x, y); g.rotate({ left: Math.PI, right: 0, down: Math.PI / 2, up: -Math.PI / 2 }[d]); g.strokeStyle = `rgba(255,255,255,${a})`; g.lineWidth = 5; g.lineCap = g.lineJoin = 'round'; for (const o of [-9, 7]) { g.beginPath(); g.moveTo(o - 7, -13); g.lineTo(o + 6, 0); g.lineTo(o - 7, 13); g.stroke(); } g.restore(); };
+    const my = L.top + (H - L.top - zb) * 0.62; chev(zs * 0.42, my, 'left', 0.55 + hit('left') * 0.4); chev(W - zs * 0.42, my, 'right', 0.55 + hit('right') * 0.4); chev(W / 2, H - zb * 0.5, 'down', 0.55 + hit('down') * 0.4);
+  }
+  if (HOLD) {                                // 꾹 달리기: 손가락 자리에 달리는 표시
+    const k = (performance.now() / 380) % 1; g.strokeStyle = `rgba(255,46,136,${0.9 - k * 0.8})`; g.lineWidth = 4; g.beginPath(); g.arc(HOLD.x, HOLD.y, 34 + k * 26, 0, 7); g.stroke();
+    g.fillStyle = 'rgba(255,46,136,.28)'; g.beginPath(); g.arc(HOLD.x, HOLD.y, 30, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.font = '900 13px "Noto Sans KR",sans-serif'; g.textAlign = 'center'; g.fillText(HOLD.back ? '뒤로' : '달리는 중', HOLD.x, HOLD.y - 48);
+  }
+  for (const f of TFX) {
+    const k = clamp(f.life / 0.42, 0, 1);
+    if (f.kind === 'tap') { g.strokeStyle = `rgba(54,230,255,${1 - k})`; g.lineWidth = 4 * (1 - k) + 1; g.beginPath(); g.arc(f.x, f.y, 14 + k * 46, 0, 7); g.stroke(); }
+    else if (f.kind === 'swipe') {
+      const a = 1 - k, ang = Math.atan2(f.y2 - f.y, f.x2 - f.x), gr = g.createLinearGradient(f.x, f.y, f.x2, f.y2);
+      gr.addColorStop(0, 'rgba(255,46,136,0)'); gr.addColorStop(1, `rgba(255,46,136,${a})`); g.strokeStyle = gr; g.lineWidth = 12; g.lineCap = 'round'; g.beginPath(); g.moveTo(f.x, f.y); g.lineTo(f.x2, f.y2); g.stroke();
+      g.save(); g.translate(f.x2, f.y2); g.rotate(ang); g.fillStyle = `rgba(255,255,255,${a})`; g.beginPath(); g.moveTo(16, 0); g.lineTo(-6, -13); g.lineTo(-6, 13); g.closePath(); g.fill(); g.restore();
+    }
+  }
+  g.restore();
+}
+/* 처음 안내 (조작 그림) */
+let GEST_ON = false;
+const ICO = {
+  tap: '<svg viewBox="0 0 64 64"><circle cx="32" cy="34" r="8" fill="#36e6ff"/><circle cx="32" cy="34" r="16" fill="none" stroke="#36e6ff" stroke-width="3" opacity=".7"/><circle cx="32" cy="34" r="25" fill="none" stroke="#36e6ff" stroke-width="2" opacity=".35"/><path d="M32 4l7 9h-14z" fill="#fff"/></svg>',
+  lr: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="8" fill="#ff2e88"/><path d="M6 32h52M6 32l9-8M6 32l9 8M58 32l-9-8M58 32l-9 8" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  dn: '<svg viewBox="0 0 64 64"><circle cx="32" cy="18" r="8" fill="#ff2e88"/><path d="M32 22v34M32 56l-9-9M32 56l9-9" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/></svg>',
+  zone: '<svg viewBox="0 0 64 64"><rect x="12" y="4" width="40" height="56" rx="7" fill="#0b1236" stroke="#fff" stroke-width="2.5"/><rect x="14" y="8" width="10" height="38" fill="#36e6ff" opacity=".45"/><rect x="40" y="8" width="10" height="38" fill="#36e6ff" opacity=".45"/><rect x="14" y="46" width="36" height="11" fill="#36e6ff" opacity=".3"/><path d="M32 36V18M32 18l-6 6M32 18l6 6" stroke="#ffd23f" stroke-width="3.5" stroke-linecap="round" fill="none"/></svg>',
+  hold: '<svg viewBox="0 0 64 64"><circle cx="32" cy="44" r="10" fill="#ff2e88"/><circle cx="32" cy="44" r="17" fill="none" stroke="#ff2e88" stroke-width="3" opacity=".6"/><path d="M22 22l10-10 10 10M22 32l10-10 10 10" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" fill="none"/></svg>',
+  up: '<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="10" fill="#fff" opacity=".25"/><path d="M14 42l18 18 18-18M32 60V36" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none" transform="rotate(180 32 40)"/></svg>',
+};
+function gestShow() {
+  const el = $('#gest'); if (!el) return;
+  if (!TOUCH || PADS[CTL]) { el.classList.remove('on'); GEST_ON = false; return; }
+  const it = (i, b, t) => `<div class="gi"><i>${ICO[i]}</i><b>${b}</b><small>${t}</small></div>`;
+  el.innerHTML = '<div class="gw">' + (CTL === 'zone'
+    ? it('zone', '가운데 톡', '앞으로') + it('lr', '양쪽 끝 톡', '옆으로') + it('dn', '맨 아래 톡', '뒤로')
+    : CTL === 'hold' ? it('hold', '꾹 누르기', '계속 달려요') + it('lr', '누른 채 끌기', '옆으로') + it('tap', '손 떼기', '멈춰요')
+    : it('tap', '톡', '앞으로 한 칸') + it('lr', '좌우로 밀기', '옆으로 (길게 밀면 두 칸)') + it('dn', '아래로 밀기', '뒤로')) + '</div>';
+  el.classList.add('on'); GEST_ON = true;
+}
+function gestHide() { const el = $('#gest'); if (el && !SHOT) { el.classList.remove('on'); GEST_ON = false; } }
 for (const b of document.querySelectorAll('#pad button')) {
   let rep = 0; const stop = () => { clearTimeout(rep); clearInterval(rep); rep = 0; b.classList.remove('on'); };
   b.addEventListener('pointerdown', e => { e.preventDefault(); auInit(); b.classList.add('on'); tryMove(b.dataset.d); clearTimeout(rep); rep = setTimeout(() => { rep = setInterval(() => tryMove(b.dataset.d), 135); }, 260); });
@@ -625,7 +721,7 @@ function showHow(onClose, label) {
     <img src="${A.cart}" alt=""><div><b>주자·공·정비차를 피해요</b><span>부딪히면 OUT! 쓰리 아웃이면 경기가 끝나요. 빨갛게 깜빡이는 줄은 강속구가 지나가요.</span></div>
     <img src="${A.gold}" alt=""><div><b>황금공 +300</b><span>쉬지 않고 앞으로 가면 「연속 진루」로 점수가 커져요.</span></div>
     <img src="${A.glove}" alt=""><div><b>글러브 보호막</b><span>한 번 부딪혀도 막아 줘요.</span></div></div>
-    <p>${TOUCH ? '조작: 화면을 톡 = 앞으로, 밀기 = 옆·뒤. 설정에서 방향 버튼으로 바꿀 수 있어요.' : '조작: 방향키(또는 W A S D). P 는 잠깐 멈춤.'}</p>`, typeof onClose === 'function' ? onClose : null, label);
+    <p>${!TOUCH ? '조작: 방향키(또는 W A S D). 마우스로 클릭 = 앞으로, 끌기 = 옆·뒤. P 는 잠깐 멈춤.' : CTL === 'zone' ? '조작: 화면 가운데 톡 = 앞으로, 양쪽 끝 톡 = 옆으로, 맨 아래 띠 톡 = 뒤로.' : CTL === 'hold' ? '조작: 화면을 꾹 누르고 있으면 계속 달려요. 누른 채 좌우로 끌면 옆으로, 떼면 멈춰요.' : PADS[CTL] ? '조작: 화면 아래 버튼으로 움직여요.' : '조작: 화면 아무 데나 톡 = 앞으로, 좌우로 밀기 = 옆으로(길게 밀면 두 칸), 아래로 밀기 = 뒤로.'} 설정에서 바꿀 수 있어요.</p>`, typeof onClose === 'function' ? onClose : null, label);
 }
 function showRank() {
   const rk = LS.get('rank', []), me = G && G.myStamp;
@@ -636,11 +732,11 @@ function showSet() {
   sheet(`<h2>⚙ 설정</h2>
     <h3>효과음</h3>${seg('sSnd', [[1, '켜기'], [0, '끄기']], AU.sfxOn ? 1 : 0)}
     <h3>배경 음악</h3>${seg('sBgm', [[1, '켜기'], [0, '끄기']], AU.bgmOn ? 1 : 0)}
-    ${TOUCH ? `<h3>조작 방식</h3>${seg('sCtl', [['swipe', '톡·밀기'], ['dpad', '방향 버튼'], ['split', '양손 버튼']], CTL)}<h3>부딪힐 때 진동</h3>${seg('sVib', [[1, '켜기'], [0, '끄기']], LS.get('vib', true) ? 1 : 0)}` : ''}`);
+    ${TOUCH ? `<h3>조작 방식</h3>${seg('sCtl', [['swipe', '톡·밀기'], ['zone', '칸 터치'], ['hold', '꾹 달리기'], ['split', '버튼']], CTL === 'dpad' ? 'split' : CTL)}<h3>부딪힐 때 진동</h3>${seg('sVib', [[1, '켜기'], [0, '끄기']], LS.get('vib', true) ? 1 : 0)}` : ''}`);
   const bind = (id, fn) => { const el = $('#' + id); if (!el) return; el.onclick = e => { const b = e.target.closest('button'); if (!b) return; [...el.children].forEach(c => c.classList.toggle('on', c === b)); fn(b.dataset.v); auInit(); sfx('ui'); }; };
   bind('sSnd', v => { AU.sfxOn = v === '1'; LS.set('snd', AU.sfxOn); syncSnd(); });
   bind('sBgm', v => { AU.bgmOn = v === '1'; LS.set('bgm', AU.bgmOn); syncSnd(); });
-  bind('sCtl', v => { CTL = v; LS.set('ctl', v); layout(); });
+  bind('sCtl', v => { CTL = v; LS.set('ctl2', v); layout(); if (G) showHint(); });
   bind('sVib', v => LS.set('vib', v === '1'));
 }
 function syncSnd() { const on = AU.sfxOn || AU.bgmOn; $('#tSnd').textContent = on ? '🔊' : '🔇'; $('#bPSnd').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
@@ -672,6 +768,13 @@ loadAll().then(() => {
     const row = parseInt(QS.get('row') || '3', 10); G.p.row = G.p.fr = row; G.maxRow = row; G.p.inv = 999; G.p.face = QS.get('face') || 'up'; G.p.col = G.p.fc = parseInt(QS.get('col') || G.p.col, 10);
     G.score = parseInt(QS.get('score') || '1280', 10); G.outs = parseInt(QS.get('outs') || '1', 10); G.chain = parseInt(QS.get('chain') || '7', 10); G.chainT = 999; G.segT = 21; G.t = parseFloat(QS.get('t') || '3');
     if (QS.get('shield')) G.p.shield = true; cam.y = camTarget(); syncHud(true); window.__G = G;
+    if (QS.get('guide') !== '1') $('#gest').classList.remove('on');
+    const demo = QS.get('demo');   // 시안 캡처: 손가락 자국 보여 주기
+    if (demo) { G.t0 = G.t; const DX = W * 0.5, DY = H * 0.62; const keep = () => { for (const f of TFX) f.life = 0.12; requestAnimationFrame(keep); };
+      if (demo === 'swipe') { fx('swipe', DX - W * 0.05, DY, DX + W * 0.27, DY + 6); fx('tap', W * 0.34, H * 0.42); }
+      if (demo === 'zone') { fx('zone', W * 0.9, H * 0.6, 'right'); fx('tap', W * 0.9, H * 0.6); }
+      if (demo === 'hold') { HOLD = { id: -1, x: W * 0.62, y: H * 0.74, ax: W * 0.62, ay: H * 0.74, last: 1e12, side: 1e12, back: false }; fx('swipe', W * 0.42, H * 0.745, W * 0.6, H * 0.74); }
+      keep(); }
   }
 });
 })();
