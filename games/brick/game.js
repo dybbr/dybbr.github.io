@@ -1,5 +1,6 @@
 // [D13-01] 벽돌 홈런 — 대연초 야구부 벽돌 깨기 (서버 호출 없음, 점수는 기기에만 저장)
-// 시안: ?v=a 나이트 게임(정통 배트) · ?v=b 풀스윙(타이밍 스윙) · ?v=c 연속 투구(밀어서 조준)
+// 하코 선택(12-03): B 풀스윙 = 끌어서 이동 + 손을 떼면 스윙. 9이닝, 아이템 6종, 기기 순위, 등급.
+// 고르지 않은 방식도 남겨 둠: ?v=a 나이트 게임(스윙 없음) · ?v=c 연속 투구(밀어서 조준)
 // 시험용: ?auto (자동 플레이) · ?seed=숫자 · window.__brick
 (function () {
 'use strict';
@@ -23,20 +24,26 @@ const pick = a => a[Math.floor(rnd() * a.length)];
 // ───────── 시안별 글자 ─────────
 const VAR = {
   a: { tag: '시안 A', name: '나이트 게임', sub: '정통 배트 벽돌 깨기', stage: 'INNING', outs: 'OUT',
-    how: [['👆', '화면 아무 곳이나 좌우로 끌면 배트가 움직여요'], ['@ball', '공을 튕겨 벽돌을 모두 깨면 다음 이닝'], ['@multi', '떨어지는 아이템을 배트로 받으세요'], ['@life', '공을 놓치면 아웃, 쓰리 아웃이면 끝']] },
+    how: [['👆', '화면 아무 곳이나 좌우로 끌면 배트가 움직여요'], ['@ball', '공을 튕겨 벽돌을 모두 깨면 다음 이닝'], ['@multi', '떨어지는 아이템을 배트로 받으세요'], ['@life', '공을 놓치면 아웃, 한 이닝에 쓰리 아웃이면 끝. 9회까지 도전!']] },
   b: { tag: '시안 B', name: '풀스윙', sub: '타이밍 맞춰 스윙하는 벽돌 깨기', stage: 'INNING', outs: 'OUT',
-    how: [['👆', '끌어서 배트를 공 아래로 옮겨요'], ['@bat', '공이 닿는 순간 손을 떼면 스윙! 딱 맞으면 벽돌을 뚫는 홈런 타구'], ['@fire', '정타를 모으면 FEVER, 모든 타구가 홈런'], ['@life', '공을 놓치면 아웃, 쓰리 아웃이면 끝']] },
+    how: [['👆', '화면을 좌우로 끌어 배트를 공 아래로 옮겨요'], ['@bat', '공이 노란 칸에 들어올 때 손을 떼면 스윙! 딱 맞으면 벽돌을 뚫는 홈런 타구'], ['@fire', '정타를 모으면 FEVER, 떨어지는 아이템은 배트로 받아요'], ['@life', '공을 놓치면 아웃, 한 이닝에 쓰리 아웃이면 끝. 9회까지 도전!']] },
   c: { tag: '시안 C', name: '연속 투구', sub: '밀어서 조준하는 숫자 벽돌 깨기', stage: 'ROUND', outs: 'BALL',
     how: [['👇', '화면을 아래로 당겨 방향을 잡고 손을 떼면 투구'], ['#7', '벽돌 숫자만큼 맞혀야 깨져요'], ['@ball', '초록 공을 맞히면 다음부터 공이 하나 늘어요'], ['@brick', '벽돌이 부캉이까지 내려오면 끝']] },
 }[V];
 const TITLE = CFG.title || { en: 'BRICK HOMERUN', ko: '벽돌 홈런' };
+const TEAM = CFG.team || {};
+const MAIN = V === (CFG.variant || 'a');   // 기본 방식인지 (다른 방식은 ?v= 로만 열림)
+const CHIP = MAIN ? (TEAM.name || VAR.name) : VAR.tag + ' · ' + VAR.name;
 
 // ───────── 그림 ─────────
 const IMG = {};
 function load(key, src) { if (!src) return; const im = new Image(); im.decoding = 'async'; im.src = src; IMG[key] = im; im.onload = () => { if (key === 'brick') SPR_CACHE = {}; }; }
 const ok = im => im && im.complete && im.naturalWidth > 0;
 const A = CFG.art || {}, CH = CFG.character || {};
-load('bg', (CFG.backgrounds || {})[V]);
+['a', 'b', 'c'].forEach(k => { if (V === 'c' ? k === 'c' : true) load('bg_' + k, (CFG.backgrounds || {})[k]); });
+// 3이닝마다 배경이 바뀜: 풀스윙은 노을 → 밤 → 외야 담장
+const BG_ORDER = V === 'c' ? ['c'] : V === 'a' ? ['a', 'b', 'c'] : ['b', 'a', 'c'];
+const bgKey = () => BG_ORDER[Math.floor((Math.max(1, G.stage) - 1) / 3) % BG_ORDER.length];
 load('ball', A.ball); load('bat', A.bat); load('brick', A.brick); load('hard', A.hard); load('gold', A.gold); load('bomb', A.bomb); load('steel', A.steel);
 Object.keys(A.items || {}).forEach(k => load('i_' + k, A.items[k]));
 load('hold', CH.hold); load('windup', CH.windup); load('throw', CH.throw);
@@ -64,20 +71,21 @@ function rr(x, l, t, w, h, r) { x.beginPath(); x.moveTo(l + r, t); x.arcTo(l + w
 
 // ───────── 소리 (파일 없이 코드로 만든 효과음·음악) ─────────
 const AU = {
-  ctx: null, on: store.get('snd', true), out: null, bgmT: 0, step: 0, timer: 0, el: null,
+  ctx: null, on: store.get('snd', true), sfx: store.get('sfx', true), bgm: store.get('bgm', true), _m: false, out: null, bgmT: 0, step: 0, timer: 0, el: null,
   unlock() {
     if (!this.ctx) { try { this.ctx = new (window.AudioContext || window.webkitAudioContext)(); this.out = this.ctx.createGain(); this.out.gain.value = this.on ? 1 : 0; this.out.connect(this.ctx.destination); } catch (e) { return; } }
     if (this.ctx.state === 'suspended') this.ctx.resume();
   },
-  set(on) { this.on = on; store.set('snd', on); if (this.out) this.out.gain.value = on ? 1 : 0; if (this.el) this.el.muted = !on; document.body.classList.toggle('mute', !on); },
+  set(on) { this.on = on; store.set('snd', on); if (this.out) this.out.gain.value = on ? 1 : 0; if (this.el) this.el.muted = !on || !this.bgm; document.body.classList.toggle('mute', !on); },
+  flip(k) { this[k] = !this[k]; store.set(k, this[k]); if (this.el) this.el.muted = !this.on || !this.bgm; },
   tone(f, d, type, vol, to, delay) {
-    if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
+    if (!this.ctx || !this.on || (this._m ? !this.bgm : !this.sfx)) return; const c = this.ctx, t = c.currentTime + (delay || 0), o = c.createOscillator(), g = c.createGain();
     o.type = type || 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + d);
     g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol || .2, t + .008); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
     o.connect(g); g.connect(this.out); o.start(t); o.stop(t + d + .02);
   },
   noise(d, vol, hp, delay) {
-    if (!this.ctx || !this.on) return; const c = this.ctx, t = c.currentTime + (delay || 0), n = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0);
+    if (!this.ctx || !this.on || (this._m ? !this.bgm : !this.sfx)) return; const c = this.ctx, t = c.currentTime + (delay || 0), n = Math.floor(c.sampleRate * d), buf = c.createBuffer(1, n, c.sampleRate), a = buf.getChannelData(0);
     for (let i = 0; i < n; i++) a[i] = (Math.random() * 2 - 1) * (1 - i / n);
     const s = c.createBufferSource(), g = c.createGain(), f = c.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = hp || 800; g.gain.value = vol || .2;
     s.buffer = buf; s.connect(f); f.connect(g); g.connect(this.out); s.start(t);
@@ -85,13 +93,14 @@ const AU = {
   // 배경 음악: 8분음표 16칸짜리 4마디를 되풀이
   bgmStart() {
     if (!this.ctx || this.timer) return;
-    if (CFG.music && CFG.music.bgm) { if (!this.el) { this.el = new Audio(CFG.music.bgm); this.el.loop = true; this.el.volume = CFG.music.volume || .5; } this.el.muted = !this.on; this.el.play().catch(() => {}); return; }
+    if (CFG.music && CFG.music.bgm) { if (!this.el) { this.el = new Audio(CFG.music.bgm); this.el.loop = true; this.el.volume = CFG.music.volume || .5; } this.el.muted = !this.on || !this.bgm; this.el.play().catch(() => {}); return; }
     this.bgmT = this.ctx.currentTime + .1; this.step = 0;
     this.timer = setInterval(() => this.bgmTick(), 40);
   },
   bgmStop() { if (this.timer) { clearInterval(this.timer); this.timer = 0; } if (this.el) this.el.pause(); },
   bgmTick() {
-    if (!this.ctx || !this.on) { if (this.ctx) this.bgmT = this.ctx.currentTime + .1; return; }
+    if (!this.ctx || !this.on || !this.bgm) { if (this.ctx) this.bgmT = this.ctx.currentTime + .1; return; }
+    this._m = true;
     const bpm = V === 'a' ? 132 : V === 'b' ? 124 : 112, st = 60 / bpm / 2, c = this.ctx;
     const roots = V === 'c' ? [0, 5, -3, 2] : [0, -4, 3, -2], lead = V === 'b' ? [12, 15, 19, 15, 12, 7, 10, 7] : [0, 7, 12, 7, 15, 12, 7, 12];
     while (this.bgmT < c.currentTime + .15) {
@@ -103,6 +112,7 @@ const AU = {
       if (i % 2 === 0 || i === 7 || i === 13) this.tone(root * 4 * Math.pow(2, lead[(i >> 1) % 8] / 12), st * .8, 'square', .028 * v, 0, t);
       this.bgmT += st; this.step++;
     }
+    this._m = false;
   },
 };
 const SFX = {
@@ -159,7 +169,13 @@ const STAGES = [
   ['1.1.1.1.', '.2.2.2.2', '3.3.3.3.', 'SS.GG.SS', '5.5.5.5.', '.6.6.6.6', '7B7..7B7'],
   ['HHHHHHHH', 'H1G11G1H', 'H222222H', 'H3B33B3H', 'H444444H', '.SS..SS.'],
   ['SHHHHHHS', '1G1BB1G1', '22222222', '3H3333H3', '44G44G44', '5555B555', '66666666', 'S.S..S.S'],
+  ['1......1', '22....22', '333..333', '4G4HH4G4', '.555555.', '..6BB6..', '...77...'],
+  ['12121212', '.S.GG.S.', '34343434', 'H.H..H.H', '56565656', '.SB..BS.', '71717171'],
+  ['HHHHHHHH', '1G1HH1G1', '22222222', 'S3S33S3S', '44B44B44', '55555555', 'H6H66H6H', '.S....S.'],
+  ['GHHHHHHG', 'HH1BB1HH', '22222222', 'S33HH33S', '44444444', '5H5BB5H5', '66666666', 'S7S77S7S', '.H.HH.H.'],
 ];
+const STAGE_NAME = ['플레이 볼!', '다이아몬드', '지그재그', '철벽 수비', '전광판', '독수리 날개', '바둑판', '성벽', '결승전'];
+const LAST = STAGES.length;   // 9회까지 깨면 경기 끝
 const AB = { cols: 8, mx: 5, gap: 2.5, top: 40, ch: 23.5 };
 const abTop = () => Math.round(40 + Math.max(0, H - 600) * .42);   // 화면이 길면 벽돌을 조금 내려 공이 오가는 시간을 맞춤
 const baseSpeed = n => Math.min(450, 326 + (n - 1) * 13);
@@ -180,12 +196,13 @@ function loadStage(n) {
 }
 function newBall(x, y, ang) { return { x, y, r: 6.5, vx: Math.sin(ang), vy: -Math.cos(ang), boost: 1, pierce: 0, power: null, batT: -9, trail: [], rot: 0, stuck: 0 }; }
 function toReady() {
-  G.state = 'ready'; G.balls = [newBall(G.bat.x, batY() - 14, 0)]; G.eff.big = G.eff.fire = G.eff.slow = 0; G.items = []; G.rally = 0; G.idle = 0;
-  G.banner = { txt: V === 'b' ? '손을 떼면 스윙!' : '손을 떼면 출발!', sub: G.stage + '회', t: 0, hold: true };
+  G.breakT = G.t; G.state = 'ready'; G.balls = [newBall(G.bat.x, batY() - 14, 0)]; G.eff.big = G.eff.fire = G.eff.slow = 0; G.items = []; G.rally = 0; G.idle = 0;
+  G.banner = { txt: '손을 떼면 출발!', sub: G.stage + '회 · ' + (STAGE_NAME[(G.stage - 1) % LAST] || ''), t: 0, hold: true };
 }
 function startGame() {
   AU.unlock(); AU.bgmStart();
-  Object.assign(G, { score: 0, stage: 1, outs: 0, parts: [], pops: [], items: [], fever: 0, feverT: 0, newBest: false, shake: 0, hitstop: 0 });
+  Object.assign(G, { score: 0, stage: 1, outs: 0, parts: [], pops: [], items: [], fever: 0, feverT: 0, newBest: false, shake: 0, hitstop: 0, won: false, totalOuts: 0, homers: 0, rankAt: -1 });
+  timers.length = 0; trap(); keepAwake(true);
   G.eff = { big: 0, fire: 0, slow: 0, glove: 0 }; G.bat.x = W / 2; G.bat.hw = BASE_HW;
   ov.className = 'ov'; ov.innerHTML = '';
   if (V === 'c') { Object.assign(G.c, { n: 1, pend: 0, lx: W / 2, nlx: null, aim: null, queue: 0, fly: 0, shift: 0, flying: 0 }); G.bricks = []; G.balls = []; cSpawnRow(); G.state = 'aim'; G.banner = { txt: '아래로 당겨서 조준!', sub: 'ROUND 1', t: 0, hold: true }; }
@@ -210,7 +227,7 @@ function damage(k, b) {
   if (k.hp <= 0) breakBrick(k, b); else if (V !== 'c') { SFX.hard(); spark(b.x, b.y, '#fff', 5); }
 }
 function breakBrick(k, b, chain) {
-  if (k.dead) return; k.dead = true; G.left--;
+  if (k.dead) return; k.dead = true; G.left--; G.breakT = G.t;
   const cx = k.x + k.w / 2, cy = k.y + k.h / 2, col = V === 'c' ? cColor({ hp: k.max, dbl: k.dbl }) : k.type === 'gold' ? '#ffd23f' : k.type === 'hard' ? '#cfd8ea' : k.type === 'bomb' ? '#ff7a2a' : (k.color || '#fff');
   burst(cx, cy, col, V === 'c' ? 7 : 9, 150); ring(cx, cy, col, 22);
   if (V === 'c') { addScore(10); SFX.brick(4); G.shake = Math.max(G.shake, 2); return; }
@@ -223,14 +240,14 @@ function breakBrick(k, b, chain) {
   else pop(cx, cy, '+' + pts, col, 11, .6);
   if (G.rally >= 4) G.shake = Math.max(G.shake, 3);
   if (k.type === 'bomb') { SFX.boom(); G.shake = 9; G.flash = .5; ring(cx, cy, '#ffd23f', 70); setTimeoutG(() => G.bricks.forEach(o => { if (!o.dead && o.type !== 'steel' && Math.abs(o.r - k.r) <= 1 && Math.abs(o.c - k.c) <= 1) breakBrick(o, b, true); }), 70); }
-  if (k.type === 'gold' || (!chain && rnd() < (V === 'a' ? .17 : .06) && G.items.length < 3)) dropItem(cx, cy, k.type === 'gold');
+  if (k.type === 'gold' || (!chain && rnd() < (V === 'a' ? .17 : .11) && G.items.length < 3)) dropItem(cx, cy, k.type === 'gold');
   if (V === 'b' && k.type === 'gold') addFever(.2);
 }
 const timers = [];
 function setTimeoutG(fn, ms) { timers.push({ t: G.t + ms / 1000, fn }); }   // 게임 시간으로 도는 타이머 (멈춤·빨리 감기에도 맞음)
 const ITEM_NAME = { glove: '글러브 받침!', multi: '공 3개!', fire: '불꽃 강속구!', big: '빅 배트!', slow: '체인지업!', life: '아웃 하나 지움!' };
 function dropItem(x, y, gold) {
-  const bag = V === 'a' ? ['multi', 'multi', 'multi', 'big', 'big', 'big', 'fire', 'fire', 'glove', 'glove', 'slow', 'slow', 'life'] : ['multi', 'multi', 'glove', 'glove', 'life'];
+  const bag = ['multi', 'multi', 'multi', 'big', 'big', 'big', 'fire', 'fire', 'glove', 'glove', 'slow', 'slow', 'life'];
   let type = pick(bag); if (type === 'life' && G.outs === 0) type = 'multi'; if (type === 'glove' && G.eff.glove) type = 'multi';
   G.items.push({ x, y, type, t: 0 });
 }
@@ -277,7 +294,8 @@ function powerHit(b, j, quiet) {
   const bat = G.bat, rel = clamp((b.x - bat.x) / bat.hw, -1, 1), p = j === 'perfect';
   setDir(b, rel * 52 * DEG); b.boost = p ? 1.65 : 1.3; b.pierce = p ? 99 : 2; b.power = j; b.batT = G.t; b.stuck = 0; G.rally = 0;
   SFX.crack(p); ring(b.x, b.y, p ? '#ffd23f' : '#fff', p ? 46 : 30); spark(b.x, b.y, p ? '#ffd23f' : '#fff', p ? 16 : 8);
-  if (!quiet) { G.hitstop = p ? .085 : .04; G.shake = p ? 8 : 4; pop(b.x, b.y - 22, p ? '홈런 타구!' : '안타!', p ? '#ffd23f' : '#fff', p ? 23 : 17, 1); addFever(p ? .34 : .1); addScore(p ? 30 : 10); }
+  if (p) G.homers++;
+  if (!quiet) { swingsDone++; if (swingsDone <= 6) store.set('sw', swingsDone); G.hitstop = p ? .085 : .04; G.shake = p ? 8 : 4; pop(b.x, b.y - 22, p ? '홈런 타구!' : '안타!', p ? '#ffd23f' : '#fff', p ? 23 : 17, 1); addFever(p ? .34 : .1); addScore(p ? 30 : 10); }
 }
 function swing() {
   const bat = G.bat; if (G.state !== 'play' || (bat.sw >= 0 && bat.sw < .26)) return;
@@ -292,23 +310,31 @@ function swing() {
 }
 function launch() {
   if (G.state !== 'ready') return; const b = G.balls[0]; if (!b) return;
-  setDir(b, (rnd() < .5 ? -1 : 1) * (12 + rnd() * 16) * DEG); G.state = 'play'; G.banner = null; SFX.bat(); G.bat.bump = 1;
+  setDir(b, (rnd() < .5 ? -1 : 1) * (12 + rnd() * 16) * DEG); G.breakT = G.t; G.state = 'play'; G.banner = null; SFX.bat(); G.bat.bump = 1;
   if (V === 'b') { G.bat.sw = 0; G.bat.lift = 12; }
 }
 function out() {
-  G.outs++; G.items = []; G.eff.big = G.eff.fire = G.eff.slow = 0; G.eff.glove = 0; SFX.out(); G.shake = 8; hudDirty = true;
+  G.outs++; G.totalOuts++; G.items = []; G.eff.big = G.eff.fire = G.eff.slow = 0; G.eff.glove = 0; SFX.out(); G.shake = 8; hudDirty = true;
   if (G.outs >= OUTS) return gameOver();
   pop(W / 2, batY() - 60, ['', '원 아웃!', '투 아웃!'][G.outs] || 'OUT!', '#ff5a6e', 26, 1.3); toReady();
 }
 function stageClear() {
   G.state = 'clear'; G.clearT = 0; G.balls = []; G.items = []; SFX.clear(); const bonus = 300 * G.stage; addScore(bonus);
-  G.banner = { txt: G.stage + '회 끝!', sub: '보너스 +' + bonus, t: 0, hold: true };
-  for (let i = 0; i < 5; i++) setTimeoutG(() => { burst(40 + rnd() * (W - 80), 80 + rnd() * 200, pick(BCOL), 16, 220); }, i * 180);
+  const last = G.stage >= LAST;
+  G.banner = { txt: last ? '경기 끝! 승리!' : G.stage + '회 끝!', sub: '보너스 +' + bonus, t: 0, hold: true };
+  for (let i = 0; i < (last ? 12 : 5); i++) setTimeoutG(() => { burst(40 + rnd() * (W - 80), 80 + rnd() * 200, pick(BCOL), 16, 220); }, i * 180);
+  if (last) { G.won = true; const b2 = Math.max(0, 9 * OUTS - G.totalOuts) * 200; setTimeoutG(() => { addScore(b2); pop(W / 2, batY() - 170, '아웃 아낀 보너스 +' + b2, '#ffd23f', 17, 1.6); SFX.fever(); }, 900); setTimeoutG(gameOver, 2300); }
 }
+function grade() { const sc = G.score; if (V === 'c') return G.stage >= 40 ? 'S' : G.stage >= 25 ? 'A' : G.stage >= 12 ? 'B' : 'C'; return (G.won && sc >= GRADE.S) ? 'S' : sc >= GRADE.A ? 'A' : sc >= GRADE.B ? 'B' : 'C'; }
+const GRADE = { S: 38000, A: 22000, B: 8000 };   // S 는 9회 완주 + 38,000점 (자동 플레이 점검 기준: 완주하면 3만 3천~4만 1천점)
 function gameOver() {
-  G.state = 'over'; G.balls = []; G.banner = null; SFX.over(); AU.bgmStop(); store.set('best.' + V, G.best); $('btnRecall').hidden = true;
-  if (typeof CFG.onResult === 'function') { try { CFG.onResult({ variant: V, score: G.score, stage: G.stage }); } catch (e) {} }
-  setTimeoutG(showResult, 900);
+  if (G.state === 'over') return;
+  G.state = 'over'; G.balls = []; G.banner = null; if (G.won) SFX.clear(); else SFX.over(); AU.bgmStop(); store.set('best.' + V, G.best); $('btnRecall').hidden = true; keepAwake(false);
+  // 기기 순위 (5위까지)
+  const list = store.get('rank.' + V, []); G.rankAt = -1;
+  if (G.score > 0) { const e = { n: store.get('name', (TEAM.mascot || '부캉이').slice(0, 3)), s: G.score, st: G.stage, w: G.won ? 1 : 0, g: grade() }; let i = list.findIndex(r => G.score > r.s); if (i < 0) i = list.length; if (i < 5) { list.splice(i, 0, e); list.length = Math.min(5, list.length); G.rankAt = i; store.set('rank.' + V, list); } }
+  if (typeof CFG.onResult === 'function') { try { CFG.onResult({ variant: V, score: G.score, stage: G.stage, won: G.won, grade: grade() }); } catch (e) {} }
+  setTimeoutG(showResult, G.won ? 500 : 900);
 }
 
 function stepAB(dt) {
@@ -323,7 +349,7 @@ function stepAB(dt) {
   ['big', 'fire', 'slow'].forEach(k => { if (G.eff[k] > 0) G.eff[k] = Math.max(0, G.eff[k] - dt); });
   if (G.feverT > 0) G.feverT = Math.max(0, G.feverT - dt);
   if (G.state === 'ready') { const b = G.balls[0]; if (b) { b.x = bat.x; b.y = by - 7 - b.r; b.trail.length = 0; } return; }
-  if (G.state === 'clear') { G.clearT += dt; if (G.clearT > 1.9) { G.stage++; loadStage(G.stage); toReady(); hudDirty = true; } return; }
+  if (G.state === 'clear') { G.clearT += dt; if (G.clearT > 1.9 && !G.won) { G.stage++; G.outs = 0; loadStage(G.stage); toReady(); hudDirty = true; } return; }
   if (G.state !== 'play') return;
   const base = G.speed * (G.eff.slow > 0 ? .72 : 1);
   for (const b of G.balls) {
@@ -349,9 +375,11 @@ function stepAB(dt) {
   }
   if (G.items.some(i => i.dead)) G.items = G.items.filter(i => !i.dead);
   if (G.left <= 0) return stageClear();
-  if (!G.balls.length) out();
+  if (!G.balls.length) return out();
+  if (G.t - (G.breakT || 0) > 8 && !G.items.length) { G.breakT = G.t - 2; G.items.push({ x: 40 + rnd() * (W - 80), y: abTop() - 20, type: G.eff.fire > 0 || rnd() < .5 ? 'multi' : 'fire', t: 0 }); }
 }
-let botOn = false, botOff = 0, botNext = 0;
+let botOn = false, botOff = 0, botNext = 0, swingsDone = store.get('sw', 0);
+const botCfg = { err: 0, swing: 1, tb: null };   // 시험용: err = 배트 위치 오차(표준편차), swing = 스윙할 확률
 function botAB(dt) {
   const bat = G.bat, by = batY();
   if (G.state === 'ready') { G.idle += dt; if (G.idle > .5) launch(); return; }
@@ -360,8 +388,9 @@ function botAB(dt) {
   if (tb) {
     const tt = (by - 7 - tb.r - tb.y) / tb.vy; let x = tb.x + tb.vx * tt; const span = W - 2 * tb.r; x -= tb.r; x = ((x % (2 * span)) + 2 * span) % (2 * span); if (x > span) x = 2 * span - x; x += tb.r;
     if (G.t > botNext) { botOff = (rnd() - .5) * 1.5 * bat.hw; botNext = G.t + 1.2; }
-    tx = x - botOff;
-    if (V === 'b') { const gap = (by - 7) - (tb.y + tb.r); if (gap < 16 && gap > 2 && Math.abs(tb.x - bat.x) < bat.hw) swing(); }
+    if (botCfg.tb !== tb) { botCfg.tb = tb; botCfg.e = botCfg.err ? (rnd() + rnd() + rnd() - 1.5) * 2 * botCfg.err : 0; botCfg.sw = rnd() < botCfg.swing; botCfg.gap = botCfg.err ? 2 + rnd() * 50 : 16; }
+    tx = x - botOff + botCfg.e;
+    if (V === 'b' && botCfg.sw) { const gap = (by - 7) - (tb.y + tb.r); if (gap < botCfg.gap && gap > 2 && Math.abs(tb.x - bat.x) < bat.hw) swing(); }
   } else { const it = G.items[0]; if (it) tx = it.x; }
   const d = tx - bat.x, m = 640 * dt; bat.x += clamp(d, -m, m);
 }
@@ -467,11 +496,11 @@ function text(t, x, y, size, fill, stroke, font, sw) {
   ctx.fillStyle = fill; ctx.fillText(t, x, y);
 }
 function drawBg() {
-  const im = IMG.bg;
+  const key = G.state === 'title' ? BG_ORDER[0] : bgKey(), im = IMG['bg_' + key];
   if (ok(im)) { const s = Math.max(W / im.naturalWidth, H / im.naturalHeight), w = im.naturalWidth * s, h = im.naturalHeight * s; ctx.drawImage(im, (W - w) / 2, H - h, w, h); }
   else { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#050a24'); g.addColorStop(1, '#16305a'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  if (V === 'a') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(3,6,26,.5)'); g.addColorStop(.6, 'rgba(3,6,26,.12)'); g.addColorStop(1, 'rgba(3,6,26,.42)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
-  else if (V === 'b') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(30,8,60,.38)'); g.addColorStop(.55, 'rgba(30,8,60,.06)'); g.addColorStop(1, 'rgba(20,6,30,.4)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  if (key === 'a') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(3,6,26,.5)'); g.addColorStop(.6, 'rgba(3,6,26,.12)'); g.addColorStop(1, 'rgba(3,6,26,.42)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
+  else if (key === 'b') { const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, 'rgba(30,8,60,.38)'); g.addColorStop(.55, 'rgba(30,8,60,.06)'); g.addColorStop(1, 'rgba(20,6,30,.4)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
   else { ctx.fillStyle = 'rgba(0,12,8,.3)'; ctx.fillRect(0, 0, W, H); }
 }
 function drawBrick(k) {
@@ -542,7 +571,7 @@ function render() {
     for (const it of G.items) { const y = it.y + Math.sin(it.t * 6) * 1.5; ctx.fillStyle = 'rgba(255,225,77,.25)'; ctx.beginPath(); ctx.arc(it.x, y, 16, 0, TAU); ctx.fill(); if (ok(IMG['i_' + it.type])) ctx.drawImage(IMG['i_' + it.type], it.x - 13, y - 13, 26, 26); }
     if (V !== 'c') {
       if (G.eff.glove) { const y = H - 40; ctx.strokeStyle = 'rgba(127,208,255,.9)'; ctx.lineWidth = 3; ctx.shadowColor = '#36c8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(W - 6, y); ctx.stroke(); ctx.shadowBlur = 0; if (ok(IMG.i_glove)) for (let i = 0; i < 5; i++) ctx.drawImage(IMG.i_glove, 24 + i * 72 - 9, y - 9, 18, 18); }
-      if (V === 'b' && G.state === 'play') { const bat = G.bat, by = batY(), hot = G.balls.some(b => b.vy > 0 && Math.abs(b.x - bat.x) < bat.hw + 12 && (by - 7) - (b.y + b.r) < 24 && (by - 7) - (b.y + b.r) > -9); ctx.fillStyle = hot ? 'rgba(255,210,63,.42)' : 'rgba(255,255,255,.1)'; rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.fill(); ctx.strokeStyle = hot ? 'rgba(255,225,77,.95)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.stroke(); ctx.setLineDash([]); }
+      if (V === 'b' && G.state === 'play') { const bat = G.bat, by = batY(), hot = G.balls.some(b => b.vy > 0 && Math.abs(b.x - bat.x) < bat.hw + 12 && (by - 7) - (b.y + b.r) < 24 && (by - 7) - (b.y + b.r) > -9); ctx.fillStyle = hot ? 'rgba(255,210,63,.42)' : 'rgba(255,255,255,.1)'; rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.fill(); ctx.strokeStyle = hot ? 'rgba(255,225,77,.95)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.stroke(); ctx.setLineDash([]); if (swingsDone < 5 && !AUTO) { if (hot) text('지금 손 떼기!', clamp(bat.x, 62, W - 62), by - 60, 18, '#ffe14d', 'rgba(20,6,30,.92)'); else if (G.stage === 1 && !G.pops.some(p => p.size >= 17 && p.y > by - 130)) text('공이 여기 올 때 손 떼기', clamp(bat.x, 84, W - 84), by - 58, 12.5, 'rgba(255,255,255,.92)', 'rgba(20,6,30,.85)'); } }
       drawBat();
       for (const b of G.balls) drawBall(b, V === 'a' ? '#7fe9ff' : '#fff');
       // 켜진 아이템·피버
@@ -595,24 +624,36 @@ function howIcon(k) { if (k[0] === '#') return '<i class="num">' + k.slice(1) + 
 function howHtml() { return '<ul class="how">' + VAR.how.map(h => '<li>' + howIcon(h[0]) + '<span>' + esc(h[1]) + '</span></li>').join('') + '</ul>'; }
 function showTitle() {
   G.state = 'title'; ov.className = 'ov show title';
-  ov.innerHTML = '<div class="tt"><span class="chipv">' + VAR.tag + ' · ' + esc(VAR.name) + '</span><h1><small>' + esc(TITLE.en) + '</small>' + esc(TITLE.ko) + '</h1><p class="subt">' + esc(VAR.sub) + '</p></div>'
+  ov.innerHTML = '<div class="tt"><span class="chipv">' + esc(CHIP) + '</span><h1><small>' + esc(TITLE.en) + '</small>' + esc(TITLE.ko) + '</h1><p class="subt">' + esc(MAIN ? (CFG.subtitle || VAR.sub) : VAR.sub) + '</p></div>'
     + '<img class="hero" src="' + esc(CH.swing || '') + '" alt="">'
-    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b></div>'
-    + '<div class="vars">다른 시안 <a href="?v=a"' + (V === 'a' ? ' class="on"' : '') + '>A 정통</a><a href="?v=b"' + (V === 'b' ? ' class="on"' : '') + '>B 풀스윙</a><a href="?v=c"' + (V === 'c' ? ' class="on"' : '') + '>C 연속 투구</a></div></div>';
+    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + '</div></div>';
 }
+function rankHtml(hi) {
+  const list = store.get('rank.' + V, []);
+  if (!list.length) return '<p class="norank">아직 기록이 없어요. 첫 기록의 주인공이 되어 보세요!</p>';
+  return '<ol class="rank">' + list.map((r, i) => '<li' + (i === hi ? ' class="me"' : '') + '><i>' + (i + 1) + '</i><b>' + esc(r.n) + '</b><em>' + (V === 'c' ? 'R' + r.st : (r.w ? '완주' : r.st + '회')) + '</em><span>' + Number(r.s).toLocaleString() + '</span></li>').join('') + '</ol>';
+}
+function showRank() { ov.className = 'ov show dim'; ov.innerHTML = '<div class="card mid"><h2>이 기기 순위</h2>' + rankHtml(-1) + '<button class="sec" data-act="title">돌아가기</button></div>'; }
 function showPause() {
-  if (['title', 'over', 'pause'].includes(G.state)) return; G.prev = G.state; G.state = 'pause'; ov.className = 'ov show dim';
-  ov.innerHTML = '<div class="card mid"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">▶ 계속하기</button><button class="sec" data-act="restart">처음부터 다시</button><a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a>' + howHtml() + '</div>';
+  if (['title', 'over', 'pause'].includes(G.state)) return; G.prev = G.state; G.state = 'pause'; keepAwake(false); pauseHtml();
 }
-function resume() { if (G.state !== 'pause') return; G.state = G.prev; ov.className = 'ov'; ov.innerHTML = ''; last = 0; }
+function pauseHtml() {
+  ov.className = 'ov show dim';
+  ov.innerHTML = '<div class="card mid"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">▶ 계속하기</button><div class="tog"><button class="sec' + (AU.sfx ? ' on' : '') + '" data-act="sfx">효과음 ' + (AU.sfx ? '켜짐' : '꺼짐') + '</button><button class="sec' + (AU.bgm ? ' on' : '') + '" data-act="bgm">배경 음악 ' + (AU.bgm ? '켜짐' : '꺼짐') + '</button></div><button class="sec" data-act="restart">처음부터 다시</button><a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a>' + howHtml() + '</div>';
+}
+function resume() { if (G.state !== 'pause') return; G.state = G.prev; ov.className = 'ov'; ov.innerHTML = ''; last = 0; trap(); keepAwake(true); }
 function showResult() {
   ov.className = 'ov show dim';
-  const nb = G.newBest && G.score > 0;
-  ov.innerHTML = '<div class="card mid res"><img class="rb" src="' + esc(nb ? (CH.cheer || CH.win) : CH.sad || '') + '" alt=""><h2>' + (nb ? '신기록!' : '게임 끝') + '</h2>'
-    + '<div class="score"><small>SCORE</small><b>' + G.score.toLocaleString() + '</b></div><div class="row"><span>' + (V === 'c' ? 'ROUND ' + G.stage : G.stage + '회까지') + '</span><span>최고 ' + G.best.toLocaleString() + '</span></div>'
+  const nb = G.newBest && G.score > 0, g = grade(), at = G.rankAt, head = G.won ? '9회 완주! 승리!' : nb ? '신기록!' : '게임 끝';
+  ov.innerHTML = '<div class="card mid res"><div class="rtop"><img class="rb" src="' + esc((G.won || nb) ? (CH.cheer || CH.win) : CH.sad || '') + '" alt=""><div><h2>' + head + '</h2><div class="score"><small>SCORE</small><b>' + G.score.toLocaleString() + '</b></div></div><div class="grade g' + g + '"><small>등급</small><b>' + g + '</b></div></div>'
+    + '<div class="row"><span>' + (V === 'c' ? 'ROUND ' + G.stage : (G.won ? '9회 완주' : G.stage + '회까지')) + '</span>' + (V === 'c' ? '<span>공 ' + G.c.n + '개</span>' : '<span>홈런 타구 ' + G.homers + '개</span>') + '<span>최고 ' + G.best.toLocaleString() + '</span></div>'
+    + (at >= 0 ? '<label class="nm"><span>' + (at + 1) + '위! 별명(3글자)</span><input id="nmIn" maxlength="3" autocomplete="off" value="' + esc(store.get('name', (TEAM.mascot || '부캉이').slice(0, 3))) + '"></label>' : '')
+    + '<div id="rankBox">' + rankHtml(at) + '</div>'
     + '<button class="go" data-act="start">↻ 다시 하기</button><a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a></div>';
+  const inp = $('nmIn');
+  if (inp) inp.addEventListener('input', () => { const v = [...inp.value.trim()].slice(0, 3).join('') || (TEAM.mascot || '부캉이').slice(0, 3), list = store.get('rank.' + V, []); if (list[at]) { list[at].n = v; store.set('rank.' + V, list); store.set('name', v); $('rankBox').innerHTML = rankHtml(at); } });
 }
-ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); });
+ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') showRank(); else if (a === 'title') showTitle(); });
 
 // ───────── 조작 ─────────
 const keys = { dir: 0, l: false, r: false };
@@ -658,13 +699,17 @@ $('btnPause').onclick = () => { if (G.state === 'pause') resume(); else showPaus
 $('btnSnd').onclick = () => { AU.unlock(); AU.set(!AU.on); };
 $('btnRecall').onclick = () => { if (G.state === 'fly') { G.balls.forEach(b => b.dead = true); G.c.queue = 0; G.c.flying = 0; if (G.c.nlx == null) G.c.nlx = G.c.lx; cEndTurn(); } };
 $('btnHome').href = CFG.homeUrl || '../';
-document.addEventListener('visibilitychange', () => { if (document.hidden) showPause(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) showPause(); else if (wantAwake) keepAwake(true); });
+let wl = null, wantAwake = false, trapped = false;
+function keepAwake(on) { wantAwake = on; try { if (on) { if (!wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); }).catch(() => {}); } else if (wl) { wl.release().catch(() => {}); wl = null; } } catch (e) {} }
+function trap() { if (trapped) return; try { history.pushState({ brick: 1 }, ''); trapped = true; } catch (e) {} }
+addEventListener('popstate', () => { const was = trapped; trapped = false; if (!['title', 'over', 'pause'].includes(G.state)) { showPause(); trap(); } else if (G.state === 'pause') { resume(); } else if (was) history.back(); });
 addEventListener('resize', () => { resize(); render(); });
 
 // ───────── PC 양옆 안내 ─────────
 function sideInfo() {
-  $('infoL').innerHTML = '<div class="logo"><small>' + esc(TITLE.en) + '</small><b>' + esc(TITLE.ko) + '</b><span>' + VAR.tag + ' · ' + esc(VAR.name) + '</span></div><img src="' + esc(CH.swing || '') + '" alt="">';
-  const items = V === 'a' ? [['multi', '공 3개'], ['big', '빅 배트'], ['fire', '불꽃 강속구'], ['glove', '글러브 받침'], ['slow', '체인지업'], ['life', '아웃 지움']] : V === 'b' ? [['multi', '공 3개'], ['glove', '글러브 받침'], ['life', '아웃 지움']] : [];
+  $('infoL').innerHTML = '<div class="logo"><small>' + esc(TITLE.en) + '</small><b>' + esc(TITLE.ko) + '</b><span>' + esc(CHIP) + '</span></div><img src="' + esc(CH.swing || '') + '" alt="">';
+  const items = V !== 'c' ? [['multi', '공 3개'], ['big', '빅 배트'], ['fire', '불꽃 강속구'], ['glove', '글러브 받침'], ['slow', '체인지업'], ['life', '아웃 지움']] : [];
   $('infoR').innerHTML = '<div class="pcard"><h3>놀이 방법</h3>' + howHtml() + '<p class="kb">' + (V === 'c' ? 'PC: 마우스로 방향을 가리키고 클릭' : V === 'b' ? 'PC: 마우스로 움직이고 클릭 또는 스페이스 = 스윙' : 'PC: 마우스 또는 ← → 로 움직이기') + '</p></div>'
     + (items.length ? '<div class="pcard"><h3>아이템</h3><div class="il">' + items.map(i => '<div><img src="' + esc((A.items || {})[i[0]] || '') + '" alt=""><span>' + i[1] + '</span></div>').join('') + '</div></div>' : '');
 }
@@ -680,12 +725,12 @@ function frame(ts) {
 }
 document.body.classList.add('v' + V); document.body.classList.toggle('mute', !AU.on);
 $('lbStage').textContent = VAR.stage; $('lbOuts').textContent = VAR.outs;
-const bgUrl = (CFG.backgrounds || {})[V]; if (bgUrl) { $('bg').style.backgroundImage = 'url(' + bgUrl + ')'; document.documentElement.style.setProperty('--bgimg', 'url(' + bgUrl + ')'); }
+const bgUrl = (CFG.backgrounds || {})[BG_ORDER[0]]; if (bgUrl) { $('bg').style.backgroundImage = 'url(' + bgUrl + ')'; document.documentElement.style.setProperty('--bgimg', 'url(' + bgUrl + ')'); }
 document.title = TITLE.en + ' · ' + TITLE.ko;
 resize(); sideInfo(); showTitle(); hud();
 if (document.fonts && document.fonts.load) { document.fonts.load('20px BHS').catch(() => {}); document.fonts.load('20px "Russo One"').catch(() => {}); }
 requestAnimationFrame(frame);
 if (AUTO) setTimeout(startGame, 400);
 // 시험용 손잡이
-window.__brick = { G, V, start: startGame, step, render, hud, sim(sec, bot) { botOn = bot !== false; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) { if (G.state === 'over') break; step(1 / 120); } botOn = false; hud(); render(); }, freeze(v) { frozen = v !== false; if (frozen) render(); }, swing, launch, showResult, showPause, take(type) { takeItem({ type, x: G.bat.x }); }, bot(v) { botOn = v !== false; } };
+window.__brick = { G, V, start: startGame, step, render, hud, sim(sec, bot) { botOn = bot !== false; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) step(1 / 120); botOn = false; hud(); render(); }, freeze(v) { frozen = v !== false; if (frozen) render(); }, swing, launch, showResult, showPause, take(type) { takeItem({ type, x: G.bat.x }); }, botCfg, grade, stageClear, bot(v) { botOn = v !== false; } };
 })();
