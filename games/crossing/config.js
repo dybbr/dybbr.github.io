@@ -43,6 +43,8 @@ window.CROSSING_CONFIG = {
   },
   // 화면 구성: a = 한 화면 이닝, b = 따라 올라가기, c = 입체 구장
   defaultView: 'c',
+  // 휴대폰 조작: swipe = 톡·밀기, zone = 칸 터치, hold = 꾹 달리기, split = 양손 버튼 (설정에서 바꿀 수 있음)
+  control: 'swipe',
   // 게임 규칙
   rules: { outs: 3, segTime: 30, hopMs: 105 },
 };
