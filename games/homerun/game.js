@@ -30,17 +30,23 @@ const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const COL = { pk: CFG.colors?.main || '#ff2e88', cy: CFG.colors?.sub || '#36e6ff', ye: CFG.colors?.gold || '#ffd23f' };
 
 // ---------- 그림 ----------
+// [D7-07] 투수 던지는 동작: 힉스필드 영상(초록 배경) → 연속 그림. [영상 프레임, 아틀라스 x, y, 너비, 높이, 발 기준 x, y] (세트 자세 몸 높이 220px 기준), rel = 공 놓는 프레임
+const PV = {
+  over: { rel: 84, M: [[0,0,0,69,220,-34.1,-220.0],[18,71,0,69,218,-33.3,-220.0],[20,142,0,69,217,-32.4,-220.0],[22,213,0,69,217,-30.7,-220.0],[24,284,0,72,217,-30.7,-220.0],[26,358,0,75,215,-30.7,-220.0],[28,435,0,76,214,-31.6,-220.0],[30,513,0,83,215,-39.3,-220.0],[32,598,0,84,214,-42.7,-219.1],[34,684,0,86,214,-50.4,-218.3],[36,772,0,88,216,-57.3,-218.3],[38,862,0,87,214,-59.0,-218.3],[40,951,0,71,214,-55.6,-217.4],[42,1024,0,64,214,-57.3,-218.3],[44,1090,0,75,214,-68.4,-218.3],[46,1167,0,85,214,-78.7,-218.3],[48,1254,0,93,214,-87.3,-218.3],[50,1349,0,90,212,-84.7,-217.4],[52,1441,0,78,212,-72.7,-218.3],[54,1521,0,73,212,-67.6,-218.3],[56,1596,0,73,210,-66.7,-216.6],[58,1671,0,71,208,-65.0,-214.0],[60,1744,0,81,204,-74.4,-209.7],[62,1827,0,97,199,-90.7,-204.6],[64,1926,0,110,192,-102.7,-196.0],[66,0,222,112,187,-103.6,-190.8],[68,114,222,114,186,-103.6,-187.4],[70,230,222,125,195,-111.3,-185.7],[72,357,222,119,199,-104.5,-184.0],[74,478,222,100,209,-83.0,-185.7],[76,580,222,66,211,-55.6,-188.3],[78,648,222,84,216,-53.0,-189.1],[80,734,222,101,216,-67.6,-184.0],[82,837,222,87,250,-55.6,-218.3],[84,926,222,100,199,-61.6,-166.8],[86,1028,222,113,196,-68.4,-163.4],[88,1143,222,137,191,-87.3,-159.1],[90,1282,222,162,190,-107.9,-157.4],[92,1446,222,188,190,-131.0,-158.2],[94,1636,222,200,196,-142.2,-164.2],[96,1838,222,203,202,-147.3,-170.3],[98,0,474,198,208,-143.9,-176.3],[100,200,474,176,214,-123.3,-182.3],[102,378,474,143,220,-92.5,-187.4],[104,523,474,97,221,-48.7,-190.8],[106,622,474,104,226,-48.7,-194.3],[108,728,474,123,230,-47.9,-197.7],[110,853,474,129,233,-47.9,-201.1],[112,984,474,120,235,-47.0,-202.8],[114,1106,474,107,237,-46.1,-204.6],[116,1215,474,93,238,-45.3,-205.4]] },
+  side: { rel: 87, M: [[0,0,0,69,217,-34.1,-220.0],[39,71,0,69,217,-34.1,-220.0],[41,142,0,69,217,-35.9,-220.0],[43,213,0,69,216,-38.4,-219.1],[45,284,0,72,215,-41.9,-218.3],[47,358,0,75,215,-46.1,-218.3],[49,435,0,71,215,-47.9,-218.3],[51,508,0,65,214,-49.6,-217.4],[53,575,0,65,214,-49.6,-217.4],[55,642,0,64,214,-49.6,-217.4],[57,708,0,64,214,-49.2,-217.4],[59,774,0,63,212,-48.7,-216.6],[61,839,0,63,210,-48.7,-215.7],[63,904,0,72,207,-56.4,-213.1],[65,978,0,90,202,-74.5,-208.8],[67,1070,0,110,196,-91.6,-203.7],[69,1182,0,117,189,-96.8,-198.6],[71,1301,0,112,182,-91.6,-194.3],[73,1415,0,91,176,-70.2,-191.7],[75,1508,0,83,174,-53.0,-190.8],[77,1593,0,82,199,-40.1,-194.3],[85,1677,0,127,178,-77.0,-184.8],[87,1806,0,130,177,-73.6,-185.7],[89,0,219,130,177,-71.0,-186.5],[91,132,219,129,178,-71.9,-188.3],[93,263,219,129,178,-71.9,-188.3],[95,394,219,131,178,-71.9,-189.1],[97,527,219,131,178,-71.9,-189.1],[99,660,219,130,178,-71.0,-189.1],[101,792,219,130,179,-70.2,-190.0],[103,924,219,130,179,-71.0,-190.0]] },
+  under: { rel: 86, M: [[0,0,0,69,217,-34.1,-220.0],[34,71,0,69,214,-33.3,-220.0],[36,142,0,69,215,-35.4,-220.0],[38,213,0,68,214,-38.4,-219.1],[40,283,0,71,212,-44.4,-217.4],[42,356,0,79,214,-49.6,-216.6],[44,437,0,76,211,-53.9,-216.6],[46,515,0,67,210,-56.4,-215.7],[48,584,0,65,209,-57.3,-215.7],[50,651,0,65,209,-58.2,-215.7],[52,718,0,69,209,-60.7,-215.7],[54,789,0,86,208,-77.9,-215.7],[56,877,0,96,208,-88.2,-214.9],[58,975,0,99,207,-90.7,-214.9],[60,1076,0,95,206,-87.3,-214.9],[62,1173,0,89,206,-81.3,-214.9],[64,1264,0,87,202,-78.7,-214.0],[66,1353,0,92,202,-82.2,-213.1],[68,1447,0,100,200,-89.0,-211.4],[70,1549,0,103,195,-91.6,-208.0],[72,1654,0,99,189,-85.6,-203.7],[74,1755,0,82,181,-68.4,-198.6],[76,1839,0,62,171,-45.3,-192.6],[84,1903,0,129,180,-81.3,-172.8],[86,0,219,118,169,-70.2,-165.1],[88,120,219,105,162,-57.3,-160.8],[90,227,219,102,161,-53.9,-160.8],[92,331,219,104,160,-57.3,-160.8],[94,437,219,107,160,-60.7,-160.8],[96,546,219,110,160,-64.2,-160.0],[98,658,219,110,160,-65.0,-160.8],[100,770,219,110,160,-65.0,-160.8]] },
+};
+const PV_BODY = 220, PV_WIND = 1050, PV_FPS = 24 * 1.7; // 와인드업 시간(ms), 팔로스루 재생 속도
+for (const k in PV) { const v = PV[k]; v.ri = v.M.findIndex(m => m[0] >= v.rel); }
 const SPR = { // 실사 선수 그림(힉스필드) — ax·ay = 발 가운데, body = 몸 높이(px)
   batF: { ax: 148.5, ay: 681.9, body: 600 }, // 홈런 뒤 타구 바라보기 (스윙은 assets/swing.webp 연속 그림)
-  pit0: { ax: 49.8, ay: 325, body: 325 }, pit1: { ax: 45.3, ay: 325, body: 325 }, pit2: { ax: 51.8, ay: 323, body: 325 },
-  pitS1: { ax: 94.2, ay: 323, body: 325 }, pitS2: { ax: 105.3, ay: 304, body: 325 }, pitU1: { ax: 85.6, ay: 297, body: 325 }, pitU2: { ax: 101.6, ay: 296, body: 325 }, // [D7-06] 사이드암·언더핸드
 };
 const IMG = {};
 const loadImg = (k, src) => new Promise(res => { const i = new Image(); i.onload = () => { IMG[k] = i; res(i); }; i.onerror = () => res(null); i.src = src; });
 const BG = MODE === 'c' ? 'diamond' : 'arena';
 const ready = Promise.all([
   loadImg('bg_w', `assets/${BG}_w.webp`), loadImg('bg_t', `assets/${BG}_t.webp`),
-  ...Object.keys(SPR).map(k => loadImg(k, `assets/${k}.webp?v=2`)), loadImg('swing', 'assets/swing.webp?v=3'),
+  ...Object.keys(SPR).map(k => loadImg(k, `assets/${k}.webp?v=2`)), loadImg('swing', 'assets/swing.webp?v=3'), ...Object.keys(PV).map(k => loadImg('pv_' + k, `assets/pv_${k}.webp?v=1`)),
   CFG.mascot?.wow ? loadImg('mWow', CFG.mascot.wow) : 0, CFG.mascot?.cheer ? loadImg('mCheer', CFG.mascot.cheer) : 0,
 ]);
 // 공 그림 (미리 그려 두고 크기만 바꿔 씀)
@@ -160,15 +166,15 @@ const PITCH = {
   knuckle: { ko: '너클볼', v: 120, bx: 0, by: .04, ex: 2, wob: .045, spin: .06 },
   eephus:  { ko: '아리랑볼', v: 88, bx: 0, by: -.02, ex: 1, lob: true, spin: .5 },
 };
-// 투수 — set·wind·rel: 그림, rx·ry: 공을 놓는 손 위치(발 기준, 몸 높이 = 1), velo: 구속 배율, lefty: 좌우 뒤집기, arm: 팔 각도에 따른 꺾임 보정(가로·세로)
+// 투수 — pv: 던지는 영상 연속 그림(오버스로·사이드암·언더핸드), rx·ry: 공을 놓는 손 위치(발 기준, 몸 높이 = 1), velo: 구속 배율, lefty: 좌우 뒤집기, arm: 팔 각도에 따른 꺾임 보정(가로·세로)
 const PITCHERS = {
-  rOver: { ko: '우완 오버스로', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .78, velo: 1, arm: [1, 1], mix: { four: 4, two: 2, slider: 2, curve: 2, change: 2, fork: 1 } },
-  lOver: { ko: '좌완 오버스로', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .78, velo: .98, lefty: true, arm: [1, 1], mix: { four: 4, cutter: 2, curve: 2, kcurve: 1, cchange: 3, slider: 1 } },
-  fire:  { ko: '우완 파이어볼러', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .8, velo: 1.06, arm: [.9, 1.1], mix: { four: 6, slider: 3, fork: 2, kcurve: 1 } },
-  side:  { ko: '우완 사이드암', set: 'pit0', wind: 'pitS1', rel: 'pitS2', rx: -.33, ry: .6, velo: .95, arm: [1.5, .7], mix: { two: 3, sinker: 3, slider: 3, change: 1, four: 2 } },
-  lSide: { ko: '좌완 사이드암', set: 'pit0', wind: 'pitS1', rel: 'pitS2', rx: -.33, ry: .6, velo: .93, lefty: true, arm: [1.5, .7], mix: { sinker: 3, slider: 3, cchange: 2, four: 2 } },
-  under: { ko: '우완 언더핸드', set: 'pit0', wind: 'pitU1', rel: 'pitU2', rx: -.26, ry: .22, velo: .86, rise: .06, arm: [1.2, .6], mix: { four: 3, sinker: 3, curve: 2, change: 2 } },
-  knuck: { ko: '너클볼러', set: 'pit0', wind: 'pit1', rel: 'pit2', rx: -.1, ry: .76, velo: .9, arm: [1, 1], mix: { knuckle: 6, four: 2, curve: 1 } },
+  rOver: { ko: '우완 오버스로', pv: 'over', rx: -.15, ry: .84, velo: 1, arm: [1, 1], mix: { four: 4, two: 2, slider: 2, curve: 2, change: 2, fork: 1 } },
+  lOver: { ko: '좌완 오버스로', pv: 'over', rx: -.15, ry: .84, velo: .98, lefty: true, arm: [1, 1], mix: { four: 4, cutter: 2, curve: 2, kcurve: 1, cchange: 3, slider: 1 } },
+  fire:  { ko: '우완 파이어볼러', pv: 'over', rx: -.15, ry: .86, velo: 1.06, arm: [.9, 1.1], mix: { four: 6, slider: 3, fork: 2, kcurve: 1 } },
+  side:  { ko: '우완 사이드암', pv: 'side', rx: -.32, ry: .7, velo: .95, arm: [1.5, .7], mix: { two: 3, sinker: 3, slider: 3, change: 1, four: 2 } },
+  lSide: { ko: '좌완 사이드암', pv: 'side', rx: -.32, ry: .7, velo: .93, lefty: true, arm: [1.5, .7], mix: { sinker: 3, slider: 3, cchange: 2, four: 2 } },
+  under: { ko: '우완 언더핸드', pv: 'under', rx: -.29, ry: .23, velo: .86, rise: .06, arm: [1.2, .6], mix: { four: 3, sinker: 3, curve: 2, change: 2 } },
+  knuck: { ko: '너클볼러', pv: 'over', rx: -.15, ry: .82, velo: .9, arm: [1, 1], mix: { knuckle: 6, four: 2, curve: 1 } },
 };
 // 난이도 시안(시안 비교용 ?dz=a|b|c, 기본 c) — win: 판정 구간 배율, spread: 구종 사이 속도 차이 배율, brk: 꺾임 배율, jit: 같은 구종 속도 흔들림, roster: 나오는 투수
 const DZ_SET = {
@@ -370,7 +376,7 @@ function stepPitch(t) {
   const el = t - S.phaseT;
   if (S.phase === 'intro' && el > 1400) { nextPitch(); bgmStart(); }
   else if (S.phase === 'wait' && el > S.waitMs) { S.phase = 'windup'; S.phaseT = t; }
-  else if (S.phase === 'windup' && el > 700) releaseBall();
+  else if (S.phase === 'windup' && el > (MODE === 'a' ? PV_WIND : 700)) releaseBall();
   else if (S.phase === 'flight') {
     const b = S.ball;
     if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { strikeOut(S.swing ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
@@ -451,12 +457,23 @@ function drawBatter(t, x, y, h, alpha = 1) {
   else if (m >= 1) drawPoseItem(b, x, y, h, alpha);
   else { drawPoseItem(a, x, y, h, alpha * Math.min(1, 2 * (1 - m))); drawPoseItem(b, x, y, h, alpha * Math.min(1, 2 * m)); }
 }
-function pitFrame(t) { const P = PITCHERS[S.pt || 'rOver']; if (S.phase === 'windup') return (t - S.phaseT) < 420 ? P.wind : P.rel; if (S.phase === 'flight' && t - S.ball.rel < 450) return P.rel; return P.set; }
+function pitTile(t) { // 지금 보여 줄 투수 그림 번호
+  const v = PV[PITCHERS[S.pt || 'rOver'].pv], n = v.M.length;
+  if (S.phase === 'windup') { const k = clamp((t - S.phaseT) / PV_WIND, 0, 1); return Math.round(lerp(1, v.ri, Math.pow(k, 1.25))); }
+  if (S.ball && S.ball.rel && S.phase !== 'wait' && S.phase !== 'intro') return Math.min(n - 1, v.ri + Math.floor((t - S.ball.rel) / (2000 / PV_FPS)));
+  return 0;
+}
+function drawPitcher(t, x, y, h, flip) {
+  const P = PITCHERS[S.pt || 'rOver'], v = PV[P.pv], im = IMG['pv_' + P.pv]; if (!im) return;
+  const m = v.M[pitTile(t)], s = h / PV_BODY, w = m[3] * s, hh = m[4] * s;
+  g.save(); g.translate(x, y); if (flip) g.scale(-1, 1);
+  g.drawImage(im, m[1], m[2], m[3], m[4], m[5] * s, m[6] * s, w, hh); g.restore();
+}
 function drawA(t) {
   // 투수
   g.save(); const mg = g.createRadialGradient(V.mound.x, V.mound.y, 0, V.mound.x, V.mound.y, V.pitH * .9); mg.addColorStop(0, '#7a4a2ccc'); mg.addColorStop(.6, '#5a341f88'); mg.addColorStop(1, '#5a341f00');
   g.fillStyle = mg; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .9, V.pitH * .14, 0, 0, 7); g.fill(); g.fillStyle = '#0007'; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .3, V.pitH * .05, 0, 0, 7); g.fill(); g.restore();
-  drawSprite(pitFrame(t), V.mound.x, V.mound.y, V.pitH, PITCHERS[S.pt || 'rOver'].lefty);
+  drawPitcher(t, V.mound.x, V.mound.y, V.pitH, PITCHERS[S.pt || 'rOver'].lefty);
   if (opt.zone !== false) drawZone(t);
   // 날아오는 공 (그림자 → 공)
   const b = S.ball, hh = S.phase === 'hit' ? S.hit : null;
@@ -955,5 +972,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, PITCH, PITCHERS, DZ, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();
