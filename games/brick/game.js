@@ -199,7 +199,38 @@ function toReady() {
   G.breakT = G.t; G.state = 'ready'; G.balls = [newBall(G.bat.x, batY() - 14, 0)]; G.eff.big = G.eff.fire = G.eff.slow = 0; G.items = []; G.rally = 0; G.idle = 0;
   G.banner = { txt: '손을 떼면 출발!', sub: G.stage + '회 · ' + (STAGE_NAME[(G.stage - 1) % LAST] || ''), t: 0, hold: true };
 }
-function startGame() {
+// [D13-02] 처음 한 번 조작 연습(튜토리얼): 끌기 → 떼서 출발 → 떼서 스윙 → 홈런 타구. 공을 놓쳐도 아웃 없음.
+const TUT_STEPS = V === 'b' ? ['drag', 'launch', 'swing', 'homer'] : ['drag', 'launch', 'catch'];
+const TUT_TXT = {
+  drag: ['화면을 좌우로 끌어 보세요', '노란 자리까지 배트를 옮겨요'],
+  launch: ['손을 떼면 공이 출발!', '화면을 눌렀다가 떼 보세요'],
+  swing: ['공이 노란 칸에 오면 손 떼기!', '배트로 공 밑에 가서 기다렸다가 떼면 스윙'],
+  homer: ['이번엔 홈런 타구!', '공이 배트에 거의 닿을 때 떼면 벽돌을 뚫어요'],
+  catch: ['공을 배트로 받아 보세요', '공이 떨어지는 곳으로 배트를 끌어요'],
+};
+function tutNeeded() { return V !== 'c' && !AUTO && !store.get('tut.' + V, 0); }
+function startTut() {
+  startGame(true);
+  G.tut = { i: 0, t: 0, tx: [W * .26, W * .74], ok: 0, tries: 0 };
+  G.bricks = []; G.left = 0;
+  const cw = (W - AB.mx * 2 + AB.gap) / AB.cols;
+  for (let r = 0; r < 2; r++) for (let c = 0; c < AB.cols; c++) { G.bricks.push({ x: AB.mx + c * cw, y: abTop() + (r + 1) * AB.ch, w: cw - AB.gap, h: AB.ch - AB.gap, r, c, hp: 1, type: 'n', color: BCOL[(r * 2 + c) % BCOL.length], flash: 0, born: G.t }); G.left++; }
+  G.banner = null; $('btnSkip').hidden = false; hud();
+}
+function tutStep() { return G.tut ? TUT_STEPS[G.tut.i] : null; }
+function tutNext() {
+  const T = G.tut; if (!T) return; T.i++; T.t = 0; T.tries = 0; SFX.item(); G.flash = .25;
+  pop(W / 2, batY() - 150, T.i >= TUT_STEPS.length ? '' : '잘했어요!', '#7dffb0', 22, 1);
+  if (T.i >= TUT_STEPS.length) endTut(true);
+}
+function endTut(done) {
+  if (!G.tut) return; store.set('tut.' + V, 1); $('btnSkip').hidden = true;
+  if (done) { G.tut.end = 1; G.banner = { txt: '준비 끝!', sub: '이제 1회 시작', t: 0 }; G.balls = []; G.state = 'clear'; G.clearT = 0; G.won = true; timers.push({ t: G.t + 1.6, fn: () => { G.tut = null; startGame(); } }); }
+  else { G.tut = null; startGame(); }
+}
+function startGame(tutor) {
+  if (tutor !== true && tutNeeded()) return startTut();
+  G.tut = null; $('btnSkip').hidden = true;
   AU.unlock(); AU.bgmStart();
   Object.assign(G, { score: 0, stage: 1, outs: 0, parts: [], pops: [], items: [], fever: 0, feverT: 0, newBest: false, shake: 0, hitstop: 0, won: false, totalOuts: 0, homers: 0, rankAt: -1 });
   timers.length = 0; trap(); keepAwake(true);
@@ -209,7 +240,7 @@ function startGame() {
   else { loadStage(1); toReady(); }
   hud();
 }
-function addScore(n) { G.score += n; if (G.score > G.best) { G.best = G.score; G.newBest = true; } hudDirty = true; }
+function addScore(n) { if (G.tut) return; G.score += n; if (G.score > G.best) { G.best = G.score; G.newBest = true; } hudDirty = true; }
 function pop(x, y, txt, col, size, life) { const hw = String(txt).length * (size || 15) * .56 + 6; G.pops.push({ x: clamp(x, hw, W - hw), y: Math.max(16, y), txt, col: col || '#fff', size: size || 15, t: 0, life: life || .9 }); }
 function burst(x, y, col, n, sp) {
   for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = (sp || 120) * (.4 + rnd()); G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, g: 320, t: 0, life: .45 + rnd() * .4, col, sz: 2 + rnd() * 3.5, rot: rnd() * TAU, vr: (rnd() - .5) * 14, sq: true }); }
@@ -288,6 +319,7 @@ function batBounce(b) {
   if (b.pierce) { b.pierce = 0; b.boost = 1; b.power = null; }
   G.speed = Math.min(G.speed + 3, baseSpeed(G.stage) + 120);
   bat.bump = 1; SFX.bat(); spark(b.x, batY() - 7, '#fff', 4);
+  if (G.tut && tutStep() === 'catch') tutNext();
   if (V === 'b' && G.feverT > 0) powerHit(b, 'perfect', true);
 }
 function powerHit(b, j, quiet) {
@@ -295,6 +327,7 @@ function powerHit(b, j, quiet) {
   setDir(b, rel * 52 * DEG); b.boost = p ? 1.65 : 1.3; b.pierce = p ? 99 : 2; b.power = j; b.batT = G.t; b.stuck = 0; G.rally = 0;
   SFX.crack(p); ring(b.x, b.y, p ? '#ffd23f' : '#fff', p ? 46 : 30); spark(b.x, b.y, p ? '#ffd23f' : '#fff', p ? 16 : 8);
   if (p) G.homers++;
+  if (G.tut && !quiet) { const k = tutStep(); if (k === 'swing') { if (p) G.tut.i++; tutNext(); } else if (k === 'homer') { if (p) tutNext(); else pop(W / 2, batY() - 150, '아까워요! 조금 더 기다렸다 떼기', '#fff', 15, 1.4); } }
   if (!quiet) { swingsDone++; if (swingsDone <= 6) store.set('sw', swingsDone); G.hitstop = p ? .085 : .04; G.shake = p ? 8 : 4; pop(b.x, b.y - 22, p ? '홈런 타구!' : '안타!', p ? '#ffd23f' : '#fff', p ? 23 : 17, 1); addFever(p ? .34 : .1); addScore(p ? 30 : 10); }
 }
 function swing() {
@@ -310,10 +343,12 @@ function swing() {
 }
 function launch() {
   if (G.state !== 'ready') return; const b = G.balls[0]; if (!b) return;
+  if (G.tut) { const k = tutStep(); if (k === 'drag' || (k === 'launch' && G.tut.t < .5)) return; if (k === 'launch') tutNext(); }
   setDir(b, (rnd() < .5 ? -1 : 1) * (12 + rnd() * 16) * DEG); G.breakT = G.t; G.state = 'play'; G.banner = null; SFX.bat(); G.bat.bump = 1;
   if (V === 'b') { G.bat.sw = 0; G.bat.lift = 12; }
 }
 function out() {
+  if (G.tut) return;
   G.outs++; G.totalOuts++; G.items = []; G.eff.big = G.eff.fire = G.eff.slow = 0; G.eff.glove = 0; SFX.out(); G.shake = 8; hudDirty = true;
   if (G.outs >= OUTS) return gameOver();
   pop(W / 2, batY() - 60, ['', '원 아웃!', '투 아웃!'][G.outs] || 'OUT!', '#ff5a6e', 26, 1.3); toReady();
@@ -348,10 +383,12 @@ function stepAB(dt) {
   if (bat.sw >= 0) { bat.sw += dt; if (bat.sw > .3) bat.sw = -1; }
   ['big', 'fire', 'slow'].forEach(k => { if (G.eff[k] > 0) G.eff[k] = Math.max(0, G.eff[k] - dt); });
   if (G.feverT > 0) G.feverT = Math.max(0, G.feverT - dt);
+  if (G.tut) { const T = G.tut; T.t += dt; if (tutStep() === 'drag' && Math.abs(bat.x - T.tx[T.ok]) < 16) { T.ok++; SFX.wall(); if (T.ok >= T.tx.length) tutNext(); } }
   if (G.state === 'ready') { const b = G.balls[0]; if (b) { b.x = bat.x; b.y = by - 7 - b.r; b.trail.length = 0; } return; }
+  if (G.state === 'clear' && G.tut) return;
   if (G.state === 'clear') { G.clearT += dt; if (G.clearT > 1.9 && !G.won) { G.stage++; G.outs = 0; loadStage(G.stage); toReady(); hudDirty = true; } return; }
   if (G.state !== 'play') return;
-  const base = G.speed * (G.eff.slow > 0 ? .72 : 1);
+  const base = G.speed * (G.eff.slow > 0 ? .72 : 1) * (G.tut ? .62 : 1);
   for (const b of G.balls) {
     const v = base * b.boost; let len = Math.hypot(b.vx, b.vy) || 1; b.vx = b.vx / len * v; b.vy = b.vy / len * v;
     if (Math.abs(b.vy) < v * .2) { b.vy = (b.vy < 0 ? -1 : 1) * v * .2; }
@@ -364,7 +401,7 @@ function stepAB(dt) {
       if (b.vy > 0 && b.y + b.r >= by - 7 && b.y + b.r <= by + 9 && Math.abs(b.x - bat.x) <= bat.hw + b.r * .8) batBounce(b);
       hitBricks(b, px, py);
       if (b.y > H - 40 && b.vy > 0 && G.eff.glove) { G.eff.glove = 0; b.vy = -Math.abs(b.vy); SFX.item(); ring(b.x, H - 40, '#7fd0ff', 40); pop(b.x, H - 64, '글러브 세이브!', '#7fd0ff', 16, 1); }
-      if (b.y - b.r > H - 22) b.dead = true;
+      if (b.y - b.r > H - 22) { if (G.tut) { b.y = H - 22 + b.r; b.vy = -Math.abs(b.vy); b.pierce = 0; b.boost = 1; b.power = null; if (G.t - (G.tut.miss || 0) > 1.2) { G.tut.miss = G.t; pop(W / 2, batY() - 150, '괜찮아요, 다시!', '#fff', 17, 1); } } else b.dead = true; }
     }
     b.rot += dt * 9; b.trail.push(b.x, b.y); if (b.trail.length > 24) b.trail.splice(0, 2);
   }
@@ -374,9 +411,10 @@ function stepAB(dt) {
     if (it.y > by - 16 && it.y < by + 14 && Math.abs(it.x - bat.x) < bat.hw + 12) { it.dead = true; takeItem(it); } else if (it.y > H + 20) it.dead = true;
   }
   if (G.items.some(i => i.dead)) G.items = G.items.filter(i => !i.dead);
+  if (G.left <= 0 && G.tut) { G.bricks.forEach(k => { k.hp = 1; k.dead = false; k.born = G.t; }); G.left = G.bricks.length; }
   if (G.left <= 0) return stageClear();
   if (!G.balls.length) return out();
-  if (G.t - (G.breakT || 0) > 8 && !G.items.length) { G.breakT = G.t - 2; G.items.push({ x: 40 + rnd() * (W - 80), y: abTop() - 20, type: G.eff.fire > 0 || rnd() < .5 ? 'multi' : 'fire', t: 0 }); }
+  if (!G.tut && G.t - (G.breakT || 0) > 8 && !G.items.length) { G.breakT = G.t - 2; G.items.push({ x: 40 + rnd() * (W - 80), y: abTop() - 20, type: G.eff.fire > 0 || rnd() < .5 ? 'multi' : 'fire', t: 0 }); }
 }
 let botOn = false, botOff = 0, botNext = 0, swingsDone = store.get('sw', 0);
 const botCfg = { err: 0, swing: 1, tb: null };   // 시험용: err = 배트 위치 오차(표준편차), swing = 스윙할 확률
@@ -571,7 +609,7 @@ function render() {
     for (const it of G.items) { const y = it.y + Math.sin(it.t * 6) * 1.5; ctx.fillStyle = 'rgba(255,225,77,.25)'; ctx.beginPath(); ctx.arc(it.x, y, 16, 0, TAU); ctx.fill(); if (ok(IMG['i_' + it.type])) ctx.drawImage(IMG['i_' + it.type], it.x - 13, y - 13, 26, 26); }
     if (V !== 'c') {
       if (G.eff.glove) { const y = H - 40; ctx.strokeStyle = 'rgba(127,208,255,.9)'; ctx.lineWidth = 3; ctx.shadowColor = '#36c8ff'; ctx.shadowBlur = 10; ctx.beginPath(); ctx.moveTo(6, y); ctx.lineTo(W - 6, y); ctx.stroke(); ctx.shadowBlur = 0; if (ok(IMG.i_glove)) for (let i = 0; i < 5; i++) ctx.drawImage(IMG.i_glove, 24 + i * 72 - 9, y - 9, 18, 18); }
-      if (V === 'b' && G.state === 'play') { const bat = G.bat, by = batY(), hot = G.balls.some(b => b.vy > 0 && Math.abs(b.x - bat.x) < bat.hw + 12 && (by - 7) - (b.y + b.r) < 24 && (by - 7) - (b.y + b.r) > -9); ctx.fillStyle = hot ? 'rgba(255,210,63,.42)' : 'rgba(255,255,255,.1)'; rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.fill(); ctx.strokeStyle = hot ? 'rgba(255,225,77,.95)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.stroke(); ctx.setLineDash([]); if (swingsDone < 5 && !AUTO) { if (hot) text('지금 손 떼기!', clamp(bat.x, 62, W - 62), by - 60, 18, '#ffe14d', 'rgba(20,6,30,.92)'); else if (G.stage === 1 && !G.pops.some(p => p.size >= 17 && p.y > by - 130)) text('공이 여기 올 때 손 떼기', clamp(bat.x, 84, W - 84), by - 58, 12.5, 'rgba(255,255,255,.92)', 'rgba(20,6,30,.85)'); } }
+      if (V === 'b' && G.state === 'play') { const bat = G.bat, by = batY(), hot = G.balls.some(b => b.vy > 0 && Math.abs(b.x - bat.x) < bat.hw + 12 && (by - 7) - (b.y + b.r) < 24 && (by - 7) - (b.y + b.r) > -9); ctx.fillStyle = hot ? 'rgba(255,210,63,.42)' : 'rgba(255,255,255,.1)'; rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.fill(); ctx.strokeStyle = hot ? 'rgba(255,225,77,.95)' : 'rgba(255,255,255,.28)'; ctx.lineWidth = 1.5; ctx.setLineDash([5, 4]); rr(ctx, bat.x - bat.hw - 6, by - 7 - 37, bat.hw * 2 + 12, 37, 9); ctx.stroke(); ctx.setLineDash([]); if ((swingsDone < 5 || G.tut) && !AUTO) { if (hot) text('지금 손 떼기!', clamp(bat.x, 62, W - 62), by - 60, 18, '#ffe14d', 'rgba(20,6,30,.92)'); else if (G.stage === 1 && !G.tut && !G.pops.some(p => p.size >= 17 && p.y > by - 130)) text('공이 여기 올 때 손 떼기', clamp(bat.x, 84, W - 84), by - 58, 12.5, 'rgba(255,255,255,.92)', 'rgba(20,6,30,.85)'); } }
       drawBat();
       for (const b of G.balls) drawBall(b, V === 'a' ? '#7fe9ff' : '#fff');
       // 켜진 아이템·피버
@@ -602,10 +640,32 @@ function render() {
       if (b.sub) text(b.sub, W / 2, y - 30, 15, '#ffd23f', 'rgba(8,8,30,.9)', NUM);
       ctx.globalAlpha = blink; text(b.txt, W / 2, y, 27 * s, '#fff', 'rgba(8,8,30,.92)'); ctx.globalAlpha = 1;
     }
+    if (G.tut && !G.tut.end) drawTut();
     if (G.feverT > 0) { ctx.strokeStyle = 'rgba(255,170,40,' + (.4 + Math.sin(G.t * 12) * .2) + ')'; ctx.lineWidth = 6; ctx.strokeRect(3, 3, W - 6, H - 6); }
   }
   if (G.flash > 0) { ctx.fillStyle = 'rgba(255,255,255,' + G.flash * .5 + ')'; ctx.fillRect(-10, -10, W + 20, H + 20); }
   ctx.restore();
+}
+
+function drawTut() {
+  const T = G.tut, k = tutStep(), tx = TUT_TXT[k]; if (!tx) return;
+  const by = batY(), top = abTop() + 3 * AB.ch + 12, pw = W - 36, ph = 78, a = Math.min(1, T.t * 4);
+  ctx.globalAlpha = a; ctx.fillStyle = 'rgba(12,10,40,.86)'; rr(ctx, 18, top, pw, ph, 16); ctx.fill();
+  ctx.strokeStyle = 'rgba(255,210,63,.85)'; ctx.lineWidth = 2; rr(ctx, 18, top, pw, ph, 16); ctx.stroke();
+  text('연습 ' + (T.i + 1) + ' / ' + TUT_STEPS.length, W / 2, top + 15, 12, '#ffd23f', null, NUM);
+  text(tx[0], W / 2, top + 39, 21, '#fff', 'rgba(8,8,30,.9)');
+  text(tx[1], W / 2, top + 62, 12.5, 'rgba(255,255,255,.85)');
+  ctx.globalAlpha = 1;
+  const pulse = .5 + Math.sin(G.t * 6) * .5, bat = G.bat;
+  if (k === 'drag') {
+    const x = T.tx[T.ok]; ctx.setLineDash([6, 5]); ctx.lineWidth = 3; ctx.strokeStyle = 'rgba(255,225,77,' + (.55 + pulse * .45) + ')';
+    rr(ctx, x - bat.hw, by - 14, bat.hw * 2, 18, 9); ctx.stroke(); ctx.setLineDash([]);
+    const dir = x > bat.x ? 1 : -1, ax = bat.x + dir * (bat.hw + 18 + pulse * 10);
+    text(dir > 0 ? '▶' : '◀', ax, by - 5, 22, '#ffe14d', 'rgba(8,8,30,.9)');
+    text('여기까지', x, by + 26, 13, '#ffe14d', 'rgba(8,8,30,.9)');
+  } else if (k === 'launch') {
+    const y = by - 60 - pulse * 8; text('손 떼기', bat.x, y, 17, '#ffe14d', 'rgba(8,8,30,.9)'); text('▲', bat.x, y + 20, 14, '#ffe14d', 'rgba(8,8,30,.9)');
+  }
 }
 
 // ───────── 위쪽 점수판 ─────────
@@ -626,7 +686,7 @@ function showTitle() {
   G.state = 'title'; ov.className = 'ov show title';
   ov.innerHTML = '<div class="tt"><span class="chipv">' + esc(CHIP) + '</span><h1><small>' + esc(TITLE.en) + '</small>' + esc(TITLE.ko) + '</h1><p class="subt">' + esc(MAIN ? (CFG.subtitle || VAR.sub) : VAR.sub) + '</p></div>'
     + '<img class="hero" src="' + esc(CH.swing || '') + '" alt="">'
-    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + '</div></div>';
+    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + (V !== 'c' ? '<button class="lnk" data-act="tut">조작 연습</button>' : '') + '</div></div>';
 }
 function rankHtml(hi) {
   const list = store.get('rank.' + V, []);
@@ -639,7 +699,7 @@ function showPause() {
 }
 function pauseHtml() {
   ov.className = 'ov show dim';
-  ov.innerHTML = '<div class="card mid"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">▶ 계속하기</button><div class="tog"><button class="sec' + (AU.sfx ? ' on' : '') + '" data-act="sfx">효과음 ' + (AU.sfx ? '켜짐' : '꺼짐') + '</button><button class="sec' + (AU.bgm ? ' on' : '') + '" data-act="bgm">배경 음악 ' + (AU.bgm ? '켜짐' : '꺼짐') + '</button></div><button class="sec" data-act="restart">처음부터 다시</button><a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a>' + howHtml() + '</div>';
+  ov.innerHTML = '<div class="card mid"><h2>잠깐 멈춤</h2><button class="go" data-act="resume">▶ 계속하기</button><div class="tog"><button class="sec' + (AU.sfx ? ' on' : '') + '" data-act="sfx">효과음 ' + (AU.sfx ? '켜짐' : '꺼짐') + '</button><button class="sec' + (AU.bgm ? ' on' : '') + '" data-act="bgm">배경 음악 ' + (AU.bgm ? '켜짐' : '꺼짐') + '</button></div><button class="sec" data-act="restart">처음부터 다시</button>' + (V !== 'c' ? '<button class="sec" data-act="tut">조작 연습 다시 하기</button>' : '') + '<a class="sec" href="' + esc(CFG.homeUrl || '../') + '">게임 모음으로 나가기</a>' + howHtml() + '</div>';
 }
 function resume() { if (G.state !== 'pause') return; G.state = G.prev; ov.className = 'ov'; ov.innerHTML = ''; last = 0; trap(); keepAwake(true); }
 function showResult() {
@@ -653,7 +713,7 @@ function showResult() {
   const inp = $('nmIn');
   if (inp) inp.addEventListener('input', () => { const v = [...inp.value.trim()].slice(0, 3).join('') || (TEAM.mascot || '부캉이').slice(0, 3), list = store.get('rank.' + V, []); if (list[at]) { list[at].n = v; store.set('rank.' + V, list); store.set('name', v); $('rankBox').innerHTML = rankHtml(at); } });
 }
-ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') showRank(); else if (a === 'title') showTitle(); });
+ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') showRank(); else if (a === 'title') showTitle(); else if (a === 'tut') startTut(); });
 
 // ───────── 조작 ─────────
 const keys = { dir: 0, l: false, r: false };
@@ -661,7 +721,7 @@ let ptr = null;
 function local(e) { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; }
 function action() { if (V === 'c') return; if (G.state === 'ready') launch(); else if (V === 'b') swing(); }
 scr.addEventListener('pointerdown', e => {
-  AU.unlock(); if (e.target.closest('.ov.show') || e.target.closest('.recall')) return;
+  AU.unlock(); if (e.target.closest('.ov.show') || e.target.closest('.recall') || e.target.closest('.skip')) return;
   const p = local(e); e.preventDefault();
   if (V === 'c') { if (G.state === 'aim') ptr = { id: e.pointerId, sx: p.x, sy: p.y, mouse: e.pointerType === 'mouse' }; cAim(p); return; }
   if (!ptr) ptr = { id: e.pointerId, sx: p.x, bx: G.bat.x, mouse: e.pointerType === 'mouse' };
@@ -681,7 +741,7 @@ scr.addEventListener('pointermove', e => {
   if (ptr && e.pointerId === ptr.id) G.bat.x = clamp(ptr.bx + (p.x - ptr.sx) * 1.25, 0, W);
 });
 function up(e) {
-  if (e.target.closest && (e.target.closest('.ov.show') || e.target.closest('.recall'))) return;
+  if (e.target.closest && (e.target.closest('.ov.show') || e.target.closest('.recall') || e.target.closest('.skip'))) return;
   if (V === 'c') { if (ptr && e.pointerId === ptr.id) { ptr = null; cShoot(); } return; }
   if (ptr && e.pointerId === ptr.id) ptr = null;
   if (e.type === 'pointerup') action();
@@ -699,6 +759,7 @@ $('btnPause').onclick = () => { if (G.state === 'pause') resume(); else showPaus
 $('btnSnd').onclick = () => { AU.unlock(); AU.set(!AU.on); };
 $('btnRecall').onclick = () => { if (G.state === 'fly') { G.balls.forEach(b => b.dead = true); G.c.queue = 0; G.c.flying = 0; if (G.c.nlx == null) G.c.nlx = G.c.lx; cEndTurn(); } };
 $('btnHome').href = CFG.homeUrl || '../';
+$('btnSkip').onclick = () => endTut(false);
 document.addEventListener('visibilitychange', () => { if (document.hidden) showPause(); else if (wantAwake) keepAwake(true); });
 let wl = null, wantAwake = false, trapped = false;
 function keepAwake(on) { wantAwake = on; try { if (on) { if (!wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); }).catch(() => {}); } else if (wl) { wl.release().catch(() => {}); wl = null; } } catch (e) {} }
