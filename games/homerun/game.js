@@ -567,7 +567,7 @@ function drawHitA(t) {
 //   p = 휴대폰 세로(432×768) · s = 태블릿·정사각(600×600) · l = 가로 화면(768×432) — 화면 비율에 맞는 한 벌만 불러옴
 // 시안: ?hc=a 중계 3컷 / b 타격 순간만 / c 시네마틱 4컷 / off 예전 고정 카메라 (config.js 의 hc 로 기본값)
 // 홈런 장면 중 화면을 톡 하면 바로 건너뜀. 연습 중·움직임 줄이기 설정·그림을 아직 못 받았으면 예전처럼 고정 카메라.
-const HC = ['a', 'b', 'c', 'off'].includes(QS.get('hc')) ? QS.get('hc') : (CFG.hc || 'off'); // 하코가 고르기 전까지 기본은 예전 그대로
+const HC = ['a', 'b', 'c', 'off'].includes(QS.get('hc')) ? QS.get('hc') : (CFG.hc || 'off'); // 기본값은 config.js 의 hc (대연초 = c 시네마틱, 12-03 하코 선택)
 const HCV = { hit: 16, hero: 12, fly: 16, land: 12 }; // 컷마다 프레임 수
 const HC_SIZE = { p: [432, 768], s: [600, 600], l: [768, 432] };
 const HC_CUTS = {
