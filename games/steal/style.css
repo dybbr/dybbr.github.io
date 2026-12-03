@@ -17,7 +17,7 @@ a { color: inherit; text-decoration: none; }
 .duo .ib { top: calc(50% - 22px); right: 6px; }
 .duo.wide .ib { top: calc(8px + var(--sat)); right: calc(50% - 22px); }
 
-/* ===== A안 조작판 ===== */
+/* ===== A 방식 조작판 ===== */
 #deck { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--deck); display: none; align-items: center; justify-content: space-between; gap: 8px; padding: 10px max(14px, env(safe-area-inset-left)) calc(10px + var(--sab));
   background: linear-gradient(180deg, #17407c, #0b2240); border-top: 5px solid var(--gold); box-shadow: 0 -6px 18px #0005; }
 .mode-a.playing #deck { display: flex; }
@@ -37,7 +37,7 @@ a { color: inherit; text-decoration: none; }
 .sld.on { transform: translateY(5px); box-shadow: 0 2px 0 #0007; }
 @keyframes hot { to { transform: scale(1.08); box-shadow: 0 7px 0 #0007, 0 0 26px #ffd23f; } }
 
-/* ===== B안 조작판 ===== */
+/* ===== B 방식 조작판 ===== */
 #pad { position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; height: var(--deck); display: none; align-items: center; justify-content: center; padding-bottom: var(--sab); pointer-events: none;
   background: linear-gradient(180deg, #17407c, #0b2240); border-top: 5px solid var(--gold); }
 .mode-b.playing.tall #pad { display: flex; }
@@ -73,12 +73,16 @@ a { color: inherit; text-decoration: none; }
 .logo .ko { display: block; margin-top: 4px; font: 400 clamp(46px, 13.5vw, 104px)/1.02 "SK", sans-serif; color: #fff; -webkit-text-stroke: 3px #0b2240; paint-order: stroke fill; letter-spacing: -1px; }
 .logo .ko em { font-style: normal; color: var(--gold); }
 .logo .tag { margin: 8px 0 0; font-size: clamp(13px, 3.6vw, 18px); font-weight: 800; color: #fff; text-shadow: 0 2px 0 #0b2240, 0 0 8px #0b2240; }
+.mhead { display: flex; align-items: center; gap: 10px; width: min(100%, 520px); color: var(--gold); font-size: 13px; font-weight: 800; letter-spacing: 1px; text-shadow: 0 2px 0 #0b2240, 0 0 8px #0b2240; white-space: nowrap; }
+.mhead i { flex: 1; height: 2px; border-radius: 1px; background: linear-gradient(90deg, #ffd23f00, #ffd23fcc); } .mhead i:last-child { transform: scaleX(-1); }
+.modes[hidden], .mhead[hidden] { display: none; }
 .modes { display: flex; gap: 6px; width: min(100%, 520px); }
-.modes button { flex: 1; min-height: 46px; padding: 6px 4px; border-radius: 14px; background: #0b2240cc; border: 2px solid #ffffff88; color: #fff; font-size: 13px; font-weight: 800; line-height: 1.2; }
-.modes button small { display: block; font: 400 11px "SG", sans-serif; letter-spacing: 2px; color: var(--gold); }
+.modes button { flex: 1; min-height: 56px; padding: 7px 4px; border-radius: 14px; background: #0b2240cc; border: 2px solid #ffffff88; color: #fff; font-size: clamp(13px, 3.9vw, 16px); font-weight: 800; line-height: 1.25; transition: transform .08s; }
+.modes button:active { transform: scale(.96); }
+.modes button small { display: block; font: 400 11px "SG", sans-serif; letter-spacing: 1.5px; color: var(--gold); margin-bottom: 1px; }
 .modes button.cur { background: #fff; color: var(--ink); border-color: var(--gold); box-shadow: 0 0 0 3px #ffd23f88; }
 .modes button.cur small { color: var(--red); }
-.mdesc { width: min(100%, 520px); min-height: 40px; text-align: center; color: #e7f0ff; font-size: 14px; font-weight: 600; line-height: 1.45; }
+.mdesc { width: min(100%, 520px); min-height: 40px; text-align: center; color: #e7f0ff; font-size: 14px; font-weight: 600; line-height: 1.45; text-shadow: 0 1px 0 #0b2240, 0 0 6px #0b2240, 0 0 10px #0b2240; }
 .starts { display: flex; gap: 10px; width: min(100%, 520px); }
 .start { flex: 1; min-height: 62px; padding: 8px 14px; border-radius: 20px; background: linear-gradient(180deg, #ff5a63, var(--red)); border: 4px solid #fff; color: #fff; font: 400 clamp(22px, 6.2vw, 30px)/1.1 "SK", sans-serif; box-shadow: 0 7px 0 var(--red2), 0 14px 22px #0006; text-shadow: 0 2px 0 #0005; }
 .start small { display: block; font: 700 12px "Noto Sans KR", system-ui, sans-serif; opacity: .95; margin-top: 2px; }
@@ -114,10 +118,12 @@ a { color: inherit; text-decoration: none; }
   .wide #bL, .wide #bR { width: clamp(84px, 27vh, 124px); bottom: calc(10px + var(--sab)); } .wide .arc small { display: none; }
   .wide #bS { width: 128px; padding: 8px 6px; bottom: calc(8px + var(--sab)); } .wide #bS small { display: none; }
   .logo { margin-top: 0; } .logo .ko { font-size: clamp(34px, 9vh, 60px); } .logo .tag { display: none; }
-  .mdesc { min-height: 0; font-size: 12px; } .start { min-height: 48px; } .credit { display: none; }
+  .mdesc { min-height: 0; font-size: 12px; } .start { min-height: 48px; } .credit { display: none; } .mhead { display: none; } .modes button { min-height: 42px; padding: 4px; }
   .panel { padding: 12px; gap: 8px; } .rk span { font-size: 54px; } .sc b { font-size: 32px; }
 }
 @media (min-width: 900px) and (min-height: 600px) {
   .logo { align-self: flex-start; text-align: left; margin-left: 4vw; }
-  .modes, .mdesc, .starts { width: min(100%, 620px); } .mdesc { font-size: 16px; }
+}
+@media (min-width: 700px) and (min-height: 600px) {
+  .mhead, .modes, .mdesc, .starts { width: min(100%, 620px); } .mdesc { font-size: 16px; } .mhead { font-size: 15px; } .modes button { min-height: 64px; font-size: 17px; } .modes button small { font-size: 12px; }
 }

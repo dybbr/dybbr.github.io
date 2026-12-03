@@ -49,7 +49,10 @@ async function boot() {
 
   // ---------- 화면 크기 ----------
   let W = 0, H = 0, DPR = 1, wide = false, VR = { w: 0, h: 0 }, U = 1, SAT = 0;
-  let V = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : (C.defaultView || 'a');
+  // 경기 방식: 주소 ?v= > 지난번에 고른 것 > 설정의 defaultView 순서
+  const VS = (C.modes && C.modes.length ? C.modes : ['a', 'b', 'c']).filter(k => ['a', 'b', 'c'].includes(k));
+  const pickV = v => (VS.includes(v) ? v : null);
+  let V = pickV(QS.get('v')) || pickV(store.get('mode', null)) || pickV(C.defaultView) || VS[0];
   let playing = false, paused = false, clock = 0;
   let S = null;            // 지금 판의 상태
   let mode = null;         // 지금 화면의 규칙 묶음
@@ -179,7 +182,7 @@ async function boot() {
       rr(x - bw / 2, by, bw, bh, 5 * U); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = '#0b2240'; g.stroke();
       txt((o.marks.label ? o.marks.label(m) : m + 'm'), x, by + bh / 2 + 1, bh * 0.58, FE, '#0b2240');
     }
-    // 슬라이딩 구역 (A안)
+    // 슬라이딩 구역 (A 방식)
     if (o.zone) {
       const zy = Y(o.zone.ly), zh = ch * 0.2, x1 = X(o.zone.from), x2 = X(o.zone.to), p1 = X(o.zone.pf), p2 = X(o.zone.pt);
       g.save(); g.beginPath(); g.rect(x1, zy - zh * 0.9, x2 - x1, zh * 1.5); g.clip();
@@ -204,7 +207,7 @@ async function boot() {
     }
     // 베이스
     if (o.bases) for (const b of o.bases) { const x = X(b.x); if (x > -200 && x < vw + 200) { spr('pr', 'base', x, Y(b.ly) + ch * 0.06, sc * 0.95); if (b.name) txt(b.name, x, Y(b.ly) + ch * 0.25, ch * 0.16, FK, '#fff', '#0b2240', 4 * U); } }
-    // 수비수 (A안)
+    // 수비수 (A 방식)
     if (o.fielder) { const f = o.fielder; g.fillStyle = 'rgba(20,10,0,.28)'; g.beginPath(); g.ellipse(X(f.x), Y(f.ly) + 2, 120 * sc, 28 * sc, 0, 0, 7); g.fill(); spr('rv', f.pose, X(f.x), Y(f.ly), sc * 0.98); }
     // 선수들 (뒤쪽 줄부터)
     const es = o.ents.slice().sort((a, b) => a.ly - b.ly);
@@ -213,7 +216,7 @@ async function boot() {
       for (const p of parts) if (p.ly === e.ly) { const k = p.life / p.max; g.fillStyle = `rgba(214,168,128,${0.55 * (1 - k)})`; g.beginPath(); g.arc(X(p.x), Y(p.ly) + p.oy * ch, p.r * ch * (0.6 + k * 1.3), 0, 7); g.fill(); }
       drawRunner(e.r, sx, Y(e.ly), sc * e.ds, e.mark);
     }
-    // 공 (A안)
+    // 공 (A 방식)
     if (o.ball) { const b = o.ball, bx = X(b.x), by = Y(b.ly) - b.h * ch; for (let i = 1; i <= 4; i++) { g.fillStyle = `rgba(255,255,255,${0.16 * (5 - i) / 4})`; g.beginPath(); g.arc(bx - i * ch * 0.14, by + i * ch * 0.004, ch * 0.07 * (1 - i * 0.12), 0, 7); g.fill(); } spr('pr', 'ball', bx, by + ch * 0.085, sc * 0.5); }
     // 빠를 때 속도선
     const f = clamp((o.speed - 0.5) / 0.4, 0, 1);
@@ -235,9 +238,9 @@ async function boot() {
   function pill(s, cx, cy, size, bg, fg) { g.font = `900 ${size}px ${FK}`; const w = g.measureText(s).width + size * 1.3; rr(cx - w / 2, cy - size * 0.85, w, size * 1.7, size * 0.85); g.fillStyle = bg; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = '#fff'; g.stroke(); txt(s, cx, cy + 1, size, FK, fg); return w; }
 
   // =====================================================================
-  // A안: 도루 대결
+  // A 방식: 도루 대결
   // =====================================================================
-  const LA = 0.6;   // A안에서 달리는 줄 높이
+  const LA = 0.6;   // A 방식에서 달리는 줄 높이
   const MA = {
     key: 'a',
     start() { S = { score: 0, outs: 0, steals: 0, runs: 0, level: 0, baseIdx: 0, best: 0, topV: 0, topTps: 0, perfects: 0 }; this.attempt(); },
@@ -363,7 +366,7 @@ async function boot() {
   }
 
   // =====================================================================
-  // B안: 달리기 대회 (4명 경주)
+  // B 방식: 달리기 대회 (4명 경주)
   // =====================================================================
   const LB = [0.265, 0.415, 0.565, 0.725], DB = [0.74, 0.82, 0.91, 1];
   const MB = {
@@ -467,7 +470,7 @@ async function boot() {
   }
 
   // =====================================================================
-  // C안: 둘이서 대결 (한 화면 반씩) / 혼자 연습 (컴퓨터와)
+  // C 방식: 둘이서 대결 (한 화면 반씩) / 혼자 연습 (컴퓨터와)
   // =====================================================================
   const MC = {
     key: 'c',
@@ -554,11 +557,11 @@ async function boot() {
 
   // ---------- 화면 겹침 (첫 화면 · 결과 · 방법) ----------
   const INFO = {
-    a: { name: '도루 대결', tag: 'A', desc: '양손으로 왼발·오른발을 번갈아 다다다닥! 포수가 던진 공보다 먼저 베이스에 닿으면 세이프.', starts: [['게임 시작', '', null]],
+    a: { name: '도루 대결', tag: 'STEAL', desc: '양손으로 왼발·오른발을 번갈아 다다다닥! 포수가 던진 공보다 먼저 베이스에 닿으면 세이프.', starts: [['게임 시작', '', null]],
       how: ['「준비…」가 떠 있을 때는 기다려요. 먼저 누르면 견제에 걸려요.', '「달려!」가 뜨면 왼발·오른발 버튼을 번갈아 빠르게 눌러요.', '노란 구역에 들어오면 슬라이딩 버튼! 초록 칸에서 누르면 가장 빨라요.', '공보다 먼저 닿으면 세이프. 2루, 3루, 홈까지 훔치면 1점!', '아웃 세 번이면 끝나요.'] },
-    b: { name: '달리기 대회', tag: 'B', desc: '화면 아무 데나 다다다닥! 멍멍이·야옹이·깡총이와 40m 달리기. 예선, 준결승, 결승까지.', starts: [['대회 시작', '', null]],
+    b: { name: '달리기 대회', tag: 'RACE', desc: '화면 아무 데나 다다다닥! 멍멍이·야옹이·깡총이와 40m 달리기. 예선, 준결승, 결승까지.', starts: [['대회 시작', '', null]],
       how: ['「제자리에 → 준비… → 땅!」 순서로 시작해요.', '「땅!」이 뜨면 화면 아무 데나 빠르게 눌러요. 두 손을 써도 돼요.', '「준비…」 때 먼저 누르면 부정 출발. 두 번이면 실격이에요.', '예선과 준결승은 2등 안에 들면 통과, 결승은 메달 색깔 대결!', '내 최고 기록(초)이 이 휴대폰에 남아요.'] },
-    c: { name: '둘이서 대결', tag: 'C', desc: '휴대폰 하나를 가운데 두고 마주 앉아 연타 대결! 3판 2선승. 혼자면 컴퓨터와 연습.', starts: [['둘이서 대결', '한 화면을 반씩', { duo: true }], ['혼자 연습', '컴퓨터와', { duo: false }]],
+    c: { name: '둘이서 대결', tag: '2P VS', desc: '휴대폰 하나를 가운데 두고 마주 앉아 연타 대결! 3판 2선승. 혼자면 컴퓨터와 연습.', starts: [['둘이서 대결', '한 화면을 반씩', { duo: true }], ['혼자 연습', '컴퓨터와', { duo: false }]],
       how: ['휴대폰을 가운데 놓고 마주 앉아요. 아래쪽이 1P, 위쪽이 2P.', '「땅!」이 뜨면 자기 쪽 화면을 빠르게 눌러요.', '먼저 누르면 부정 출발, 0.7초 늦게 출발하는 벌칙!', '먼저 두 판을 이기면 승리.', '혼자 할 때는 이길 때마다 컴퓨터가 빨라져요.'] },
   };
   const ovs = ['title', 'pause', 'result', 'howto'];
@@ -568,7 +571,9 @@ async function boot() {
     V = v; mode = MODES[v];
     stage.classList.remove('mode-a', 'mode-b', 'mode-c'); stage.classList.add('mode-' + v);
     const inf = INFO[v];
-    $('tModes').innerHTML = ['a', 'b', 'c'].map(k => `<button data-v="${k}" class="${k === v ? 'cur' : ''}"><small>${INFO[k].tag}안</small>${INFO[k].name}</button>`).join('');
+    $('tModes').innerHTML = VS.map(k => `<button data-v="${k}" class="${k === v ? 'cur' : ''}" aria-pressed="${k === v}"><small>${INFO[k].tag}</small>${INFO[k].name}</button>`).join('');
+    $('tModes').hidden = $('tMhead').hidden = VS.length < 2;
+    store.set('mode', v);
     $('tDesc').textContent = inf.desc;
     $('tStarts').innerHTML = inf.starts.map((s, i) => `<button class="start${i ? ' alt' : ''}" data-i="${i}">${s[0]}${s[1] ? `<small>${s[1]}</small>` : ''}</button>`).join('');
     const ba = store.get('best.a', 0), bb = store.get('best.b', null), lv = store.get('c.lv', 0);
