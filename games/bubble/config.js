@@ -4,13 +4,15 @@ window.BUBBLE_CONFIG = {
   // 게임 이름
   title: { en: 'STRIKE POP', ko: '야구공 팡팡' },
   // 팀 정보 (화면 글자)
-  team: { name: '대연초 야구부', short: '대연', mascot: '부캉이' },
+  team: { name: '대연초 야구부', short: '대연', mascot: '부캉이', initials: 'DYB' },
   // 나가기 버튼이 가는 곳
   homeUrl: '../',
   // 기기 저장 이름 앞머리 (팀·앱마다 다르게)
   storagePrefix: 'dybubble.',
   // 기본 화면 시안: a = 네온 야구장, b = 오락실 게임기, c = 낮 경기
   variant: 'a',
+  // 조작 방식: default = aim(겨누고 손 떼기) · pad(레버와 버튼) · sling(당겼다 놓기), 비우면 화면 시안에 맞춤. choose 를 true 로 하면 설정에서 고를 수 있음
+  controls: { default: '', choose: false },
   // 팀 색 (화면 강조색)
   colors: { main: '#ff2e88', sub: '#36e6ff', point: '#ffd23f', team: '#e0263c' },
   // 팀 캐릭터 그림 (투명 배경, 세로 400px 안팎)
