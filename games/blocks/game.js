@@ -537,7 +537,7 @@ function gameOver() {
   if (state !== 'play') return; state = 'over'; saveBest(); SFX.musicStop(); SFX.play('over'); wake(false); $('frame').classList.remove('danger');
   G.p = null; fx.shake = 0.8; banner('GAME SET', '경기 끝!', C_ACC, 1.5);
   if (typeof CFG.onResult === 'function') { try { CFG.onResult({ score, best, newBest: !!hud.newBest, diff: diff.id, inning: level, runs: G.runs, maxChain: G.maxChain, homers: G.homers }); } catch (e) { } }
-  setTimeout(() => { if (state === 'over') showOver(); }, 1300);
+  setTimeout(() => { if (state === 'over') { showOver(); if (window.DYRank && !practice) DYRank.submit({ score, mode: diff.id }); } }, 1300);   // [D16-01] 팀 순위
 }
 function tutDone(skip) { store.set('tut', 1); practice = null; state = 'title'; setTip(''); SFX.musicStop(); wake(false); newGrid(); G.reset(); score = 0; hudUpdate(); drawNext(); showTitle(skip ? '' : 'done'); }
 function pause() { if (state !== 'play') return; state = 'pause'; SFX.musicStop(); wake(false); input.soft = false; input.held = 0; showPause(); }
@@ -555,9 +555,10 @@ function showTitle(kind) {
   const tut = '<button class="' + (first ? 'go' : 'go2') + '" id="bTut">' + (first ? '▶ 조작 연습부터 (1분)' : '👆 조작 연습 다시 보기 (1분)') + '</button>';
   showOv('<div class="card">' + mImg(done ? 'happy' : 'normal') + '<div class="en">' + T.en + '</div><h1>' + T.ko + '</h1><p class="sub">' + (done ? '연습 끝! 이제 진짜 경기를 해 볼까요?' : TEAM + ' ' + T.sub) + '</p>' +
     (first ? tut : '') + '<p class="pick">난이도를 고르면 바로 시작해요</p><div class="diffs">' + dfs + '</div>' + (first || done ? '' : tut) +
-    '<p class="rule">같은 그림 <b>3개</b>를 붙이면 팡!<br>연달아 터지면 <b>2루타 · 3루타 · 홈런</b></p><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', first ? '#bTut' : '.df.cur');
+    '<p class="rule">같은 그림 <b>3개</b>를 붙이면 팡!<br>연달아 터지면 <b>2루타 · 3루타 · 홈런</b></p>' + (window.DYRank ? '<button class="go2" id="bRank">🏆 순위</button>' : '') + '<a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', first ? '#bTut' : '.df.cur');
   $('ov').querySelectorAll('.df').forEach(b => { b.onclick = () => { SFX.unlock(); SFX.play('sel'); start(DIFFS.find(d => d.id === b.dataset.d)); }; });
   if ($('bTut')) $('bTut').onclick = () => start(null, true);
+  if ($('bRank')) $('bRank').onclick = () => DYRank.open({ mode: diff.id });
 }
 const onoff = v => v ? '<b class="on">켜짐</b>' : '<b>꺼짐</b>';
 function showPause() {
@@ -574,8 +575,8 @@ function showOver() {
     '<div class="grade g' + gr[1] + '" id="grade">' + mImg(nb || gr[1] === 'S' || gr[1] === 'A' ? 'happy' : 'normal') + '<b>' + gr[1] + '</b><span>' + gr[2] + '</span></div>' +
     '<div class="recw">' + (nb ? '<div class="rec" id="rec">★ 새 최고 기록!</div>' : '') + '</div>' +
     '<div class="res"><div class="big"><span>SCORE</span><b id="rScore">0</b></div><div><span>최고 기록</span><b>' + fmt(best) + '</b></div><div><span>이닝</span><b>' + level + '회</b></div><div><span>득점</span><b>' + G.runs + '점</b></div><div><span>최고 연쇄</span><b>' + G.maxChain + '연쇄</b></div><div class="w2"><span>홈런</span><b>' + G.homers + '개</b></div></div>' +
-    '<button class="go" id="bGo">▶ 다시 하기</button><button class="go2" id="bTitle">난이도 바꾸기</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a><p class="team">' + TEAM + '</p></div>', '#bGo');
-  $('bGo').onclick = () => start(); $('bTitle').onclick = toTitle;
+    '<button class="go" id="bGo">▶ 다시 하기</button>' + (window.DYRank ? '<button class="go2" id="bRank">🏆 순위</button>' : '') + '<button class="go2" id="bTitle">난이도 바꾸기</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a><p class="team">' + TEAM + '</p></div>', '#bGo');
+  $('bGo').onclick = () => start(); $('bTitle').onclick = toTitle; if ($('bRank')) $('bRank').onclick = () => DYRank.open({ mode: diff.id });
   const el = $('rScore'), t0 = performance.now(), dur = score > 0 ? 900 : 1; let lastTick = 0;   // 점수가 주르륵 올라간 뒤 등급 도장
   (function tick(now) {
     if (!el.isConnected) return;
@@ -669,4 +670,6 @@ function demo() {
 }
 window.__blocks = { get state() { return state; }, G, DIFFS, start, pause, demo, draw, resize, showTitle, showOver, put, get grid() { return grid; }, get score() { return score; }, set score(v) { score = v; }, step(dt) { G.update(dt); fxUpdate(dt); hudUpdate(); draw(); }, set frozen(v) { frozen = v; }, over() { gameOver(); } };
 init();
+// [D16-01] 팀 순위 공통 모듈 (../rank.js)
+if (window.DYRank) DYRank.setup({ game: 'blocks', modes: Object.fromEntries(DIFFS.map(d => [d.id, d.ko])), unit: '점' });
 })();

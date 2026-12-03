@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.54.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.55.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -1914,6 +1914,13 @@ function doGet(e) {
       var aIds = String(p.ids || "").split(",").map(function (x) { return cleanId(x, 30); }).filter(String).slice(0, 7);
       if (!aIds.length) return json({ result: "error", message: "일정 ID가 없습니다." });
       return json({ result: "success", admin: isAdminRole(role), ev: readAttend(ss, aIds, session) });
+    }
+    // 🏆 v2.55.0 [D16-01]: 게임 팀 순위 — 로그인한 사람 누구나 (1922 포함) · 끝날 때 기록 1번 · 순위는 캐시
+    if (p.action === "gameScore" || p.action === "gameRank" || p.action === "gameRankCfg") {
+      if (!session) return json({ result: "error", auth: true, message: "로그인하면 팀 순위에 올라가요." });
+      if (p.action === "gameScore") return handleGameScore(ss, session, p);
+      if (p.action === "gameRankCfg") { var gcLock = LockService.getScriptLock(); if (!gcLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." }); try { return handleGameRankCfg(ss, session, p); } finally { gcLock.releaseLock(); } }
+      return handleGameRank(ss, session, p);
     }
     // 🍱 v2.50.0: 동계훈련 급식당번 — 화면을 열 때 읽기 1번 · 누를 때 쓰기 1번 (답에 최신 칸을 실어 보냄)
     if (p.action === "mealBoard" || p.action === "mealApply" || p.action === "mealCancel" || p.action === "mealCfg") {
@@ -3867,4 +3874,183 @@ function handleMealCfg(ss, session, p) {
   if (mealDays(c).length > 62) return json({ result: "error", message: "기간이 너무 길어요 (최대 62일)." });
   PropertiesService.getScriptProperties().setProperty("MEAL_CFG", JSON.stringify(c));
   return mealBoard(ss, session, c, null);
+}
+
+// ==========================================================
+// 🏆 v2.55.0 [D16-01]: 게임 팀 순위 — 아홉 게임 공통 (games/rank.js)
+//   · 게임이 끝날 때 한 번만 GET gameScore (답에 그 게임 순위를 실어 보냄 → 순위 보려고 다시 묻지 않음)
+//   · 「게임기록」 탭 = 모든 판 한 줄씩 (지우지 않음) · 「게임순위」 탭 = 시즌 · 게임 · 모드 · 이름마다 최고 점수 한 줄 (그 자리에서 고쳐 씀)
+//   · 순위 조회(gameRank)는 캐시(30분)에서 — 점수가 들어오면 잠금 안에서 캐시도 같이 고침 (시트를 다시 읽지 않음)
+//   · 슈퍼관리자(대표님 · 개발자) 옵션 = 스크립트 속성: GRANK_ON(끄기) · GRANK_MASK(이름 가림) · GRANK_SEASON(시즌 = 기록 초기화) · GRANK_HIDE(숨긴 이름) · GRANK_CALC(전체 순위 방식)
+//     속성이 없으면: 켜짐 · 이름 공개 · 시즌 1 · 숨긴 이름 없음 · 등수 점수(pts)
+//   · 이름은 사이트가 로그인한 선수 이름을 기본으로 채우고 바꿀 수 있음 (학부모 · 선수 구분 불가) → 「로그인」 칸에 로그인한 사람 이름을 같이 적어 관리자가 확인
+// ==========================================================
+var GR_LOG = "게임기록", GR_LOG_HEAD = ["일시", "시즌", "게임", "모드", "이름", "점수", "로그인", "기기"];
+var GR_BEST = "게임순위", GR_BEST_HEAD = ["시즌", "게임", "모드", "이름", "최고점수", "기록일", "판수"];
+var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal"];
+var GR_MAX = 99999999, GR_TOP = 30, GR_TTL = 1800, GR_KEY = "C_GRANK";
+function grProps() { return PropertiesService.getScriptProperties(); }
+function grCfg() {
+  var pr = grProps().getProperties(), hide = [];
+  try { hide = JSON.parse(pr.GRANK_HIDE || "[]"); } catch (e) {}
+  return { on: pr.GRANK_ON !== "false", mask: pr.GRANK_MASK === "true", season: String(pr.GRANK_SEASON || "1"), hide: Array.isArray(hide) ? hide : [], calc: /^(pts|medal|pct)$/.test(pr.GRANK_CALC || "") ? pr.GRANK_CALC : "pts" };
+}
+function grIsSuper(session) { return !!session && (session.role === "super" || session.role === "dev"); }
+// 이름: 한글 · 영문 · 숫자 · 띄어쓰기만 (이모지 · 기호 빼고) 1~8글자
+function grName(v) { return String(v == null ? "" : v).replace(/[^가-힣ㄱ-ㅎㅏ-ㅣA-Za-z0-9 ]/g, "").replace(/\s+/g, " ").trim().substring(0, 8); }
+function grMode(v) { return String(v == null ? "" : v).replace(/[^A-Za-z0-9_\-]/g, "").substring(0, 40) || "main"; }
+function grMaskName(n) { n = String(n || ""); if (n.length <= 1) return n; if (n.length === 2) return n.charAt(0) + "*"; return n.charAt(0) + new Array(n.length - 1).join("*") + n.charAt(n.length - 1); }
+function grSheet(ss, name, head) {
+  var sh = ss.getSheetByName(name);
+  if (!sh) { sh = ss.insertSheet(name); sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight("bold"); sh.setFrozenRows(1); }
+  return sh;
+}
+// 이번 시즌 최고 기록 전부 { season, rows: [{g, m, n, s, d, k, r}] } — r = 「게임순위」 탭 줄 번호
+function grBoard(ss, cfg) {
+  var b = cacheGetBig(GR_KEY);
+  if (b && b.season === cfg.season && Array.isArray(b.rows)) return b;
+  var sh = ss.getSheetByName(GR_BEST), rows = [];
+  if (sh && sh.getLastRow() > 1) {
+    var v = sh.getRange(2, 1, sh.getLastRow() - 1, GR_BEST_HEAD.length).getValues();
+    for (var i = 0; i < v.length; i++) {
+      if (String(v[i][0]) !== cfg.season) continue;
+      var d = v[i][5]; if (d && typeof d.getFullYear === "function") d = Utilities.formatDate(d, "Asia/Seoul", "yyyy-MM-dd");
+      rows.push({ g: String(v[i][1]), m: String(v[i][2]), n: String(v[i][3]), s: Number(v[i][4]) || 0, d: String(d || ""), k: Number(v[i][6]) || 0, r: i + 2 });
+    }
+  }
+  b = { season: cfg.season, rows: rows };
+  cachePutBig(GR_KEY, b, GR_TTL);
+  return b;
+}
+function grDrop() { try { var c = sessionCache(), n = Number(c.get(GR_KEY + "_n") || 0), ks = [GR_KEY + "_n"]; for (var i = 0; i < n; i++) ks.push(GR_KEY + "_" + i); c.removeAll(ks); } catch (e) {} }
+// 한 게임 · 모드 순위 (점수 높은 순, 같은 점수는 같은 등수)
+function grList(board, cfg, g, m) {
+  var hide = {}; cfg.hide.forEach(function (x) { hide[x] = 1; });
+  var a = board.rows.filter(function (x) { return x.g === g && x.m === m && !hide[x.n] && x.s > 0; })
+    .sort(function (x, y) { return y.s - x.s || (x.d < y.d ? -1 : 1); });
+  var rk = 0, prev = null;
+  a.forEach(function (x, i) { if (x.s !== prev) { rk = i + 1; prev = x.s; } x.rk = rk; });
+  return a;
+}
+function grOut(list, cfg, me, admin, limit) {
+  return list.slice(0, limit || GR_TOP).map(function (x) {
+    var o = { r: x.rk, n: (cfg.mask && !admin && x.n !== me) ? grMaskName(x.n) : x.n, s: x.s, d: x.d, k: x.k };
+    if (me && x.n === me) o.me = 1;
+    return o;
+  });
+}
+function grMine(list, me) {
+  if (!me) return null;
+  for (var i = 0; i < list.length; i++) if (list[i].n === me) return { r: list[i].rk, s: list[i].s, of: list.length };
+  return { r: 0, s: 0, of: list.length };
+}
+// 전체 순위 — 게임마다(모드 중 가장 좋은 것) 점수를 매겨 아홉 게임 합
+//   pts: 1위 10점 … 10위 1점 · medal: 금 · 은 · 동 개수 순 · pct: 그 게임 1등 점수를 100으로 놓고 내 점수 비율
+function grOverall(board, cfg, me, admin) {
+  var modes = {}; board.rows.forEach(function (x) { modes[x.g + "|" + x.m] = [x.g, x.m]; });
+  var per = {};   // 이름 → { 게임: 점수 }
+  Object.keys(modes).forEach(function (k) {
+    var g = modes[k][0], list = grList(board, cfg, g, modes[k][1]), top = list.length ? list[0].s : 0;
+    list.forEach(function (x) {
+      var v = cfg.calc === "pct" ? (top ? Math.round(x.s / top * 100) : 0) : cfg.calc === "medal" ? (x.rk <= 3 ? 4 - x.rk : 0) : Math.max(0, 11 - x.rk);
+      var p = per[x.n] || (per[x.n] = {});
+      if (!p[g] || v > p[g]) p[g] = v;
+    });
+  });
+  var a = Object.keys(per).map(function (n) {
+    var gs = per[n], t = 0, md = [0, 0, 0], cnt = 0;
+    Object.keys(gs).forEach(function (g) { t += gs[g]; cnt++; if (cfg.calc === "medal" && gs[g]) md[3 - gs[g]]++; });
+    return { n: n, t: t, md: md, c: cnt, gs: gs };
+  });
+  var key = function (x) { return cfg.calc === "medal" ? x.md[0] * 1e6 + x.md[1] * 1e3 + x.md[2] : x.t; };
+  a = a.filter(function (x) { return key(x) > 0; }).sort(function (x, y) { return key(y) - key(x) || y.c - x.c; });
+  var rk = 0, prev = null;
+  a.forEach(function (x, i) { var kv = key(x); if (kv !== prev) { rk = i + 1; prev = kv; } x.rk = rk; });
+  var mine = null;
+  if (me) a.forEach(function (x) { if (x.n === me) mine = { r: x.rk, t: x.t, md: x.md, of: a.length }; });
+  return { calc: cfg.calc, top: a.slice(0, GR_TOP).map(function (x) {
+    var o = { r: x.rk, n: (cfg.mask && !admin && x.n !== me) ? grMaskName(x.n) : x.n, t: x.t, c: x.c, gs: x.gs };
+    if (cfg.calc === "medal") o.md = x.md;
+    if (me && x.n === me) o.me = 1;
+    return o;
+  }), my: mine, total: a.length };
+}
+function grCfgOut(cfg, admin) {
+  var o = { on: cfg.on, mask: cfg.mask, season: cfg.season, calc: cfg.calc };
+  if (admin) o.hide = cfg.hide;
+  return o;
+}
+// GET gameRank&g=brick&m=a&me=김승원 · g=all → 전체 순위 · g=modes → 이 게임에 기록이 있는 모드 목록
+function handleGameRank(ss, session, p) {
+  var cfg = grCfg(), admin = grIsSuper(session), me = grName(p.me);
+  var out = { result: "success", cfg: grCfgOut(cfg, admin), admin: admin };
+  if (!cfg.on && !admin) return json(out);
+  var board = grBoard(ss, cfg), g = String(p.g || "");
+  if (g === "all") { out.all = grOverall(board, cfg, me, admin); return json(out); }
+  if (GR_GAMES.indexOf(g) < 0) return json({ result: "error", message: "게임 이름이 없어요." });
+  var m = grMode(p.m), list = grList(board, cfg, g, m);
+  out.g = g; out.m = m; out.top = grOut(list, cfg, me, admin); out.my = grMine(list, me); out.total = list.length;
+  var ms = {}; board.rows.forEach(function (x) { if (x.g === g) ms[x.m] = 1; }); out.modes = Object.keys(ms);
+  return json(out);
+}
+// GET gameScore&g=brick&m=a&n=김승원&s=12345&cid=DEV-XXXX (+ q=[[g,m,n,s,t], …] 못 보낸 기록 최대 5개)
+function handleGameScore(ss, session, p) {
+  var cfg = grCfg();
+  if (!cfg.on) return json({ result: "success", cfg: grCfgOut(cfg, false), off: true });
+  if (!rateOk("gs_" + String(p.token || "").substring(0, 12), 40, 600)) return json({ result: "error", message: "잠시 후 다시 보내 주세요." });
+  var items = [];
+  var one = function (g, m, n, s, t) {
+    g = String(g || ""); m = grMode(m); n = grName(n); s = Math.floor(Number(s) || 0);
+    if (GR_GAMES.indexOf(g) < 0 || !n || s <= 0 || s > GR_MAX) return;
+    var at = Number(t) || Date.now(); if (at > Date.now() + 60000 || at < Date.now() - 7 * 86400000) at = Date.now();
+    items.push({ g: g, m: m, n: n, s: s, at: at });
+  };
+  one(p.g, p.m, p.n, p.s, 0);
+  try { var q = JSON.parse(String(p.q || "[]")); if (Array.isArray(q)) q.slice(0, 5).forEach(function (x) { if (Array.isArray(x)) one(x[0], x[1], x[2], x[3], x[4]); }); } catch (e) {}
+  if (!items.length) return json({ result: "error", message: "기록이 올바르지 않아요." });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." });
+  try {
+    var who = cleanText((session.name || "") + " " + roleName(session.role), 40), cid = cleanText(p.cid, 20);
+    var log = grSheet(ss, GR_LOG, GR_LOG_HEAD), best = grSheet(ss, GR_BEST, GR_BEST_HEAD);
+    var board = grBoard(ss, cfg), lr = [];
+    items.forEach(function (it) {
+      var day = Utilities.formatDate(new Date(it.at), "Asia/Seoul", "yyyy-MM-dd");
+      lr.push([Utilities.formatDate(new Date(it.at), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss"), cfg.season, it.g, it.m, it.n, it.s, who, cid]);
+      var hit = null;
+      for (var i = 0; i < board.rows.length; i++) { var x = board.rows[i]; if (x.g === it.g && x.m === it.m && x.n === it.n) { hit = x; break; } }
+      if (hit) {
+        hit.k++;
+        if (it.s > hit.s) { hit.s = it.s; hit.d = day; it.nb = 1; }
+        best.getRange(hit.r, 5, 1, 3).setValues([[hit.s, hit.d, hit.k]]);
+      } else {
+        var r = best.getLastRow() + 1;
+        best.getRange(r, 1, 1, 4).setNumberFormat("@"); best.getRange(r, 6).setNumberFormat("@");
+        best.getRange(r, 1, 1, GR_BEST_HEAD.length).setValues([[cfg.season, it.g, it.m, it.n, it.s, day, 1]]);
+        board.rows.push({ g: it.g, m: it.m, n: it.n, s: it.s, d: day, k: 1, r: r }); it.nb = 1;
+      }
+    });
+    log.getRange(log.getLastRow() + 1, 1, lr.length, GR_LOG_HEAD.length).setValues(lr);
+    cachePutBig(GR_KEY, board, GR_TTL);
+    var f = items[0], list = grList(board, cfg, f.g, f.m), hidden = cfg.hide.indexOf(f.n) >= 0;
+    return json({ result: "success", cfg: grCfgOut(cfg, false), g: f.g, m: f.m, saved: items.length, nb: !!f.nb, hidden: hidden,
+      top: grOut(list, cfg, f.n, grIsSuper(session)), my: hidden ? null : grMine(list, f.n), total: list.length });
+  } finally { lock.releaseLock(); }
+}
+// GET gameRankCfg&op=on|off|mask|unmask|season|hide|unhide|calc&v=… — 대표님 · 개발자만
+function handleGameRankCfg(ss, session, p) {
+  if (!grIsSuper(session)) return json({ result: "error", message: "대표님 · 개발자만 바꿀 수 있어요." });
+  var pr = grProps(), cfg = grCfg(), op = String(p.op || ""), v = grName(p.v);
+  if (op === "on") pr.deleteProperty("GRANK_ON");
+  else if (op === "off") pr.setProperty("GRANK_ON", "false");
+  else if (op === "mask") pr.setProperty("GRANK_MASK", "true");
+  else if (op === "unmask") pr.deleteProperty("GRANK_MASK");
+  else if (op === "season") { pr.setProperty("GRANK_SEASON", String((parseInt(cfg.season, 10) || 1) + 1)); grDrop(); }   // 기록은 시트에 남고 순위만 새로 시작
+  else if (op === "calc" && /^(pts|medal|pct)$/.test(String(p.v))) pr.setProperty("GRANK_CALC", String(p.v));
+  else if ((op === "hide" || op === "unhide") && v) {
+    var h = cfg.hide.filter(function (x) { return x !== v; });
+    if (op === "hide") h.push(v);
+    pr.setProperty("GRANK_HIDE", JSON.stringify(h.slice(-200)));
+  } else return json({ result: "error", message: "모르는 설정이에요." });
+  return json({ result: "success", cfg: grCfgOut(grCfg(), true) });
 }

@@ -831,6 +831,7 @@ function showResult() {
   const sp = $('rSpray'); sp.hidden = MODE !== 'c'; if (MODE === 'c') drawSpray(sp);
   $('result').classList.add('on'); if (isNew) { SFX.crowd(.7); for (let i = 0; i < 4; i++) setTimeout(() => firework(rnd(.2, .8) * W, rnd(.15, .4) * H, true), i * 300); }
   window.HR_EVT = 'result';
+  if (window.DYRank && !S.tut) DYRank.submit({ score: Math.round(S.score), mode: MODE + '-' + opt.diff });   // [D16-01] 팀 순위
 }
 function drawSpray(c) { // 타구 지도: 홈 아래 가운데, 펜스(122m)는 반지름의 78%
   const x = c.getContext('2d'), w = c.width, h = c.height, P = { x: w / 2, y: h - 10 }, R = h - 16, F = R * .78;
@@ -880,6 +881,11 @@ function titleInit() {
   if (MODE === 'b') { $('tBgm').parentElement.hidden = true; songCards(); }
   showBest();
   $('tStart').onclick = start;
+  if (window.DYRank) {   // [D16-01] 🏆 순위 버튼 (타이틀 · 결과)
+    const mk = (cls, after) => { const b = document.createElement('button'); b.className = cls; b.textContent = '🏆 순위'; b.onclick = () => DYRank.open({ mode: MODE + '-' + opt.diff }); after.insertAdjacentElement('afterend', b); };
+    mk('sub', $('tStart')); mk('sub', $('rAgain'));
+    DYRank.setup({ game: 'homerun', modes: { [MODE + '-easy']: '쉬움', [MODE + '-normal']: '보통', [MODE + '-hard']: '어려움' }, unit: '점' });
+  }
   if (MODE === 'a') { $('tPractice').hidden = false; $('tPractice').onclick = practice; }
   $('rAgain').onclick = () => { $('result').classList.remove('on'); start(); };
   $('rTitle').onclick = () => { $('result').classList.remove('on'); $('title').classList.add('on'); showBest(); };
