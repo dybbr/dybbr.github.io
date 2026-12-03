@@ -10,8 +10,10 @@ window.BRICK_CONFIG = {
   homeUrl: '../',
   // 기기 저장 이름 앞머리 (팀·앱마다 다르게)
   storagePrefix: 'dybrick.',
-  // 기본 시안: a = 나이트 게임(정통 배트), b = 풀스윙(타이밍 스윙), c = 연속 투구(밀어서 조준)
-  variant: 'a',
+  // 게임 방식: b = 풀스윙(끌어서 이동 + 손 떼면 스윙, 하코 선택 12-03), a = 스윙 없는 정통 방식, c = 연속 투구(밀어서 조준)
+  variant: 'b',
+  // 첫 화면 이름 아래 한 줄
+  subtitle: '딱! 스윙으로 벽돌을 깨는 9이닝 승부',
   // 화면 강조색
   colors: { main: '#36e6ff', sub: '#ff2e88', point: '#ffd23f', team: '#e0263c' },
   // 벽돌 색 (위에서부터 줄 색 1~7번)
@@ -41,8 +43,8 @@ window.BRICK_CONFIG = {
   backgrounds: { a: 'assets/bg-night.jpg', b: 'assets/bg-sunset.jpg', c: 'assets/bg-wall.jpg' },
   // 음악: 파일 주소를 넣으면 그 파일을 틀고, 비워 두면 게임 안에서 만든 음악을 씁니다.
   music: { bgm: '', volume: 0.5 },
-  // 규칙
+  // 규칙: 한 이닝에 아웃 몇 개면 끝나는지
   rules: { outs: 3 },
-  // 게임이 끝났을 때 점수를 받아 갈 곳 (베이스톡에 넣을 때 점수 저장용). 예: function (r) { ... }  r = { variant, score, stage }
+  // 게임이 끝났을 때 점수를 받아 갈 곳 (베이스톡에 넣을 때 점수 저장용). 예: function (r) { ... }  r = { variant, score, stage, won, grade }
   onResult: null,
 };
