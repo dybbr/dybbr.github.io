@@ -80,3 +80,38 @@ body.ps-open { overflow: hidden; }
 .ps-adv i { color: #8a93a8 !important; font-size: 10px !important; line-height: 1.3; margin-top: 2px; word-break: keep-all; }
 .ps-card .ps-big + .ps-adv { margin-top: 6px; }
 .ps-big .ps-abh { display: block; font-style: normal; font-size: 13px; font-weight: 800; color: #101a30; margin-top: 2px; }
+/* 🏅 v2.184.0 (D20-01) 정렬 · 분류 */
+.ps-rk th.sk { cursor: pointer; user-select: none; } .ps-rk th.sk:active { background: #e2e8f3; }
+.ps-rk .st small { font-weight: 600; font-size: 11px; color: #8a93a8; margin-left: 5px; }
+.ps-rk .rn { width: 34px; font-size: 15px; }
+.ps-rk.nar { min-width: 0; }
+.ps-flt { display: flex; align-items: center; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+.ps-flt span { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: #64708a; width: 44px; }
+.ps-flt button { flex: 0 0 auto; padding: 6px 12px; border-radius: 999px; border: 1px solid #dfe4ee; background: #fff; font-weight: 700; font-size: 13px; color: #101a30; }
+.ps-flt button.on { background: #c8102e; border-color: #c8102e; color: #fff; }
+.ps-reg { display: flex; align-items: center; gap: 6px; font-size: 13px; color: #475069; font-weight: 600; } .ps-reg input { width: 18px; height: 18px; accent-color: #0f2244; } .ps-reg small { color: #94a3b8; font-weight: 500; }
+.ps-hint { font-size: 12.5px; color: #475069; background: #fff7d6; border: 1px solid #f3e2a0; border-radius: 10px; padding: 7px 10px; } .ps-hint b { color: #7a5b00; }
+.ps-pan { background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; padding: 10px; display: grid; gap: 8px; }
+.ps-pr { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; }
+.ps-pr label { flex: 1 1 140px; display: grid; gap: 3px; } .ps-pr label span { font-size: 11px; font-weight: 800; color: #64708a; }
+.ps-pr select { height: 42px; border: 1px solid #cbd5e1; border-radius: 10px; padding: 0 10px; font-size: 15px; font-weight: 700; background: #fff; color: #101a30; width: 100%; }
+.ps-dir { flex: 0 0 auto; height: 42px; padding: 0 14px; border-radius: 10px; border: 1px solid #0f2244; background: #0f2244; color: #fff; font-weight: 800; font-size: 14px; }
+.ps-grp button { padding: 6px 14px; font-size: 13px; }
+.ps-cbar { background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; padding: 8px 10px; }
+.ps-lds { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.ps-ld { border: 1px solid #dfe4ee; background: #fff; border-radius: 12px; padding: 8px 6px; text-align: center; display: grid; gap: 1px; color: #101a30; min-width: 0; }
+.ps-ld i { font-style: normal; font-size: 18px; } .ps-ld span { font-size: 11px; font-weight: 800; color: #64708a; }
+.ps-ld b { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .ps-ld em { font-style: normal; font-size: 12px; font-weight: 800; color: #c8102e; font-variant-numeric: tabular-nums; }
+.ps-ld.on { border: 2px solid #c8102e; background: #fff5f6; }
+.ps-segs { display: flex; gap: 6px; } .ps-segs button { flex: 1; padding: 9px; border-radius: 10px; border: 1px solid #dfe4ee; background: #fff; font-weight: 800; font-size: 14px; color: #475069; } .ps-segs button.on { background: #0f2244; color: #fff; border-color: #0f2244; }
+.ps-lb { background: #fff; border: 1px solid #dfe4ee; border-radius: 12px; overflow: hidden; }
+.ps-lbh { padding: 10px 12px; font-weight: 900; font-size: 15px; background: #eef1f7; } .ps-lbh small { font-weight: 700; font-size: 12px; color: #64708a; margin-left: 6px; }
+.ps-lr { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-top: 1px solid #eef1f6; cursor: pointer; }
+.ps-lr .rn { width: 30px; text-align: center; font-size: 18px; font-weight: 900; color: #64708a; flex: 0 0 auto; }
+.ps-lr .nm { flex: 1 1 auto; min-width: 0; } .ps-lr .nm b { font-size: 15px; } .ps-lr .nm small { display: block; font-size: 11.5px; color: #8a93a8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ps-lr .bar { height: 6px; background: #eef1f6; border-radius: 3px; margin-top: 4px; overflow: hidden; } .ps-lr .bar i { display: block; height: 100%; background: #0f2244; border-radius: 3px; }
+.ps-lr.t1 .bar i { background: #c8102e; } .ps-lr.t1 { background: #fff8e6; }
+.ps-lr .v { font-size: 19px; font-weight: 900; font-variant-numeric: tabular-nums; min-width: 52px; text-align: right; }
+.ps-lr.low { opacity: .5; }
+@media (min-width: 760px) { .ps-lds { grid-template-columns: repeat(8, 1fr); } .ps-lb { max-width: 760px; } }
+.ps-rank .ps-body { display: flex; flex-direction: column; } .ps-rank .ps-body > * { flex-shrink: 0; }
