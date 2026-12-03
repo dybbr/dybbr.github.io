@@ -31,7 +31,9 @@ const COL = { pk: CFG.colors?.main || '#ff2e88', cy: CFG.colors?.sub || '#36e6ff
 
 // ---------- 그림 ----------
 const SPR = { // 실사 선수 그림(힉스필드) — ax·ay = 발 가운데, body = 몸 높이(px)
-  bat0: { ax: 111, ay: 504, body: 431 }, bat1: { ax: 140.7, ay: 432, body: 431 }, bat2: { ax: 125.4, ay: 450.4, body: 431 },
+  // 타자 8장: 자세 → 힘 모으기(L) → 스윙 시작(S) → 맞기 직전(P) → 맞는 순간(1) → 팔 뻗기(E) → 팔로스루(2) → 타구 바라보기(F). 뒷발 위치를 맞춰 둠
+  bat0: { ax: 154.5, ay: 700.9, body: 600 }, batL: { ax: 154.5, ay: 712.1, body: 600 }, batS: { ax: 190.2, ay: 589.9, body: 600 }, batP: { ax: 190.6, ay: 573.3, body: 600 },
+  bat1: { ax: 129.2, ay: 586.5, body: 600 }, batE: { ax: 130.0, ay: 677.1, body: 600 }, bat2: { ax: 164.8, ay: 692.7, body: 600 }, batF: { ax: 148.5, ay: 681.9, body: 600 },
   pit0: { ax: 49.8, ay: 325, body: 325 }, pit1: { ax: 45.3, ay: 325, body: 325 }, pit2: { ax: 51.8, ay: 323, body: 325 },
 };
 const IMG = {};
@@ -39,7 +41,7 @@ const loadImg = (k, src) => new Promise(res => { const i = new Image(); i.onload
 const BG = MODE === 'c' ? 'diamond' : 'arena';
 const ready = Promise.all([
   loadImg('bg_w', `assets/${BG}_w.webp`), loadImg('bg_t', `assets/${BG}_t.webp`),
-  ...Object.keys(SPR).map(k => loadImg(k, `assets/${k}.webp`)),
+  ...Object.keys(SPR).map(k => loadImg(k, `assets/${k}.webp?v=2`)),
   CFG.mascot?.wow ? loadImg('mWow', CFG.mascot.wow) : 0, CFG.mascot?.cheer ? loadImg('mCheer', CFG.mascot.cheer) : 0,
 ]);
 // 공 그림 (미리 그려 두고 크기만 바꿔 씀)
@@ -83,7 +85,7 @@ function layout() {
   V.batH = H * (PORT ? .4 : .5) * (MODE === 'b' ? .8 : 1);
   V.pitH = (V.plate.y - V.mound.y) * (PORT ? .55 : .5);
   V.batFoot = { x: V.plate.x - V.batH * (PORT ? .37 : .45), y: V.plate.y + V.batH * .08 };
-  V.zone = { x: V.plate.x + V.batH * .02, y: V.plate.y - V.batH * .36 };
+  V.zone = { x: V.plate.x + V.batH * (PORT ? .07 : .02), y: V.plate.y - V.batH * .5 }; // 맞는 순간 그림의 배트 높이(허리)와 맞춤
   V.rNear = md * (PORT ? .055 : .05); V.rFar = V.rNear * .09;
   if (MODE === 'c') { V.rBall = md * .016; V.zone = { x: V.plate.x, y: V.plate.y - md * .01 }; }
   if (MODE === 'b') { V.laneY = H * (PORT ? .84 : .85); V.laneH = md * (PORT ? .15 : .13); V.hitX = W * (PORT ? .22 : .28); V.speed = W * (PORT ? .62 : .42);
@@ -162,7 +164,7 @@ let flash = 0, shake = 0, cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
 
 function newGame() {
   Object.assign(S, { on: true, paused: false, t0: now(), score: 0, hr: 0, hits: 0, outs: 0, combo: 0, maxCombo: 0, fever: false, longest: 0, total: 0, pitches: 0,
-    phase: 'intro', phaseT: now(), ball: null, swing: null, hit: null, spray: [], judge: { P: 0, G: 0, O: 0, M: 0 }, bgmTitle: '', ended: false, charge: null });
+    phase: 'intro', phaseT: now(), ball: null, swing: null, hit: null, spray: [], judge: { P: 0, G: 0, O: 0, M: 0 }, bgmTitle: '', ended: false, charge: null, rec: null });
   FX.length = 0; fireworks.length = 0; cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   $('hud').hidden = false; $('hComboBox').hidden = MODE !== 'b' && false; hudOuts(); hud();
   $('pitchInfo').hidden = true; $('gauge').hidden = MODE !== 'c'; $('lyric').hidden = MODE !== 'b'; $('prog').hidden = MODE !== 'b';
@@ -235,6 +237,7 @@ function nextPitch() {
   const ramp = Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
   const T = PITCH[k].T * SPEED[lv] * ramp * 1000;
   S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 아웃 1개 지움)
+  if (S.swing) { const p = batPose(now()), k = p[2] >= .5 ? p[1] : p[0]; S.rec = k === 'bat0' ? null : { k, t: now() }; } // 스윙 끝 자세 → 타격 자세로 스르륵
   S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950); S.swing = null; S.hit = null; S.charge = null;
 }
 function releaseBall() {
@@ -247,7 +250,7 @@ function swing(t) {
   if (MODE === 'b') return rhythmTap(t);
   if (S.swing) return;
   const pow = MODE === 'c' ? Math.max(.12, chargePow(t)) : 1; S.charge = null;
-  S.swing = { t, pow }; SFX.whoosh();
+  { const p = batPose(t); S.swing = { t, pow, from: p[2] >= .5 ? p[1] : p[0] }; S.rec = null; } SFX.whoosh();
   if (S.phase !== 'flight') { S.swing.dry = true; return; } // 공 오기 전 헛스윙 = 연습 스윙(벌칙 없음)
   const b = S.ball, d = t - b.arrive;
   const w = { ...WIN[opt.diff] };
@@ -266,16 +269,28 @@ function contact(j, d, w, pow) {
   if (S.fever && j !== 'F') dist *= 1.06;
   const fenceD = 98 + 24 * Math.cos(ang * Math.PI / 90); // 파울라인 98m, 가운데 122m
   const res = j === 'F' ? 'foul' : dist > fenceD ? 'hr' : 'hitOK';
-  S.hit = { j, d, dist, ang, res, t0: now(), fenceD, from: { ...V.zone }, trail: [] };
+  // 손맛: 톡 → (배트가 돌아 나오는 56ms) → 맞는 순간 멈칫(hit-stop) → 공이 튀어 나감
+  const tap = S.swing.t, lead = MODE === 'a' ? SWING.lead : 0, stop = MODE !== 'a' || RM ? 0 : j === 'P' ? 110 : res === 'hr' ? 85 : j === 'F' ? 30 : 55;
+  let from = { ...V.zone };
+  if (MODE === 'a') { const p = ballPosA(clamp((tap + lead - b.rel) / b.T, 0, 1.02)); from = { x: lerp(p.x, V.zone.x, .35), y: lerp(p.y, V.zone.y, .35), r: p.r }; }
+  S.swing.stop = stop;
+  S.hit = { j, d, dist, ang, res, impact: tap + lead, t0: tap + lead + stop, stop, fenceD, from, trail: [] };
+  S.phaseT = S.hit.t0;
   S.judge[j === 'F' ? 'M' : j]++;
-  SFX.crack(res === 'hr' ? 1 : .7); vib(res === 'hr' ? [20, 30, 40] : 15);
-  if (j === 'P') { flash = 1; shake = 12; } else if (res === 'hr') shake = 7;
-  S.hit.gold = b.gold; burst(V.zone.x, V.zone.y, j === 'P' ? 26 : 12, ['#fff', COL.ye, COL.cy], 1.3, 420, .1); FX.push({ k: 'ring', x: V.zone.x, y: V.zone.y, t0: now(), dur: 320, c: '#fff' });
+  SFX.crack(res === 'hr' ? 1 : .7);
+  S.hit.gold = b.gold;
   bgmDuck(.12);
   const sub = earlyLate(d);
   if (res === 'foul') { text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff', sub: `파울 · ${sub}` }); S.combo = 0; }
   // 결과 글자·점수는 공이 떨어질 때(landHit)
   hud();
+}
+function impactFX() { // 배트 그림이 공에 닿는 바로 그 순간: 번쩍·흔들림·진동·파편
+  const h = S.hit; h.fx = true; const x = h.from.x, y = h.from.y;
+  vib(h.res === 'hr' ? [25, 30, 45] : 15);
+  if (h.j === 'P') { flash = 1; shake = 13; } else if (h.res === 'hr') shake = 8; else shake = Math.max(shake, h.j === 'F' ? 2 : 4);
+  if (!RM) cam.z += h.j === 'P' ? .05 : h.res === 'hr' ? .035 : .015; // 화면이 순간 쿵 하고 당겨짐
+  burst(x, y, h.j === 'P' ? 26 : 12, ['#fff', COL.ye, COL.cy], 1.3, 420, .1); FX.push({ k: 'ring', x, y, t0: now(), dur: 320, c: '#fff' });
 }
 function landHit() {
   const h = S.hit; if (h.landed) return; h.landed = true;
@@ -316,6 +331,7 @@ function stepPitch(t) {
     if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { strikeOut(S.swing ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
   } else if (S.phase === 'hit') {
     const h = S.hit, dur = h.res === 'hr' ? 1900 : h.res === 'foul' ? 1000 : 1300;
+    if (!h.fx && t >= h.impact) impactFX();
     if (el > dur && !h.landed) landHit();
     if (el > dur + (h.res === 'hr' ? 1300 : 700)) { S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; cam.tz = 1; cam.tx = 0; cam.ty = 0; bgmDuck(.32); }
   } else if (S.phase === 'after' && el > 650) {
@@ -338,7 +354,71 @@ function drawSprite(k, x, y, h, flip, alpha = 1) {
   const s = h / m.body; g.save(); g.globalAlpha = alpha; g.translate(x, y); if (flip) g.scale(-1, 1);
   g.drawImage(im, -m.ax * s, -m.ay * s, im.width * s, im.height * s); g.restore();
 }
-function batFrame(t) { const sw = S.swing; if (!sw) return 'bat0'; const e = t - sw.t; return e < 70 ? 'bat1' : e < 1100 || S.phase === 'hit' ? 'bat2' : 'bat0'; }
+// ---------- 타자 동작: 그림 8장을 시간에 따라 겹쳐 가며 이어 붙임 ----------
+const SWING = { lead: 56 }; // 톡 → 맞는 순간 그림까지 (ms)
+const smooth = k => k * k * (3 - 2 * k);
+function batPose(t) { // [앞 그림, 뒤 그림, 섞는 비율 0~1]
+  const sw = S.swing;
+  if (!sw) {
+    const r = S.rec; if (r) { const k = (t - r.t) / 340; if (k < 1) return [r.k, 'bat0', smooth(clamp(k, 0, 1))]; S.rec = null; }
+    let m = 0; // 공이 날아오면 다리를 살짝 들며 힘을 모음
+    if (MODE === 'a' && S.on && S.ball && S.phase === 'flight') m = smooth(clamp(((t - S.ball.rel) / S.ball.T - .28) / .34, 0, 1));
+    else if (MODE === 'c' && S.charge) m = smooth(chargePow(t));
+    return ['bat0', 'batL', m];
+  }
+  const e = t - sw.t, L = SWING.lead;
+  if (e < 16) return [sw.from || 'bat0', 'batS', clamp(e / 16, 0, 1)];
+  if (e < 36) return ['batS', 'batP', (e - 16) / 20];
+  if (e < L) return ['batP', 'bat1', (e - 36) / (L - 36)];
+  const f = e - L - (sw.stop || 0);
+  if (f < 0) return ['bat1', 'bat1', 0]; // 멈칫
+  if (f < 55) return ['bat1', 'batE', f / 55];
+  if (f < 150) return ['batE', 'bat2', smooth((f - 55) / 95)];
+  if (S.hit && S.hit.res === 'hr') { const k = (f - 750) / 380; return k <= 0 ? ['bat2', 'bat2', 0] : ['bat2', 'batF', smooth(Math.min(1, k))]; } // 홈런: 날아가는 공을 바라봄
+  const hold = MODE === 'b' ? 200 : sw.dry ? 380 : 560, k = (f - hold) / 320;
+  return k <= 0 ? ['bat2', 'bat2', 0] : k >= 1 ? ['bat0', 'bat0', 0] : ['bat2', 'bat0', smooth(k)];
+}
+function drawBatter(t, x, y, h, alpha = 1) {
+  const [a, b, m] = batPose(t), sw = S.swing;
+  if (!RM) { if (!sw) h *= 1 + Math.sin(t / 560) * .005; // 숨 쉬듯 살짝
+    else if (S.hit && t >= S.hit.impact && t < S.hit.t0) x += Math.sin(t * 1.9) * h * .006; } // 멈칫하는 동안 부르르
+  if (a === b || m <= 0) drawSprite(a, x, y, h, false, alpha);
+  else if (m >= 1) drawSprite(b, x, y, h, false, alpha);
+  else { drawSprite(a, x, y, h, false, alpha * Math.min(1, 2 * (1 - m))); drawSprite(b, x, y, h, false, alpha * Math.min(1, 2 * m)); }
+  if (sw && !RM) drawBatTrail(t, x, y, h);
+}
+// 배트 끝이 지나간 길 (몸 높이를 1로 본 좌표, 발 가운데가 원점·위쪽이 +)
+const TRAIL = [[-.32, .8], [-.3, .6], [.15, .46], [.57, .6], [.6, 1], [.42, 1.24], [.1, 1.3]];
+function trailPt(s) { // s: 0~1, 점들을 둥글게 이어 줌
+  const n = TRAIL.length - 1, u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), k = u - i;
+  const P = j => TRAIL[clamp(j, 0, n)], p0 = P(i - 1), p1 = P(i), p2 = P(i + 1), p3 = P(i + 2);
+  const c = (a, b, c2, d) => .5 * ((2 * b) + (-a + c2) * k + (2 * a - 5 * b + 4 * c2 - d) * k * k + (-a + 3 * b - 3 * c2 + d) * k * k * k);
+  return [c(p0[0], p1[0], p2[0], p3[0]), c(p0[1], p1[1], p2[1], p3[1])];
+}
+function drawBatTrail(t, x, y, h) {
+  const sw = S.swing, e = t - sw.t, L = SWING.lead, st = sw.stop || 0, f = e - L - st;
+  if (e < 6 || f > 260) return;
+  // 머리(배트 끝) 위치: 맞는 순간 = .5 에서 멈칫, 그 뒤 끝까지
+  const head = e < L ? .5 * Math.pow(e / L, 1.4) : f < 0 ? .5 : .5 + .5 * (1 - Math.pow(1 - Math.min(1, f / 150), 2));
+  const tail = Math.max(0, head - (f < 0 ? .42 : .42 * (1 - clamp((f - 60) / 200, 0, 1))));
+  if (head - tail < .01) return;
+  const fade = f < 60 ? 1 : 1 - clamp((f - 60) / 200, 0, 1), hot = S.hit && (S.hit.j === 'P' || S.hit.res === 'hr');
+  // 끝으로 갈수록 굵고 밝아지는 띠 한 장으로 그림 (조각조각 끊기지 않게)
+  const N = 18, Lp = [], Rp = []; let pv = null;
+  for (let i = 0; i <= N; i++) {
+    const k = i / N, q = trailPt(lerp(tail, head, k)), px = x + q[0] * h, py = y - q[1] * h, q2 = trailPt(lerp(tail, head, k) + .01);
+    let nx = -(-(q2[1] - q[1])), ny = -(q2[0] - q[0]); const nl = Math.hypot(nx, ny) || 1; nx /= nl; ny /= nl;
+    const w = h * (.004 + .034 * k * k);
+    Lp.push([px + nx * w, py + ny * w]); Rp.push([px - nx * w, py - ny * w]); pv = [px, py];
+  }
+  const p0 = trailPt(tail), gr = g.createLinearGradient(x + p0[0] * h, y - p0[1] * h, pv[0], pv[1]);
+  const c = hot ? '255,214,120' : '190,238,255';
+  gr.addColorStop(0, `rgba(${c},0)`); gr.addColorStop(.55, `rgba(${c},${.22 * fade})`); gr.addColorStop(1, `rgba(255,255,255,${.62 * fade})`);
+  g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = gr; g.beginPath();
+  Lp.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1])); for (let i = N; i >= 0; i--) g.lineTo(Rp[i][0], Rp[i][1]);
+  g.closePath(); g.fill();
+  g.restore();
+}
 function pitFrame(t) { if (S.phase === 'windup') return (t - S.phaseT) < 420 ? 'pit1' : 'pit2'; if (S.phase === 'flight' && t - S.ball.rel < 450) return 'pit2'; return 'pit0'; }
 function drawA(t) {
   // 투수
@@ -346,19 +426,34 @@ function drawA(t) {
   g.fillStyle = mg; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .9, V.pitH * .14, 0, 0, 7); g.fill(); g.fillStyle = '#0007'; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .3, V.pitH * .05, 0, 0, 7); g.fill(); g.restore();
   drawSprite(pitFrame(t), V.mound.x, V.mound.y, V.pitH);
   // 날아오는 공 (그림자 → 공)
-  const b = S.ball;
+  const b = S.ball, hh = S.phase === 'hit' ? S.hit : null;
+  if (hh && t < hh.t0) { // 맞기 직전(공이 계속 옴) → 맞는 순간 멈칫(공이 찌그러지며 번쩍)
+    drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
+    if (t < hh.impact) { const p = ballPosA(Math.min(1.02, (t - b.rel) / b.T)), k = clamp((hh.impact - t) / SWING.lead, 0, 1); drawBall(lerp(hh.from.x, p.x, k), lerp(hh.from.y, p.y, k), p.r, t / 40, b.gold ? '#ffc400' : null); }
+    else {
+      const k = hh.stop ? (t - hh.impact) / hh.stop : 1, r = hh.from.r || V.rNear, big = hh.j === 'P' ? 1.25 : hh.res === 'hr' ? 1.05 : .75, R = r * (2.2 + 2.6 * k) * big;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.translate(hh.from.x, hh.from.y);
+      const gl = g.createRadialGradient(0, 0, 0, 0, 0, R); gl.addColorStop(0, `rgba(255,255,255,${.95 - .35 * k})`); gl.addColorStop(.35, hh.res === 'hr' ? 'rgba(255,214,90,.55)' : 'rgba(150,225,255,.45)'); gl.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gl; g.beginPath(); g.arc(0, 0, R, 0, 7); g.fill();
+      g.fillStyle = `rgba(255,255,255,${.9 - .5 * k})`; g.beginPath(); // 뾰족한 충돌 별
+      for (let i = 0; i < 16; i++) { const a = i * Math.PI / 8 + .3, rr = i % 2 ? R * .22 : R * (i % 4 ? .75 : 1.15); g.lineTo(Math.cos(a) * rr, Math.sin(a) * rr); }
+      g.closePath(); g.fill(); g.restore();
+      g.save(); g.translate(hh.from.x + rnd(-1, 1) * r * .08, hh.from.y + rnd(-1, 1) * r * .08); g.rotate(-.5); g.scale(1 - .28 * (1 - k), 1 + .2 * (1 - k)); g.rotate(.5); drawBall(0, 0, r, t / 40, null); g.restore();
+    }
+    return;
+  }
   if (b && (S.phase === 'flight' || (S.phase === 'after' && !S.hit))) {
     const u = (t - b.rel) / b.T;
     if (u < 1.08) { // 1.08 을 넘으면 공이 카메라(포수) 뒤로 지나감
       const p = ballPosA(u);
       g.save(); g.globalAlpha = .35 * p.tt; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, p.gy, p.r * 1.1, p.r * .3, 0, 0, 7); g.fill(); g.restore();
       drawRingA(t, u, p);
-      drawSprite(batFrame(t), V.batFoot.x, V.batFoot.y, V.batH);
+      drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
       drawBall(p.x, p.y, p.r, t / 40, b.gold ? '#ffc400' : null); if (b.gold) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
       return;
     }
   }
-  drawSprite(batFrame(t), V.batFoot.x, V.batFoot.y, V.batH);
+  drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
   if (S.phase === 'hit') drawHitA(t);
 }
 function drawRingA(t, u, p) {
@@ -387,7 +482,7 @@ function drawHitA(t) {
   const arc = h.res === 'hr' ? H * .62 : h.res === 'foul' ? H * .3 : H * .2;
   const e = 1 - Math.pow(1 - u, 2);
   const x = lerp(h.from.x, h.land.x, e), y = lerp(h.from.y, h.land.y, u) - arc * Math.sin(Math.PI * Math.min(1, u * 1.08)) * (1 - u * .15);
-  const r = Math.max(V.md * .004, lerp(V.rNear * .9, V.rFar * .55, Math.pow(u, .45)));
+  const r = Math.max(V.md * .004, lerp((h.from.r || V.rNear) * .95, V.rFar * .55, Math.pow(u, .45)));
   h.trail.push({ x, y }); if (h.trail.length > 18) h.trail.shift();
   if (u < 1) {
     g.save(); g.globalCompositeOperation = 'lighter';
@@ -547,8 +642,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 function drawB(t) {
   const st = S.phase === 'play' ? rbTime() - RB.off : -1, y = V.laneY, lh = V.laneH;
   // 타자
-  const sw = S.swing; const bf = !sw ? 'bat0' : t - sw.t < 60 ? 'bat1' : t - sw.t < 260 ? 'bat2' : 'bat0';
-  drawSprite(bf, V.batFoot.x, V.batFoot.y + lh * .1, V.batH);
+  drawBatter(t, V.batFoot.x, V.batFoot.y + lh * .1, V.batH);
   // 날아가는 공들
   RB.flights = RB.flights.filter(f => {
     const u = (t - f.t0) / (f.j === 'P' ? 1100 : 800); if (u >= 1) { if (f.j === 'P') firework(f.tx, f.ty, false); return false; }
@@ -679,8 +773,8 @@ function pause(on) {
   if (!S.on || S.ended) return; S.paused = on; $('pause').classList.toggle('on', on);
   if (MODE === 'b' && ac) on ? ac.suspend() : ac.resume();
   if (bgmEl) on ? bgmEl.pause() : bgmEl.play().catch(() => {});
-  if (!on) { const d = now() - S.pauseAt; for (const f of FX) f.t0 += d; for (const f of fireworks) f.t0 += d; for (const f of RB.flights) f.t0 += d; if (S.swing) S.swing.t += d;
-    if (MODE !== 'b') { S.phaseT += d; if (S.ball) { S.ball.rel += d; S.ball.arrive += d; } if (S.hit) S.hit.t0 += d; if (S.charge) S.charge = null; } }
+  if (!on) { const d = now() - S.pauseAt; for (const f of FX) f.t0 += d; for (const f of fireworks) f.t0 += d; for (const f of RB.flights) f.t0 += d; if (S.swing) S.swing.t += d; if (S.rec) S.rec.t += d;
+    if (MODE !== 'b') { S.phaseT += d; if (S.ball) { S.ball.rel += d; S.ball.arrive += d; } if (S.hit) { S.hit.t0 += d; S.hit.impact += d; } if (S.charge) S.charge = null; } }
   if (on) S.pauseAt = now();
   keepAwake(!on);
 }
@@ -750,5 +844,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, start, MODE, end: () => endGame(), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, start, MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();
