@@ -58,6 +58,17 @@ a { color:inherit; text-decoration:none; }
 .nextBox { padding:4px 8px; border-radius:10px; background:var(--card); border:1px solid var(--line); display:flex; align-items:center; gap:6px; }
 .nextBox span { font:400 10px "BRGame",sans-serif; letter-spacing:1.5px; color:var(--pk); writing-mode:vertical-rl; text-orientation:upright; letter-spacing:-1px; }
 .nextBox canvas { display:block; }
+/* 다음 블록 시안 */
+.stat.main em u { display:none; text-decoration:none; }
+.nx-a .nextBox { flex-direction:column; gap:2px; padding:4px 8px 6px; border:1.5px solid #ff4fa0aa; box-shadow:0 0 14px #ff2e8844, 0 0 0 1px #000 inset; }
+.nx-a .nextBox span { writing-mode:horizontal-tb; text-orientation:mixed; font-size:12px; letter-spacing:3px; color:#ff7ab8; text-shadow:0 0 8px #ff2e88; }
+@media (max-width:699px) { .nx-a .stat.lv { display:none; } .nx-a .stat.main em u { display:inline; } .nx-a .stat.main em u i { color:var(--ye); } }
+.nx-b .nextBox { display:none !important; }
+.nx-c .boardWrap { display:flex; align-items:center; justify-content:center; gap:6px; }
+.nx-c .boardWrap .nextBox { flex-direction:column; align-self:flex-start; margin-top:4px; gap:4px; padding:6px 4px 8px; border-radius:14px; border:1.5px solid #ff4fa0aa; box-shadow:0 0 14px #ff2e8844; background:#0a1030e6; }
+.nx-c .boardWrap .nextBox span { writing-mode:horizontal-tb; text-orientation:mixed; font-size:11px; letter-spacing:1px; color:#ff7ab8; text-shadow:0 0 8px #ff2e88; }
+.nx-c .boardWrap .nextBox small { display:none; }
+@media (min-width:700px) { .nx-c .boardWrap { gap:12px; } .nx-c .boardWrap .nextBox { padding:10px 8px 12px; } .nx-c .boardWrap .nextBox span { font-size:14px; letter-spacing:3px; } }
 .nextBox.gold { animation:ngold 1.4s; } @keyframes ngold { 0%,70% { border-color:var(--ye); box-shadow:0 0 18px #ffd23fcc, 0 0 0 2px #ffd23f66 inset; } }
 .masc { position:relative; flex:none; pointer-events:none; z-index:3; }
 .masc img { display:block; width:66px; height:66px; object-fit:contain; filter:drop-shadow(0 4px 8px #000a); transition:transform .15s; }
@@ -182,7 +193,7 @@ a { color:inherit; text-decoration:none; }
     <button class="ib" id="bPause" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4.5" height="14" rx="1.2"/><rect x="13.5" y="5" width="4.5" height="14" rx="1.2"/></svg></button>
   </header>
   <section class="panel pL">
-    <div class="stat main"><span>SCORE</span><b id="vScore">0</b><em>BEST <i id="vBest">0</i></em></div>
+    <div class="stat main"><span>SCORE</span><b id="vScore">0</b><em>BEST <i id="vBest">0</i><u> · <i id="vLv2"></i></u></em></div>
     <div class="stat lv"><span id="lLv">LEVEL</span><b id="vLv">1</b></div>
     <div class="mbox" id="mbox"></div>
   </section>
@@ -196,9 +207,9 @@ a { color:inherit; text-decoration:none; }
 </div>
 <div class="ov" id="ov"></div>
 <div class="rot" id="rot"><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="7" y="2.5" width="10" height="19" rx="2.2"/><path d="M11 18.5h2"/></svg>휴대폰을 세로로 돌려 주세요</div></div>
-<script src="config.js?b=20261203-03"></script>
-<script src="art.js?b=20261203-03"></script>
-<script src="sfx.js?b=20261203-03"></script>
-<script src="game.js?b=20261203-03"></script>
+<script src="config.js?b=20261203-04"></script>
+<script src="art.js?b=20261203-04"></script>
+<script src="sfx.js?b=20261203-04"></script>
+<script src="game.js?b=20261203-04"></script>
 </body>
 </html>
