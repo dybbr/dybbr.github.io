@@ -1,0 +1,207 @@
+/* [D10-01] STRIKE POP · 야구공 팡팡 — 화면 모양. data-v = a(네온 야구장) · b(오락실 게임기) · c(낮 경기), data-layout = tall(세로) · wide(가로) */
+@font-face { font-family:"BRGame"; src:url(assets/fonts/russo-one-latin.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"PS2P"; src:url(assets/fonts/press-start-2p-latin.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"BHS"; src:url(assets/fonts/black-han-sans-sub.woff2) format("woff2"); font-display:swap; }
+:root { --ink:#eef2ff; --sub:#9fb0e6; --panel:rgba(7,11,34,.78); --line:#2a3670; --acc:#36e6ff; --hot:#ff2e88; --pt:#ffd23f; --fnum:"BRGame","Noto Sans KR",sans-serif; --fko:"BHS","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --fw:360px; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; background:#050818; }
+body { color:var(--ink); font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; word-break:keep-all; -webkit-user-select:none; user-select:none; -webkit-tap-highlight-color:transparent; -webkit-touch-callout:none; touch-action:none; }
+button { font:inherit; color:inherit; cursor:pointer; border:0; background:none; padding:0; touch-action:manipulation; }
+a { color:inherit; text-decoration:none; }
+.bg { position:fixed; inset:-20px; background:#050818 center/cover no-repeat; filter:blur(14px) brightness(.55) saturate(1.1); }
+.app { position:fixed; inset:0; display:grid; grid-template:"top" auto "field" minmax(0,1fr) "dock" auto / 100%; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.top { grid-area:top; display:flex; flex-direction:column; gap:6px; padding:8px 10px 6px; min-width:0; }
+.field { grid-area:field; display:grid; place-items:center; min-height:0; min-width:0; }
+.dock { grid-area:dock; display:flex; align-items:center; gap:10px; padding:8px 12px 10px; min-width:0; }
+.screen { position:relative; line-height:0; }
+#cv { display:block; touch-action:none; }
+.crt { display:none; }
+.brand { display:none; }
+
+/* ---- 위쪽 점수 줄 ---- */
+.bar { display:flex; align-items:center; gap:8px; }
+.ib { flex:none; width:44px; height:44px; border-radius:12px; display:grid; place-items:center; background:var(--panel); border:1px solid var(--line); color:var(--ink); }
+.ib svg { width:22px; height:22px; }
+.ib:active, .swap:active { transform:scale(.94); }
+.ib .mute { display:none; } .ib.off .wave { display:none; } .ib.off .mute { display:block; } .ib.off { color:var(--sub); }
+.stat { display:flex; flex-direction:column; align-items:center; gap:3px; line-height:1; min-width:54px; }
+.stat small { font:400 10px var(--fnum); letter-spacing:2px; color:var(--sub); }
+.stat b { font:400 19px var(--fnum); letter-spacing:.5px; }
+.stat.inn b { font:400 19px var(--fko); color:var(--pt); }
+.stat.sc { flex:1; }
+.stat.sc b { font-size:30px; color:#fff; text-shadow:0 0 14px var(--acc), 0 2px 0 #0008; }
+.lamps { display:flex; align-items:center; justify-content:center; gap:10px; min-height:30px; }
+.lamp { display:flex; align-items:center; gap:6px; height:30px; padding:0 11px; border-radius:99px; background:var(--panel); border:1px solid var(--line); }
+.lamp i { font:400 14px var(--fnum); font-style:normal; color:var(--sub); }
+.lamp em { display:none; font-style:normal; }
+.lamp span { width:14px; height:14px; border-radius:50%; background:#1a2147; box-shadow:inset 0 1px 2px #000a; transition:background .15s, box-shadow .15s; }
+.lamp.b span.on { background:#3ddc84; box-shadow:0 0 10px #3ddc84, inset 0 -2px 3px #0005; }
+.lamp.s span.on { background:#ffd23f; box-shadow:0 0 10px #ffd23f, inset 0 -2px 3px #0005; }
+.lamp.bump { animation:bump .3s; }
+@keyframes bump { 40% { transform:scale(1.14); } }
+.fire { display:flex; align-items:center; gap:5px; height:30px; padding:0 11px; border-radius:99px; background:var(--panel); border:1px solid var(--line); color:#5d6aa0; font:400 13px var(--fko); letter-spacing:.3px; white-space:nowrap; }
+.fire svg { width:15px; height:15px; }
+.fire.on { color:#fff; border-color:#ff8a2a; background:linear-gradient(90deg,#ff3d2e,#ff9f1a); box-shadow:0 0 16px #ff6a1a99; animation:firep .7s ease-in-out infinite alternate; }
+@keyframes firep { to { box-shadow:0 0 26px #ffb01acc; transform:scale(1.04); } }
+
+/* ---- 아래쪽 ---- */
+.swap { flex:none; display:flex; align-items:center; gap:8px; height:58px; padding:0 16px 0 8px; border-radius:18px; background:var(--panel); border:1px solid var(--line); line-height:1.15; text-align:left; font-weight:800; font-size:15px; }
+.swap canvas { width:44px; height:44px; }
+.swap small { display:block; font:400 10px var(--fnum); letter-spacing:2px; color:var(--acc); margin-bottom:3px; }
+.tip { flex:1; min-width:0; font-size:13px; line-height:1.4; color:var(--sub); }
+.tip b { color:var(--ink); }
+.pad, .keys { display:none; }
+
+/* ---- 겹쳐 뜨는 판 (타이틀·멈춤·결과) ---- */
+.ov { position:absolute; inset:0; display:none; line-height:1.4; overflow:hidden; }
+.ov.show { display:block; }
+.pn { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:10px; padding:18px 18px 22px; text-align:center; background:#050818 center/cover no-repeat; }
+.pn::before { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#05081899 0%,#05081800 24%,#05081800 48%,#050818d9 76%,#050818 100%); }
+.pn > * { position:relative; }
+.pn.glass { justify-content:center; background:#050818cc; -webkit-backdrop-filter:blur(6px); backdrop-filter:blur(6px); }
+.pn.glass::before { display:none; }
+.logo { position:absolute !important; left:0; right:0; top:3%; display:flex; flex-direction:column; align-items:center; gap:2px; }
+.logo .en { font:400 clamp(40px, 14.5cqw, 88px)/.92 var(--fnum); letter-spacing:1px; color:#fff; background:linear-gradient(180deg,#fff 20%,#9ff3ff 55%,#36e6ff 100%); -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; filter:drop-shadow(0 3px 0 #0b2a7a) drop-shadow(0 0 18px #36e6ffaa); transform:skewX(-6deg); }
+.logo .en i { font-style:normal; background:linear-gradient(180deg,#fff 10%,#ffd0e6 45%,#ff2e88 100%); -webkit-background-clip:text; background-clip:text; display:block; filter:drop-shadow(0 0 14px #ff2e88aa); }
+.logo .ko { margin-top:8px; font:400 clamp(20px, 7cqw, 40px)/1 var(--fko); color:#1a1300; background:var(--pt); padding:6px 14px 7px; border-radius:8px; transform:skewX(-6deg); box-shadow:0 4px 0 #a36b00, 0 0 20px #ffd23f66; letter-spacing:1px; }
+.screen { container-type:inline-size; }
+.btn { width:min(100%, 330px); min-height:58px; border-radius:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font:400 22px/1 var(--fko); letter-spacing:.5px; color:#fff; background:#ffffff1a; border:1.5px solid #ffffff55; -webkit-backdrop-filter:blur(4px); backdrop-filter:blur(4px); }
+.btn small { font:700 12px "Noto Sans KR",sans-serif; opacity:.85; letter-spacing:0; }
+.btn.pri { background:linear-gradient(180deg,#ff5aa6,#e0156f); border-color:#ffb3d6; box-shadow:0 0 0 3px #ff2e8833, 0 8px 26px #ff2e8877; min-height:66px; font-size:26px; }
+.btn:active { transform:scale(.97); }
+.blink { margin:2px 0 0; font:400 11px var(--fnum); letter-spacing:3px; color:var(--pt); animation:blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity:.15; } }
+.pn h2 { margin:0; font:400 34px/1.05 var(--fko); letter-spacing:1px; }
+.pn p { margin:0; color:var(--sub); font-size:14px; }
+.bigscore { font:400 46px/1 var(--fnum); color:#fff; text-shadow:0 0 18px var(--acc); }
+.row { display:flex; gap:10px; width:min(100%, 330px); } .row .btn { flex:1; min-height:52px; font-size:18px; }
+.stars { font-size:34px; letter-spacing:6px; color:#33407a; } .stars b { color:var(--pt); text-shadow:0 0 14px #ffd23f; font-weight:400; }
+
+/* ================= 가로 화면 (PC·태블릿 가로) ================= */
+[data-layout=wide] .app { grid-template:"top field dock" 100% / minmax(200px,1fr) auto minmax(200px,1fr); align-items:center; column-gap:28px; padding:16px 28px; }
+[data-layout=wide] .top { justify-self:end; width:min(300px,100%); gap:14px; padding:0; }
+[data-layout=wide] .dock { justify-self:start; width:min(300px,100%); flex-direction:column; align-items:stretch; gap:14px; padding:0; }
+[data-layout=wide] .brand { display:flex; flex-direction:column; gap:6px; margin-bottom:6px; }
+.brand .en { font:400 40px/1 var(--fnum); letter-spacing:1px; color:#fff; text-shadow:0 0 18px var(--acc), 0 3px 0 #0b2a7a; transform:skewX(-6deg); }
+.brand .ko { align-self:flex-start; font:400 19px/1 var(--fko); color:#1a1300; background:var(--pt); padding:5px 10px 6px; border-radius:6px; transform:skewX(-6deg); }
+[data-layout=wide] .bar { display:grid; grid-template:"sc sc sc" auto "inn hi hi" auto "home snd pause" auto / 1fr 1fr 1fr; gap:10px; }
+[data-layout=wide] .stat { background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 10px; gap:8px; }
+[data-layout=wide] .stat.sc { grid-area:sc; padding:18px 10px; } [data-layout=wide] .stat.sc b { font-size:46px; }
+[data-layout=wide] .stat.inn { grid-area:inn; } [data-layout=wide] .stat.hi { grid-area:hi; }
+[data-layout=wide] .stat b { font-size:24px; } [data-layout=wide] .stat small { font-size:11px; }
+[data-layout=wide] #btnHome { grid-area:home; } [data-layout=wide] #btnSnd { grid-area:snd; } [data-layout=wide] #btnPause { grid-area:pause; }
+[data-layout=wide] .ib { width:100%; height:48px; border-radius:14px; }
+[data-layout=wide] .lamps { flex-wrap:wrap; justify-content:flex-start; }
+[data-layout=wide] .lamp, [data-layout=wide] .fire { height:36px; padding:0 14px; } [data-layout=wide] .lamp span { width:17px; height:17px; }
+[data-layout=wide] .swap { height:auto; padding:14px; gap:14px; font-size:18px; border-radius:18px; }
+[data-layout=wide] .swap canvas { width:72px; height:72px; } [data-layout=wide] .swap small { font-size:12px; }
+[data-layout=wide] .tip { flex:none; font-size:15px; background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+[data-layout=wide] .keys { display:grid; grid-template-columns:auto 1fr; gap:8px 12px; align-items:center; font-size:14px; color:var(--sub); background:var(--panel); border:1px solid var(--line); border-radius:16px; padding:14px 16px; }
+.keys kbd { font:400 12px var(--fnum); color:var(--ink); background:#ffffff14; border:1px solid #ffffff33; border-bottom-width:3px; border-radius:7px; padding:4px 8px; white-space:nowrap; text-align:center; }
+
+/* ================= A안 네온 야구장 ================= */
+[data-v=a] .screen { box-shadow:0 0 0 1px #36e6ff55, 0 0 40px #0a1a6a88; }
+[data-v=a][data-layout=wide] .screen { border-radius:18px; overflow:hidden; box-shadow:0 0 0 2px #36e6ff88, 0 0 0 6px #0b1030, 0 0 60px #36e6ff44, 0 30px 80px #000a; }
+
+/* ================= B안 오락실 게임기 ================= */
+[data-v=b] { --ink:#f6f3ff; --sub:#8f8ab8; --panel:#0c0a1c; --line:#3a2f6a; --acc:#36e6ff; --hot:#ff2e88; --pt:#ffe14d; }
+[data-v=b] .bg { filter:blur(3px) brightness(.75) saturate(1.2); }
+[data-v=b] .app { left:50%; right:auto; width:min(100vw, calc(var(--fw) + 44px)); transform:translateX(-50%); grid-template:"top" auto "field" minmax(0,1fr) "dock" auto / 100%; padding:0; background:linear-gradient(90deg,#090a1d 0,#1a1d44 7%,#14173a 50%,#1a1d44 93%,#090a1d 100%); box-shadow:inset 3px 0 0 #ff2e88, inset -3px 0 0 #36e6ff, -14px 0 50px #ff2e8855, 14px 0 50px #36e6ff55; column-gap:0; align-items:stretch; }
+[data-v=b] .top { position:relative; width:auto; justify-self:stretch; gap:0; padding:calc(8px + env(safe-area-inset-top)) 0 0; align-items:center; }
+[data-v=b] .brand { display:flex; flex-direction:row; align-items:center; justify-content:center; gap:8px; width:calc(100% - 24px); height:46px; padding:0 92px 0 50px; margin:0 0 8px; border-radius:8px; background:linear-gradient(180deg,#fffbe0,#ffe27a 55%,#ffc21f); box-shadow:0 0 0 3px #05050f, 0 0 26px #ffd23faa, inset 0 0 14px #fff; }
+[data-v=b] .brand .en { white-space:nowrap; font:400 19px/1 var(--fnum); color:#e0156f; text-shadow:2px 2px 0 #fff, 3px 3px 0 #1a1340; transform:skewX(-8deg); letter-spacing:1px; }
+[data-v=b] .brand .ko { align-self:center; white-space:nowrap; font:400 13px/1 var(--fko); color:#fff; background:#1f3fd0; padding:4px 8px 5px; border-radius:4px; transform:skewX(-8deg); }
+[data-v=b] .bar { width:var(--fw); max-width:100%; background:#000; padding:8px 8px 4px; border-radius:14px 14px 0 0; box-shadow:0 0 0 6px #05050f; display:flex; gap:4px; align-items:flex-start; }
+[data-v=b] .ib { position:absolute; top:calc(9px + env(safe-area-inset-top)); width:44px; height:44px; background:#0008; border:0; color:#1a1340; border-radius:8px; background:none; }
+[data-v=b] #btnHome { left:16px; } [data-v=b] #btnPause { right:16px; } [data-v=b] #btnSnd { right:56px; }
+[data-v=b] .stat { flex:1; gap:5px; align-items:center; }
+[data-v=b] .stat small { font:400 10px "PS2P",monospace; letter-spacing:0; color:#ff4b5c; }
+[data-v=b] .stat b, [data-v=b] .stat.inn b { font:400 13px "PS2P",monospace; color:#fff; text-shadow:none; letter-spacing:0; }
+[data-v=b] .stat.sc b { font-size:13px; text-shadow:none; } [data-v=b] .stat.hi small { color:#ffe14d; } [data-v=b] .stat.inn small { color:#36e6ff; }
+[data-v=b] .stat.sc { order:-1; flex:1; }
+[data-v=b] .lamps { width:var(--fw); max-width:100%; background:#000; padding:4px 8px 6px; gap:14px; box-shadow:-6px 0 0 #05050f, 6px 0 0 #05050f; min-height:0; }
+[data-v=b] .lamp, [data-v=b] .fire { background:none; border:0; height:20px; padding:0; border-radius:0; }
+[data-v=b] .lamp i { font:400 11px "PS2P",monospace; color:#fff; } [data-v=b] .lamp span { width:11px; height:11px; border-radius:2px; background:#222; }
+[data-v=b] .fire { font:400 12px var(--fko); color:#444; } [data-v=b] .fire.on { color:#ff9f1a; background:none; box-shadow:none; }
+[data-v=b] .field { align-items:start; }
+[data-v=b] .screen { box-shadow:0 0 0 6px #05050f, 0 0 0 8px #2a2f66; border-radius:0 0 14px 14px; overflow:hidden; background:#000; }
+[data-v=b] .crt { display:block; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,#0000 0 2px,#00000038 2px 3px), radial-gradient(ellipse at 50% 50%, #0000 62%, #000a 100%); mix-blend-mode:multiply; z-index:3; }
+[data-v=b] .ov { z-index:2; }
+[data-v=b] .dock { position:relative; padding:14px 18px calc(14px + env(safe-area-inset-bottom)); margin-top:12px; gap:12px; justify-content:space-between; background:linear-gradient(180deg,#252a66,#14173a 30%,#0d0f28); box-shadow:inset 0 3px 0 #4b53a8, inset 0 -40px 40px #0006, 0 -6px 18px #0008; border-radius:10px 10px 0 0; }
+[data-v=b] .swap, [data-v=b] .tip { display:none; }
+[data-v=b] .pad { display:flex; align-items:center; gap:14px; width:100%; }
+.stick { position:relative; flex:none; width:128px; height:96px; touch-action:none; cursor:grab; }
+.stick .base { position:absolute; left:50%; bottom:16px; width:76px; height:26px; margin-left:-38px; border-radius:50%; background:radial-gradient(ellipse at 50% 35%,#3a3f78,#0a0c20 70%); box-shadow:0 2px 0 #000, inset 0 2px 2px #6a72c8; }
+.stick .shaft { position:absolute; left:50%; bottom:28px; width:10px; height:40px; margin-left:-5px; border-radius:5px; background:linear-gradient(90deg,#8d93a8,#eef1f8 45%,#6d7388); transform-origin:50% 100%; transform:rotate(var(--tilt,0deg)); }
+.stick .knob { position:absolute; left:50%; bottom:52px; width:44px; height:44px; margin-left:-22px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#ff9aa5,#e0263c 45%,#7a0c1c); box-shadow:0 6px 10px #000a, inset 0 -4px 6px #0005; transform:translateX(var(--kx,0px)) translateY(var(--ky,0px)); }
+.stick em { position:absolute; left:0; right:0; bottom:-2px; text-align:center; font:400 9px "PS2P",monospace; font-style:normal; color:#8f97e6; letter-spacing:0; }
+.pbtn { flex:none; position:relative; border-radius:50%; display:grid; place-items:center; box-shadow:0 0 0 5px #0a0c20, 0 0 0 7px #3a3f78, 0 8px 0 #000a; }
+.pbtn span { font:400 15px var(--fko); color:#fff; text-shadow:0 1px 0 #0008; }
+.pbtn.shootb { width:84px; height:84px; margin-left:auto; background:radial-gradient(circle at 35% 28%,#ffb3bb,#ff2e44 42%,#96091c); } .pbtn.shootb span { font-size:20px; }
+.pbtn.sw { width:58px; height:58px; margin-left:auto; background:radial-gradient(circle at 35% 28%,#fff6b3,#ffc21f 45%,#a36b00); } .pbtn.sw span { font-size:13px; color:#3a2500; text-shadow:none; }
+.pbtn.sw + .pbtn.shootb { margin-left:0; }
+.pbtn:active { transform:translateY(4px); box-shadow:0 0 0 5px #0a0c20, 0 0 0 7px #3a3f78, 0 3px 0 #000a; }
+[data-v=b] .keys { display:none; }
+[data-v=b] .pn h2, [data-v=b] .btn { letter-spacing:0; }
+[data-v=b] .logo .en { font-family:"PS2P",monospace; font-size:clamp(26px, 9.6cqw, 54px); line-height:1.25; transform:none; background:none; -webkit-text-fill-color:#fff; color:#fff; text-shadow:3px 3px 0 #e0156f, 6px 6px 0 #1f3fd0; filter:none; }
+[data-v=b] .logo .en i { background:none; -webkit-text-fill-color:#ffe14d; filter:none; }
+[data-v=b] .logo .ko { transform:none; border-radius:0; box-shadow:4px 4px 0 #a36b00; }
+[data-v=b] .btn { border-radius:4px; border:3px solid #fff; background:#000a; font-size:20px; } [data-v=b] .btn.pri { background:#e0156f; box-shadow:4px 4px 0 #1f3fd0; border-color:#fff; }
+[data-v=b] .blink { font:400 11px "PS2P",monospace; letter-spacing:0; }
+
+/* ================= C안 낮 경기 ================= */
+[data-v=c] { --ink:#14224a; --sub:#56648f; --panel:#fffffff2; --line:#d9e2fa; --acc:#1f6bff; --hot:#e0263c; --pt:#ff9f1a; }
+[data-v=c] body, [data-v=c] { background:#7cc4f5; }
+[data-v=c] .bg { filter:blur(10px) brightness(1.02) saturate(1.15); }
+[data-v=c] .ib, [data-v=c] .lamp, [data-v=c] .fire, [data-v=c] .swap, [data-v=c] .stat { box-shadow:0 3px 0 #0b2a7a26, 0 6px 16px #0b2a7a22; border:0; }
+[data-v=c] .ib { border-radius:50%; color:#1f3fd0; }
+[data-v=c] .bar { gap:7px; }
+[data-v=c] .stat { background:var(--panel); border-radius:14px; padding:7px 10px; min-width:58px; }
+[data-v=c] .stat small { font:800 10px "Noto Sans KR",sans-serif; letter-spacing:0; color:var(--sub); }
+[data-v=c] .stat b { color:var(--ink); } [data-v=c] .stat.inn b { color:var(--hot); }
+[data-v=c] .stat.sc b { color:#1f3fd0; text-shadow:none; font-size:26px; }
+[data-v=c] .lamp i { display:none; } [data-v=c] .lamp em { display:inline; font:400 14px var(--fko); color:var(--ink); }
+[data-v=c] .lamp span { background:#dfe6f7; box-shadow:inset 0 1px 2px #0003; } [data-v=c] .lamp.b span.on { background:#22b862; box-shadow:0 0 0 2px #22b86233; } [data-v=c] .lamp.s span.on { background:#ffb01a; box-shadow:0 0 0 2px #ffb01a44; }
+[data-v=c] .fire { color:#a9b3d1; } [data-v=c] .fire.on { color:#fff; }
+[data-v=c] .swap { border-radius:22px; height:62px; } [data-v=c] .swap small { font:800 10px "Noto Sans KR",sans-serif; letter-spacing:0; color:var(--hot); }
+[data-v=c] .tip { color:#0d1c45; font-weight:700; background:#ffffffc9; border-radius:14px; padding:8px 12px; }
+[data-v=c] .tip b { color:var(--hot); }
+[data-v=c] .screen { border-radius:22px; overflow:hidden; box-shadow:0 0 0 4px #fff, 0 10px 30px #0b2a7a55; }
+[data-v=c][data-layout=tall] .screen { border-radius:18px; }
+[data-v=c] .brand .en { color:#fff; text-shadow:0 3px 0 #1f3fd0, 0 6px 14px #0b2a7a66; } [data-v=c] .brand .ko { color:#fff; background:var(--hot); }
+[data-v=c] .keys, [data-v=c][data-layout=wide] .tip { box-shadow:0 3px 0 #0b2a7a26, 0 6px 16px #0b2a7a22; border:0; color:var(--sub); }
+[data-v=c] .keys kbd { color:var(--ink); background:#eef2ff; border-color:#c5d0f2; }
+[data-v=c] .pn::before { background:linear-gradient(180deg,#ffffff00 0%,#ffffff00 46%,#0b2a7acc 80%,#0b2a7a 100%); }
+[data-v=c] .logo .en { background:none; -webkit-text-fill-color:#fff; color:#fff; filter:drop-shadow(0 4px 0 #1f3fd0) drop-shadow(0 8px 12px #0b2a7a88); }
+[data-v=c] .logo .en i { background:none; -webkit-text-fill-color:#ffe14d; filter:none; }
+[data-v=c] .logo .ko { background:var(--hot); color:#fff; box-shadow:0 4px 0 #8f0e20; }
+[data-v=c] .btn { border-radius:99px; background:#fff; color:#1f3fd0; border:0; box-shadow:0 5px 0 #0b2a7a55; } [data-v=c] .btn.pri { background:linear-gradient(180deg,#ff5b6c,#e0263c); color:#fff; box-shadow:0 6px 0 #8f0e20, 0 10px 24px #e0263c66; }
+[data-v=c] .blink { color:#fff; font:800 12px "Noto Sans KR",sans-serif; letter-spacing:0; }
+[data-v=c] .hero { width:46%; max-width:230px; filter:drop-shadow(0 8px 10px #0005); margin-bottom:-4px; }
+
+@media (prefers-reduced-motion: reduce) { .blink, .fire.on { animation:none; } }
+
+/* ---- 세로 화면 다듬기 ---- */
+.btn.sm { min-height:44px; font-size:16px; width:min(100%, 330px); }
+.info { display:none; }
+[data-layout=tall] .top, [data-layout=tall] .dock { width:min(100%, calc(var(--fw) + 24px)); justify-self:center; }
+[data-layout=tall]:not([data-v=b]) #btnSnd { display:none; }
+[data-layout=tall] .stat.sc { min-width:0; }
+[data-layout=tall]:not([data-v=b]) .stat.sc b { font-size:28px; }
+[data-v=c][data-layout=tall] .stat.sc b { font-size:24px; }
+@media (min-width:700px) {
+  [data-layout=tall]:not([data-v=b]) .top, [data-layout=tall]:not([data-v=b]) .dock { zoom:1.45; width:min(100%, calc((var(--fw) + 24px) / 1.45)); }
+  [data-v=b] .top .bar, [data-v=b] .lamps { zoom:1.3; width:calc(var(--fw) / 1.3); }
+  [data-v=b] .brand { height:58px; padding:0 104px 0 56px; } [data-v=b] .brand .en { font-size:24px; } [data-v=b] .brand .ko { font-size:15px; }
+  [data-v=b] .ib { top:calc(15px + env(safe-area-inset-top)); }
+}
+/* B안: PC 넓은 화면 양옆 안내판 */
+@media (min-width:1080px) {
+  [data-v=b] .info { display:flex; flex-direction:column; gap:12px; position:fixed; top:50%; transform:translateY(-50%); width:250px; padding:20px; border-radius:6px; background:#07060fd9; border:3px solid; font:400 12px/1.9 "PS2P",monospace; color:#fff; }
+  [data-v=b] .info.l { right:calc(50% + var(--fw) / 2 + 60px); border-color:#ff2e88; box-shadow:0 0 30px #ff2e8866, inset 0 0 20px #ff2e8822; }
+  [data-v=b] .info.r { left:calc(50% + var(--fw) / 2 + 60px); border-color:#36e6ff; box-shadow:0 0 30px #36e6ff66, inset 0 0 20px #36e6ff22; }
+  [data-v=b] .info h3 { margin:0 0 4px; font:400 14px "PS2P",monospace; color:#ffe14d; }
+  [data-v=b] .info p { margin:0; display:flex; justify-content:space-between; gap:10px; font-family:"PS2P","Noto Sans KR",sans-serif; }
+  [data-v=b] .info p b { color:#36e6ff; font-weight:400; } [data-v=b] .info.r p b { color:#ff7bbd; }
+  [data-v=b] .info small { font:700 13px/1.5 "Noto Sans KR",sans-serif; color:#b9b4dc; }
+}
