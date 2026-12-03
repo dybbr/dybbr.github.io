@@ -59,6 +59,7 @@ button { font:inherit; cursor:pointer; color:inherit; }
 @keyframes bob { 50% { transform:translateY(-8px) rotate(-3deg); } }
 .tBest { font-size:14px; color:#dfe5ff; min-height:1.2em; } .tBest b { color:var(--ye); font:400 16px "HRGame"; }
 .tMenu { display:flex; flex-direction:column; align-items:center; gap:12px; width:min(92vw,380px); }
+.tRule { margin:0; font-size:13px; color:#b9c3ee; text-align:center; }
 .seg { display:flex; width:100%; border-radius:12px; overflow:hidden; border:1px solid #4a58a8; background:#0b1238cc; }
 .seg button { flex:1; min-height:44px; border:0; background:none; font-size:16px; color:#b9c3ee; }
 .seg button.sel { background:linear-gradient(180deg,#36e6ff,#139fc4); color:#051226; font-weight:900; }

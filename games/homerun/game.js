@@ -1,7 +1,7 @@
 // [D7-01] 홈런 더비 — 날아오는 공을 타이밍 맞춰 치는 오락실 게임 (서버 없음, 기록은 기기 저장)
 //   팀 정보(이름·캐릭터·응원가·색)는 config.js 의 window.HR_CONFIG 만 읽음 → 베이스톡 등 다른 팀에 그대로 이식
 //   시안: ?v=a 타자 시점(한 번 톡) · ?v=b 응원가 리듬 타격 · ?v=c 위에서 보기(꾹 눌러 힘 모으기)
-//   확인용: ?auto 자동 플레이, ?diff=easy|normal|hard
+//   확인용: ?auto 자동 플레이, ?diff=easy|normal (시험용, 순위 제외) — [D7-09] 게임은 모두 어려움 한 가지(팀 순위 공정)
 (() => {
 'use strict';
 const CFG = window.HR_CONFIG || {};
@@ -147,7 +147,7 @@ function bgmStop() { if (bgmEl) { bgmEl.pause(); bgmEl.src = ''; bgmEl = null; }
 function bgmDuck(v) { if (bgmEl) bgmEl.volume = v; }
 
 // ---------- 설정 ----------
-const opt = { diff: QS.get('diff') || store.get('diff', 'easy'), bgm: store.get('bgm', true), vib: store.get('vib', true), song: store.get('song', null) };
+const opt = { diff: QS.get('diff') || 'hard', bgm: store.get('bgm', true), vib: store.get('vib', true), song: store.get('song', null) };
 const OUTS = 3; // [D7-05] 3스트라이크 = 아웃 = 경기 끝 (하코 12-03, 처음엔 아웃 10개). 화면엔 스트라이크 3칸
 const WIN = { easy: { P: 60, G: 110, O: 170, F: 260 }, normal: { P: 45, G: 85, O: 135, F: 220 }, hard: { P: 35, G: 65, O: 105, F: 180 } }; // ms: 퍼펙트·그레이트·굿·파울
 const SPEED = { easy: 1.3, normal: 1, hard: .8 };
@@ -964,8 +964,6 @@ function titleInit() {
   $('tHow').innerHTML = HOW[MODE];
   if (CFG.mascot?.cheer) $('tMascot').src = CFG.mascot.cheer;
   $('tHome').href = CFG.home || '../'; if (CFG.home === 'back') $('tHome').onclick = e => { e.preventDefault(); history.back(); };
-  const seg = $('tDiff'); const sel = () => seg.querySelectorAll('button').forEach(b => b.classList.toggle('sel', b.dataset.d === opt.diff));
-  seg.onclick = e => { const b = e.target.closest('button'); if (!b) return; opt.diff = b.dataset.d; store.set('diff', opt.diff); sel(); showBest(); SFX.tick(); }; sel();
   $('tBgm').checked = opt.bgm; $('tBgm').onchange = e => { opt.bgm = e.target.checked; store.set('bgm', opt.bgm); };
   $('tVib').checked = opt.vib; $('tVib').onchange = e => { opt.vib = e.target.checked; store.set('vib', opt.vib); };
   if (MODE === 'b') { $('tBgm').parentElement.hidden = true; songCards(); }
@@ -974,7 +972,7 @@ function titleInit() {
   if (window.DYRank) {   // [D16-01] 🏆 순위 버튼 (타이틀 · 결과)
     const mk = (cls, after) => { const b = document.createElement('button'); b.className = cls; b.textContent = '🏆 순위'; b.onclick = () => DYRank.open({ mode: MODE + '-' + opt.diff }); after.insertAdjacentElement('afterend', b); };
     mk('sub', $('tStart')); mk('sub', $('rAgain'));
-    DYRank.setup({ game: 'homerun', modes: { [MODE + '-easy']: '쉬움', [MODE + '-normal']: '보통', [MODE + '-hard']: '어려움' }, unit: '점' });
+    DYRank.setup({ game: 'homerun', modes: { [MODE + '-hard']: '' }, unit: '점' });
   }
   if (MODE === 'a') { $('tPractice').hidden = false; $('tPractice').onclick = practice; }
   $('rAgain').onclick = () => { $('result').classList.remove('on'); start(); };
