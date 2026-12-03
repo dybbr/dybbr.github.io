@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
 <canvas id="cv" aria-label="게임 화면"></canvas>
@@ -31,19 +31,23 @@
 <section id="title" class="scr">
   <div class="t-bg"></div>
   <a class="t-back" id="tBack" href="../">‹ 게임 모음</a>
-  <button class="t-snd" id="tSnd" aria-label="소리 켜기·끄기">🔊</button>
+  <button class="t-snd" id="tSet" aria-label="설정">⚙</button>
   <div class="t-logo">
     <small id="tEn">NICE CATCH</small>
     <h1 id="tKo">나이스 캐치!</h1>
     <p id="tSub">튀어나오는 공을 글러브로 톡!</p>
   </div>
   <div class="t-foot">
-    <div class="t-pv" id="tPv" hidden>
-      <span>시안 바꿔 보기</span>
-      <div><button data-v="a"><b>A</b>구멍 9칸</button><button data-v="b"><b>B</b>포수 미트</button><button data-v="c"><b>C</b>오락실 기계</button></div>
+    <div class="t-mode" id="tMode" hidden>
+      <span id="tModeL">모드 고르기</span>
+      <div id="tModeBtns"></div>
     </div>
     <div class="t-how" id="tHow"></div>
-    <div class="t-hi">HI-SCORE <b id="tHi">0</b></div>
+    <div class="t-row">
+      <div class="t-hi">HI-SCORE <b id="tHi">0</b></div>
+      <button class="t-mini" id="tRank">🏆 순위</button>
+      <button class="t-mini" id="tHelp">❓ 하는 법</button>
+    </div>
     <button class="btn-start" id="bStart"><span>▶ 게임 시작</span><small id="tStartHint">TOUCH START</small></button>
   </div>
 </section>
@@ -54,7 +58,7 @@
     <h2>잠깐 멈춤</h2>
     <button class="btn-main" id="bResume">▶ 계속하기</button>
     <button class="btn-sub" id="bRetry">↻ 처음부터 다시</button>
-    <button class="btn-sub" id="bPSnd">🔊 소리 켜짐</button>
+    <button class="btn-sub" id="bPSet">⚙ 설정</button>
     <button class="btn-sub" id="bQuit">⌂ 타이틀로</button>
   </div>
 </section>
@@ -68,13 +72,46 @@
       <div><b id="rs3">0</b><span id="rs3L">황금공</span></div>
       <div><b id="rs4">0</b><span id="rs4L">정확도</span></div>
     </div>
+    <div class="rs-rk" id="rsRk" hidden>
+      <b id="rsRkT">🏆 이 기기 1등!</b>
+      <label>이름 <input id="rsName" type="text" maxlength="8" placeholder="선수" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="순위에 올릴 이름 (4글자까지)"></label>
+    </div>
     <p class="rs-msg" id="rsMsg"></p>
     <button class="btn-main" id="bAgain">↻ 한 판 더!</button>
-    <button class="btn-sub" id="bRsHome">⌂ 타이틀로</button>
+    <button class="btn-sub" id="bOther" hidden></button>
+    <div class="btn-row"><button class="btn-sub" id="bRsRank">🏆 순위</button><button class="btn-sub" id="bRsHome">⌂ 타이틀로</button></div>
   </div>
 </section>
 
-<script src="config.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<!-- 순위 · 하는 법 · 설정 (다른 창 위에 뜸) -->
+<section id="rank" class="ov top" hidden>
+  <div class="box">
+    <h2>🏆 이 기기 순위</h2>
+    <div class="tabs" id="rkTabs"></div>
+    <ol class="rk-list" id="rkList"></ol>
+    <p class="note">순위는 이 기기 안에만 저장돼요.</p>
+    <button class="btn-main" data-close>닫기</button>
+  </div>
+</section>
+<section id="help" class="ov top" hidden>
+  <div class="box">
+    <h2 id="hpTitle">하는 법</h2>
+    <div class="hp-list" id="hpList"></div>
+    <button class="btn-main" data-close>알겠어요!</button>
+  </div>
+</section>
+<section id="sets" class="ov top" hidden>
+  <div class="box">
+    <h2>⚙ 설정</h2>
+    <button class="sw" id="sSfx"><span>효과음</span><i></i></button>
+    <button class="sw" id="sBgm"><span>배경 음악</span><i></i></button>
+    <button class="sw" id="sVib"><span>진동</span><i></i></button>
+    <button class="btn-sub" id="sClear">순위 · 최고 점수 지우기</button>
+    <button class="btn-main" data-close>닫기</button>
+  </div>
+</section>
+
+<script src="config.js?v=3"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>
