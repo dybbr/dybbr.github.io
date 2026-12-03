@@ -152,7 +152,7 @@ function strip(row, par) {
   let c = STRIPS.get(key); if (c) return c;
   const t = L.tex, n = L.cols + 2 * L.M, w = n * t, x0 = L.M * t, fw = L.cols * t, mid = x0 + fw / 2;
   c = document.createElement('canvas'); c.width = w; c.height = t; const x = c.getContext('2d');
-  const tile = (k, cells, fb, off = 0) => { const p = pat(x, k, cells); x.save(); x.translate(off, off * 0.7); x.fillStyle = p || fb; x.fillRect(-off, -off * 0.7, w, t); x.restore(); };
+  const tile = (k, cells, fb, off = 0, a = 1) => { const p = pat(x, k, cells); x.fillStyle = fb; x.fillRect(0, 0, w, t); x.save(); x.globalAlpha = p ? a : 0; x.translate(off, off * 0.7); x.fillStyle = p || fb; x.fillRect(-off, -off * 0.7, w, t); x.restore(); };
   const tint = (col) => { x.fillStyle = col; x.fillRect(0, 0, w, t); };
   const chalk = (a = 0.85) => `rgba(255,255,255,${a})`;
   const text = (s, cx, size, a = 0.8) => { x.save(); x.font = `900 ${Math.round(t * size)}px "BRGame","Noto Sans KR",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = chalk(a); x.fillText(s, cx, t * 0.54); x.restore(); };
@@ -160,9 +160,9 @@ function strip(row, par) {
   if (ty === 'grass' || ty === 'start' || ty === 'base') {
     tile('grass', 3, '#2f9a3a', off); tint(par ? 'rgba(255,255,220,.07)' : 'rgba(0,20,10,.13)');
   } else if (ty === 'run') {
-    tile('dirt', 3, '#b06a3a', off); x.fillStyle = chalk(0.5); x.fillRect(0, t * 0.07, w, t * 0.035); x.fillRect(0, t * 0.9, w, t * 0.035);
+    tile('dirt', 3, '#b4673a', off, 0.6); x.fillStyle = chalk(0.5); x.fillRect(0, t * 0.07, w, t * 0.035); x.fillRect(0, t * 0.9, w, t * 0.035);
   } else if (ty === 'ball') {
-    tile('dirt', 3, '#c9a068', off); tint('rgba(255,224,170,.34)');
+    tile('dirt', 3, '#c08a52', off, 0.5); tint('rgba(255,224,170,.3)');
     x.strokeStyle = 'rgba(90,50,20,.16)'; x.lineWidth = t * 0.03; for (let i = 0; i < n; i++) { x.beginPath(); x.moveTo(i * t + t * 0.1, t * (0.35 + (i % 3) * 0.14)); x.lineTo(i * t + t * 0.8, t * (0.35 + (i % 3) * 0.14)); x.stroke(); }
   } else if (ty === 'cart') {
     tile('track', 2.5, '#8f4435', off); x.fillStyle = 'rgba(20,6,4,.2)'; x.fillRect(0, t * 0.26, w, t * 0.07); x.fillRect(0, t * 0.68, w, t * 0.07);
@@ -172,7 +172,7 @@ function strip(row, par) {
     for (let i = 0; i < n; i++) for (let j = 0; j < 2; j++) { const cx = i * t + t * (0.3 + j * 0.34), d = row.dir * t * 0.13; x.beginPath(); x.moveTo(cx - d, t * 0.3); x.lineTo(cx + d, t * 0.5); x.lineTo(cx - d, t * 0.7); x.stroke(); }
     for (const yy of [0, t * 0.91]) { x.save(); x.beginPath(); x.rect(0, yy, w, t * 0.09); x.clip(); x.fillStyle = '#ffd23f'; x.fillRect(0, yy, w, t * 0.09); x.fillStyle = '#141414'; for (let i = -1; i < w / (t * 0.2) + 1; i++) { x.beginPath(); const bx = i * t * 0.2; x.moveTo(bx, yy + t * 0.09); x.lineTo(bx + t * 0.1, yy + t * 0.09); x.lineTo(bx + t * 0.19, yy); x.lineTo(bx + t * 0.09, yy); x.fill(); } x.restore(); }
   } else if (ty === 'home') {
-    tile('dirt', 3, '#b06a3a', off); tint('rgba(255,220,180,.08)');
+    tile('dirt', 3, '#b4673a', off, 0.6); tint('rgba(255,220,180,.08)');
   } else if (ty === 'under') {
     const gr = x.createLinearGradient(0, 0, 0, t); gr.addColorStop(0, '#111a44'); gr.addColorStop(1, '#070b22'); x.fillStyle = gr; x.fillRect(0, 0, w, t);
     x.fillStyle = '#36e6ff'; x.globalAlpha = 0.5; x.fillRect(0, 0, w, t * 0.04); x.globalAlpha = 1;
@@ -274,6 +274,8 @@ function newGame() {
   if (SHOT) { G.seed = parseInt(QS.get('seed') || '20261203', 10); G.inning = parseInt(QS.get('inn') || '1', 10); G.leg = parseInt(QS.get('leg') || '0', 10); }
   layout(); buildCourse(); spawn(0); cam.y = camTarget(); enterReady(true);
   $('#title').hidden = true; $('#hud').hidden = false; $('#result').hidden = true; $('#pause').hidden = true;
+  if (!SHOT && !(history.state && history.state.g)) { try { history.pushState({ g: 1 }, ''); } catch (e) {} }
+  keepAwake(true);
   hud.outs.innerHTML = '<i></i>'.repeat(RULE.outs); layout(); syncHud(true); showHint();
   bgmStart();
 }
@@ -358,15 +360,15 @@ function gameOver() {
   $('#rsTitle').textContent = isBest ? '신기록이에요!' : r === 'S' || r === 'A' ? '멋진 경기였어요!' : '경기 종료';
   $('#rsImg').src = isBest ? CFG.sprites.cheer : (r === 'D' || r === 'C' ? CFG.sprites.sad : CFG.sprites.win);
   const nm = $('#rsName'); nm.hidden = !qual; G.qual = qual; G.saved = false;
-  if (qual) { const last = LS.get('name', 'AAA'); [...nm.querySelectorAll('button')].forEach((b, i) => { b.textContent = last[i] || 'A'; }); }
+  if (qual) { const last = LS.get('name', 'AAA'); [...nm.querySelectorAll('.ini b')].forEach((b, i) => { b.textContent = last[i] || 'A'; }); }
   setTimeout(() => { $('#result').hidden = false; }, 650);
 }
 function saveRank() {
   if (!G || !G.qual || G.saved) return; G.saved = true;
-  const name = [...$('#rsName').querySelectorAll('button')].map(b => b.textContent).join(''); LS.set('name', name);
+  const name = [...$('#rsName').querySelectorAll('.ini b')].map(b => b.textContent).join(''); LS.set('name', name);
   const rk = LS.get('rank', []); rk.push({ n: name, s: G.score, i: G.inning, d: Date.now() }); rk.sort((a, b) => b.s - a.s); LS.set('rank', rk.slice(0, 5)); G.myStamp = rk.find(x => x.s === G.score && x.n === name);
 }
-function toTitle() { saveRank(); bgmStop(); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
+function toTitle() { saveRank(); bgmStop(); keepAwake(false); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
 function setPause(on) {
   if (!G || (G.state !== 'play' && G.state !== 'ready' && G.state !== 'pause')) return;
   if (on && G.state !== 'pause') { G.prev = G.state; G.state = 'pause'; $('#pause').hidden = false; bgmStop(); }
@@ -590,22 +592,36 @@ for (const b of document.querySelectorAll('#pad button')) {
   b.addEventListener('pointerdown', e => { e.preventDefault(); auInit(); b.classList.add('on'); tryMove(b.dataset.d); clearTimeout(rep); rep = setTimeout(() => { rep = setInterval(() => tryMove(b.dataset.d), 135); }, 260); });
   b.addEventListener('pointerup', stop); b.addEventListener('pointerleave', stop); b.addEventListener('pointercancel', stop);
 }
-document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) setPause(true); else if (G && G.state !== 'over') keepAwake(true); });
 addEventListener('resize', () => { layout(); });
 addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- 창·버튼 ---------- */
-function start() { auInit(); sfx('ui'); newGame(); }
+let wake = null;
+async function keepAwake(on) { try { if (on && navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request('screen'); wake.addEventListener('release', () => { wake = null; }); } else if (!on && wake) { await wake.release(); wake = null; } } catch (e) {} }
+function goFull() { if (!TOUCH || SHOT) return; const el = document.documentElement; try { if (!document.fullscreenElement && el.requestFullscreen) el.requestFullscreen({ navigationUI: 'hide' }).catch(() => {}); } catch (e) {} }
+function start() {
+  auInit(); sfx('ui');
+  if (!LS.get('how', false)) { LS.set('how', true); showHow(() => { goFull(); newGame(); }, '▶ 알겠어요, 시작!'); return; }
+  goFull(); newGame();
+}
+// 뒤로 가기: 게임 중이면 나가지 않고 잠깐 멈춤 → 한 번 더 누르면 타이틀
+addEventListener('popstate', () => {
+  if (!G) return;
+  if (!$('#sheet').hidden) { $('#sheet').hidden = true; history.pushState({ g: 1 }, ''); return; }
+  if (G.state === 'play' || G.state === 'ready') { setPause(true); history.pushState({ g: 1 }, ''); return; }
+  toTitle();
+});
 function again() { saveRank(); auInit(); newGame(); }
-function sheet(html) { $('#sheetBox').innerHTML = html + '<button class="btn-main" id="shClose">닫기</button>'; $('#sheet').hidden = false; $('#shClose').onclick = () => { $('#sheet').hidden = true; }; }
-function showHow() {
+function sheet(html, onClose, label) { $('#sheetBox').innerHTML = html + `<button class="btn-main" id="shClose">${label || '닫기'}</button>`; $('#sheet').hidden = false; $('#shClose').onclick = () => { $('#sheet').hidden = true; if (onClose) onClose(); }; }
+function showHow(onClose, label) {
   const A = CFG.art, S = CFG.sprites;
   sheet(`<h2>하는 법</h2><div class="how">
     <img src="${S.side}" alt=""><div><b>${CFG.team.mascot}를 홈까지!</b><span>1루 → 2루 → 3루 → 홈. 베이스에 닿으면 SAFE, 거기서 다시 시작해요.</span></div>
     <img src="${A.cart}" alt=""><div><b>주자·공·정비차를 피해요</b><span>부딪히면 OUT! 쓰리 아웃이면 경기가 끝나요. 빨갛게 깜빡이는 줄은 강속구가 지나가요.</span></div>
     <img src="${A.gold}" alt=""><div><b>황금공 +300</b><span>쉬지 않고 앞으로 가면 「연속 진루」로 점수가 커져요.</span></div>
     <img src="${A.glove}" alt=""><div><b>글러브 보호막</b><span>한 번 부딪혀도 막아 줘요.</span></div></div>
-    <p>${TOUCH ? '조작: 화면을 톡 = 앞으로, 밀기 = 옆·뒤. 설정에서 방향 버튼으로 바꿀 수 있어요.' : '조작: 방향키(또는 W A S D). P 는 잠깐 멈춤.'}</p>`);
+    <p>${TOUCH ? '조작: 화면을 톡 = 앞으로, 밀기 = 옆·뒤. 설정에서 방향 버튼으로 바꿀 수 있어요.' : '조작: 방향키(또는 W A S D). P 는 잠깐 멈춤.'}</p>`, typeof onClose === 'function' ? onClose : null, label);
 }
 function showRank() {
   const rk = LS.get('rank', []), me = G && G.myStamp;
@@ -625,12 +641,12 @@ function showSet() {
 }
 function syncSnd() { const on = AU.sfxOn || AU.bgmOn; $('#tSnd').textContent = on ? '🔊' : '🔇'; $('#bPSnd').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
 function toggleSnd() { const on = !(AU.sfxOn || AU.bgmOn); AU.sfxOn = AU.bgmOn = on; LS.set('snd', on); LS.set('bgm', on); syncSnd(); if (on) { auInit(); sfx('ui'); } }
-$('#bStart').onclick = start; $('#bHow').onclick = showHow; $('#bRank').onclick = showRank; $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
+$('#bStart').onclick = start; $('#bHow').onclick = () => showHow(); $('#bRank').onclick = showRank; $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
 $('#bPause').onclick = () => setPause(true); $('#bResume').onclick = () => setPause(false);
 $('#bRetry').onclick = () => { $('#pause').hidden = true; newGame(); }; $('#bQuit').onclick = toTitle; $('#bPSnd').onclick = toggleSnd;
 $('#bAgain').onclick = again; $('#bRsHome').onclick = toTitle; $('#bRsRank').onclick = () => { saveRank(); showRank(); };
 const ABC = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789♥★';
-for (const b of document.querySelectorAll('.ini button')) b.onclick = () => { const i = ABC.indexOf(b.textContent); b.textContent = ABC[(i + 1) % ABC.length]; sfx('ui'); };
+for (const w of document.querySelectorAll('.ini > div')) { const b = w.querySelector('b'); w.onclick = e => { const btn = e.target.closest('button'); if (!btn) return; const i = ABC.indexOf(b.textContent), d = btn.dataset.s === '-' ? -1 : 1; b.textContent = ABC[(i + d + ABC.length) % ABC.length]; sfx('ui'); }; }
 
 /* ---------- 시작 ---------- */
 function initTitle() {
@@ -642,6 +658,7 @@ function initTitle() {
   syncSnd();
 }
 initTitle(); layout();
+window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove };
 loadAll().then(() => {
   requestAnimationFrame(frame);
   if (SHOT) {   // 시안 캡처용 장면

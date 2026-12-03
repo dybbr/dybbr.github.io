@@ -139,5 +139,8 @@ button { font:inherit; color:inherit; cursor:pointer; border:0; background:none;
 .rs-name span { font-size:14px; font-weight:800; }
 .rs-name small { display:block; font-size:12px; color:var(--sub); }
 .ini { display:flex; justify-content:center; gap:8px; margin:8px 0 6px; }
-.ini button { width:56px; height:60px; border-radius:12px; background:#050817; border:2px solid var(--cy); font:400 32px "BRGame","Noto Sans KR",sans-serif; color:#fff; box-shadow:0 0 12px #36e6ff55; }
-.ini button:active { transform:scale(.94); }
+.ini > div { display:flex; flex-direction:column; align-items:center; gap:4px; }
+.ini b { width:56px; height:56px; display:grid; place-items:center; border-radius:12px; background:#050817; border:2px solid var(--cy); font:400 30px "BRGame","Noto Sans KR",sans-serif; color:#fff; box-shadow:0 0 12px #36e6ff55; }
+.ini button { width:56px; height:40px; border-radius:10px; background:#ffffff14; border:1px solid #ffffff30; font-size:15px; color:#cfe9ff; }
+.ini button:active { background:#36e6ff33; }
+#sheet { z-index:30; }
