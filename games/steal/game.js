@@ -249,12 +249,14 @@ async function boot() {
       S.hero = heroNew({ x: a.lead, pose: 'ready' });
       S.st = 'ready'; S.t = 0; S.wait = rnd(1.6, 3.6); S.warn = 0; S.tRun = 0; S.slid = false; S.bonus = 0; S.q = null; S.prog = 0; S.fpose = 'field'; S.early = false;
       S.Tball = Math.max(a.minT, a.baseT - S.level * a.stepT);
-      S.ban = mkBan('준비…', a.bases[S.baseIdx] + ' 도루 · 신호를 기다려요', 'wait');
+      if (TUT) { S.wait = 2.4; S.Tball = 60; }   // 연습: 신호는 늘 같은 때, 공은 아주 느리게 (아웃 없음)
+      S.ban = mkBan('준비…', TUT ? '연습 · 신호를 기다려요' : a.bases[S.baseIdx] + ' 도루 · 신호를 기다려요', 'wait');
       S.cam = a.lead; snd.duck(0.1); syncDeck();
     },
     tap(btn) {
       if (S.st === 'ready') {
         if (S.t < 0.8) return;
+        if (TUT) { snd.play('foul'); S.t = 0; S.wait = 2.2; S.ban = mkBan('아직이야!', '「달려!」가 뜬 뒤에 눌러요', 'bad', 1.1); S.ban2 = mkBan('준비…', '연습 · 신호를 기다려요', 'wait'); tutNote('early'); return; }
         S.warn++; snd.play('foul');
         if (S.warn >= 2) { S.st = 'judge'; S.jt = 0; S.safe = false; S.pick = true; S.outs++; S.hero.pose = 'out'; S.ban = mkBan('견제 아웃!', '신호보다 먼저 뛰었어요', 'bad'); snd.play('out'); shake = 0.3; }
         else { S.t = 0; S.wait = rnd(1.4, 3.2); S.ban = mkBan('아직이야!', '한 번 더 먼저 뛰면 견제 아웃', 'bad', 1.1); S.ban2 = mkBan('준비…', C.a.bases[S.baseIdx] + ' 도루 · 신호를 기다려요', 'wait'); }
@@ -264,6 +266,7 @@ async function boot() {
       if (S.st !== 'run' || S.slid) return;
       const a = C.a, rem = a.dist - S.hero.x;
       S.slid = true;
+      if (rem > a.slideZone && TUT) { S.slid = false; S.ban = mkBan('아직!', '노란 구역에 들어가면 눌러요', 'bad', 0.9); snd.play('foul'); return; }
       if (rem > a.slideZone) { S.hero.v *= 0.35; S.q = 'early'; S.ban = mkBan('너무 빨라!', '노란 구역에서 눌러요', 'bad', 0.9); snd.play('foul'); syncDeck(); return; }
       const perfect = rem >= a.perfect[0] && rem <= a.perfect[1];
       S.q = perfect ? 'perfect' : 'good'; S.bonus = perfect ? a.bonusPerfect : a.bonusGood; if (perfect) S.perfects++;
@@ -299,6 +302,7 @@ async function boot() {
         S.jt += dt;
         if (!S.pick) { S.prog = Math.min(1, S.prog + dt * 3.2); if (S.prog >= 1 && S.fpose !== 'tag') { S.fpose = 'tag'; snd.play('catch'); } }
         if (S.jt > 0.55 && !S.pick && h.pose !== 'safe' && h.pose !== 'out') h.pose = S.safe ? 'safe' : 'out';
+        if (TUT && S.jt > 2.0) return tutEnd();
         if (S.jt > (S.safe ? 2.3 : 2.1)) {
           if (S.outs >= a.outs) return finishA();
           if (S.safe) { S.baseIdx++; if (S.baseIdx > 2) S.baseIdx = 0; }
@@ -375,12 +379,14 @@ async function boot() {
     round() {
       const rd = C.b.rounds[S.round];
       S.hero = heroNew({ pose: 'ready' });
-      S.rv = rd.speeds.map((v, i) => rivalNew(i, { vmax: v * rnd(0.97, 1.03), delay: rnd(0.12, 0.38), pose: 'idle' }));
+      S.rv = (TUT ? [3.0, 3.3, 3.6] : rd.speeds).map((v, i) => rivalNew(i, { vmax: v * rnd(0.97, 1.03), delay: rnd(0.12, 0.38), pose: 'idle' }));
       S.all = [...S.rv, S.hero];
       S.st = 'onmark'; S.t = 0; S.wait = rnd(1.0, 2.3); S.ct = 0; S.order = []; S.cam = 0;
-      S.ban = mkBan('제자리에', `${rd.name} · ${rd.pass === 1 ? '1등을 해야 금메달' : rd.pass + '등 안에 들면 통과'}`, 'wait'); snd.duck(0.1);
+      if (TUT) S.wait = 1.8;
+      S.ban = mkBan('제자리에', TUT ? '연습 경주 · 기록은 안 남아요' : `${rd.name} · ${rd.pass === 1 ? '1등을 해야 금메달' : rd.pass + '등 안에 들면 통과'}`, 'wait'); snd.duck(0.1);
     },
     tap() {
+      if (S.st === 'set' && TUT) { snd.play('foul'); S.st = 'onmark'; S.t = -0.9; S.wait = 1.8; S.ban = mkBan('부정 출발!', '「땅!」 소리가 난 뒤에 눌러요', 'bad'); tutNote('early'); return; }
       if (S.st === 'set') {
         S.fouls++; snd.play('foul');
         if (S.fouls >= C.b.fouls) { S.st = 'dq'; S.t = 0; S.hero.pose = 'out'; S.ban = mkBan('실격!', '부정 출발 두 번', 'bad'); snd.play('out'); }
@@ -415,6 +421,7 @@ async function boot() {
       if (S.pass || (last && rank <= 3)) { snd.play(rank === 1 ? 'home' : 'safe'); confetti(rank === 1 ? 70 : 36, 0, 0, VR.w, VR.h); } else snd.play('out');
     },
     next() {
+      if (TUT) return tutEnd();
       const last = S.round === C.b.rounds.length - 1;
       if (last) return finishB(['', '금메달', '은메달', '동메달', '4등'][S.medal]);
       if (!S.pass) return finishB(C.b.rounds[S.round].name + ' 탈락');
@@ -430,7 +437,7 @@ async function boot() {
         ents: S.all.map((r, i) => ({ r, ly: LB[i], ds: DB[i], mark: r === h ? '나' : null })), speed: running ? h.v / T.vmax : 0,
       });
       const top = SAT + 6 * U; topShade(vw, top + 84 * U);
-      pill(rd.name, 16 * U + 30 * U, top + 20 * U, 13.5 * U, C.colors.team, '#fff');
+      pill(TUT ? '연습' : rd.name, 16 * U + 30 * U, top + 20 * U, 13.5 * U, C.colors.team, '#fff');
       const tm = S.st === 'finish' ? h.fin : (S.st === 'run' ? S.ct : 0);
       txt(tm.toFixed(2), vw / 2 + 4 * U, top + 24 * U, 34 * U, FE, '#fff', '#0b2240', 5 * U);
       txt('초', vw / 2 + 4 * U + 58 * U, top + 30 * U, 14 * U, FK, '#fff', '#0b2240', 3 * U);
@@ -479,11 +486,14 @@ async function boot() {
       S.round++;
       const cpuV = C.c.cpu[Math.min(S.lv, C.c.cpu.length - 1)];
       S.p = [heroNew({ pose: 'ready' }), rivalNew(0, S.duo ? { human: true, pose: 'idle' } : { vmax: cpuV * rnd(0.97, 1.03), delay: rnd(0.12, 0.34), pose: 'idle' })];
-      S.st = 'onmark'; S.t = 0; S.wait = rnd(1.2, 2.8); S.ct = 0; S.cam = [0, 0]; S.pen = [false, false]; S.winner = -1;
-      S.ban = [mkBan('준비…', `${S.round}번째 판 · 「땅!」 하면 연타`, 'wait'), mkBan('준비…', `${S.round}번째 판 · 「땅!」 하면 연타`, 'wait')]; snd.duck(0.1);
+      S.st = 'onmark'; S.t = 0; S.wait = TUT ? 3.0 : rnd(1.2, 2.8); S.ct = 0; S.cam = [0, 0]; S.pen = [false, false]; S.winner = -1;
+      if (TUT && !S.duo) S.p[1].vmax = 3.6;
+      const sub = TUT ? '연습 판 · 「땅!」 하면 연타' : `${S.round}번째 판 · 「땅!」 하면 연타`;
+      S.ban = [mkBan('준비…', sub, 'wait'), mkBan('준비…', sub, 'wait')]; snd.duck(0.1);
     },
     tap(pi) {
       if (!S.duo) pi = 0;
+      if (S.st === 'onmark' && S.t > 0.9 && S.t < S.wait && TUT) { snd.play('foul'); S.ban[pi] = mkBan('아직이야!', '「땅!」 뒤에 눌러요', 'bad', 1); tutNote('early'); return; }
       if (S.st === 'onmark' && S.t > 0.9 && S.t < S.wait) { if (!S.pen[pi]) { S.pen[pi] = true; snd.play('foul'); S.ban[pi] = mkBan('부정 출발!', `${C.c.penalty}초 늦게 출발해요`, 'bad'); } }
       else if (S.st === 'run') { S.p[pi].tap(0, false); snd.play(pi ? 'tapR' : 'tapL', { v: S.p[pi].v }); }
     },
@@ -504,6 +514,7 @@ async function boot() {
         }
       } else if (S.st === 'finish') {
         S.ft += dt; S.p.forEach(r => { r.v = Math.max(0, r.v - dt * 7); r.x += r.v * dt; r.phase += r.v * dt * 2.3; });
+        if (TUT && S.ft > 2.4) return tutEnd();
         if (S.ft > 2.8) { if (S.w[0] >= C.c.wins || S.w[1] >= C.c.wins) finishC(); else this.round(); }
       }
       S.p.forEach((r, i) => { S.cam[i] += (r.x + (S.st === 'run' ? 0.8 : 0) - S.cam[i]) * Math.min(1, dt * 8); });
@@ -558,11 +569,11 @@ async function boot() {
   // ---------- 화면 겹침 (첫 화면 · 결과 · 방법) ----------
   const INFO = {
     a: { name: '도루 대결', tag: 'STEAL', desc: '양손으로 왼발·오른발을 번갈아 다다다닥! 포수가 던진 공보다 먼저 베이스에 닿으면 세이프.', starts: [['게임 시작', '', null]],
-      how: ['「준비…」가 떠 있을 때는 기다려요. 먼저 누르면 견제에 걸려요.', '「달려!」가 뜨면 왼발·오른발 버튼을 번갈아 빠르게 눌러요.', '노란 구역에 들어오면 슬라이딩 버튼! 초록 칸에서 누르면 가장 빨라요.', '공보다 먼저 닿으면 세이프. 2루, 3루, 홈까지 훔치면 1점!', '아웃 세 번이면 끝나요.'] },
+      how: ['「준비…」가 떠 있을 때는 기다려요. 먼저 누르면 견제에 걸려요.', '「달려!」가 뜨면 왼발·오른발 버튼을 번갈아 빠르게 눌러요.', '노란 구역에 들어오면 슬라이딩 버튼! 초록 칸에서 누르면 가장 빨라요.', '공보다 먼저 닿으면 세이프. 2루, 3루, 홈까지 훔치면 1점!', '아웃 세 번이면 끝나요.', '처음 하면 연습부터 해요. 아래 「연습 다시 하기」로 언제든 다시!'] },
     b: { name: '달리기 대회', tag: 'RACE', desc: '화면 아무 데나 다다다닥! 멍멍이·야옹이·깡총이와 40m 달리기. 예선, 준결승, 결승까지.', starts: [['대회 시작', '', null]],
-      how: ['「제자리에 → 준비… → 땅!」 순서로 시작해요.', '「땅!」이 뜨면 화면 아무 데나 빠르게 눌러요. 두 손을 써도 돼요.', '「준비…」 때 먼저 누르면 부정 출발. 두 번이면 실격이에요.', '예선과 준결승은 2등 안에 들면 통과, 결승은 메달 색깔 대결!', '내 최고 기록(초)이 이 휴대폰에 남아요.'] },
+      how: ['「제자리에 → 준비… → 땅!」 순서로 시작해요.', '「땅!」이 뜨면 화면 아무 데나 빠르게 눌러요. 두 손을 써도 돼요.', '「준비…」 때 먼저 누르면 부정 출발. 두 번이면 실격이에요.', '예선과 준결승은 2등 안에 들면 통과, 결승은 메달 색깔 대결!', '내 최고 기록(초)이 이 휴대폰에 남아요.', '처음 하면 연습 경주부터 해요. 아래 「연습 다시 하기」로 언제든 다시!'] },
     c: { name: '둘이서 대결', tag: '2P VS', desc: '휴대폰 하나를 가운데 두고 마주 앉아 연타 대결! 3판 2선승. 혼자면 컴퓨터와 연습.', starts: [['둘이서 대결', '한 화면을 반씩', { duo: true }], ['혼자 연습', '컴퓨터와', { duo: false }]],
-      how: ['휴대폰을 가운데 놓고 마주 앉아요. 아래쪽이 1P, 위쪽이 2P.', '「땅!」이 뜨면 자기 쪽 화면을 빠르게 눌러요.', '먼저 누르면 부정 출발, 0.7초 늦게 출발하는 벌칙!', '먼저 두 판을 이기면 승리.', '혼자 할 때는 이길 때마다 컴퓨터가 빨라져요.'] },
+      how: ['휴대폰을 가운데 놓고 마주 앉아요. 아래쪽이 1P, 위쪽이 2P.', '「땅!」이 뜨면 자기 쪽 화면을 빠르게 눌러요.', '먼저 누르면 부정 출발, 0.7초 늦게 출발하는 벌칙!', '먼저 두 판을 이기면 승리.', '혼자 할 때는 이길 때마다 컴퓨터가 빨라져요.', '처음 하면 연습 판부터 해요. 「연습 다시 하기」는 혼자 연습으로 해요.'] },
   };
   const ovs = ['title', 'pause', 'result', 'howto'];
   const show = id => ovs.forEach(o => $(o).classList.toggle('on', o === id));
@@ -583,11 +594,65 @@ async function boot() {
     layout();
   }
   let lastOpt = null;
-  function startGame(opt) {
+  // how: 'auto' = 이 방식을 처음 하면 연습부터, 'tut' = 연습 다시 하기, 'real' = 바로 진짜 경기
+  function startGame(opt, how = 'auto') {
     lastOpt = opt; snd.unlock(); snd.startMusic(); parts = []; conf = []; clock = 0; paused = false;
-    stage.classList.remove('duo'); show(null); setPlaying(true); mode.start(opt); layout();
+    const tut = how === 'tut' || (how === 'auto' && C.tutorial !== false && !store.get('tut.' + V, false));
+    TUT = tut ? { v: V, opt, i: 0, et: 0, ts: 1, steps: tutSteps(V, opt) } : null;
+    stage.classList.remove('duo'); show(null); setPlaying(true); mode.start(opt); layout(); tutDraw();
   }
-  function toTitle() { S = null; setPlaying(false); stage.classList.remove('duo'); setVariant(V); show('title'); snd.duck(0.5); demoInit(); }
+
+  // ---------- 연습 (처음 한 번 · 「게임 방법」에서 다시) ----------
+  // 단계마다 할 일을 띄우고, 그 동작을 실제로 해야 다음 단계로. 연습 중에는 아웃 · 실격 · 기록이 없음
+  let TUT = null;
+  function tutSteps(v, opt) {
+    const near = () => S.st === 'run' && !S.slid && C.a.dist - S.hero.x <= C.a.slideZone;
+    if (v === 'a') return [
+      { t: '「준비…」 동안은 기다려요', s: '먼저 누르면 견제에 걸려요. 「달려!」가 뜰 때까지 참기!', done: () => S.st === 'run' },
+      { t: '왼발 · 오른발 번갈아 다다다닥!', s: '빨간 왼발, 파란 오른발을 번갈아 눌러요. 같은 쪽만 누르면 느려요' + (touchDev ? '' : ' (키보드 ← →)'), hl: ['bL', 'bR'], done: () => S.hero.v >= 6 || near() || S.st !== 'run' },
+      { t: '노란 구역! 지금 슬라이딩!', s: '가운데 슬라이딩 버튼. 초록 칸에서 누르면 가장 빨라요' + (touchDev ? '' : ' (키보드 스페이스)'), hl: ['bS'], slow: near, done: () => S.st === 'slide' || S.st === 'judge' },
+      { t: '세이프! 연습 끝', s: '이제 진짜 경기예요. 포수가 던진 공보다 먼저 닿으세요!' },
+    ];
+    if (v === 'b') return [
+      { t: '「제자리에 → 준비…」 동안은 기다려요', s: '「땅!」 소리가 나면 시작. 먼저 누르면 부정 출발이에요', done: () => S.st === 'run' },
+      { t: '화면 아무 데나 다다다닥!', s: '두 손가락으로 번갈아 두드리면 더 빨라요', hl: ['pad'], done: () => S.st !== 'run' },
+      { t: '골인! 연습 끝', s: '진짜 대회는 예선 → 준결승 → 결승. 2등 안에 들어야 올라가요' },
+    ];
+    const duo = !!(opt && opt.duo);
+    return [
+      duo ? { t: '아래쪽은 1P, 위쪽은 2P', s: '「땅!」 할 때까지 기다렸다가 자기 쪽 화면만 눌러요', done: () => S.st === 'run' }
+          : { t: '「땅!」 할 때까지 기다려요', s: '먼저 누르면 부정 출발, 늦게 출발하는 벌칙이에요', done: () => S.st === 'run' },
+      { t: duo ? '자기 쪽 화면을 다다다닥!' : '화면 아무 데나 다다다닥!', s: '먼저 30m 들어오는 쪽이 이겨요', done: () => S.st !== 'run' },
+      { t: '연습 끝!', s: duo ? '진짜 대결은 먼저 두 판 이기면 승리' : '이길 때마다 컴퓨터가 빨라져요' },
+    ];
+  }
+  function tutDraw() {
+    const on = !!TUT; stage.classList.toggle('tut', on);
+    ['bL', 'bR', 'bS', 'pad'].forEach(id => $(id).classList.remove('tut-hl'));
+    if (!on) return;
+    const st = TUT.steps[TUT.i], n = TUT.steps.length;
+    for (const k of ['', '2']) {
+      $('cStep' + k).textContent = TUT.i < n - 1 ? `연습 ${TUT.i + 1} / ${n - 1}` : '연습 끝';
+      $('cT' + k).textContent = st.t; $('cS' + k).textContent = st.s;
+    }
+    (st.hl || []).forEach(id => $(id).classList.add('tut-hl'));
+    $('coach').classList.remove('pop'); void $('coach').offsetWidth; $('coach').classList.add('pop');
+  }
+  function tutNote(kind) { if (TUT && kind === 'early') { vib(60); } }
+  function tutTick(dt) {
+    if (!TUT || !S) return 1;
+    const st = TUT.steps[TUT.i];
+    if (st.done && st.done()) { TUT.i = Math.min(TUT.i + 1, TUT.steps.length - 1); snd.play('click'); tutDraw(); }
+    const want = st.slow && st.slow() ? 0.3 : 1; TUT.ts += (want - TUT.ts) * Math.min(1, dt * 10);
+    return TUT.ts;
+  }
+  function tutEnd() {
+    if (!TUT) return;
+    const { v, opt } = TUT; store.set('tut.' + v, true); TUT = null; tutDraw();
+    if (V === v) startGame(opt, 'real');
+  }
+  function tutStop() { TUT = null; tutDraw(); }
+  function toTitle() { tutStop(); S = null; setPlaying(false); stage.classList.remove('duo'); setVariant(V); show('title'); snd.duck(0.5); demoInit(); }
   function showResult(r) {
     setPlaying(true); paused = true; S.over = true;
     $('rHead').textContent = r.head; $('rRank').textContent = r.rank; $('rRankSub').textContent = r.rankSub || '';
@@ -629,7 +694,11 @@ async function boot() {
   $('tModes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { snd.unlock(); snd.play('click'); setVariant(b.dataset.v); } });
   $('tStarts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) startGame(INFO[V].starts[+b.dataset.i][2]); });
   $('btnHow').onclick = () => { snd.unlock(); snd.play('click'); show('howto'); };
-  $('btnHowOk').onclick = () => { snd.play('click'); show(playing ? null : 'title'); };
+  $('btnHowOk').onclick = () => { snd.play('click'); show(playing ? (paused ? 'pause' : null) : 'title'); };
+  // 연습 다시 하기: 둘이서 대결은 혼자 연습으로 (게임 중이면 지금 하던 방식 그대로)
+  $('btnTut').onclick = () => { snd.unlock(); snd.play('click'); const o = playing && lastOpt !== undefined ? lastOpt : (V === 'c' ? { duo: false } : null); startGame(o, 'tut'); };
+  $('btnHow2').onclick = () => { snd.play('click'); show('howto'); };
+  $('cSkip').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); snd.play('click'); tutEnd(); });
   $('btnSound').onclick = toggleSound; $('btnSound2').onclick = toggleSound;
   $('btnPause').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); pause(true); });
   $('btnResume').onclick = () => pause(false);
@@ -645,7 +714,7 @@ async function boot() {
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (playing && S) {
       if (!paused) {
-        clock += dt; mode.update(dt);
+        clock += dt; const ts = tutTick(dt); mode.update(dt * ts);
         for (const p of parts) { p.life += dt; p.x += p.vx * dt * 0.4; p.oy += p.vy * dt; }
         parts = parts.filter(p => p.life < p.max);
         shake = Math.max(0, shake - dt);
@@ -673,7 +742,7 @@ async function boot() {
   if (QS.has('debug')) {
     let auto = null;
     window.__steal = {
-      get S() { return S; }, get V() { return V; }, C, start: startGame, setVariant, toTitle, pause, MA, MB, MC,
+      get S() { return S; }, get V() { return V; }, get TUT() { return TUT; }, C, start: (o, how) => startGame(o, how || 'real'), tutEnd, setVariant, toTitle, pause, MA, MB, MC,
       // 자동 연타 (시험·캡처용): rate = 초당 횟수, opt.slide = 슬라이딩 거리, opt.p2 = 2P 속도
       auto(rate, opt = {}) {
         clearInterval(auto); let k = 0, acc = 0, acc2 = 0, last = performance.now();

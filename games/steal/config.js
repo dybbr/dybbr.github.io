@@ -19,6 +19,9 @@ export default {
   // 처음 온 사람에게 먼저 보이는 방식 (한 번 고르면 그 기기는 고른 방식을 기억, 주소 뒤 ?v=a|b|c 로도 바꿈)
   defaultView: 'a',
 
+  // 연습: 경기 방식마다 처음 한 번 직접 눌러 보는 연습부터 (false 면 바로 경기, 「게임 방법」의 「연습 다시 하기」는 그대로)
+  tutorial: true,
+
   // 색: 팀 색 + 강조(노랑) + 글자(남색)
   colors: { team: '#e8232e', gold: '#ffd23f', ink: '#0b2240', sky: '#2f8fff', rival: '#2f5bff' },
 

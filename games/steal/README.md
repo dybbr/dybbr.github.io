@@ -14,3 +14,4 @@
 - 시험: 주소 뒤 `?debug` 를 붙이면 `window.__steal` 이 열린다 (`start()`, `auto(초당 횟수)` 자동 연타). 캡처는 `node dev/shots.js`.
 - 소리는 파일 없이 코드로 만든다 (`sound.js`). 글꼴은 Russo One, Black Han Sans (둘 다 OFL, `assets/fonts/`). 한글 글꼴은 게임에 나오는 글자만 담았으므로 글을 고치면 `python3 dev/build_font.py <BlackHanSans-Regular.ttf>` 를 다시 돌린다.
 - 그림: 부캉이 달리기·슬라이딩은 베이스 대시(games/dash) 것을 그대로 쓰고, 낮 야구장 배경·상대 팀 캐릭터·준비/세이프/아웃 자세·첫 화면 그림은 힉스필드로 새로 뽑았다.
+- 연습(D15-02): 경기 방식마다 처음 한 번은 직접 눌러 보는 연습부터 한다(아웃·실격·기록 없음, 슬라이딩 구역에서는 느린 화면). 다 하면 그 기기에 `steal.tut.a|b|c` 가 남고 바로 진짜 경기로 넘어간다. 「게임 방법」(첫 화면·멈춤 화면)의 「연습 다시 하기」로 다시 볼 수 있다. `config.js` 의 `tutorial: false` 면 처음 연습을 건너뛴다.
