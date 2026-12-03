@@ -87,11 +87,11 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 #result { align-items:safe center; justify-content:center; overflow:auto; padding:calc(16px + var(--safeT)) 14px calc(16px + var(--safeB)); background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_t.webp) center/cover; touch-action:pan-y; }
 @media (min-aspect-ratio:1/1) { #result { background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_w.webp) center/cover; } }
 @media (min-width:900px) and (min-aspect-ratio:1/1) {
-  .rIn { width:min(100%,980px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); column-gap:36px; row-gap:10px; align-items:center; }
-  .rHead, .rRank, .rNew, .rScore { grid-column:1; justify-self:center; }
-  .rGrid, #rSpray, .rBest, .rBtns { grid-column:2; }
-  .rHead { grid-row:1; } .rRank { grid-row:2 / span 2; } .rNew { grid-row:4; } .rScore { grid-row:5 / span 2; }
-  .rGrid { grid-row:1 / span 3; } #rSpray { grid-row:4 / span 2; max-height:30vh; width:auto; justify-self:center; } .rBest { grid-row:6; } .rBtns { grid-row:7; }
+  #result .rIn { width:min(100%,980px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); column-gap:40px; row-gap:10px; align-items:center; }
+  #result .rHead, #result .rRank, #result .rNew, #result .rScore { grid-column:1; justify-self:center; }
+  #result .rGrid, #result #rSpray, #result .rBest, #result .rBtns { grid-column:2; }
+  #result .rHead { grid-row:1; } #result .rRank { grid-row:2; font-size:190px; } #result .rNew { grid-row:3; } #result .rScore { grid-row:4; font-size:72px; }
+  #result .rGrid { grid-row:1 / span 2; align-self:end; } #result #rSpray { grid-row:3; max-height:26vh; width:auto; justify-self:center; } #result .rBest { grid-row:3 / span 1; align-self:start; } #result .rBtns { grid-row:4; align-self:start; }
 }
 .rIn { width:min(100%,460px); display:flex; flex-direction:column; align-items:center; gap:10px; }
 .rHead { font:400 22px "HRGame"; letter-spacing:8px; color:var(--cy); text-shadow:0 0 14px var(--cy); }
@@ -105,7 +105,11 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 .rGrid b { font:400 22px "HRGame","Noto Sans KR"; }
 #rSpray { width:100%; max-width:420px; height:auto; border-radius:12px; border:1px solid #ffffff22; background:#0a1a10; }
 #rSpray[hidden] { display:none; }
-.rBest { font-size:14px; color:var(--sub); text-align:center; }
+.rBest { width:100%; padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid #36e6ff33; font-size:14px; color:#d5dcf7; display:flex; flex-direction:column; gap:3px; }
+.rBest b { font:400 12px "HRGame","Noto Sans KR"; letter-spacing:1px; color:var(--cy); }
+.rBest span { display:grid; grid-template-columns:22px 1fr auto 46px; gap:8px; align-items:baseline; padding:1px 4px; border-radius:6px; }
+.rBest span.me { background:#ffd23f22; color:#fff; }
+.rBest i { font:400 13px "HRGame"; font-style:normal; color:var(--sub); } .rBest em { font:400 16px "HRGame"; font-style:normal; font-variant-numeric:tabular-nums; } .rBest u { text-decoration:none; font-size:13px; } .rBest s { text-decoration:none; font-size:12px; color:var(--sub); text-align:right; }
 .rBtns { display:flex; gap:10px; width:100%; } .rBtns button { flex:1; }
 
 /* ---------- 일시정지 ---------- */

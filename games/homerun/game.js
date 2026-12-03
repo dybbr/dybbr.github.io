@@ -82,7 +82,7 @@ function layout() {
   // 타자·투수 크기
   V.batH = H * (PORT ? .4 : .5) * (MODE === 'b' ? .8 : 1);
   V.pitH = (V.plate.y - V.mound.y) * (PORT ? .55 : .5);
-  V.batFoot = { x: V.plate.x - V.batH * (PORT ? .42 : .45), y: V.plate.y + V.batH * .08 };
+  V.batFoot = { x: V.plate.x - V.batH * (PORT ? .37 : .45), y: V.plate.y + V.batH * .08 };
   V.zone = { x: V.plate.x + V.batH * .02, y: V.plate.y - V.batH * .36 };
   V.rNear = md * (PORT ? .055 : .05); V.rFar = V.rNear * .09;
   if (MODE === 'c') { V.rBall = md * .016; V.zone = { x: V.plate.x, y: V.plate.y - md * .01 }; }
@@ -134,7 +134,7 @@ async function bgmStart() {
   const m = await songMeta(pick(ids)); if (!m?.audioUrl) return;
   bgmEl = new Audio(m.audioUrl); bgmEl.loop = true; bgmEl.volume = .32; bgmEl.preload = 'auto';
   bgmEl.addEventListener('loadedmetadata', () => { try { bgmEl.currentTime = Math.max(0, (m.highlightStartSec || 30) - 8); } catch {} }, { once: true });
-  bgmEl.play().catch(() => {}); S.bgmTitle = `${m.player} · ${m.title}`;
+  bgmEl.play().then(() => { if (S.on) text(`♪ ${m.title}`, W / 2, H * .2, { size: .36, c1: '#fff', c2: '#0000', dur: 3200, rise: 0, sub: `${m.player} 응원가` }); }).catch(() => {});
 }
 function bgmStop() { if (bgmEl) { bgmEl.pause(); bgmEl.src = ''; bgmEl = null; } }
 function bgmDuck(v) { if (bgmEl) bgmEl.volume = v; }
@@ -157,6 +157,7 @@ const MIX = { easy: ['fast', 'fast', 'fast', 'fast', 'change', 'curve', 'slow'],
 const S = { on: false, paused: false };
 const FX = []; // 글자·불꽃·파편
 const fireworks = [];
+let DT = 1, lastFrame = 0;
 let flash = 0, shake = 0, cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
 
 function newGame() {
@@ -230,16 +231,16 @@ function earlyLate(d) { const a = Math.abs(d); if (a < 18) return '딱 맞음!';
 
 // ================= A·C: 투구 → 타격 =================
 function nextPitch() {
-  S.pitches++; const lv = opt.diff, k = pick(MIX[lv]);
+  S.pitches++; const lv = opt.diff, k = S.pitches <= 2 ? 'fast' : pick(MIX[lv]);
   const ramp = Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
   const T = PITCH[k].T * SPEED[lv] * ramp * 1000;
-  S.ball = { k, T, rel: 0, arrive: 0, spin: 0 };
+  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 아웃 1개 지움)
   S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950); S.swing = null; S.hit = null; S.charge = null;
 }
 function releaseBall() {
   const b = S.ball; b.rel = now(); b.arrive = b.rel + b.T; S.phase = 'flight'; S.phaseT = now();
   const kmh = Math.round(92 * PITCH.fast.T * 1000 / b.T); // 어린이 야구 느낌 구속 (쉬움 직구 ≈ 70km/h)
-  const pi = $('pitchInfo'); pi.innerHTML = `<b>${kmh}km/h</b>${PITCH[b.k].ko}`; pi.hidden = false;
+  const pi = $('pitchInfo'); pi.innerHTML = `<b>${kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}`; pi.hidden = false; if (b.gold) SFX.tick(true);
   if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700)); setTimeout(() => swing(b.arrive + err), b.T + err); }
 }
 function swing(t) {
@@ -252,7 +253,7 @@ function swing(t) {
   const w = { ...WIN[opt.diff] };
   if (MODE === 'c') { const m = lerp(1.4, .85, pow); for (const k in w) w[k] *= m; }
   const j = judgeMs(d, w);
-  if (j === 'M') { S.swing.miss = true; return; } // 헛스윙 → 공이 지나가면 아웃
+  if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 아웃
   b.hitAt = t; contact(j, d, w, pow);
 }
 function contact(j, d, w, pow) {
@@ -269,6 +270,7 @@ function contact(j, d, w, pow) {
   S.judge[j === 'F' ? 'M' : j]++;
   SFX.crack(res === 'hr' ? 1 : .7); vib(res === 'hr' ? [20, 30, 40] : 15);
   if (j === 'P') { flash = 1; shake = 12; } else if (res === 'hr') shake = 7;
+  S.hit.gold = b.gold; burst(V.zone.x, V.zone.y, j === 'P' ? 26 : 12, ['#fff', COL.ye, COL.cy], 1.3, 420, .1); FX.push({ k: 'ring', x: V.zone.x, y: V.zone.y, t0: now(), dur: 320, c: '#fff' });
   bgmDuck(.12);
   const sub = earlyLate(d);
   if (res === 'foul') { text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff', sub: `파울 · ${sub}` }); S.combo = 0; }
@@ -281,9 +283,11 @@ function landHit() {
   if (h.res === 'hr') {
     S.hr++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.longest = Math.max(S.longest, h.dist); S.total += h.dist;
     if (S.combo >= 3 && !S.fever) { S.fever = true; text('FEVER!', W / 2, H * .3, { size: 1.2, c1: COL.ye, c2: COL.pk, dur: 1500, sub: '연속 홈런! 점수 1.5배' }); }
-    const pts = h.dist * 10 * (1 + Math.min(S.combo - 1, 10) * .1) * (S.fever ? 1.5 : 1);
+    const pts = h.dist * 10 * (1 + Math.min(S.combo - 1, 10) * .1) * (S.fever ? 1.5 : 1) * (h.gold ? 2 : 1);
     S.score += pts;
+    if (h.gold) { if (S.outs > 0) { S.outs--; hudOuts(); } text('GOLDEN BALL!', W / 2, H * .36 - V.md * .16, { size: .55, c1: '#fff6c2', c2: '#ffb300', dur: 1700, sub: '점수 2배 · 아웃 1개 지움', rise: 0 }); }
     const big = h.dist >= 135;
+    if (MODE === 'a') for (let i = 0; i < (big ? 70 : 40); i++) FX.push({ k: 'bulb', x: rnd(0, W), y: rnd(V.standY - H * .09, V.wallY - H * .01), t0: now() + rnd(0, 1500), dur: 170, r: V.md * rnd(.004, .009) }); // 관중석 카메라 플래시
     text(big ? 'BIG HOMERUN!' : 'HOMERUN!', W / 2, H * .36, { size: big ? 1.15 : 1, c1: COL.ye, c2: COL.pk, dur: 1700, sub: `${Math.round(h.dist)}m · +${fmt(pts)}` });
     for (let i = 0; i < (big ? 5 : 3); i++) setTimeout(() => firework(lx + rnd(-.25, .25) * W, ly - rnd(.05, .25) * H, big), i * 230);
     burst(lx, ly, 40, [COL.ye, '#fff', COL.pk], 1.2);
@@ -299,7 +303,7 @@ function landHit() {
 }
 function strikeOut(kind) {
   S.outs++; S.combo = 0; S.fever = false; S.judge.M++; hudOuts(); hud(); SFX.mitt(); setTimeout(SFX.out, 120); vib(60);
-  text(kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: kind === 'look' ? '루킹 · 아웃' : '헛스윙 · 아웃', size: kind === 'look' ? 1 : .8 });
+  text(kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: kind === 'look' ? '안 쳤어요 · 아웃' : `${S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요'} · 아웃`, size: kind === 'look' ? 1 : .8 });
   shake = 4;
 }
 function stepPitch(t) {
@@ -345,12 +349,12 @@ function drawA(t) {
   const b = S.ball;
   if (b && (S.phase === 'flight' || (S.phase === 'after' && !S.hit))) {
     const u = (t - b.rel) / b.T;
-    if (u < 1.35) {
-      const p = ballPosA(Math.min(u, 1.35));
+    if (u < 1.08) { // 1.08 을 넘으면 공이 카메라(포수) 뒤로 지나감
+      const p = ballPosA(u);
       g.save(); g.globalAlpha = .35 * p.tt; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, p.gy, p.r * 1.1, p.r * .3, 0, 0, 7); g.fill(); g.restore();
       drawRingA(t, u, p);
       drawSprite(batFrame(t), V.batFoot.x, V.batFoot.y, V.batH);
-      drawBall(p.x, p.y, p.r, t / 40);
+      drawBall(p.x, p.y, p.r, t / 40, b.gold ? '#ffc400' : null); if (b.gold) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
       return;
     }
   }
@@ -590,9 +594,11 @@ function drawFireworks(t) {
 function drawFX(t, world) {
   for (let i = FX.length - 1; i >= 0; i--) {
     const f = FX[i], e = t - f.t0, u = e / f.dur; if (u >= 1) { FX.splice(i, 1); continue; }
-    if (world !== (f.k === 'spark' || f.k === 'ring' || f.k === 'glow')) continue;
-    if (f.k === 'spark') { f.px = f.x; f.py = f.y; f.x += f.vx; f.y += f.vy; f.vy += f.grav * V.md * .0004; f.vx *= .985; f.vy *= .985;
-      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (f.tw ? .6 + .4 * Math.sin(e / 30 + i) : 1); g.strokeStyle = f.c; g.lineWidth = f.r * 2; g.lineCap = 'round'; g.shadowColor = f.c; g.shadowBlur = f.r * 4; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(f.x, f.y); g.stroke(); g.restore(); }
+    if (world !== (f.k === 'spark' || f.k === 'ring' || f.k === 'glow' || f.k === 'bulb')) continue;
+    if (e < 0) continue;
+    if (f.k === 'bulb') { const a = Math.sin(Math.PI * u), rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, f.r * 3); rg.addColorStop(0, `rgba(255,255,255,${a})`); rg.addColorStop(.3, `rgba(200,230,255,${a * .5})`); rg.addColorStop(1, 'rgba(200,230,255,0)'); g.save(); g.globalCompositeOperation = 'lighter'; g.fillStyle = rg; g.fillRect(f.x - f.r * 3, f.y - f.r * 3, f.r * 6, f.r * 6); g.restore(); continue; }
+    if (f.k === 'spark') { f.px = f.x; f.py = f.y; f.x += f.vx * DT; f.y += f.vy * DT; f.vy += f.grav * V.md * .0004 * DT; const dr = Math.pow(.985, DT); f.vx *= dr; f.vy *= dr;
+      g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * (f.tw ? .6 + .4 * Math.sin(e / 30 + i) : 1); g.strokeStyle = f.c; g.lineWidth = f.r * 2; g.lineCap = 'round'; g.beginPath(); g.moveTo(f.px, f.py); g.lineTo(f.x, f.y); g.stroke(); g.restore(); }
     else if (f.k === 'glow') { const rg = g.createRadialGradient(f.x, f.y, 0, f.x, f.y, V.md * .22); rg.addColorStop(0, f.c); rg.addColorStop(1, '#0000'); g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = (1 - u) * .55; g.fillStyle = rg; g.fillRect(f.x - V.md * .22, f.y - V.md * .22, V.md * .44, V.md * .44); g.restore(); }
     else if (f.k === 'ring') { g.save(); g.globalAlpha = 1 - u; g.strokeStyle = f.c; g.lineWidth = 3; g.beginPath(); g.arc(f.x, f.y, V.md * .2 * u, 0, 7); g.stroke(); g.restore(); }
     else if (f.k === 'text') drawText(f, e, u);
@@ -609,17 +615,18 @@ function drawText(f, e, u) {
   const gr = g.createLinearGradient(0, -sz / 2, 0, sz / 2); gr.addColorStop(0, '#fff'); gr.addColorStop(.45, f.c1); gr.addColorStop(1, f.c2 === '#0000' ? f.c1 : f.c2);
   if (f.c2 !== '#0000') { g.shadowColor = f.c2; g.shadowBlur = sz * .35; }
   g.lineWidth = sz * .1; g.strokeStyle = '#0b0420'; g.strokeText(f.s, 0, 0); g.fillStyle = gr; g.fillText(f.s, 0, 0);
-  if (f.sub) { g.shadowBlur = 0; g.font = `800 ${Math.max(14, sz * .26)}px "Noto Sans KR", sans-serif`; g.lineWidth = 4; g.strokeStyle = '#000c'; g.strokeText(f.sub, 0, sz * .72); g.fillStyle = '#fff'; g.fillText(f.sub, 0, sz * .72); }
+  if (f.sub) { const ss = Math.max(14, sz * .26), sy = sz * .56 + ss * .85; g.shadowBlur = 0; g.font = `800 ${ss}px "Noto Sans KR", sans-serif`; g.lineWidth = 4; g.strokeStyle = '#000c'; g.strokeText(f.sub, 0, sy); g.fillStyle = '#fff'; g.fillText(f.sub, 0, sy); }
   g.restore();
 }
 function frame() {
   requestAnimationFrame(frame);
   if (!V) return;
-  const t = now();
-  if (S.on && !S.paused && !S.ended) { if (MODE === 'b') stepRhythm(); else stepPitch(t); }
+  const t = now(); DT = clamp((t - lastFrame) / 16.67, 0, 3); lastFrame = t;
+  if (S.paused) return; // 일시정지: 마지막 그림 그대로
+  if (S.on && !S.ended) { if (MODE === 'b') stepRhythm(); else stepPitch(t); }
   g.setTransform(DPR, 0, 0, DPR, 0, 0);
-  cam.z = lerp(cam.z, cam.tz, .06); cam.x = lerp(cam.x, cam.tx, .06); cam.y = lerp(cam.y, cam.ty, .06);
-  const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0; shake *= .86; if (shake < .4) shake = 0;
+  { const k = 1 - Math.pow(.94, DT); cam.z = lerp(cam.z, cam.tz, k); cam.x = lerp(cam.x, cam.tx, k); cam.y = lerp(cam.y, cam.ty, k); }
+  const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0; shake *= Math.pow(.86, DT); if (shake < .4) shake = 0;
   g.save(); g.translate(W / 2 + cam.x + sx, H / 2 + cam.y + sy); g.scale(cam.z, cam.z); g.translate(-W / 2, -H / 2);
   drawBg();
   if (S.on) { if (MODE === 'a') drawA(t); else if (MODE === 'c') drawC(t); else drawB(t); }
@@ -628,7 +635,7 @@ function frame() {
   g.restore();
   drawFX(t, false);
   if (MODE === 'c' && S.on) { const p = S.charge ? chargePow(t) : 0; $('gauge').firstElementChild.style.height = p * 100 + '%'; }
-  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .55})`; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - .12); }
+  if (flash > 0) { g.fillStyle = `rgba(255,255,255,${flash * .55})`; g.fillRect(0, 0, W, H); flash = Math.max(0, flash - .12 * DT); }
 }
 
 // ---------- 끝·결과 ----------
@@ -643,7 +650,7 @@ function rankOf() {
   const h = S.hr; return h >= 25 ? 'SSS' : h >= 15 ? 'S' : h >= 10 ? 'A' : h >= 6 ? 'B' : h >= 3 ? 'C' : 'D';
 }
 function showResult() {
-  S.on = false; $('hud').hidden = true; $('pitchInfo').hidden = true; $('gauge').hidden = true; $('lyric').hidden = true; $('prog').hidden = true;
+  S.on = false; keepAwake(false); $('hud').hidden = true; $('pitchInfo').hidden = true; $('gauge').hidden = true; $('lyric').hidden = true; $('prog').hidden = true;
   const rk = rankOf(), key = MODE === 'b' ? `best.${RB.song?.id}.${opt.diff}` : `best.${opt.diff}`, best = store.get(key, null);
   const isNew = !best || S.score > best.score;
   if (isNew) store.set(key, { score: Math.round(S.score), hr: S.hr, rank: rk, at: new Date().toISOString().slice(0, 10) });
@@ -652,7 +659,9 @@ function showResult() {
   $('rGrid').innerHTML = MODE === 'b'
     ? cell('HOMERUN', S.judge.P) + cell('HIT', S.judge.G) + cell('BUNT', S.judge.O) + cell('OUT', S.judge.M) + cell('MAX COMBO', S.maxCombo) + cell('곡', esc(RB.song ? RB.song.title : '-'))
     : cell('홈런', S.hr + '개') + cell('최장 비거리', Math.round(S.longest) + 'm') + cell('총 비거리', fmt(S.total) + 'm') + cell('최대 연속 홈런', S.maxCombo) + cell('안타', S.hits) + cell('던진 공', S.pitches);
-  $('rBest').textContent = best && !isNew ? `내 최고 기록 ${fmt(best.score)}점 (${best.at})` : isNew ? '이 기기에서 최고 기록이에요!' : '';
+  const tk = key.replace('best.', 'top.'), me = { score: Math.round(S.score), hr: S.hr, rank: rk, at: new Date().toISOString().slice(5, 10).replace('-', '/') };
+  const top = [...store.get(tk, []), me].sort((a, b) => b.score - a.score).slice(0, 5); store.set(tk, top);
+  $('rBest').innerHTML = `<b>이 기기 TOP 5</b>` + top.map((r, i) => `<span class="${r === me ? 'me' : ''}"><i>${i + 1}</i><em>${fmt(r.score)}</em><u>${MODE === 'b' ? r.rank : `홈런 ${r.hr}`}</u><s>${esc(r.at)}</s></span>`).join('');
   const sp = $('rSpray'); sp.hidden = MODE !== 'c'; if (MODE === 'c') drawSpray(sp);
   $('result').classList.add('on'); if (isNew) { SFX.crowd(.7); for (let i = 0; i < 4; i++) setTimeout(() => firework(rnd(.2, .8) * W, rnd(.15, .4) * H, true), i * 300); }
   window.HR_EVT = 'result';
@@ -670,13 +679,23 @@ function pause(on) {
   if (!S.on || S.ended) return; S.paused = on; $('pause').classList.toggle('on', on);
   if (MODE === 'b' && ac) on ? ac.suspend() : ac.resume();
   if (bgmEl) on ? bgmEl.pause() : bgmEl.play().catch(() => {});
-  if (!on && MODE !== 'b') { const d = now() - S.pauseAt; S.phaseT += d; if (S.ball) { S.ball.rel += d; S.ball.arrive += d; } if (S.hit) S.hit.t0 += d; }
+  if (!on) { const d = now() - S.pauseAt; for (const f of FX) f.t0 += d; for (const f of fireworks) f.t0 += d; for (const f of RB.flights) f.t0 += d; if (S.swing) S.swing.t += d;
+    if (MODE !== 'b') { S.phaseT += d; if (S.ball) { S.ball.rel += d; S.ball.arrive += d; } if (S.hit) S.hit.t0 += d; if (S.charge) S.charge = null; } }
   if (on) S.pauseAt = now();
+  keepAwake(!on);
 }
+
+// 화면 꺼짐 방지 + 휴대폰 뒤로 가기 = 일시정지 (게임 중 실수로 나가지 않게)
+let wake = null;
+async function keepAwake(on) { try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); else if (!on && wake) { await wake.release(); wake = null; } } catch {} }
+addEventListener('popstate', () => {
+  if (S.on && !S.ended) { try { history.pushState({ hr: 1 }, ''); } catch {} S.paused ? $('pQuit').click() : pause(true); }
+  else if ($('result').classList.contains('on')) $('rTitle').click();
+});
 
 // ---------- 타이틀 ----------
 const HOW = {
-  a: '타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> 화면 아무 데나 톡. 아웃 10개가 되면 끝나요.',
+  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. 아웃 10개가 되면 끝나요.`,
   b: '응원가 박자에 맞춰 공이 와요!<br>공이 <b>왼쪽 동그라미에 닿을 때</b> 톡. 리듬게임처럼 콤보를 이어 가요.',
   c: '야구장을 위에서 내려다봐요!<br><b>꾹 눌러 힘을 모으고</b> 공이 오면 손을 떼요. 빠르면 왼쪽, 늦으면 오른쪽으로 날아가요.',
 };
@@ -698,7 +717,7 @@ function titleInit() {
   $('rTitle').onclick = () => { $('result').classList.remove('on'); $('title').classList.add('on'); showBest(); };
   $('hBack').onclick = () => pause(true);
   $('pResume').onclick = () => pause(false);
-  $('pQuit').onclick = () => { $('pause').classList.remove('on'); S.on = false; S.ended = true; bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
+  $('pQuit').onclick = () => { $('pause').classList.remove('on'); S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
 }
 function showBest() {
   const b = MODE === 'b' ? (opt.song ? store.get(`best.${opt.song}.${opt.diff}`, null) : null) : store.get(`best.${opt.diff}`, null);
@@ -722,7 +741,8 @@ async function start() {
   $('title').classList.remove('on');
   if (MODE === 'b') { if (!opt.song) return $('title').classList.add('on'); await rbLoad(opt.song); }
   if (document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen().catch(() => {});
-  newGame(); S.phaseT = now(); window.HR_EVT = 'play';
+  try { if (!history.state || !history.state.hr) history.pushState({ hr: 1 }, ''); } catch {}
+  keepAwake(true); newGame(); S.phaseT = now(); window.HR_EVT = 'play';
 }
 
 // ---------- 시작 ----------
