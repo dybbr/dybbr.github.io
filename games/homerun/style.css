@@ -1,0 +1,106 @@
+/* [D7-01] 홈런 더비 — 네온 오락실 스타일 (색은 config.js colors → CSS 변수) */
+@font-face { font-family:"HRGame"; src:url(assets/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF, U+2000-206F; }
+:root { --pk:#ff2e88; --cy:#36e6ff; --ye:#ffd23f; --bg:#070b22; --ink:#eef2ff; --sub:#a9b3d9; --card:#0d1433e6; --line:#2a3670; --safeT:env(safe-area-inset-top); --safeB:env(safe-area-inset-bottom); }
+* { box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+html, body { margin:0; height:100%; overflow:hidden; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; word-break:keep-all;
+  -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; overscroll-behavior:none; touch-action:none; }
+button { font:inherit; cursor:pointer; color:inherit; }
+#cv { position:fixed; inset:0; width:100%; height:100%; display:block; }
+.G { font-family:"HRGame","Noto Sans KR",sans-serif; }
+
+/* ---------- 위 띠 ---------- */
+#hud { position:fixed; left:0; right:0; top:0; z-index:5; display:flex; align-items:stretch; gap:6px; padding:calc(8px + var(--safeT)) 10px 8px;
+  background:linear-gradient(180deg,#05081cdd,#05081c00); pointer-events:none; }
+#hud[hidden] { display:none; }
+#hud .ib { pointer-events:auto; flex:none; width:44px; height:44px; border-radius:12px; border:1px solid #ffffff2a; background:#0008; font-size:18px; color:#cfd6ff; }
+#hud .box { min-width:0; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:3px 6px; border-radius:10px; background:#0a0f2ccc; border:1px solid #ffffff1c; }
+#hud small { font:400 10px "HRGame",sans-serif; letter-spacing:2px; color:var(--sub); }
+#hud b { font:400 20px/1.1 "HRGame",sans-serif; letter-spacing:1px; font-variant-numeric:tabular-nums; }
+#hud .hr b { color:var(--ye); text-shadow:0 0 10px #ffd23f88; }
+#hud .cb b { color:var(--cy); text-shadow:0 0 10px #36e6ff88; }
+#hud .out { flex:1.4; }
+#hOuts { display:flex; flex-wrap:wrap; justify-content:center; gap:3px; max-width:120px; padding-top:2px; }
+#hOuts i { width:9px; height:9px; border-radius:50%; border:1.5px solid #ff5c7a; }
+#hOuts i.on { background:#ff2e55; box-shadow:0 0 6px #ff2e55; border-color:#ff2e55; }
+@media (min-width:700px) { #hud { gap:10px; padding-left:18px; padding-right:18px; } #hud b { font-size:26px; } #hud .box { flex:none; min-width:120px; } #hud .out { min-width:170px; } #hOuts { max-width:170px; } #hOuts i { width:12px; height:12px; } #hud .ib { order:9; margin-left:auto; } }
+
+#lyric { position:fixed; left:12px; right:12px; top:calc(70px + var(--safeT)); z-index:4; text-align:center; font-size:17px; font-weight:800; color:#fff; text-shadow:0 2px 8px #000, 0 0 2px #000; pointer-events:none; min-height:1.4em; }
+#lyric em { font-style:normal; color:var(--ye); }
+#lyric[hidden], #prog[hidden], #pitchInfo[hidden], #hint[hidden], #gauge[hidden] { display:none; }
+#prog { position:fixed; left:0; right:0; top:0; height:3px; z-index:6; background:#ffffff14; } #prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cy),var(--pk)); }
+#pitchInfo { position:fixed; right:12px; top:calc(72px + var(--safeT)); z-index:4; padding:6px 10px; border-radius:10px; background:#000a; border:1px solid #ffffff22; font-size:13px; color:#dfe6ff; text-align:right; pointer-events:none; }
+#pitchInfo b { display:block; font:400 18px "HRGame",sans-serif; color:var(--cy); letter-spacing:1px; }
+#hint { position:fixed; left:0; right:0; bottom:calc(18px + var(--safeB)); z-index:4; text-align:center; font-size:15px; color:#e9edff; text-shadow:0 2px 6px #000; pointer-events:none; animation:blink 1.2s steps(2) infinite; }
+#gauge { position:fixed; right:14px; bottom:calc(90px + var(--safeB)); z-index:4; width:22px; height:min(34vh,260px); border-radius:12px; border:2px solid #ffffff55; background:#0009; overflow:hidden; pointer-events:none; }
+#gauge i { position:absolute; left:0; right:0; bottom:0; height:0; background:linear-gradient(0deg,var(--cy),var(--ye) 70%,var(--pk)); box-shadow:0 0 14px var(--ye); }
+#gauge span { position:absolute; left:50%; top:-22px; transform:translateX(-50%); font:400 10px "HRGame"; letter-spacing:1px; color:var(--sub); }
+
+/* ---------- 화면 공통 ---------- */
+.scr { position:fixed; inset:0; z-index:10; display:none; }
+.scr.on { display:flex; }
+.go, .sub { min-height:52px; padding:0 26px; border-radius:14px; font-weight:800; font-size:18px; }
+.go { border:0; color:#fff; background:linear-gradient(180deg,#ff4fa0,#e0156f); box-shadow:0 0 0 2px #ff9ccb55, 0 8px 24px #ff2e8866; font-family:"HRGame","Noto Sans KR",sans-serif; letter-spacing:1px; }
+.sub { border:1px solid #4a58a8; background:#121a46e6; color:#dfe5ff; }
+.go:active, .sub:active { transform:scale(.97); }
+@keyframes blink { 50% { opacity:.15; } }
+
+/* ---------- 타이틀 ---------- */
+#title { flex-direction:column; align-items:center; justify-content:safe center; gap:14px; padding:calc(64px + var(--safeT)) 16px calc(34px + var(--safeB)); text-align:center; overflow-y:auto; touch-action:pan-y;
+  background:radial-gradient(ellipse at 50% 35%, #0000 0%, #070b2299 60%, #070b22ee 100%); }
+.tCoin { position:fixed; right:14px; bottom:calc(12px + var(--safeB)); font:400 12px "HRGame"; letter-spacing:2px; color:#ffffffaa; }
+.tCoin b { color:var(--ye); font-weight:400; }
+.tLogo small { font:400 14px "HRGame"; letter-spacing:6px; color:var(--cy); text-shadow:0 0 12px var(--cy); }
+.tLogo h1 { margin:4px 0 0; font:400 clamp(46px, 13vw, 96px)/.95 "HRGame",sans-serif; letter-spacing:2px; font-style:italic;
+  background:linear-gradient(180deg,#fff 10%,#ffe680 45%,#ff9a3c 60%,#ff2e88 100%); -webkit-background-clip:text; background-clip:text; color:transparent;
+  filter:drop-shadow(0 0 2px #fff8) drop-shadow(0 4px 0 #7a0a3a) drop-shadow(0 0 22px #ff2e8899); transform:skewX(-6deg); }
+.tLogo p { margin:8px 0 0; font-size:18px; font-weight:900; letter-spacing:4px; color:#fff; text-shadow:0 2px 8px #000; }
+#tMascot { width:min(30vw,150px); height:auto; filter:drop-shadow(0 8px 18px #000a); animation:bob 1.6s ease-in-out infinite; }
+#tMascot:not([src]) { display:none; }
+@keyframes bob { 50% { transform:translateY(-8px) rotate(-3deg); } }
+.tBest { font-size:14px; color:#dfe5ff; min-height:1.2em; } .tBest b { color:var(--ye); font:400 16px "HRGame"; }
+.tMenu { display:flex; flex-direction:column; align-items:center; gap:12px; width:min(92vw,380px); }
+.seg { display:flex; width:100%; border-radius:12px; overflow:hidden; border:1px solid #4a58a8; background:#0b1238cc; }
+.seg button { flex:1; min-height:44px; border:0; background:none; font-size:16px; color:#b9c3ee; }
+.seg button.sel { background:linear-gradient(180deg,#36e6ff,#139fc4); color:#051226; font-weight:900; }
+.tMenu .go { width:100%; font-size:24px; min-height:60px; }
+.tOpts { display:flex; gap:18px; font-size:14px; color:#cfd6ff; } .tOpts input { accent-color:var(--pk); width:18px; height:18px; vertical-align:-3px; }
+.tPress { font:400 18px "HRGame"; letter-spacing:4px; color:#fff; text-shadow:0 0 12px var(--pk); animation:blink 1s steps(2) infinite; }
+.tHome { position:absolute; left:12px; top:calc(10px + var(--safeT)); display:inline-flex; align-items:center; min-height:44px; padding:0 14px; border-radius:12px; background:#0008; border:1px solid #ffffff2a; color:#cfd6ff; text-decoration:none; font-size:14px; }
+.tHow { font-size:13px; color:#c3cbef; line-height:1.6; max-width:420px; text-shadow:0 1px 4px #000; }
+.tSongs { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:min(92vw,480px); }
+.tSongs[hidden] { display:none; }
+.tSongs button { text-align:left; padding:8px 10px; min-height:54px; border-radius:12px; border:1px solid #3a4690; background:#0d1440d9; }
+.tSongs button b { display:block; font-size:14px; } .tSongs button span { font-size:12px; color:var(--sub); }
+.tSongs button.sel { border-color:var(--pk); box-shadow:0 0 0 1px var(--pk), 0 0 14px #ff2e8855; }
+.tSongs .shuf { grid-column:1/-1; min-height:40px; text-align:center; font-size:14px; color:#cfd6ff; }
+body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } body.mb #title { gap:10px; }
+@media (max-height:700px) { #tMascot { width:90px; } .tLogo h1 { font-size:44px; } #title { gap:8px; } .tHow { display:none; } }
+@media (min-width:900px) and (min-aspect-ratio:4/3) { #title { align-items:flex-start; padding-left:7vw; text-align:left; } .tMenu { align-items:stretch; } #tMascot { position:absolute; right:8vw; bottom:12vh; width:min(22vw,260px); } .tOpts { justify-content:flex-start; } }
+
+/* ---------- 로딩 ---------- */
+#loading { align-items:center; justify-content:center; background:#070b22cc; }
+.ld { display:flex; flex-direction:column; align-items:center; gap:10px; width:min(80vw,320px); }
+.ld b { font:400 22px "HRGame"; letter-spacing:6px; color:var(--cy); animation:blink 1s steps(2) infinite; }
+.ld .bar { width:100%; height:8px; border-radius:4px; background:#ffffff1a; overflow:hidden; } .ld .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cy),var(--pk)); }
+
+/* ---------- 결과 ---------- */
+#result { align-items:center; justify-content:center; overflow:auto; padding:calc(16px + var(--safeT)) 14px calc(16px + var(--safeB)); background:radial-gradient(ellipse at 50% 30%, #1a0b3acc, #070b22f2 70%); touch-action:pan-y; }
+.rIn { width:min(100%,460px); display:flex; flex-direction:column; align-items:center; gap:10px; }
+.rHead { font:400 22px "HRGame"; letter-spacing:8px; color:var(--cy); text-shadow:0 0 14px var(--cy); }
+.rRank { font:400 clamp(90px,28vw,150px)/1 "HRGame"; font-style:italic; background:linear-gradient(180deg,#fff,#ffe17a 40%,#ff9a3c 65%,#ff2e88); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 24px #ff2e8888) drop-shadow(0 4px 0 #5a0830); }
+.rNew { padding:4px 14px; border-radius:99px; background:var(--ye); color:#241800; font:400 15px "HRGame"; letter-spacing:2px; animation:blink .8s steps(2) infinite; }
+.rNew[hidden] { display:none; }
+.rScore { font:400 clamp(40px,12vw,60px)/1 "HRGame"; color:var(--ye); text-shadow:0 0 18px #ffb03a99, 0 3px 0 #6a3a00; font-variant-numeric:tabular-nums; }
+.rGrid { width:100%; display:grid; grid-template-columns:repeat(2,1fr); gap:8px; }
+.rGrid div { padding:10px 12px; border-radius:12px; background:var(--card); border:1px solid #ff2e8840; }
+.rGrid small { display:block; font:400 11px "HRGame","Noto Sans KR"; letter-spacing:1px; color:var(--sub); }
+.rGrid b { font:400 22px "HRGame","Noto Sans KR"; }
+#rSpray { width:100%; max-width:420px; height:auto; border-radius:12px; border:1px solid #ffffff22; background:#0a1a10; }
+#rSpray[hidden] { display:none; }
+.rBest { font-size:14px; color:var(--sub); text-align:center; }
+.rBtns { display:flex; gap:10px; width:100%; } .rBtns button { flex:1; }
+
+/* ---------- 일시정지 ---------- */
+#pause { align-items:center; justify-content:center; background:#05081ccc; }
+.pIn { display:flex; flex-direction:column; gap:12px; width:min(80vw,300px); text-align:center; }
+.pIn b { font:400 34px "HRGame"; letter-spacing:6px; color:var(--cy); }
