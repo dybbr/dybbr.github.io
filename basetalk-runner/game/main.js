@@ -54,6 +54,10 @@ const DIFFS = ['intro', 'easy', 'normal', 'hard'], JUDGES = ['EASY', 'NORMAL', '
 const dn = d => d === 'intro' ? '입문' : d.toUpperCase(); // [D6-03] 입문 = EASY 채보를 솎아 만든 가장 쉬운 단계
 const QS = new URLSearchParams(location.search);
 const M = QS.has('m'); // 스마트폰 4키 전용 (dybbr.github.io/basetalk-runner/m/ → game/?m). 기기 자동 판별은 안 함
+// [D6-11] 태블릿(짧은 변 600px 이상): 손가락 화면이지만 4·5·6·8키 모두 · 곡 선택 패널을 넓게 (?tl=a|b|c 시안, ?tab 강제)
+const TAB = M && (QS.has('tab') || Math.min(screen.width, screen.height) >= 600);
+if (TAB) document.documentElement.classList.add('t');
+let KB = !M; // 키보드로 치는 중 → 레인에 키 글자 (태블릿에 키보드를 붙이면 PC처럼)
 const SP = M ? 'brm.' : 'br.';
 const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'd'; // [D6-02] 폰 가사: 하코 선택 D-2(레인 위에 흐릿하게 + 글자 톡톡). 다른 시안은 ?ly=a|b|c
 const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 }, d: { lead: 0, shown: 2 } }[LY];
@@ -77,22 +81,23 @@ if (M) {
   sheet.innerHTML = '<div class="sheet" role="dialog" aria-label="설정"><div class="sheetHead"><i class="grab"></i><b>설정</b><button id="mSheetClose">닫기</button></div></div>';
   document.body.append(sheet);
   const body = sheet.firstChild, secs = [...$('selOpts').children];
-  secs[0].style.display = 'none'; // MODE: 폰은 4키만 (.sec의 display가 hidden 속성을 덮어서 style로)
+  if (!TAB) secs[0].style.display = 'none'; // MODE: 폰은 4키만 (태블릿은 4·5·6·8키) (.sec의 display가 hidden 속성을 덮어서 style로)
   // 설정 시트: 한 줄에 하나 (왼쪽 이름·설명, 오른쪽 스위치·버튼). 컨트롤은 원래 요소를 옮겨 와서 id·동작 그대로, 빈 원래 칸은 숨김
   const el = (tag, cls, html = '') => { const d = document.createElement(tag); d.className = cls; d.innerHTML = html; return d; };
   const item = (name, desc, ...ctl) => { const d = el('div', 'mItem', `<div class="mTxt"><b>${name}</b>${desc ? `<small>${desc}</small>` : ''}</div>`); d.append(...ctl); return d; };
   const sec = (title, ...nodes) => { const d = el('section', 'mSec', `<h3>${title}</h3>`); d.append(...nodes); body.append(d); };
   const sw = id => { const inp = $(id), l = el('label', 'mSw'); l.setAttribute('aria-label', id); l.append(inp, inp.nextElementSibling); return l; }; // 체크박스 + 스위치 그림
-  sec('판정', $('judges'));
-  sec('배속', item('노트 속도', '빠를수록 노트 간격이 넓어져요', $('hsv').closest('.speed')));
-  sec('플레이', item('연습 모드', '탈락 없음 · TOP10에는 안 올라가요', sw('practice')), item('판정 오차 표시', 'FAST · SLOW와 ±ms', sw('showMs')), item('보기 효과', '가속 · 히든 · 서든', $('mods')));
+  if (!TAB) { sec('판정', $('judges')); sec('배속', item('노트 속도', '빠를수록 노트 간격이 넓어져요', $('hsv').closest('.speed'))); } // 태블릿은 패널에 그대로
+  const sfxLbl = $('sfxOn').closest('label');
+  if (!TAB) sec('플레이', item('연습 모드', '탈락 없음 · TOP10에는 안 올라가요', sw('practice')), item('판정 오차 표시', 'FAST · SLOW와 ±ms', sw('showMs')), item('보기 효과', '가속 · 히든 · 서든', $('mods')));
   sec('화면', item('곡 목록 모양', '', $('wsSeg')));
   const tkl = el('label', 'mSw', '<input id="tickOn" type="checkbox"><i></i>'); tkl.setAttribute('aria-label', 'tickOn');
   sec('소리', item('타격음', '', sw('sfxOn')), item('타격음 크기', '', $('sfxVol')), item('목록 넘김 틱', '곡이 지나갈 때 짧은 소리 · 진동', tkl));
   $('tickOn').checked = store.get('tickOn', true); $('tickOn').onchange = e => store.set('tickOn', e.target.checked);
   const syncItem = item('탭 싱크 맞추기', '블루투스 이어폰이면 꼭 맞춰 주세요', $('toSync')); syncItem.firstChild.append($('offv'));
   sec('싱크 · 저장 공간', syncItem, item('노래 저장 공간', '받아 둔 곡 보기 · 지우기', $('toStore')));
-  for (const s of secs.slice(2)) s.style.display = 'none';
+  for (const s of secs.slice(TAB ? 5 : 2)) s.style.display = 'none';
+  if (TAB) sfxLbl.style.display = 'none'; // [D6-11] 태블릿: 판정·배속·연습·효과는 패널에, 소리·화면·싱크만 설정 시트
   $('toSync').textContent = '맞추기'; $('toStore').textContent = '열기';
   for (const id of ['toSync', 'toStore']) $(id).addEventListener('click', () => sheet.classList.remove('on')); // 시트에서 다른 화면으로 가면 시트는 닫음
   $('sysBox').hidden = false; $('pPause').textContent = '⏸'; $('pPause').setAttribute('aria-label', '일시정지'); $('start').textContent = 'PLAY BALL!';
@@ -149,7 +154,7 @@ addEventListener('popstate', () => {
   if (scr === 'keyset' || scr === 'lrced') return dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape' }));
   if (scr === 'select') return confirmAt ? cancelConfirm() : goTitle(false);
 });
-const opt = { song: null, keys: M ? 4 : store.get('keys', 6), diff: store.get('diff', M ? 'intro' : 'normal') /* [D6-03] 폰은 입문 기본 */, judge: store.get('judge', 'NORMAL') /* [D6-11] 폰도 판정 NORMAL 기본 (하코 결정: 팀 순위 공정 · EASY는 연습용) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
+const opt = { song: null, keys: M && !TAB ? 4 : store.get('keys', M ? 4 : 6), diff: store.get('diff', M ? 'intro' : 'normal') /* [D6-03] 폰은 입문 기본 */, judge: store.get('judge', 'NORMAL') /* [D6-11] 폰도 판정 NORMAL 기본 (하코 결정: 팀 순위 공정 · EASY는 연습용) */, hs: clampSpeed(store.get('speed', 2)), offset: store.get('offset', 0),
   practice: store.get('practice', false), mods: store.get('mods', []), showMs: store.get('showMs', true), sfxOn: store.get('sfxOn', true), sfxVol: store.get('sfxVol', 0.4) };
 
 let ctx;
@@ -413,7 +418,7 @@ function fitSelect() {
   const m = $('selMain');
   if (M) { // [D6-01] 폰: 위쪽은 흐름 배치라 paddingTop 없음. 리스트는 남은 칸 높이만큼 줄 수를 늘림
     m.style.paddingTop = ''; const wb = $('wheelBox');
-    if (wsty === 'list') { wb.style.scale = ''; const k = Math.min(1.25, (wb.clientWidth - 16) / 380); $('wheel').style.setProperty('--wk', k.toFixed(3)); listLim = Math.max(3, wb.clientHeight / 2 / (66 * k) + 0.6); return; }
+    if (wsty === 'list') { wb.style.scale = ''; const k = Math.min(TAB ? 1.15 : 1.25, (wb.clientWidth - 16) / (TAB ? 560 : 380)); $('wheel').style.setProperty('--wk', k.toFixed(3)); listLim = Math.max(3, wb.clientHeight / 2 / (66 * k) + 0.6); return; }
     wb.style.scale = Math.max(0.45, Math.min(1.4, (m.clientWidth - 30) / (wsty === '3d' ? 660 : 410), (m.clientHeight - $('selHead').offsetHeight - 20) / (wsty === '3d' ? 640 : 330))).toFixed(3); return;
   }
   if (wsty === '3d') { m.style.paddingTop = ''; $('wheelBox').style.scale = Math.max(0.55, Math.min(1.6, (m.clientWidth - 60) / 660, (m.clientHeight - 150) / 640)).toFixed(3); return; }
@@ -1270,7 +1275,7 @@ function drawDiamondKeys() {
     g.fillStyle = sh; g.beginPath(); g.roundRect(cx - cw / 2, top, cw, ch, 6); g.fill();
     g.fillStyle = 'rgba(0,0,0,.3)'; g.beginPath(); g.roundRect(cx - cw / 2, top + ch - 4, cw, 4, [0, 0, 6, 6]); g.fill();
     g.fillStyle = white ? '#0A1230' : '#ffffff'; g.font = '700 22px Consolas,"Arial Black",sans-serif'; g.textAlign = 'center';
-    if (!M) g.fillText(LABELS[l], cx, top + ch * 0.62);
+    if (KB) g.fillText(LABELS[l], cx, top + ch * 0.62);
   }
   // 홈플레이트 (가운데, 판정선 바로 아래)
   const hx = gap ? GX + gap / 2 : (PL + PR) / 2, hw = (gap || 30) + 16;
@@ -1347,7 +1352,7 @@ function drawDugoutKeys() {
     g.fillStyle = sh; g.beginPath(); g.roundRect(cx - cw / 2, top, cw, ch, 6); g.fill();
     g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(cx - cw / 2, top + ch - 6, cw, 6, [0, 0, 6, 6]); g.fill(); // 아래 두께
     g.fillStyle = p ? '#C9D9CF' : '#A8C2B3'; g.font = `700 ${up ? 18 : zigzag ? 30 : 26}px Consolas,"Arial Black",sans-serif`; g.textAlign = 'center';
-    if (!M) g.fillText(LABELS[l], cx, top + ch - 14);
+    if (KB) g.fillText(LABELS[l], cx, top + ch - 14);
   }
 }
 
@@ -1376,7 +1381,7 @@ function draw(now) {
     if (COLORS[l] === BLUE) { g.fillStyle = S.tint; quad(x, x + w, 0, JY); g.fill(); }
     g.fillStyle = S.sep; quad(x, x + 1, 0, JY); g.fill(); quad(x + w - 1, x + w, 0, JY); g.fill();
     g.fillStyle = S.floor; g.font = '900 34px "Arial Black",sans-serif'; g.textAlign = 'center';
-    if (!M) g.fillText(LABELS[l], PX(x + w / 2, JY - 30), JY - 30); // 레인 바닥 글자 (폰은 없음)
+    if (KB) g.fillText(LABELS[l], PX(x + w / 2, JY - 30), JY - 30); // 레인 바닥 글자 (폰은 없음)
     const on = G.pressed[l]; // 키 빔: 누르면 아래에서 위로 자라고, 떼면 0.15초 페이드
     if (on && !G.beamOn[l]) G.beamAt[l] = t;
     if (!on && G.beamOn[l]) G.beamOff[l] = t;
@@ -1485,7 +1490,7 @@ function draw(now) {
     g.fillStyle = c === WHITE ? '#ffffff' : '#5c8cff'; if (!p) g.fillRect(x, y, w, 5);
     g.fillStyle = c === WHITE ? '#0a1030' : '#ffffff';
     g.font = `900 ${Math.round((up ? 32 : 40) * (rk || 1))}px "Arial Black",sans-serif`; g.textAlign = 'center';
-    if (!M) g.fillText(LABELS[l], x + w / 2, y + hh * 0.64);
+    if (KB) g.fillText(LABELS[l], x + w / 2, y + hh * 0.64);
     if (rk === 1) { // 홈포지션 돌기 (F·J): 글자 아래 볼록한 짧은 막대
       const bx = x + w / 2 - 9, by = y + hh * 0.8;
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(bx, by + 1.5, 18, 4, 2); g.fill(); // 그림자
@@ -1517,7 +1522,25 @@ function draw(now) {
   if (G.auto) { g.textAlign = 'left'; g.font = '900 20px Impact,sans-serif'; g.fillStyle = '#FF2E88'; g.fillText('AUTO', 8, 26); g.textAlign = 'center'; }
   if (now < 0) { g.font = '900 48px Impact,sans-serif'; g.fillStyle = '#FFD23F'; g.fillText('READY', W / 2, 360); }
   drawLife(t, now);
+  if (!T) drawProg(now, t);
   if (T) drawTut(now, t);
+}
+
+// [D6-12] 곡 진행 표시 (하코: 노래가 언제 끝날지 모르는 느낌, 하코 선택 A 위쪽 진행 바). 진행 = 지금 ÷ 곡 끝, 마지막 10초는 금색으로 깜빡
+function drawProg(now, t) {
+  const end = G.endT, cur = G.deadAt ? G.deadSong : now, p = Math.min(1, Math.max(0, cur / end));
+  const left = Math.max(0, Math.ceil((end - Math.max(0, cur)) / 1000)), mm = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  const last = left <= 10 && !G.deadAt && now > 0, hot = last && t % 500 < 250;
+  const col = last ? (hot ? '#FFF3B0' : '#FFD23F') : '#36E6FF';
+  g.save();
+  // 하코 선택 A: 위쪽 끝에서 끝까지 얇은 진행 바 + 가운데 남은 시간
+  g.fillStyle = 'rgba(255,255,255,.14)'; g.fillRect(0, 0, W, 7);
+  const gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#36E6FF'); gr.addColorStop(1, last ? '#FFD23F' : '#B04BFF');
+  g.fillStyle = gr; g.fillRect(0, 0, W * p, 7);
+  g.fillStyle = col; g.shadowColor = col; g.shadowBlur = 10; g.fillRect(W * p - 3, 0, 6, 9); g.shadowBlur = 0;
+  g.textAlign = 'center'; g.font = '800 17px sans-serif'; g.fillStyle = last ? col : 'rgba(244,248,255,.85)';
+  g.fillText(last ? `마지막 ${left}초!` : `남은 ${mm(left)}`, W / 2, 24);
+  g.restore();
 }
 
 function drawLife(t, now) {
@@ -1648,7 +1671,7 @@ function tutQuit(go) { // 건너뛰기·끝: 입문 난이도로 곡 선택
 function tutUI() {
   $('tut').hidden = !T; if (!T) return;
   const s = TUT[T.step];
-  $('tutTitle').textContent = s.title; $('tutMsg').textContent = T.doneAt ? '잘했어요! 다음 단계로 가요 👏' : s.msg + (!M && s.lanes ? ` · 키보드 ${s.lanes.map(l => LABELS[l]).join(' ')}` : ''); // [D6-10] PC는 누를 키 이름
+  $('tutTitle').textContent = s.title; $('tutMsg').textContent = T.doneAt ? '잘했어요! 다음 단계로 가요 👏' : s.msg + (KB && s.lanes ? ` · 키보드 ${s.lanes.map(l => LABELS[l]).join(' ')}` : ''); // [D6-10] PC는 누를 키 이름
   $('tutDots').innerHTML = s.song ? `<span class="tsong">성공 ${T.ok || 0}번</span>` : Array.from({ length: TUT_GOAL }, (_, i) => `<i class="${i < T.ok ? 'on' : ''}"></i>`).join('');
   $('tutSteps').textContent = `${T.step + 1} / ${TUT.length}`;
 }
@@ -1667,7 +1690,7 @@ function drawTut(now, t) { // 쓰지 않는 칸은 어둡게 + 다음 공 칸에
   const bob = near ? 0 : Math.sin(t / 140) * 6;
   g.font = '48px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
   g.globalAlpha = near ? 1 : 0.8;
-  if (M) g.fillText('👆', cx, JY + 70 + bob + (near ? -10 : 0));
+  if (!KB) g.fillText('👆', cx, JY + 70 + bob + (near ? -10 : 0));
   else { // [D6-10] PC: 손가락 대신 눌러야 할 키 모양
     const kw = near ? 66 : 60, ky = JY + 85; // 건반 글자 위에 겹쳐서 「이 키」를 노랗게
     g.fillStyle = near ? '#FFD23F' : 'rgba(255,255,255,.92)'; g.beginPath(); g.roundRect(cx - kw / 2, ky - kw / 2, kw, kw, 12); g.fill();
@@ -1681,7 +1704,7 @@ function drawTut(now, t) { // 쓰지 않는 칸은 어둡게 + 다음 공 칸에
     g.globalAlpha = 0.5 + 0.5 * k; g.fillStyle = near ? '#FFD23F' : 'rgba(255,255,255,.92)';
     g.beginPath(); g.roundRect(bx - bw / 2, by - bh / 2, bw, bh, 23); g.fill();
     g.beginPath(); g.moveTo(cx - 10, by + bh / 2 - 1); g.lineTo(cx + 10, by + bh / 2 - 1); g.lineTo(cx, by + bh / 2 + 14); g.fill();
-    g.fillStyle = '#1a1f3a'; g.font = '900 24px "Malgun Gothic",sans-serif'; g.fillText(near ? (M ? '지금 톡!' : `지금 ${LABELS[n.lane]}!`) : '준비…', bx, by + 1); g.globalAlpha = 1;
+    g.fillStyle = '#1a1f3a'; g.font = '900 24px "Malgun Gothic",sans-serif'; g.fillText(near ? (!KB ? '지금 톡!' : `지금 ${LABELS[n.lane]}!`) : '준비…', bx, by + 1); g.globalAlpha = 1;
   }
   g.textBaseline = 'alphabetic';
 }
@@ -1695,6 +1718,7 @@ function maybeTutAsk() { if (!store.get('tutAsked', false) && !G && !$('dlSetup'
 
 addEventListener('keydown', e => {
   if (dlKey(e)) return; // 음원 받기 창이 열려 있으면 그 창만
+  if (!KB && KEYS?.includes(e.code)) KB = true; // [D6-11] 태블릿·폰에 키보드를 붙여 치면 키 글자를 보여 줌
   if ($('tutAsk').classList.contains('on')) { if (e.code === 'Enter') { e.preventDefault(); startTutorial(); } else if (e.code === 'Escape') $('tutNo').click(); return; } // [D6-10] 튜토리얼 권함 창: Enter 해 보기 · Esc 괜찮아요
   if ($('tutEnd').classList.contains('on')) { if (e.code === 'Enter') { e.preventDefault(); tutQuit(true); } else if (e.code === 'KeyR') startTutorial(); else if (e.code === 'Escape') tutQuit(false); return; }
   if (e.ctrlKey && e.shiftKey && e.code === 'KeyD') { e.preventDefault(); $('devBox').hidden = !$('devBox').hidden; fitSelect(); return; }
@@ -1898,6 +1922,7 @@ $('dbgCsv').onclick = () => { // 디버그 입력 로그 전체를 CSV로 (엑�
 };
 $('nick').oninput = () => renderRank();
 const rankMode = r => String(r.song).replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 24) + '-' + r.keys + 'k-' + r.difficulty;   // [D16-01] 팀 순위 칸 이름
+if (window.DYRank && TAB) { $('selRank').hidden = false; $('selRank').onclick = () => { const s = opt.song; if (!s) return; const r = { song: s.id, keys: opt.keys, difficulty: opt.diff }, m = rankMode(r); window.DYRank.setup({ game: 'runner', modes: { [m]: s.title + ' · ' + opt.keys + 'K ' + dn(opt.diff) }, unit: '점' }); window.DYRank.open({ mode: m }); }; } // [D6-11] 태블릿 곡 선택에서 이 곡 팀 순위
 if (window.DYRank) { window.DYRank.setup({ game: 'runner', unit: '점' }); $('teamRank').onclick = () => { if (R) window.DYRank.setup({ game: 'runner', modes: { [rankMode(R)]: R.title + ' · ' + R.keys + 'K ' + dn(R.difficulty) }, unit: '점' }); window.DYRank.open(R ? { mode: rankMode(R) } : {}); }; } else $('teamRank').hidden = true;   // [D16-01]
 $('nick').onkeydown = e => { if (e.code === 'Enter') $('save').click(); };
 $('save').onclick = () => {
