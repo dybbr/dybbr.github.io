@@ -328,5 +328,97 @@
             .catch(err => { el.querySelector('.ps-body').innerHTML = '<p class="ps-empty">기록을 못 받았어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
     }
 
-    window.PS = { load, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml };
+
+    // ---------- 🏅 v2.185.0 (D20-02 · 하코 선택 1안): 명단 탭 맨 위 「이번 시즌 1위」 띠 + TOP N 순위판 (학부모 · 선수) ----------
+    //   공개 설정: 서버 RANK_PUB(getSettings · bootstrap rankPub) → 기기 daeyeon_rank_pub. 대표님 · 개발자가 관리 탭에서 켜기 · 끄기 · TOP 1/3/5 · 부문 고르기
+    //   낮은 등수는 학부모 화면에 안 보임 (TOP N 까지만) · 규정 타석(경기당 2타석) 넘은 선수만 비율 기록 1위 · 서버 호출 늘지 않음 (선수 카드와 같은 저장본)
+    const LPUB = 'daeyeon_rank_pub', LLEAD = 'daeyeon_rk_lead';
+    const PUB0 = { on: true, top: 3, cats: LEAD.map(l => l[0]) };
+    function pub() { try { const v = JSON.parse(localStorage.getItem(LPUB) || 'null'); if (v && typeof v.on === 'boolean') return { on: v.on, top: [1, 3, 5].includes(v.top) ? v.top : 3, cats: Array.isArray(v.cats) ? v.cats.filter(c => LEAD.some(l => l[0] === c)) : PUB0.cats }; } catch (e) {} return Object.assign({}, PUB0); }
+    function setPub(v) { if (!v || typeof v.on !== 'boolean') return; try { localStorage.setItem(LPUB, JSON.stringify(v)); } catch (e) {} bd.sig = ''; band(); try { admDraw(); } catch (e) {} }
+    let bd = { el: null, opt: null, st: null, sig: '', cat: null, recs: null };
+    // 부문 순위 (규정 타석 · 명단에 있는 선수만 · TOP N 까지)
+    function catRank(st, key, top, inRoster) {
+        const c = COLS.find(x => x[0] === key), rate = c[2] >= 1, reg = st.nGames * 2;
+        const L = st.players.filter(q => inRoster(q) && (!rate || q.pa >= reg) && (key === 'avg' || key === 'obp' || key === 'ops' ? q.pa : bv(q, key) > 0));
+        L.forEach(q => { q._v = bv(q, key); });
+        return { c, L: ranked(L, key, 0, true, () => 1).filter(q => q._rk && q._rk <= top) };
+    }
+    function band(el, opt) {
+        if (el) bd.el = el; if (opt) bd.opt = opt;
+        const box = bd.el; if (!box) return;
+        const P = pub(), o = bd.opt || {};
+        if (!P.on || !P.cats.length || role() === 'guest' || !(typeof getToken === 'function' && getToken())) { box.innerHTML = ''; box.hidden = true; return; }
+        load(false).then(recs => {
+            const sig = JSON.stringify([recs.length, recs.map(g => g.id).join(), P, (o.roster ? o.roster() : []).length]);
+            if (sig === bd.sig && box.innerHTML) return;
+            bd.sig = sig; bd.recs = recs; bd.st = calc(recs); drawBand();
+        }).catch(() => { box.innerHTML = ''; box.hidden = true; });
+    }
+    function rosterFind(q) { const R = (bd.opt && bd.opt.roster) ? bd.opt.roster() : (snapData().players || []); return R.find(p => String(p.no || '') === String(q.no || '') && p.name === q.name) || R.find(p => p.name === q.name) || null; }
+    function drawBand() {
+        const box = bd.el, st = bd.st, P = pub(), o = bd.opt || {};
+        if (!st || !st.nGames) { box.innerHTML = ''; box.hidden = true; return; }
+        const inR = q => { const p = rosterFind(q); return !!p && p.visible !== false; };
+        const leads = P.cats.map(k => { const l = LEAD.find(x => x[0] === k), r = catRank(st, k, 1, inR); return { l, c: r.c, top: r.L }; }).filter(x => x.top.length);
+        if (!leads.length) { box.innerHTML = ''; box.hidden = true; return; }
+        const ph = q => { const p = rosterFind(q); return p && !p.hidePhoto && o.photo ? o.photo(p) : ''; };
+        // 부캉이 한 줄 — 지난번 본 1위와 달라진 부문 (처음 볼 땐 안 띄움)
+        const now = {}; leads.forEach(x => now[x.l[0]] = x.top.map(q => q.name).sort().join(','));
+        let prev = null; try { prev = JSON.parse(localStorage.getItem(LLEAD) || 'null'); } catch (e) {}
+        const ch = prev ? leads.find(x => prev[x.l[0]] !== undefined && prev[x.l[0]] !== now[x.l[0]]) : null;
+        try { localStorage.setItem(LLEAD, JSON.stringify(now)); } catch (e) {}
+        const card = x => { const q = x.top[0], im = ph(q);
+            return `<button type="button" class="rkb-c" data-rk-cat="${x.l[0]}"><span class="rkb-ph">${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${esc(String(q.name).slice(0, 1))}</i></span><span class="rkb-t">${x.l[2]} ${x.l[1]}</span><b>${esc(q.name)}${x.top.length > 1 ? ` <small>외 ${x.top.length - 1}</small>` : ''}</b><em>${fmt(bv(q, x.l[0]), x.c[2])}</em></button>`; };
+        box.hidden = false;
+        box.innerHTML = `<div class="rkb-h"><b>🏅 이번 시즌 1위</b><small>${st.nGames}경기</small><button type="button" data-rk-cat="${leads[0].l[0]}">순위 보드 ›</button></div>
+            <div class="rkb-s">${leads.map(card).join('')}</div>
+            ${ch ? `<div class="rkb-bk"><span aria-hidden="true">🦉</span><span>부캉이: <b>${ch.l[1]}</b>이 바뀌었캉! ${esc(ch.top[0].name)} 선수 · ${ch.c[1]} ${fmt(bv(ch.top[0], ch.l[0]), ch.c[2])} ${ch.l[2]}</span></div>` : ''}`;
+        if (!box.dataset.rk) { box.dataset.rk = '1'; box.addEventListener('click', e => { const t = e.target.closest('[data-rk-cat]'); if (t) openBoard(t.dataset.rkCat); }); }
+    }
+    function openBoard(cat) {
+        const st = bd.st; if (!st) return; const P = pub(), o = bd.opt || {};
+        bd.cat = cat || bd.cat || P.cats[0];
+        let el = document.getElementById('rkBoard');
+        if (!el) {
+            el = document.createElement('div'); el.id = 'rkBoard'; el.className = 'ps-pop rkb-pop'; document.body.appendChild(el);
+            el.addEventListener('click', e => {
+                if (e.target === el || e.target.closest('[data-rk-x]')) { el.remove(); return; }
+                const c = e.target.closest('[data-rk-c2]'); if (c) { bd.cat = c.dataset.rkC2; openBoard(bd.cat); return; }
+                const r = e.target.closest('[data-rk-go]'); if (r && o.go) o.go(r.dataset.rkGo);
+            });
+        }
+        const inR = q => { const p = rosterFind(q); return !!p && p.visible !== false; };
+        const R = catRank(st, bd.cat, P.top, inR), c = R.c, l = LEAD.find(x => x[0] === bd.cat) || ['', c[1], '🏅'];
+        const mx = Math.max(...R.L.map(q => q._v || 0), 0) || 1;
+        const rows = R.L.map(q => { const p = rosterFind(q) || {}; const path = p.grade ? `${p.grade}/${p.no || p.name}` : '';
+            return `<div class="ps-lr ${q._rk === 1 ? 't1' : ''}" ${path ? `data-rk-go="${esc(path)}"` : ''}><span class="rn">${medal(q._rk)}</span><div class="nm"><b>${esc(q.no)} ${esc(q.name)}</b><small>${p.grade && /^\d+$/.test(p.grade) ? p.grade + '학년' : ''}${p.pos && p.pos !== '-' ? ' · ' + esc(p.pos) : ''}</small><div class="bar"><i style="width:${Math.max(4, (q._v || 0) / mx * 100).toFixed(0)}%"></i></div></div><b class="v">${fmt(bv(q, bd.cat), c[2])}</b></div>`; }).join('');
+        el.innerHTML = `<div class="ps-popin rkb-in"><div class="ps-poph"><b>🏅 순위 보드</b><button type="button" data-rk-x="1">닫기</button></div>
+            <div class="ps-lds rkb-lds">${P.cats.map(k => { const x = LEAD.find(y => y[0] === k); return `<button type="button" class="ps-ld ${k === bd.cat ? 'on' : ''}" data-rk-c2="${k}"><i>${x[2]}</i><span>${x[1]}</span></button>`; }).join('')}</div>
+            <div class="ps-lb"><div class="ps-lbh">${l[2]} ${c[1]} 순위 <small>TOP ${P.top}${c[2] >= 1 ? ' · 규정 타석(' + st.nGames * 2 + '타석) 넘은 선수' : ''}</small></div>${rows || '<p class="ps-empty" style="padding:0 12px 12px">아직 순위가 없어요.</p>'}</div>
+            <p class="ps-note">대표님이 보낸 ${st.nGames}경기 기록으로 계산해요. 같은 기록이면 같은 등수예요. 이름을 누르면 선수 화면으로 가요.</p></div>`;
+    }
+    // ⚙️ 관리 탭 (대표님 · 개발자): 학부모 순위 보드 공개 설정
+    let admEl = null, admDraft = null;
+    function admDraw() {
+        if (!admEl) return; const P = admDraft || pub();
+        admEl.innerHTML = `<label class="rka-on"><input type="checkbox" data-rka="on" ${P.on ? 'checked' : ''}> <b>학부모 · 선수 화면에 보이기</b> <small>(명단 탭 맨 위 「이번 시즌 1위」 띠)</small></label>
+            <div class="rka-row"><span>순위판 공개 범위</span>${[1, 3, 5].map(n => `<button type="button" class="${P.top === n ? 'on' : ''}" data-rka-top="${n}">${n === 1 ? '1위만' : 'TOP ' + n}</button>`).join('')}</div>
+            <div class="rka-row rka-cats"><span>보여 줄 부문</span>${LEAD.map(l => `<label><input type="checkbox" data-rka-cat="${l[0]}" ${P.cats.includes(l[0]) ? 'checked' : ''}> ${l[2]} ${l[1]}</label>`).join('')}</div>
+            <div class="rka-foot"><small>낮은 등수는 학부모 화면에 안 나와요. 비율 기록(타율 · 출루율 · OPS)은 규정 타석 넘은 선수만.</small><button type="button" data-rka-save="1" ${admDraft ? '' : 'disabled'}>저장</button></div>`;
+    }
+    function admin(el, save) {
+        admEl = el; admDraft = null; if (!el) return; admDraw();
+        if (el.dataset.rka) return; el.dataset.rka = '1';
+        el.addEventListener('change', e => { const t = e.target, P = admDraft || pub();
+            if (t.dataset.rka === 'on') P.on = t.checked;
+            if (t.dataset.rkaCat) { const s = new Set(P.cats); t.checked ? s.add(t.dataset.rkaCat) : s.delete(t.dataset.rkaCat); P.cats = LEAD.map(l => l[0]).filter(k => s.has(k)); }
+            admDraft = P; admDraw(); });
+        el.addEventListener('click', e => { const t = e.target.closest('[data-rka-top],[data-rka-save]'); if (!t) return;
+            if (t.dataset.rkaTop) { const P = admDraft || pub(); P.top = +t.dataset.rkaTop; admDraft = P; admDraw(); return; }
+            if (t.dataset.rkaSave && admDraft) { const d = admDraft; t.disabled = true;
+                Promise.resolve(save(d)).then(r => { admDraft = null; setPub(r || d); }).catch(() => { t.disabled = false; }); } });
+    }
+
+    window.PS = { load, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard };
 })();

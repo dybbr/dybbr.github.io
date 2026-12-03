@@ -115,3 +115,26 @@ body.ps-open { overflow: hidden; }
 .ps-lr.low { opacity: .5; }
 @media (min-width: 760px) { .ps-lds { grid-template-columns: repeat(8, 1fr); } .ps-lb { max-width: 760px; } }
 .ps-rank .ps-body { display: flex; flex-direction: column; } .ps-rank .ps-body > * { flex-shrink: 0; }
+/* 🏅 v2.185.0 (D20-02) 명단 탭 「이번 시즌 1위」 띠 · 순위판 · 관리 설정 */
+.rkb { margin: 0 0 10px; }
+.rkb-h { display: flex; align-items: baseline; gap: 6px; margin: 2px 2px 6px; }
+.rkb-h b { font-size: 15px; font-weight: 900; color: #101a30; } .rkb-h small { font-size: 12px; color: #64708a; font-weight: 600; }
+.rkb-h button { margin-left: auto; border: 0; background: none; color: #0f2244; font-weight: 800; font-size: 13px; padding: 4px 2px; cursor: pointer; }
+.rkb-s { display: flex; gap: 8px; overflow-x: auto; padding: 2px 2px 4px; scrollbar-width: none; -webkit-overflow-scrolling: touch; } .rkb-s::-webkit-scrollbar { display: none; }
+.rkb-c { flex: 0 0 108px; background: #fff; border: 1px solid #dfe4ee; border-radius: 14px; padding: 9px 6px 8px; text-align: center; display: grid; justify-items: center; gap: 1px; color: #101a30; cursor: pointer; font: inherit; }
+.rkb-ph { position: relative; width: 44px; height: 44px; border-radius: 50%; overflow: hidden; background: linear-gradient(135deg, #ffd9de, #c8102e); box-shadow: 0 0 0 2px #fff, 0 0 0 4px #f5b301; margin: 2px 0 4px; display: flex; align-items: center; justify-content: center; }
+.rkb-ph img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top center; } .rkb-ph i { font-style: normal; color: #fff; font-weight: 900; font-size: 16px; }
+.rkb-t { font-size: 11px; font-weight: 800; color: #64708a; white-space: nowrap; }
+.rkb-c b { font-size: 14.5px; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .rkb-c b small { font-size: 11px; color: #64708a; font-weight: 700; }
+.rkb-c em { font-style: normal; color: #c8102e; font-weight: 900; font-size: 13px; font-variant-numeric: tabular-nums; }
+.rkb-bk { display: flex; gap: 8px; align-items: center; margin-top: 6px; background: #fff; border: 1px dashed #c9d3e6; border-radius: 12px; padding: 8px 10px; font-size: 13px; color: #475069; } .rkb-bk > span:first-child { font-size: 22px; }
+.rkb-pop .rkb-in { display: flex; flex-direction: column; gap: 10px; } .rkb-pop .ps-lb { max-width: none; }
+.rkb-lds { grid-template-columns: repeat(4, 1fr); } .rkb-lds .ps-ld { padding: 6px 4px; cursor: pointer; } .rkb-lds .ps-ld span { font-size: 11.5px; color: #101a30; }
+.rka { display: grid; gap: 8px; font-size: 13.5px; }
+.rka-on { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; } .rka-on input, .rka-cats input { width: 18px; height: 18px; accent-color: #0f2244; } .rka-on small { color: #64708a; }
+.rka-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; } .rka-row > span { width: 100%; font-size: 12px; font-weight: 800; color: #64708a; }
+.rka-row button { padding: 7px 14px; border-radius: 999px; border: 1px solid #dfe4ee; background: #fff; font-weight: 800; font-size: 13px; color: #101a30; } .rka-row button.on { background: #0f2244; color: #fff; border-color: #0f2244; }
+.rka-cats label { display: inline-flex; align-items: center; gap: 4px; background: #f3f5f9; border-radius: 10px; padding: 6px 10px; font-weight: 700; }
+.rka-foot { display: flex; gap: 8px; align-items: center; } .rka-foot small { flex: 1; color: #64708a; font-size: 12px; }
+.rka-foot button { min-height: 40px; padding: 0 18px; border-radius: 10px; border: 0; background: #c8102e; color: #fff; font-weight: 800; } .rka-foot button:disabled { background: #cbd5e1; }
+@media (min-width: 760px) { .rkb-c { flex-basis: 124px; } .rkb-lds { grid-template-columns: repeat(8, 1fr); } }
