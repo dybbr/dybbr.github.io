@@ -95,10 +95,11 @@ export function createPlay(chartNotes, level, bpm, keys = Math.max(0, ...chartNo
     s.closed++;
   }
 
-  // 공타: 라이프 −2(판정 레벨 배율), 콤보 유지, 횟수 기록
+  // 공타: 라이프 −2(판정 레벨 배율), 콤보 끊김([D6-11] 하코: 공타로 콤보가 안 깨지던 것), 횟수 기록
   function emptyHit(lane, ev) {
     s.empty++;
-    s.life = lifeAfter(s.life, 'empty', 1, { level, comboBefore: s.combo, comboAfter: s.combo });
+    s.life = lifeAfter(s.life, 'empty', 1, { level, comboBefore: s.combo, comboAfter: 0 });
+    s.combo = 0;
     ev.push({ lane, empty: true });
     if (s.life <= 0 && !opts.noFail) { s.dead = true; ev.push({ dead: true }); }
   }
