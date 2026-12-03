@@ -13,6 +13,9 @@ button, a { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
 #view { position:relative; flex:1; min-height:0; overflow:hidden; }
 #cv { display:block; position:absolute; left:0; top:0; }
 
+/* 큰 화면(태블릿·PC)에서는 글자·버튼을 키움 */
+#title > *, .panel, .ib, #keys { zoom:var(--ui, 1); }
+
 /* 멈춤 버튼 */
 .ib { position:absolute; right:calc(10px + var(--sr)); top:calc(8px + var(--st)); width:44px; height:44px; border-radius:12px; border:1.5px solid #36e6ff88; background:#060c2cc7; display:none; align-items:center; justify-content:center; gap:5px; padding:0; }
 .ib i { width:5px; height:16px; border-radius:2px; background:#fff; }
@@ -48,6 +51,12 @@ button, a { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
 .pad.pk { --c:#ff2e88; --cg:#ff2e8888; --bg:#5a0f38b0; --bo:#b0185e; }
 .pad b { font-size:30px; line-height:1; } .pad small { font-size:12px; }
 .pad.on { transform:scale(.93); background:var(--bo); }
+
+/* PC: 아래에 키 안내 */
+#keys { display:none; position:absolute; left:0; right:0; bottom:16px; justify-content:center; gap:18px; pointer-events:none; font-size:14px; color:#dfe8ff; text-shadow:0 2px 0 #0a0d2a; }
+.playing:not(.touch) #keys { display:flex; }
+#keys span { display:inline-flex; align-items:center; gap:8px; padding:6px 12px 6px 6px; border-radius:12px; background:#060c2cb8; border:1px solid #36e6ff55; }
+#keys kbd { font:inherit; min-width:34px; padding:5px 9px; border-radius:8px; background:linear-gradient(180deg,#fff,#c9d4ff); color:#0a0d2a; box-shadow:0 3px 0 #6f7aa6; text-align:center; }
 
 /* ===== 겹쳐 뜨는 화면 (타이틀·멈춤·결과·방법) ===== */
 .ov { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; padding:calc(18px + var(--st)) 18px calc(18px + var(--sb)); z-index:5; text-align:center; }

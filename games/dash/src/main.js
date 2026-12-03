@@ -21,7 +21,8 @@ const store = {
 function loadImg(src) { return new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => no(new Error('그림을 못 불러옴: ' + src)); i.src = src; }); }
 
 async function boot() {
-  cfg = (await import('../config.js?v=' + BUILD)).default;
+  const cfgUrl = new URL('config.js?v=' + BUILD, location.href).href;   // 설정 파일은 묶음에 넣지 않고 따로 읽음 (팀마다 바꿔 끼우기)
+  cfg = (await import(/* @vite-ignore */ cfgUrl)).default;
   const bar = $('loadBar'); let done = 0;
   const step = p => p.then(v => { bar.style.width = (++done / 7 * 100) + '%'; return v; });
   const a = cfg.assets, q = '?v=' + BUILD;
@@ -45,7 +46,9 @@ async function boot() {
   $('tBlink').textContent = TOUCH ? 'TOUCH START' : 'PRESS SPACE';
   const stage = $('stage');
   stage.classList.add('v-' + V); if (TOUCH) stage.classList.add('touch');
-  R.hint = hintText();
+  R.hint = TOUCH ? hintText() : '';
+  R.diveHint = TOUCH ? '지금 터치!' : '지금 눌러!';
+  $('keys').innerHTML = (V === 'a' ? [['SPACE', '점프 (공중에서 한 번 더)']] : V === 'c' ? [['↑', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']] : [['SPACE', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']]).map(k => `<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join('');
   buildHow();
   bind();
   layout();
@@ -90,6 +93,8 @@ function layout() {
   const portrait = H > W * 1.05;
   stage.classList.toggle('portrait', portrait); stage.classList.toggle('landscape', !portrait);
   stage.classList.toggle('short', H < 480);
+  const uiS = Math.max(1, Math.min(1.6, W / 400, H / 720));
+  stage.style.setProperty('--ui', uiS);
   const view = $('view'), cw = view.clientWidth, ch = view.clientHeight;
   let dpr = Math.min(devicePixelRatio || 1, 2);
   const maxPx = 2.4e6; if (cw * ch * dpr * dpr > maxPx) dpr = Math.sqrt(maxPx / (cw * ch));
@@ -103,7 +108,7 @@ function layout() {
   R.resize(cw, ch, dpr, {
     groundFrac: portrait ? (deck ? 0.8 : 0.74) : (ch < 480 ? 0.8 : 0.78),
     runnerFrac: portrait ? 0.2 : 0.2,
-    safeTop: sa.t, safeLeft: sa.l, safeRight: sa.r, safeBottom: deck ? 0 : sa.b, hudRightGap: 50,
+    safeTop: sa.t, safeLeft: sa.l, safeRight: sa.r, safeBottom: deck ? 0 : sa.b, hudRightGap: 50 * uiS,
   });
 }
 
@@ -127,7 +132,8 @@ function start() {
   R.say('READY', { dur: 1.9, colB: '#9ff3ff', glow: '#36e6ff', sub: `${game.inning}회 · ${cfg.team.mascot} 출발 준비` });
   snd.stopMusic(); snd.setTempo(cfg.music.bpm || 152); snd.fever = false;
   store.set('plays', store.get('plays', 0) + 1);
-  if (TOUCH && V !== 'c') { try { const el = document.documentElement; (el.requestFullscreen || el.webkitRequestFullscreen || (() => {})).call(el).catch(() => {}); } catch (e) {} }
+  // 손가락 화면: 전체 화면으로. C안은 가로로 고정해 보고, 안 되는 기기(아이폰 등)는 화면을 눕혀 그림
+  if (TOUCH) { try { const el = document.documentElement, fs = el.requestFullscreen || el.webkitRequestFullscreen; if (fs) { const p = fs.call(el); if (p && p.then) p.then(() => { if (V === 'c' && screen.orientation && screen.orientation.lock) return screen.orientation.lock('landscape'); }).catch(() => {}); } } catch (e) {} }
 }
 function pause() { if (ui !== 'play' || game.state === 'over') return; ui = 'pause'; show('pause'); snd.duck(0.12); soundLabel(); }
 function resume() { ui = 'play'; show(null); snd.duck(0.5); last = performance.now(); }

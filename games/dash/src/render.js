@@ -43,7 +43,7 @@ export class Renderer {
     const s = this.s = clamp(Math.min(W / 620, H / 660), 0.42, 1.5);
     this.gy = Math.round(H * opt.groundFrac);
     this.rx = W * opt.runnerFrac;
-    this.hs = clamp(Math.min(W / 390, H / 520), 0.8, 1.7);
+    this.hs = clamp(Math.min(W / 390, H / 520), 0.8, 1.9);
     const Hup = this.gy / s;                         // 바닥 위로 보이는 높이(칸)
     this.k = clamp((Hup - 150) / 800, 0.42, 0.92);    // 먼 배경(담장·관중석) 크기
     this.buildLayers();
@@ -342,7 +342,7 @@ export class Renderer {
       this.text(label, x, this.gy - bh - 6 * s, 30 * s, '#fff', 'center', `rgb(${col})`);
       if (d > 40 && d < 330 && g.state === 'play') {
         const p = 0.5 + 0.5 * Math.sin(t * 16);
-        this.text('지금 터치!', x - 150 * s, this.gy - 215 * s - p * 8 * s, 26 * s, '#ffd23f', 'center', '#ff2e88');
+        this.text(this.diveHint || '지금 터치!', x - 150 * s, this.gy - 215 * s - p * 8 * s, 26 * s, '#ffd23f', 'center', '#ff2e88');
       }
     }
   }
