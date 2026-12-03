@@ -20,6 +20,8 @@ const FONT = '"BRGame","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans
 const C_MAIN = (CFG.colors && CFG.colors.main) || '#36e6ff', C_ACC = (CFG.colors && CFG.colors.accent) || '#ff2e88', C_GOLD = (CFG.colors && CFG.colors.gold) || '#ffd23f';
 const T = Object.assign({ en: 'DOUBLE PLAY', ko: '더블 플레이', sub: '블록 퍼즐' }, CFG.title);
 const TEAM = (CFG.team && CFG.team.name) || '';
+// 다음 블록 보기 모양 (D9-02 시안): a 큰 NEXT 카드 / b 판 안 미리보기 / c 판 옆 대기석 줄. ?nx= 로 바꿔 볼 수 있음
+const NX = ['a', 'b', 'c'].includes(QS.get('nx')) ? QS.get('nx') : (CFG.nextStyle || '0');
 const GOLD = 9, GOLD_EVERY = CFG.rules && CFG.rules.goldEvery != null ? +CFG.rules.goldEvery : 4;
 const HELP = '<h4>조작</h4><b>끌기</b> 옮기기 · <b>톡</b> 돌리기<br><b>아래로 휙</b> 한 번에 뚝<br><b>천천히 끌어내리기</b> 빨리 내리기<br><span class="kb"><kbd>←</kbd> <kbd>→</kbd> 옮기기 <kbd>↑</kbd> 돌리기 <kbd>Space</kbd> 뚝</span>';
 
@@ -106,6 +108,7 @@ function saveBest() { if (!practice && best > bestOf(diff.id)) store.set('best.'
 function hudUpdate() {
   if (hud.score !== score) { hud.score = score; $('vScore').textContent = fmt(score); }
   if (hud.best !== best) { hud.best = best; $('vBest').textContent = fmt(best); }
+  if (NX === 'a') { const t = practice ? '연습' : level + '회'; if (hud.lv2 !== t) { hud.lv2 = t; $('vLv2').textContent = t; } }
   const lv = practice ? '연습' : level + '회'; if (hud.lv !== lv) { hud.lv = lv; $('vLv').textContent = lv; }
 }
 let mascT = 0;
@@ -405,11 +408,34 @@ const G = {
     ctx.strokeStyle = 'rgba(255,255,255,' + pulse + ')'; ctx.lineWidth = Math.max(2, cell * 0.06);
     const m = cell * 0.06; rrect(px + m, py + m, cell - m * 2, cell - m * 2, cell * 0.2); ctx.stroke();
   },
-  drawNext(g, s) {   // 다음 블록 2쌍
-    const w = s * 2 + 10; cvN.width = w * dpr; cvN.height = s * 2 * dpr; cvN.style.width = w + 'px'; cvN.style.height = s * 2 + 'px';
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, s * 2);
-    this.next.forEach((n, i) => { g.globalAlpha = i ? 0.6 : 1; const x = i * (s + 10); g.drawImage(BlockArt.sprite(n[1], s * dpr), x, 0, s, s); g.drawImage(BlockArt.sprite(n[0], s * dpr), x, s, s, s); });
+  drawNext(g, s, s2, dir) {   // 다음 블록 2쌍: 바로 다음(s 크기) + 그다음(s2 크기). dir: row 가로로 / col 세로로
+    s2 = s2 || s; dir = dir || 'row'; const gap = NX === '0' ? 10 : Math.round(s * 0.34), fr = NX !== '0' ? Math.max(3, s * 0.12) : 0;
+    const w = dir === 'row' ? fr * 2 + s + gap + s2 : fr * 2 + s, h = dir === 'row' ? fr * 2 + s * 2 : fr * 2 + s * 2 + gap + s2 * 2;
+    cvN.width = Math.round(w * dpr); cvN.height = Math.round(h * dpr); cvN.style.width = w + 'px'; cvN.style.height = h + 'px';
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
+    if (fr) {   // 바로 다음 쌍을 금색 테두리로 강조
+      const t = playT, a = 0.55 + 0.3 * Math.sin(t * 5); g.save(); g.shadowColor = C_GOLD; g.shadowBlur = fr * 2.2; g.strokeStyle = 'rgba(255,210,63,' + a + ')'; g.lineWidth = Math.max(2, fr * 0.55);
+      g.beginPath(); if (g.roundRect) g.roundRect(fr * 0.45, fr * 0.45, s + fr * 1.1, s * 2 + fr * 1.1, fr * 1.4); else g.rect(fr * 0.45, fr * 0.45, s + fr * 1.1, s * 2 + fr * 1.1); g.stroke(); g.restore();
+    }
+    this.next.forEach((n, i) => {
+      const z = i ? s2 : s; let x = fr, y = fr;
+      if (i) { if (dir === 'row') { x = fr + s + gap; y = fr + s * 2 - s2 * 2; } else { x = fr + (s - s2) / 2; y = fr + s * 2 + gap; } }
+      g.globalAlpha = i ? (NX === '0' ? 0.6 : 0.75) : 1;
+      g.drawImage(BlockArt.sprite(n[1], z * dpr), x, y, z, z); g.drawImage(BlockArt.sprite(n[0], z * dpr), x, y + z, z, z);
+    });
     g.globalAlpha = 1;
+  },
+  drawInBoard() {   // B안: 판 오른쪽 위 구석에 반투명 미리보기
+    const s = Math.round(cell * 0.62), s2 = Math.round(cell * 0.44), pd = cell * 0.14, w = pd * 3 + s + s2, h = pd * 2 + s * 2 + cell * 0.3, x = W - w - cell * 0.12, y = cell * 0.12;
+    let near = false; for (let r = 2; r < 5; r++) for (let c = 4; c < COLS; c++) if (grid[r][c]) near = true;
+    if (this.p && this.p.c >= 4 && this.p.r < 6) near = true;
+    ctx.save(); ctx.globalAlpha = near ? 0.35 : 0.95;
+    ctx.fillStyle = 'rgba(6,10,34,.78)'; rrect(x, y, w, h, cell * 0.2); ctx.fill(); ctx.strokeStyle = C_ACC; ctx.lineWidth = 2; ctx.stroke();
+    txt('NEXT', x + w / 2, y + cell * 0.2, cell * 0.24, C_ACC, { w: 400 });
+    const n = this.next, by = y + cell * 0.36;
+    ctx.drawImage(BlockArt.sprite(n[0][1], s * dpr), x + pd, by, s, s); ctx.drawImage(BlockArt.sprite(n[0][0], s * dpr), x + pd, by + s, s, s);
+    ctx.globalAlpha *= 0.7; ctx.drawImage(BlockArt.sprite(n[1][1], s2 * dpr), x + pd * 2 + s, by + s * 2 - s2 * 2, s2, s2); ctx.drawImage(BlockArt.sprite(n[1][0], s2 * dpr), x + pd * 2 + s, by + s * 2 - s2, s2, s2);
+    ctx.restore();
   },
   key(k, down) {
     if (k === 'L' || k === 'R') { if (down) { const d = k === 'L' ? -1 : 1; this.move(d); input.held = d; input.heldT = 0.19; } else if (input.held === (k === 'L' ? -1 : 1)) input.held = 0; }
@@ -449,23 +475,30 @@ function resize() {
   else if (m.parentNode !== pr) pr.appendChild(m);
   const pc = matchMedia('(min-width:1000px) and (orientation:landscape)').matches, pad = wide() ? 12 : 8;
   wr.style.minWidth = '';
-  const r = wr.getBoundingClientRect(), availW = pc ? innerWidth - 2 * 220 - 2 * 24 - 2 * 24 : r.width;   // PC: 양옆 점수판 자리를 빼고 판을 높이에 맞춰 크게
+  const rail = NX === 'c' ? (wide() ? 86 : 54) : 0;
+  const r = wr.getBoundingClientRect(), availW = (pc ? innerWidth - 2 * 220 - 2 * 24 - 2 * 24 : r.width) - rail;   // PC: 양옆 점수판 자리를 빼고 판을 높이에 맞춰 크게
   dpr = Math.min(window.devicePixelRatio || 1, 2.5);
   cell = Math.max(14, Math.floor(Math.min((availW - pad) / COLS, (r.height - pad) / VROWS)));
-  if (pc) wr.style.minWidth = (cell * COLS + pad) + 'px';
+  if (pc) wr.style.minWidth = (cell * COLS + pad + rail) + 'px';
   W = cell * COLS; H = cell * VROWS;
   cv.style.width = W + 'px'; cv.style.height = H + 'px'; cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
   $('tip').style.fontSize = clamp(cell * 0.3, 12.5, 22) + 'px';
   drawNext(); draw();
 }
-function drawNext() { G.drawNext(ctxN, wide() ? 46 : 22); }
+function drawNext() {
+  if (NX === 'a') G.drawNext(ctxN, wide() ? 62 : 30, wide() ? 40 : 21, 'row');
+  else if (NX === 'c') G.drawNext(ctxN, wide() ? Math.min(54, cell * 0.8) : Math.min(36, cell * 0.68), wide() ? Math.min(36, cell * 0.54) : Math.min(24, cell * 0.46), 'col');
+  else if (NX === 'b') return;
+  else G.drawNext(ctxN, wide() ? 46 : 22);
+}
+let nxT = 0;
 
 // ---------- 흐름 ----------
 function draw() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.save();
   if (fx.shake > 0) { const a = fx.shake * cell * 0.12; ctx.translate((Math.random() - 0.5) * a, (Math.random() - 0.5) * a); }
-  drawBoardBg(); G.draw();
+  drawBoardBg(); G.draw(); if (NX === 'b' && state !== 'title') G.drawInBoard();
   if (state === 'over') { ctx.fillStyle = 'rgba(5,8,24,.45)'; ctx.fillRect(0, 0, W, H); }
   drawFx();
   ctx.restore();
@@ -473,7 +506,7 @@ function draw() {
 let last = 0, frozen = false;
 function loop(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
-  if (!frozen) { if (state === 'play') { playT += dt; G.update(dt); hudUpdate(); } if (state === 'play' || state === 'over') fxUpdate(dt); draw(); }
+  if (!frozen) { if (state === 'play') { playT += dt; G.update(dt); hudUpdate(); if (NX === 'a' || NX === 'c') { nxT += dt; if (nxT > 0.1) { nxT = 0; drawNext(); } } } if (state === 'play' || state === 'over') fxUpdate(dt); draw(); }
   requestAnimationFrame(loop);
 }
 const bpm = () => practice ? 126 : Math.min(176, 136 + (level - 1) * 4);
@@ -598,6 +631,8 @@ function init() {
   $('help').innerHTML = HELP;
   SFX.on = flag.get('snd', true); SFX.music = flag.get('bgm', true); SFX.sfx = flag.get('sfx', true); sndIcon();
   if (CFG.mascot && CFG.mascot.normal) { $('mImg').src = CFG.mascot.normal; $('mTxt').textContent = '파이팅!'; } else $('masc').style.display = 'none';
+  document.body.classList.add('nx-' + NX);
+  if (NX === 'c') { const nb = $('nextBox'); nb.querySelector('span').insertAdjacentHTML('afterend', ''); $('boardWrap').appendChild(nb); nb.insertAdjacentHTML('beforeend', '<small>그다음</small>'); }
   newGrid(); bindPad(); G.reset(); hudUpdate();
   const fonts = document.fonts ? Promise.race([document.fonts.load('20px BRGame'), new Promise(r => setTimeout(r, 1500))]) : Promise.resolve();
   Promise.all([BlockArt.load(), fonts]).then(() => {
