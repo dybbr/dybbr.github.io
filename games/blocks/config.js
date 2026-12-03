@@ -18,6 +18,7 @@ window.BLOCKS_CONFIG = {
   bg: { wide: 'assets/bg_w.jpg', tall: 'assets/bg_t.jpg' },   // 배경 사진 (가로 화면 / 세로 화면)
   icons: 'assets/items/',        // 블록 그림 폴더 (ball.webp, glove.webp …)
   music: null,                   // 배경 음악 파일 주소를 넣으면 그 곡을 틀어요 (예: 팀 응원가). null 이면 게임에 들어 있는 오락실풍 음악
+  nextStyle: 'c',               // 다음 블록 보기 모양: 'c' 판 옆 대기석(하코 선택) / 'a' 큰 카드 / 'b' 판 안 / '0' 옛 모양
   rules: {
     goldEvery: 4,                // 득점 몇 점마다 황금공을 줄지 (0 이면 황금공 없음)
   },
