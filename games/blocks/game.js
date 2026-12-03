@@ -25,15 +25,13 @@ const NX = ['a', 'b', 'c'].includes(QS.get('nx')) ? QS.get('nx') : (CFG.nextStyl
 const GOLD = 9, GOLD_EVERY = CFG.rules && CFG.rules.goldEvery != null ? +CFG.rules.goldEvery : 4;
 const HELP = '<h4>조작</h4><b>끌기</b> 옮기기 · <b>톡</b> 돌리기<br><b>아래로 휙</b> 한 번에 뚝<br><b>천천히 끌어내리기</b> 빨리 내리기<br><span class="kb"><kbd>←</kbd> <kbd>→</kbd> 옮기기 <kbd>↑</kbd> 돌리기 <kbd>Space</kbd> 뚝</span>';
 
-// 난이도 3단계: 그림 가짓수와 떨어지는 빠르기가 다름. 최고 기록은 난이도마다 따로
+// 난이도: 올스타 하나 (D9-03, 팀 순위 공정하게). 그림 가짓수와 떨어지는 빠르기
 const DIFFS = [
-  { id: 'rookie', ko: '루키', en: 'ROOKIE', tip: '천천히 · 처음이라면', kinds: [4, 5], kindsAt: 5, sp: 0.7, spK: 0.2, c: '#7dff8a' },
-  { id: 'pro', ko: '프로', en: 'PRO', tip: '보통 빠르기', kinds: [4, 5], kindsAt: 3, sp: 0.95, spK: 0.32, c: C_MAIN },
-  { id: 'allstar', ko: '올스타', en: 'ALL-STAR', tip: '빠르고 그림이 많아요', kinds: [5, 6], kindsAt: 5, sp: 1.4, spK: 0.42, c: C_ACC },
+  // [D9-03] 팀 순위를 공정하게: 난이도 고르기 없이 가장 어려운 올스타 하나로 (순위 칸 이름 'allstar' 유지)
+  { id: 'allstar', ko: '올스타', en: 'ALL-STAR', tip: '모두 같은 조건 · 팀 순위 도전', kinds: [5, 6], kindsAt: 5, sp: 1.4, spK: 0.42, c: C_ACC },
 ];
 const bestOf = id => store.get('best.' + id, 0);
-if (store.get('best', 0) && !bestOf('pro')) store.set('best.pro', store.get('best', 0));   // 시제품 때 기록 이어받기
-let diff = DIFFS.find(d => d.id === (QS.get('d') || store.get('diff', 'rookie'))) || DIFFS[0];
+let diff = DIFFS[0];
 const GRADES = [[20000, 'S', '전설의 4번 타자'], [10000, 'A', '올스타 선수'], [4000, 'B', '든든한 주전'], [0, 'C', '떠오르는 유망주']];
 
 // ---------- 화면 요소 ----------
@@ -554,7 +552,7 @@ function showTitle(kind) {
   const dfs = DIFFS.map(d => '<button class="df' + (d === diff ? ' cur' : '') + '" data-d="' + d.id + '" style="--dc:' + d.c + '"><b>' + d.ko + '<small>' + d.en + '</small></b><span>' + d.tip + '</span><em>BEST <i>' + fmt(bestOf(d.id)) + '</i></em></button>').join('');
   const tut = '<button class="' + (first ? 'go' : 'go2') + '" id="bTut">' + (first ? '▶ 조작 연습부터 (1분)' : '👆 조작 연습 다시 보기 (1분)') + '</button>';
   showOv('<div class="card">' + mImg(done ? 'happy' : 'normal') + '<div class="en">' + T.en + '</div><h1>' + T.ko + '</h1><p class="sub">' + (done ? '연습 끝! 이제 진짜 경기를 해 볼까요?' : TEAM + ' ' + T.sub) + '</p>' +
-    (first ? tut : '') + '<p class="pick">난이도를 고르면 바로 시작해요</p><div class="diffs">' + dfs + '</div>' + (first || done ? '' : tut) +
+    (first ? tut : '') + '<p class="pick">누르면 바로 시작해요</p><div class="diffs">' + dfs + '</div>' + (first || done ? '' : tut) +
     '<p class="rule">같은 그림 <b>3개</b>를 붙이면 팡!<br>연달아 터지면 <b>2루타 · 3루타 · 홈런</b></p>' + (window.DYRank ? '<button class="go2" id="bRank">🏆 순위</button>' : '') + '<a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', first ? '#bTut' : '.df.cur');
   $('ov').querySelectorAll('.df').forEach(b => { b.onclick = () => { SFX.unlock(); SFX.play('sel'); start(DIFFS.find(d => d.id === b.dataset.d)); }; });
   if ($('bTut')) $('bTut').onclick = () => start(null, true);
@@ -564,7 +562,7 @@ const onoff = v => v ? '<b class="on">켜짐</b>' : '<b>꺼짐</b>';
 function showPause() {
   showOv('<div class="card"><div class="en">PAUSE</div><h1>잠깐 멈춤</h1><p class="sub">준비되면 이어서 해요</p><button class="go" id="bGo">▶ 이어서 하기</button>' +
     '<div class="tgs"><button class="tg" id="tgM">음악 ' + onoff(SFX.music) + '</button><button class="tg" id="tgS">효과음 ' + onoff(SFX.sfx) + '</button></div>' +
-    '<button class="go2" id="bRe">처음부터 다시</button>' + (practice ? '' : '<button class="go2" id="bHow">👆 조작 연습 다시 보기</button>') + '<button class="go2" id="bTitle">' + (practice ? '연습 그만하기' : '난이도 바꾸기') + '</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', '#bGo');
+    '<button class="go2" id="bRe">처음부터 다시</button>' + (practice ? '' : '<button class="go2" id="bHow">👆 조작 연습 다시 보기</button>') + '<button class="go2" id="bTitle">' + (practice ? '연습 그만하기' : '처음 화면으로') + '</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a></div>', '#bGo');
   $('bGo').onclick = resume; $('bRe').onclick = () => start(null, !!practice); $('bTitle').onclick = toTitle; if ($('bHow')) $('bHow').onclick = () => start(null, true);
   $('tgM').onclick = () => { SFX.music = !SFX.music; flag.set('bgm', SFX.music); $('tgM').innerHTML = '음악 ' + onoff(SFX.music); };
   $('tgS').onclick = () => { SFX.sfx = !SFX.sfx; flag.set('sfx', SFX.sfx); $('tgS').innerHTML = '효과음 ' + onoff(SFX.sfx); SFX.play('sel'); };
@@ -575,7 +573,7 @@ function showOver() {
     '<div class="grade g' + gr[1] + '" id="grade">' + mImg(nb || gr[1] === 'S' || gr[1] === 'A' ? 'happy' : 'normal') + '<b>' + gr[1] + '</b><span>' + gr[2] + '</span></div>' +
     '<div class="recw">' + (nb ? '<div class="rec" id="rec">★ 새 최고 기록!</div>' : '') + '</div>' +
     '<div class="res"><div class="big"><span>SCORE</span><b id="rScore">0</b></div><div><span>최고 기록</span><b>' + fmt(best) + '</b></div><div><span>이닝</span><b>' + level + '회</b></div><div><span>득점</span><b>' + G.runs + '점</b></div><div><span>최고 연쇄</span><b>' + G.maxChain + '연쇄</b></div><div class="w2"><span>홈런</span><b>' + G.homers + '개</b></div></div>' +
-    '<button class="go" id="bGo">▶ 다시 하기</button>' + (window.DYRank ? '<button class="go2" id="bRank">🏆 순위</button>' : '') + '<button class="go2" id="bTitle">난이도 바꾸기</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a><p class="team">' + TEAM + '</p></div>', '#bGo');
+    '<button class="go" id="bGo">▶ 다시 하기</button>' + (window.DYRank ? '<button class="go2" id="bRank">🏆 순위</button>' : '') + '<button class="go2" id="bTitle">처음 화면으로</button><a class="go2" href="' + home.href + '">' + home.label + '으로</a><p class="team">' + TEAM + '</p></div>', '#bGo');
   $('bGo').onclick = () => start(); $('bTitle').onclick = toTitle; if ($('bRank')) $('bRank').onclick = () => DYRank.open({ mode: diff.id });
   const el = $('rScore'), t0 = performance.now(), dur = score > 0 ? 900 : 1; let lastTick = 0;   // 점수가 주르륵 올라간 뒤 등급 도장
   (function tick(now) {
