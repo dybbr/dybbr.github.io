@@ -231,17 +231,17 @@ function earlyLate(d) { const a = Math.abs(d); if (a < 18) return '딱 맞음!';
 
 // ================= A·C: 투구 → 타격 =================
 function nextPitch() {
-  S.pitches++; const lv = opt.diff, k = S.pitches <= 2 ? 'fast' : pick(MIX[lv]);
-  const ramp = Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
-  const T = PITCH[k].T * SPEED[lv] * ramp * 1000;
-  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 아웃 1개 지움)
+  S.pitches++; const lv = opt.diff, k = S.tut || S.pitches <= 2 ? 'fast' : pick(MIX[lv]);
+  const ramp = S.tut ? 1 : Math.max(.78, 1 - Math.floor(S.pitches / 5) * .04);
+  const T = PITCH[k].T * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000; // 연습은 아주 느린 직구
+  S.ball = { k, T, rel: 0, arrive: 0, spin: 0, gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 아웃 1개 지움)
   if (S.swing) { const p = batPose(now()), k = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = k === SWF.idle ? null : { k, t: now() }; } // 스윙 끝 자세 → 타격 자세로 스르륵
   S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950); S.swing = null; S.hit = null; S.charge = null;
 }
 function releaseBall() {
   const b = S.ball; b.rel = now(); b.arrive = b.rel + b.T; S.phase = 'flight'; S.phaseT = now();
   const kmh = Math.round(92 * PITCH.fast.T * 1000 / b.T); // 어린이 야구 느낌 구속 (쉬움 직구 ≈ 70km/h)
-  const pi = $('pitchInfo'); pi.innerHTML = `<b>${kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}`; pi.hidden = false; if (b.gold) SFX.tick(true);
+  const pi = $('pitchInfo'); pi.innerHTML = `<b>${kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}`; pi.hidden = !!S.tut; if (b.gold) SFX.tick(true);
   if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700)); setTimeout(() => swing(b.arrive + err), b.T + err); }
 }
 function swing(t) {
@@ -251,7 +251,7 @@ function swing(t) {
   { const p = batPose(t); S.swing = { t, pow, from: p[2] >= .5 && p[1] != null ? p[1] : p[0] }; S.rec = null; } SFX.whoosh();
   if (S.phase !== 'flight') { S.swing.dry = true; return; } // 공 오기 전 헛스윙 = 연습 스윙(벌칙 없음)
   const b = S.ball, d = t - b.arrive;
-  const w = { ...WIN[opt.diff] };
+  const w = { ...WIN[S.tut ? 'easy' : opt.diff] };
   if (MODE === 'c') { const m = lerp(1.4, .85, pow); for (const k in w) w[k] *= m; }
   const j = judgeMs(d, w);
   if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 아웃
@@ -279,7 +279,8 @@ function contact(j, d, w, pow) {
   S.hit.gold = b.gold;
   bgmDuck(.12);
   const sub = earlyLate(d);
-  if (res === 'foul') { text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff', sub: `파울 · ${sub}` }); S.combo = 0; }
+  if (res === 'foul' && S.tut) { tutCoach('파울! ' + (d < 0 ? '조금 빨랐어요. 공을 조금 더 기다려요' : '조금 늦었어요. 동그라미가 작아지면 바로 톡'), 'warn'); text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff' }); }
+  else if (res === 'foul') { text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff', sub: `파울 · ${sub}` }); S.combo = 0; }
   // 결과 글자·점수는 공이 떨어질 때(landHit)
   hud();
 }
@@ -292,6 +293,7 @@ function impactFX() { // 배트 그림이 공에 닿는 바로 그 순간: 번�
 }
 function landHit() {
   const h = S.hit; if (h.landed) return; h.landed = true;
+  if (S.tut) return tutHit(h);
   const lx = h.land?.x ?? W / 2, ly = h.land?.y ?? H * .4;
   if (h.res === 'hr') {
     S.hr++; S.combo++; S.maxCombo = Math.max(S.maxCombo, S.combo); S.longest = Math.max(S.longest, h.dist); S.total += h.dist;
@@ -315,6 +317,7 @@ function landHit() {
   hud();
 }
 function strikeOut(kind) {
+  if (S.tut) return tutMiss(kind);
   S.outs++; S.combo = 0; S.fever = false; S.judge.M++; hudOuts(); hud(); SFX.mitt(); setTimeout(SFX.out, 120); vib(60);
   text(kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: kind === 'look' ? '안 쳤어요 · 아웃' : `${S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요'} · 아웃`, size: kind === 'look' ? 1 : .8 });
   shake = 4;
@@ -334,6 +337,7 @@ function stepPitch(t) {
     if (el > dur + (h.res === 'hr' ? 1300 : 700)) { S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; cam.tz = 1; cam.tx = 0; cam.ty = 0; bgmDuck(.32); }
   } else if (S.phase === 'after' && el > 650) {
     if (S.pitches >= 3) hint('');
+    if (S.tut && S.tut.ok >= TUT_GOAL) return tutDone();
     if (S.outs >= OUTS) return endGame();
     nextPitch();
   }
@@ -434,6 +438,7 @@ function drawA(t) {
   if (S.phase === 'hit') drawHitA(t);
 }
 function drawRingA(t, u, p) {
+  if (S.tut && !S.swing && t > S.ball.arrive - 200 && t < S.ball.arrive + 80) { const e = ballPosA(1), k = 1 - Math.min(1, Math.abs(t - S.ball.arrive) / 200); text('지금 톡!', e.x, e.y - V.rNear * 2.4, { tag: 'tutNow', size: .5 + .15 * k, c1: '#fff', c2: COL.pk, dur: 260, rise: 0 }); }
   const lead = .62; if (u < 1 - lead || u > 1.05) return;
   const end = ballPosA(1), k = clamp((1 - u) / lead, 0, 1), R0 = V.rNear * 1.25;
   g.save(); g.lineWidth = Math.max(2, V.md * .006);
@@ -762,6 +767,7 @@ async function keepAwake(on) { try { if (on && navigator.wakeLock) wake = await 
 addEventListener('popstate', () => {
   if (S.on && !S.ended) { try { history.pushState({ hr: 1 }, ''); } catch {} S.paused ? $('pQuit').click() : pause(true); }
   else if ($('result').classList.contains('on')) $('rTitle').click();
+  else if ($('tut').classList.contains('on')) { $('tut').classList.remove('on'); $('title').classList.add('on'); }
 });
 
 // ---------- 타이틀 ----------
@@ -784,11 +790,12 @@ function titleInit() {
   if (MODE === 'b') { $('tBgm').parentElement.hidden = true; songCards(); }
   showBest();
   $('tStart').onclick = start;
+  if (MODE === 'a') { $('tPractice').hidden = false; $('tPractice').onclick = practice; }
   $('rAgain').onclick = () => { $('result').classList.remove('on'); start(); };
   $('rTitle').onclick = () => { $('result').classList.remove('on'); $('title').classList.add('on'); showBest(); };
   $('hBack').onclick = () => pause(true);
   $('pResume').onclick = () => pause(false);
-  $('pQuit').onclick = () => { $('pause').classList.remove('on'); S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
+  $('pQuit').onclick = () => { if (S.tut) { S.tut = null; tutCoach(''); $('hud').classList.remove('tut'); } $('pause').classList.remove('on'); S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
 }
 function showBest() {
   const b = MODE === 'b' ? (opt.song ? store.get(`best.${opt.song}.${opt.diff}`, null) : null) : store.get(`best.${opt.diff}`, null);
@@ -806,8 +813,62 @@ async function songCards(reroll) {
   box.onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.id === 'tShuf') return songCards(true); opt.song = b.dataset.id; store.set('song', opt.song); box.querySelectorAll('button[data-id]').forEach(x => x.classList.toggle('sel', x === b)); showBest(); SFX.tick(); };
   showBest();
 }
+// ---------- 연습(튜토리얼): 처음 한 번 자동, 타이틀에서 다시 하기 ----------
+const TUT_GOAL = 3; // 공 3개를 앞으로 쳐 내면 연습 끝
+const tutSeen = () => !!store.get('tut', false);
+function tutCard(step) { // 0: 시작 안내, 1: 연습 끝 안내
+  const c = $('tutCard'), touch = matchMedia('(pointer:coarse)').matches, tap = touch ? '화면 아무 데나 <b>톡</b>' : '<b>스페이스 바</b>나 <b>클릭</b>';
+  c.innerHTML = step === 0 ? `<small>PRACTICE</small><h2>연습해 볼까요?</h2>
+    <ol><li><i class="tR"></i><span>공이 날아오면 <b>동그라미</b>가 점점 작아져요.</span></li>
+    <li><i class="tD"></i><span>작아진 동그라미가 <b>하얀 점선에 딱 겹칠 때</b> ${tap}!</span></li>
+    <li><i class="tB"></i><span>빠르면 왼쪽, 늦으면 오른쪽으로 날아가요. <b>공 ${TUT_GOAL}개</b>만 쳐 보면 끝!</span></li></ol>
+    <div class="tBtns"><button class="sub" id="tutSkip">건너뛰기</button><button class="go" id="tutGo">연습 시작</button></div>`
+  : `<small>READY</small><h2>잘했어요!</h2>
+    <ol><li><i class="tF"></i><span><b>홈런 3번 연속</b>이면 FEVER! 점수 1.5배.</span></li>
+    <li><i class="tG"></i><span><b>금색 공</b>은 홈런이면 점수 2배 + 아웃 1개 지움.</span></li>
+    <li><i class="tO"></i><span>헛스윙·안 치면 아웃. <b>아웃 10개</b>면 끝나요.</span></li></ol>
+    <div class="tBtns"><button class="sub" id="tutAgain">다시 연습</button><button class="go" id="tutPlay">진짜 시작</button></div>`;
+  $('tut').classList.add('on');
+  const q = id => c.querySelector('#' + id);
+  if (step === 0) { q('tutGo').onclick = () => { $('tut').classList.remove('on'); tutBegin(); }; q('tutSkip').onclick = () => { $('tut').classList.remove('on'); store.set('tut', true); realStart(); }; }
+  else { q('tutAgain').onclick = () => { $('tut').classList.remove('on'); tutBegin(); }; q('tutPlay').onclick = () => { $('tut').classList.remove('on'); realStart(); }; }
+}
+function tutCoach(s, kind) { const b = $('tutBar'); b.hidden = !s; b.innerHTML = s ? `<b>연습 ${Math.min(S.tut?.ok || 0, TUT_GOAL)}/${TUT_GOAL}</b>${s}` : ''; b.className = kind || ''; }
+function tutBegin() {
+  keepAwake(true); newGame(); S.tut = { ok: 0, tries: 0 }; S.phaseT = now(); hint('');
+  $('hud').classList.add('tut'); tutCoach('공을 잘 보다가 <b>동그라미가 점선에 겹칠 때</b> 톡!');
+  window.HR_EVT = 'tut';
+}
+function tutMiss(kind) {
+  const t = S.tut; t.tries++; SFX.mitt(); vib(30);
+  const early = S.swing && S.swing.d < 0;
+  text(kind === 'look' ? '다시 해 봐요' : early ? '조금 빨라요' : '조금 늦어요', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', size: .7 });
+  tutCoach(kind === 'look' ? '공이 오면 <b>동그라미가 점선에 겹칠 때</b> 톡! 빨간 글자 「지금 톡!」을 보세요' : early ? '너무 빨리 쳤어요. <b>동그라미가 점선까지 작아질 때</b>까지 기다려요' : '조금 늦었어요. 동그라미가 <b>점선에 닿자마자</b> 톡!', 'warn');
+}
+function tutHit(h) {
+  const t = S.tut; t.ok++; t.tries++;
+  const great = h.j === 'P' || h.res === 'hr';
+  text(h.res === 'hr' ? 'HOMERUN!' : great ? 'GREAT!' : 'NICE!', W / 2, H * .36, { size: h.res === 'hr' ? 1 : .8, c1: COL.ye, c2: COL.pk, sub: earlyLate(h.d) });
+  if (h.res === 'hr') { SFX.fanfare(false); SFX.crowd(.6); for (let i = 0; i < 2; i++) setTimeout(() => firework(h.land?.x ?? W / 2, (h.land?.y ?? H * .4) - H * .1, false), i * 250); } else SFX.crowd(.35);
+  tutCoach(t.ok >= TUT_GOAL ? '좋아요! 연습 끝' : t.ok === 1 ? '맞혔어요! 이번엔 <b>더 딱 맞게</b> 쳐서 홈런을 노려 봐요' : '한 개만 더!', 'good');
+}
+function tutDone() {
+  store.set('tut', true); S.on = false; S.ended = true; S.tut = null; keepAwake(false); bgmStop();
+  $('hud').hidden = true; $('hud').classList.remove('tut'); tutCoach(''); $('pitchInfo').hidden = true; hint('');
+  tutCard(1); window.HR_EVT = 'tutDone';
+}
 let credit = store.get('credit', 0);
 async function start() {
+  if (MODE === 'a' && (!tutSeen() || QS.has('tut')) && !AUTO) { // 처음 한 번은 연습부터
+    audio(); $('title').classList.remove('on');
+    try { if (!history.state || !history.state.hr) history.pushState({ hr: 1 }, ''); } catch {}
+    return tutCard(0);
+  }
+  return realStart();
+}
+function practice() { audio(); $('title').classList.remove('on'); try { if (!history.state || !history.state.hr) history.pushState({ hr: 1 }, ''); } catch {} tutCard(0); }
+async function realStart() {
+  S.tut = null; tutCoach(''); $('hud').classList.remove('tut');
   audio(); SFX.coin(); credit = (credit + 1) % 100; store.set('credit', credit); $('credit').textContent = String(credit).padStart(2, '0');
   $('title').classList.remove('on');
   if (MODE === 'b') { if (!opt.song) return $('title').classList.add('on'); await rbLoad(opt.song); }
@@ -821,5 +882,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, start, MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();

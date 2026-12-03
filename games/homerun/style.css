@@ -116,3 +116,30 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 #pause { align-items:center; justify-content:center; background:#05081ccc; }
 .pIn { display:flex; flex-direction:column; gap:12px; width:min(80vw,300px); text-align:center; }
 .pIn b { font:400 34px "HRGame"; letter-spacing:6px; color:var(--cy); }
+
+/* 연습(튜토리얼) [D7-04] */
+#tutBar { position:fixed; left:50%; transform:translateX(-50%); top:calc(64px + var(--safeT, 0px)); z-index:5; width:min(92vw,520px); padding:10px 14px; border-radius:14px; background:#0b1030e6; border:1px solid #36e6ff88; color:#eef2ff; font-size:15px; line-height:1.45; text-align:center; box-shadow:0 6px 20px #0008; pointer-events:none; }
+#tutBar[hidden] { display:none; }
+#tutBar > b:first-child { display:block; font:400 13px "HRGame","Noto Sans KR",sans-serif; letter-spacing:2px; color:var(--cy); margin-bottom:2px; }
+#tutBar.warn { border-color:#ff6b8a; } #tutBar.warn > b:first-child { color:#ff8fa8; }
+#tutBar.good { border-color:var(--ye); } #tutBar.good > b:first-child { color:var(--ye); }
+#tutBar span, #tutBar b { color:#fff; }
+#hud.tut .box { visibility:hidden; }
+#tut { align-items:center; justify-content:center; background:#05081cd9; padding:20px; }
+.tutIn { width:min(92vw,440px); background:linear-gradient(180deg,#141c52,#0b1030); border:1px solid #4a58a8; border-radius:20px; padding:22px 20px 18px; box-shadow:0 0 0 2px #ff2e8833, 0 20px 60px #000a; color:#e6ebff; }
+.tutIn small { font:400 13px "HRGame"; letter-spacing:4px; color:var(--cy); }
+.tutIn h2 { margin:4px 0 14px; font-size:26px; color:#fff; }
+.tutIn ol { list-style:none; margin:0 0 18px; padding:0; display:flex; flex-direction:column; gap:12px; }
+.tutIn li { display:flex; gap:12px; align-items:center; font-size:16px; line-height:1.45; }
+.tutIn li b { color:var(--ye); }
+.tutIn i { flex:0 0 44px; height:44px; border-radius:50%; position:relative; }
+.tutIn i.tR { border:3px solid var(--cy); box-shadow:0 0 10px var(--cy); animation:tutShrink 1.4s ease-in infinite; }
+.tutIn i.tD { border:3px dashed #fff; } .tutIn i.tD::after { content:""; position:absolute; inset:-3px; border:3px solid var(--pk); border-radius:50%; animation:tutPulse 1.4s ease-in-out infinite; }
+.tutIn i.tB { background:radial-gradient(circle at 40% 35%,#fff,#d8d2c0 70%); } .tutIn i.tB::after { content:"←  →"; position:absolute; inset:0; display:grid; place-items:center; font-size:13px; font-weight:900; color:#c0263e; }
+.tutIn i.tF { background:radial-gradient(circle,#ffd23f,#ff2e88); box-shadow:0 0 14px #ff2e88; }
+.tutIn i.tG { background:radial-gradient(circle at 40% 35%,#fff6c2,#ffb300 70%); box-shadow:0 0 14px #ffc400; }
+.tutIn i.tO { border:3px solid #ff3b5c; } .tutIn i.tO::after { content:"OUT"; position:absolute; inset:0; display:grid; place-items:center; font:400 11px "HRGame"; color:#ff8fa8; }
+.tBtns { display:flex; gap:10px; } .tBtns .sub { flex:1; } .tBtns .go { flex:1.4; }
+@keyframes tutShrink { 0% { transform:scale(1.5); opacity:.4; } 80% { transform:scale(1); opacity:1; } 100% { transform:scale(1); opacity:1; } }
+@keyframes tutPulse { 0%,100% { transform:scale(1.25); opacity:0; } 60% { transform:scale(1); opacity:1; } }
+#tPractice { width:100%; min-height:44px; font-size:15px; }
