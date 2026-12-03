@@ -8,7 +8,7 @@ const BUILD = window.DASH_BUILD || 'dev';
 const $ = id => document.getElementById(id);
 
 // 조작 방식: a = 원터치(점프만) · b = 2버튼(점프+슬라이딩) · c = 가로 화면 + 쓸어 넘기기
-const DEFAULT_VARIANT = 'b';
+const DEFAULT_VARIANT = 'a';
 const V = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : DEFAULT_VARIANT;
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
 
@@ -106,7 +106,7 @@ function layout() {
   probe.remove();
   const deck = V === 'b' && portrait;
   R.resize(cw, ch, dpr, {
-    groundFrac: portrait ? (deck ? 0.8 : 0.74) : (ch < 480 ? 0.8 : 0.78),
+    groundFrac: portrait ? (ui === 'title' ? 0.58 : deck ? 0.8 : V === 'a' ? 0.78 : 0.74) : (ui === 'title' ? 0.64 : ch < 480 ? 0.8 : 0.78),   // 첫 화면(세로)은 달리는 모습이 버튼 위로 보이게
     runnerFrac: portrait ? 0.2 : 0.2,
     safeTop: sa.t, safeLeft: sa.l, safeRight: sa.r, safeBottom: deck ? 0 : sa.b, hudRightGap: 50 * uiS,
   });
@@ -120,6 +120,7 @@ function toTitle() {
   demo = new Game({ canSlide: V !== 'a' }); demo.state = 'play'; demo.speed = 380; demo.demo = demo.god = true;
   R.showHud = false; R.banner = null;
   $('tBest').textContent = fmt(store.get('best', 0));
+  layout();
   soundLabel();
   if (snd.ctx) { snd.stopMusic(); }
 }
@@ -127,6 +128,7 @@ function start() {
   snd.unlock(); snd.setOn(snd.on);
   game = new Game({ canSlide: V !== 'a' });
   ui = 'play'; show(null); overShown = false; readyBeeps = 0; slowT = 0;
+  layout();
   $('stage').classList.add('playing');
   R.showHud = true; R.parts.length = 0; R.pops.length = 0; R.best = store.get('best', 0);
   R.say('READY', { dur: 1.9, colB: '#9ff3ff', glow: '#36e6ff', sub: `${game.inning}회 · ${cfg.team.mascot} 출발 준비` });

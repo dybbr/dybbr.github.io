@@ -61,7 +61,7 @@ button, a { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
 /* ===== 겹쳐 뜨는 화면 (타이틀·멈춤·결과·방법) ===== */
 .ov { position:absolute; inset:0; display:none; flex-direction:column; align-items:center; padding:calc(18px + var(--st)) 18px calc(18px + var(--sb)); z-index:5; text-align:center; }
 .ov.on { display:flex; }
-#title { background:linear-gradient(180deg, #01133ae6 0, #01133a66 26%, #01133a00 46%, #01133a00 56%, #01133ae0 72%, #01133afa 100%); }
+#title { background:linear-gradient(180deg, #01133af0 0, #01133ac4 30%, #01133a00 45%, #01133a00 58%, #01133ae0 72%, #01133afa 100%); }
 #title::after, #result::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, #0000 0 2px, #00000026 2px 3px); }
 .logo { margin-top:min(calc(var(--H) * .05), 34px); display:flex; flex-direction:column; align-items:center; line-height:1; transform:skewX(-8deg); }
 .logo .en { font-size:clamp(46px, calc(var(--W) * .15), 112px); letter-spacing:2px; background:linear-gradient(180deg, #fff 20%, #9ff3ff 55%, #36e6ff 56%, #ff7bbd 100%); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-stroke:2px #ffffff22;
@@ -104,6 +104,7 @@ button, a { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
 .stats dt { font-size:10px; color:var(--sub); letter-spacing:.5px; } .stats dd { margin:3px 0 0; font-size:20px; color:var(--ye); }
 
 /* 낮은 가로 화면(폰을 눕혔을 때) */
+.portrait .logo .en { font-size:clamp(46px, min(calc(var(--W) * .15), calc(var(--H) * .085 / var(--ui, 1))), 112px); }   /* 태블릿 세로에서 제목이 달리는 모습을 가리지 않게 */
 .short .logo { margin-top:0; } .short .logo .en { font-size:clamp(40px, calc(var(--H) * .17), 72px); } .short .logo .ko { font-size:20px; margin-top:4px; } .short .tag { margin-top:6px; font-size:14px; }
 .short .start { min-height:48px; font-size:20px; } .short .blink { margin-top:4px; } .short .best, .short .row { margin-top:6px; } .short .credit { display:none; }
 .short .ov { padding-top:10px; padding-bottom:10px; }
