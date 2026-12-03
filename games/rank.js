@@ -194,7 +194,7 @@
     const n = myName();
     if (!n) return '<p class="dyr-note">이름을 정하면 내 순위가 보여요.</p>';
     if (!my || !my.r) return '<p class="dyr-my">' + esc(n) + ' · 아직 기록 없음 <small>(' + (total || 0) + '명 참가)</small></p>';
-    return '<p class="dyr-my"><b>' + esc(n) + '</b> 팀 ' + my.r + '위 <small>/ ' + my.of + '명</small>' + (txt ? ' · ' + txt : '') + '</p>';
+    return '<p class="dyr-my"><b>' + esc(n) + '</b> · 내 순위 ' + my.r + '위 <small>/ ' + my.of + '명</small>' + (txt ? ' · ' + txt : '') + '</p>'; // [D6-13] 「승원이 아빠 팀 1위」가 팀 이름처럼 읽혀서 「내 순위」로
   }
   function adminHtml() {
     const d = S.data; if (!d || !d.admin || S.tab === 'device') return '';
