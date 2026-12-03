@@ -194,7 +194,7 @@ const M = { x: -999, y: -999, on: false };          // 마우스 위치 (PC에�
 function reset() {
   Object.assign(G, {
     on: true, over: false, paused: false, frozen: false, t: 0, score: 0, combo: 0, best: 0, caught: 0, gold: 0, perfect: 0, taps: 0, hits: 0, bkHit: 0,
-    ents: [], fx: [], gloves: [], pops: [], pitches: [], shake: 0, flash: 0, flashC: '#ff2e55', next: 1.0, lastHole: -1, fever: 0, feverFrom: 0, bot: 0, clocks: 0, tipBk: false, bkN: 0, spawnN: 0, dodge: 0, pitchN: 0, bombN: 0, bombHit: 0, tipBomb: false, endT: 0, why: '',
+    ents: [], fx: [], gloves: [], pops: [], pitches: [], shake: 0, flash: 0, flashC: '#ff2e55', next: 1.0, lastHole: -1, fever: 0, feverFrom: 0, bot: 0, clocks: 0, tut: null, tipBk: false, bkN: 0, spawnN: 0, dodge: 0, pitchN: 0, bombN: 0, bombHit: 0, tipBomb: false, endT: 0, why: '',
     left: RULE.a.time, lastSec: 99,
     inn: 1, innT: RULE.c.innSec, innCaught: 0, rest: 0, reached: false,
     outs: 0, lv: 0, lvCnt: 0, nextPitch: 1.5, pend: null, pit: { pose: 0, until: 0 }, mitt: { cell: 4, t: -9, got: -9 }, topKm: 0,
@@ -378,7 +378,8 @@ function update(dt) {
   if (G.bot) botStep();
   if (VIEW === 'b') updB(dt);
   else {
-    if (VIEW === 'a') {
+    if (G.tut) tutUpdate();
+    else if (VIEW === 'a') {
       G.left -= dt; if (G.fever > 0) { G.fever -= dt; if (G.fever <= 0) G.feverFrom = G.combo; }
       const sec = Math.ceil(G.left); if (sec !== G.lastSec) { G.lastSec = sec; if (sec <= 5 && sec > 0) sfx('tick'); }
       if (G.left <= 0) { G.left = 0; return end('time'); }
@@ -395,7 +396,7 @@ function update(dt) {
         G.inn++; G.innT = RULE.c.innSec; G.innCaught = 0; G.reached = false; G.rest = 2.3;
       }
     }
-    if (!(VIEW === 'c' && G.rest > 0) && G.t >= G.next) { spawn(); const d = diff(); G.next = G.t + d.gap * rr(0.7, 1.25); }
+    if (!G.tut && !(VIEW === 'c' && G.rest > 0) && G.t >= G.next) { spawn(); const d = diff(); G.next = G.t + d.gap * rr(0.7, 1.25); }
     for (const e of G.ents) {
       if (e.st === 'live' && G.t - e.t0 > e.up + e.stay + e.down) {
         e.st = 'gone'; if (e.type === 'ball' || e.type === 'iron') comboBreak();
@@ -589,6 +590,7 @@ function draw() {
     if (VIEW === 'c') drawCabinet();
     if (VIEW === 'a' && G.fever > 0) { const a = 0.16 + 0.08 * Math.sin(G.t * 12); const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.1, W / 2, H * 0.55, H * 0.8); g.addColorStop(0, 'rgba(255,200,60,0)'); g.addColorStop(1, 'rgba(255,90,0,' + (a + 0.25) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
     L.holes.forEach(drawHole);
+    if (G.tut) tutDraw();
     G.gloves.forEach(drawGlove);
     if (M.on && G.on && !G.over && !G.paused && IMG.glove0 && !G.gloves.some(g => G.t - g.t0 < 0.45)) { const hi = holeAt(M.x, M.y), s = (hi >= 0 ? L.holes[hi].s : L.holes[4].s) * 0.5, im = IMG.glove0; ctx.save(); ctx.globalAlpha = 0.92; ctx.translate(M.x, M.y); ctx.rotate(-0.12); ctx.drawImage(im, -s / 2, -s * im.height / im.width / 2, s, s * im.height / im.width); ctx.restore(); }
   }
@@ -630,12 +632,16 @@ function big(t, sub, color) {
 function toast(t) { if (G.mute) return; const el = $('#toast'); el.textContent = t; el.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => { el.hidden = true; }, 2600); }
 
 /* ---------- 화면 넘기기 ---------- */
-function start() {
-  auInit(); reset(); HUD.outs = null; closeTop(); guard(); wakeOn();
+// how: 'tut' = 연습 단계부터 / 'skip' = 바로 경기 / 없으면 그 모드를 처음 할 때만 연습 단계
+function start(how) {
+  if (how !== 'tut' && how !== 'skip') how = '';
+  const tut = VIEW !== 'b' && !G.bot && (how === 'tut' || (!how && !LS.get('tut.' + VIEW, false)));
+  auInit(); reset(); HUD.outs = null; closeTop(); guard(); wakeOn(); tutHide();
   $('#title').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hud').hidden = false; $('#toast').hidden = true;
   $('#hRtL').textContent = VIEW === 'b' ? 'OUT' : '연속';
   document.body.classList.add('playing');
   resize(); hud();
+  if (tut) { tutBegin(); sfx('start'); bgmStart(); return; }
   if (VIEW === 'c') { G.rest = 1.4; big('1회', '목표 ' + RULE.c.targets[0] + '개', '#ff4fd8'); } else big('플레이 볼!', VIEW === 'b' ? '고리가 줄어들 때 그 칸을 톡!' : '공이 나오면 톡!', VIEW === 'a' ? '#ff8a00' : '#36e6ff');
   sfx('start'); bgmStart();
 }
@@ -666,6 +672,7 @@ function showResult() {
   $('#result').hidden = false; $('#tHi').textContent = LS.get(key, 0);
 }
 function toTitle() {
+  tutHide(); G.tut = null;
   G.on = false; G.over = true; bgmStop(); wakeOff(); document.body.classList.remove('playing');
   $('#result').hidden = true; $('#pause').hidden = true; $('#hud').hidden = true; $('#big').innerHTML = ''; $('#title').hidden = false;
   $('#tHi').textContent = LS.get('hi.' + VIEW, 0);
@@ -716,6 +723,61 @@ function showHelp() {
   openTop('#help');
 }
 const TOPS = ['#rank', '#help', '#sets'];
+
+/* ---------- 튜토리얼: 처음 할 때 직접 해 보며 익히기 (모드마다 한 번, 설정·하는 법에서 다시) ---------- */
+function tutSteps() {
+  const m = CFG.team.mascot, S = [
+    { type: 'ball', hole: 4, text: '구멍에서 공이 나오면 톡! 쳐서 잡아요' },
+    { type: 'gold', hole: 2, text: '반짝이는 황금공은 +' + PTS.gold + '점! 톡!' },
+  ];
+  if (VIEW === 'c') S.push({ type: 'iron', hole: 3, text: '쇠공은 3번 톡톡톡 쳐야 잡혀요' });
+  S.push({ type: 'bk', hole: VIEW === 'c' ? 7 : 6, stay: 2.6, text: m + '는 우리 편! 치지 말고 들어갈 때까지 기다려요' });
+  S.push({ type: 'mix', text: '공만 골라서 잡아요! ' + m + '는 그냥 둬요' });
+  return S;
+}
+function tutBegin() {
+  G.tut = { i: 0, steps: tutSteps(), ents: [], next: G.t + 0.9, ouch: false, fin: 0 };
+  $('#tut').hidden = false; $('#tutImg').src = CFG.sprites.peek;
+  tutSay('연습해 봐요!', '천천히 따라 하면 돼요. 시간은 안 흘러요');
+  big('연습', '조작을 익혀 봐요', '#7dffb0');
+}
+function tutSay(head, txt) { $('#tutStep').textContent = head; $('#tutTxt').textContent = txt; const el = $('#tut'); el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+function tutHide() { $('#tut').hidden = true; }
+function tutPut(hole, type, stay) {
+  const e = { h: hole, type, t0: G.t, up: 0.17, stay: stay || 99, down: 0.18, st: 'live', hp: type === 'iron' ? 3 : 1, hitT: -9, ouchT: 0, tut: 1 };
+  G.ents.push(e); const h = L.holes[hole]; puff(h.x, h.y, h.kind === 'mound' ? '#a9794a' : '#9ff6ff', 6, h.s * CFG.holeMeta[h.kind].rx); sfx('pop');
+  if (type === 'bk') G.pops.push({ x: h.x, y: h.y - h.s * CFG.holeMeta[h.kind].rx * 2.3, t0: G.t + 0.16, text: '참아요!', color: '#ff8fa5', size: 1.05 });
+  return e;
+}
+function tutUpdate() {
+  const T = G.tut, n = T.steps.length;
+  if (T.fin) { if (G.t >= T.fin) { LS.set('tut.' + VIEW, true); tutHide(); start('skip'); } return; }
+  if (T.i >= n) return;
+  const s = T.steps[T.i];
+  if (!T.ents.length) {
+    if (G.t < T.next) return;
+    T.ouch = false;
+    if (s.type === 'mix') { const hs = VIEW === 'c' ? [0, 2, 6] : [0, 4, 8]; T.ents = [tutPut(hs[0], 'ball'), tutPut(hs[1], 'bk', 2.8), tutPut(hs[2], 'ball')]; }
+    else T.ents = [tutPut(s.hole, s.type, s.stay)];
+    tutSay((T.i + 1) + ' / ' + n, s.text); return;
+  }
+  if (T.ents.some(e => e.st === 'ouch')) T.ouch = true;
+  if (!T.ents.every(e => e.st === 'gone' || !G.ents.includes(e))) return;
+  T.ents = []; T.next = G.t + 1.1;
+  if (T.ouch) { tutSay((T.i + 1) + ' / ' + n, '앗! ' + CFG.team.mascot + '는 치면 안 돼요. 한 번 더 해 봐요'); return; }
+  T.i++; sfx('clock');
+  if (T.i >= n) { tutSay('준비 완료!', '이제 진짜 경기를 시작해요'); big('준비 완료!', '진짜 경기 시작!', '#ffd23f'); sfx('clear'); T.fin = G.t + 1.6; }
+  else tutSay('잘했어요! 👍', T.steps[T.i].text);
+}
+function tutDraw() {                                  // 칠 곳에 깜빡이는 고리 + 「톡!」
+  const T = G.tut; if (!T || T.fin) return;
+  for (const e of T.ents) {
+    if (e.st !== 'live' || e.type === 'bk' || entP(e) < 0.9) continue;
+    const h = L.holes[e.h], HM = CFG.holeMeta[h.kind], rx = h.s * HM.rx, q = (G.t * 1.6) % 1, cy = h.y - rx * 0.75;
+    ctx.save(); ctx.strokeStyle = '#7dffb0'; ctx.lineWidth = 5; ctx.globalAlpha = 1 - q; ctx.beginPath(); ctx.arc(h.x, cy, rx * (1.1 + q * 0.7), 0, 6.283); ctx.stroke(); ctx.restore();
+    text('톡!', h.x + rx * 1.35, cy - rx * 0.9 + Math.sin(G.t * 8) * 4, Math.max(22, rx * 0.6), '#7dffb0', '#10143c');
+  }
+}
 function openTop(id) { TOPS.forEach(t => { $(t).hidden = t !== id; }); guard(); }
 function closeTop() { let any = false; TOPS.forEach(t => { if (!$(t).hidden) { $(t).hidden = true; any = true; } }); return any; }
 
@@ -818,6 +880,8 @@ $('#sBgm').onclick = () => { auInit(); setOpt('bgm', !AU.bgmOn); };
 $('#sVib').onclick = () => setOpt('vib', !AU.vibOn);
 let clearT = 0;
 function clearArm(on) { clearTimeout(clearT); const b = $('#sClear'); b.classList.toggle('arm', on); b.textContent = on ? '정말 지울까요? 한 번 더 누르면 지워져요' : '순위 · 최고 점수 지우기'; if (on) clearT = setTimeout(() => clearArm(false), 4000); }
+$('#sTut').onclick = $('#hpTut').onclick = () => { if (VIEW === 'b') return; auInit(); start('tut'); };
+$('#tutSkip').onclick = () => { LS.set('tut.' + VIEW, true); start('skip'); };
 $('#sClear').onclick = () => {
   if (!$('#sClear').classList.contains('arm')) return clearArm(true);
   VIEWS.forEach(v => { try { localStorage.removeItem(CFG.storagePrefix + 'rank.' + v); localStorage.removeItem(CFG.storagePrefix + 'hi.' + v); } catch (e) {} });
@@ -894,5 +958,5 @@ loadAll().then(() => {
 });
 // 다른 모드 배경은 뒤에서 미리 받아 둠
 addEventListener('load', () => setTimeout(() => MODES.filter(v => v !== VIEW).forEach(v => loadBg(v)), 600));
-window.__catch = { G, L, sim, start, tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
+window.__catch = { G, L, sim, start: how => start(how || 'skip'), tut: () => start('tut'), tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
 })();
