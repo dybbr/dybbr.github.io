@@ -271,15 +271,15 @@ function fastState(row, t) {            // 강속구 줄: 쉬는 중 → 경고 
 
 /* ---------- 게임 흐름 ---------- */
 const hud = { score: $('#hScore'), inn: $('#hInn'), goal: $('#hGoal'), time: $('#hTime'), bar: $('.h-bar'), outs: $('#hOuts'), chain: $('#chain') };
-function newGame() {
+function newGame(tut) {
   G = { state: 'ready', t: 0, st: 0, seed: (Math.random() * 1e9) | 0, inning: 1, leg: 0, score: 0, outs: 0, runs: 0, gold: 0, cols: pickCols(), rows: [],
-    p: null, chain: 0, chainT: 0, bestChain: 0, segT: RULE.segTime, shake: 0, fade: 1, flash: 0, parts: [], pops: [], conf: [], cleanInning: true, buf: null, lowTick: 0 };
+    p: null, chain: 0, chainT: 0, bestChain: 0, segT: RULE.segTime, shake: 0, fade: 1, flash: 0, parts: [], pops: [], conf: [], cleanInning: true, buf: null, lowTick: 0, tut: tut ? { step: 0, ups: [], done: 0 } : null };
   if (SHOT) { G.seed = parseInt(QS.get('seed') || '20261203', 10); G.inning = parseInt(QS.get('inn') || '1', 10); G.leg = parseInt(QS.get('leg') || '0', 10); }
   layout(); buildCourse(); spawn(0); cam.y = camTarget(); enterReady(true);
   $('#title').hidden = true; $('#hud').hidden = false; $('#result').hidden = true; $('#pause').hidden = true;
   if (!SHOT && !(history.state && history.state.g)) { try { history.pushState({ g: 1 }, ''); } catch (e) {} }
   keepAwake(true);
-  hud.outs.innerHTML = '<i></i>'.repeat(RULE.outs); layout(); syncHud(true); showHint();
+  hud.outs.innerHTML = '<i></i>'.repeat(RULE.outs); layout(); syncHud(true); showHint(); tutShow();
   bgmStart();
 }
 function spawn(row) { G.p = { col: Math.floor(G.cols / 2), row, fc: Math.floor(G.cols / 2), fr: row, hop: 1, face: 'up', land: 0, inv: 0, shield: G.p ? G.p.shield : false, pose: '', poseT: 0, idle: 0 }; }
@@ -299,7 +299,7 @@ function syncHud(force) {
   const ch = G.chain >= 3 ? G.chain : 0; if (hud._c !== ch) { hud._c = ch; hud.chain.hidden = !ch; if (ch) { hud.chain.firstElementChild.textContent = ch; hud.chain.classList.remove('pop'); void hud.chain.offsetWidth; hud.chain.classList.add('pop'); } }
 }
 function showHint() {
-  const h = $('#hint');
+  const h = $('#hint'); if (G && G.tut) { h.hidden = true; gestShow(); return; }
   if (!TOUCH) { h.innerHTML = '<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 방향키로 움직여요 · <kbd>P</kbd> 잠깐 멈춤'; h.hidden = false; }
   else if (CTL === 'swipe') { h.innerHTML = '<b>톡</b> = 앞으로 · <b>밀기</b> = 옆·뒤로 · <b>누르고 있으면</b> 계속 가요'; h.hidden = false; }
   else if (CTL === 'zone') { h.innerHTML = '<b>가운데</b> = 앞으로 · <b>양쪽 끝</b> = 옆으로 · <b>맨 아래</b> = 뒤로'; h.hidden = false; }
@@ -324,6 +324,7 @@ function tryMove(dir) {
   const minRow = Math.max(0, VIEW === 'a' ? 0 : VIEW === 'c' ? Math.max(G.cp, p.row - 1) : Math.ceil(cam.y + 0.3));
   if (c < 0 || c >= G.cols || r < minRow || r >= G.rows.length) { p.land = 0.08; return; }
   p.fc = p.col; p.fr = p.row; p.col = c; p.row = r; p.hop = 0; p.pose = '';
+  if (G.tut) tutMove(dir);
   sfx(dir === 'up' ? 'hop' : 'side');
 }
 function landed() {
@@ -374,7 +375,7 @@ function saveRank() {
   const name = [...$('#rsName').querySelectorAll('.ini b')].map(b => b.textContent).join(''); LS.set('name', name);
   const rk = LS.get('rank', []); rk.push({ n: name, s: G.score, i: G.inning, d: Date.now() }); rk.sort((a, b) => b.s - a.s); LS.set('rank', rk.slice(0, 5)); G.myStamp = rk.find(x => x.s === G.score && x.n === name);
 }
-function toTitle() { saveRank(); bgmStop(); keepAwake(false); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; gestHide(); $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
+function toTitle() { $('#tut').hidden = true; saveRank(); bgmStop(); keepAwake(false); G = null; $('#title').hidden = false; $('#hud').hidden = true; $('#pad').hidden = true; $('#result').hidden = true; $('#pause').hidden = true; $('#hint').hidden = true; gestHide(); $('#chain').hidden = true; $('#big').innerHTML = ''; $('#tHi').textContent = LS.get('best', 0).toLocaleString('en-US'); }
 function setPause(on) {
   if (!G || (G.state !== 'play' && G.state !== 'ready' && G.state !== 'pause')) return;
   if (on && G.state !== 'pause') { G.prev = G.state; G.state = 'pause'; $('#pause').hidden = false; bgmStop(); }
@@ -419,7 +420,7 @@ function update(dt) {
     if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > 170 && now - HOLD.side > 150) { HOLD.last = now; tryMove('up'); } }
     if (G.st > 2.6 && $('#gest').classList.contains('on') && !SHOT) gestHide();
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
-    if (!SHOT) G.segT -= dt;
+    if (G.tut) { p.inv = 99; G.segT = RULE.segTime; } else if (!SHOT) G.segT -= dt;
     if (G.segT < 6 && G.segT > 0) { G.lowTick -= dt; if (G.lowTick <= 0) { G.lowTick = G.segT < 3 ? 0.25 : 0.5; sfx('tick'); } }
     if (G.segT <= 0) { out('time'); return; }
     if (p.inv <= 0) { const h = hitTest(); if (h) out(h); }
@@ -682,7 +683,7 @@ const ICO = {
 };
 function gestShow() {
   const el = $('#gest'); if (!el) return;
-  if (!TOUCH || PADS[CTL]) { el.classList.remove('on'); GEST_ON = false; return; }
+  if (!TOUCH || PADS[CTL] || (G && G.tut)) { el.classList.remove('on'); GEST_ON = false; return; }
   const it = (i, b, t) => `<div class="gi"><i>${ICO[i]}</i><b>${b}</b><small>${t}</small></div>`;
   el.innerHTML = '<div class="gw">' + (CTL === 'zone'
     ? it('zone', '가운데 톡', '앞으로') + it('lr', '양쪽 끝 톡', '옆으로') + it('dn', '맨 아래 톡', '뒤로')
@@ -708,7 +709,7 @@ let READY = false;
 function start() {
   if (!READY) return;
   auInit(); sfx('ui');
-  if (!LS.get('how', false)) { LS.set('how', true); showHow(() => { goFull(); newGame(); }, '▶ 알겠어요, 시작!'); return; }
+  if (!LS.get('tut', false)) { goFull(); newGame(true); return; }   // [D8-05] 처음이면 조작 연습부터
   goFull(); newGame();
 }
 // 뒤로 가기: 게임 중이면 나가지 않고 잠깐 멈춤 → 한 번 더 누르면 타이틀
@@ -719,7 +720,7 @@ addEventListener('popstate', () => {
   toTitle();
 });
 function again() { if (!READY) return; saveRank(); auInit(); newGame(); }
-function sheet(html, onClose, label) { $('#sheetBox').innerHTML = html + `<button class="btn-main" id="shClose">${label || '닫기'}</button>`; $('#sheet').hidden = false; $('#shClose').onclick = () => { $('#sheet').hidden = true; if (onClose) onClose(); }; }
+function sheet(html, onClose, label, extra) { $('#sheetBox').innerHTML = html + (extra || '') + `<button class="btn-main" id="shClose">${label || '닫기'}</button>`; $('#sheet').hidden = false; $('#shClose').onclick = () => { $('#sheet').hidden = true; if (onClose) onClose(); }; }
 function showHow(onClose, label) {
   const A = CFG.art, S = CFG.sprites;
   sheet(`<h2>하는 법</h2><div class="how">
@@ -727,7 +728,46 @@ function showHow(onClose, label) {
     <img src="${A.cart}" alt=""><div><b>주자·공·정비차를 피해요</b><span>부딪히면 OUT! 쓰리 아웃이면 경기가 끝나요. 빨갛게 깜빡이는 줄은 강속구가 지나가요.</span></div>
     <img src="${A.gold}" alt=""><div><b>황금공 +300</b><span>쉬지 않고 앞으로 가면 「연속 진루」로 점수가 커져요.</span></div>
     <img src="${A.glove}" alt=""><div><b>글러브 보호막</b><span>한 번 부딪혀도 막아 줘요.</span></div></div>
-    <p>${!TOUCH ? '조작: 방향키(또는 W A S D). 마우스로 클릭 = 앞으로, 끌기 = 옆·뒤. P 는 잠깐 멈춤.' : CTL === 'zone' ? '조작: 화면 가운데 톡 = 앞으로, 양쪽 끝 톡 = 옆으로, 맨 아래 띠 톡 = 뒤로.' : CTL === 'hold' ? '조작: 화면을 꾹 누르고 있으면 계속 달려요. 누른 채 좌우로 끌면 옆으로, 떼면 멈춰요.' : PADS[CTL] ? '조작: 화면 아래 버튼으로 움직여요.' : '조작: 화면 아무 데나 톡 = 앞으로, 좌우로 밀기 = 옆으로, 아래로 밀기 = 뒤로. 손을 떼지 않고 누르고 있으면 그 방향으로 계속 가요.'} 설정에서 바꿀 수 있어요.</p>`, typeof onClose === 'function' ? onClose : null, label);
+    <p>${!TOUCH ? '조작: 방향키(또는 W A S D). 마우스로 클릭 = 앞으로, 끌기 = 옆·뒤. P 는 잠깐 멈춤.' : CTL === 'zone' ? '조작: 화면 가운데 톡 = 앞으로, 양쪽 끝 톡 = 옆으로, 맨 아래 띠 톡 = 뒤로.' : CTL === 'hold' ? '조작: 화면을 꾹 누르고 있으면 계속 달려요. 누른 채 좌우로 끌면 옆으로, 떼면 멈춰요.' : PADS[CTL] ? '조작: 화면 아래 버튼으로 움직여요.' : '조작: 화면 아무 데나 톡 = 앞으로, 좌우로 밀기 = 옆으로, 아래로 밀기 = 뒤로. 손을 떼지 않고 누르고 있으면 그 방향으로 계속 가요.'} 설정에서 바꿀 수 있어요.</p>`, typeof onClose === 'function' ? onClose : null, label, tutBtn());
+  tutBind();
+}
+/* [D8-05] 조작 연습: 장애물에 부딪혀도 괜찮고 시간도 안 가요. 한 단계씩 직접 해 보면 다음으로 */
+function tutSteps() {
+  const k = !TOUCH ? 'key' : CTL;
+  const T = {
+    swipe: [['up', '화면을 톡!', '아무 데나 한 번 톡 치면 앞으로 한 칸 가요'], ['right', '오른쪽으로 쓱 밀기', '손가락을 오른쪽으로 밀면 옆으로 가요'], ['left', '왼쪽으로 쓱 밀기', '이번엔 왼쪽으로 밀어 보세요'], ['down', '아래로 쓱 밀기', '아래로 밀면 한 칸 뒤로 물러나요'], ['run', '꾹 누르고 있기', '손을 떼지 말고 누르고 있으면 계속 달려요. 떼면 멈춰요']],
+    zone: [['up', '가운데를 톡!', '화면 가운데를 누르면 앞으로 가요'], ['right', '오른쪽 끝을 톡', '오른쪽 파란 띠를 누르면 옆으로 가요'], ['left', '왼쪽 끝을 톡', '왼쪽 파란 띠를 눌러 보세요'], ['down', '맨 아래 띠를 톡', '맨 아래를 누르면 뒤로 가요'], ['run', '가운데를 꾹', '누르고 있으면 계속 가요']],
+    hold: [['run', '꾹 누르고 있기', '누르는 동안 계속 달려요. 떼면 멈춰요'], ['right', '누른 채 오른쪽으로 끌기', '손을 떼지 말고 오른쪽으로 끌어 보세요'], ['left', '누른 채 왼쪽으로 끌기', '이번엔 왼쪽으로 끌어 보세요'], ['down', '누른 채 아래로 끌기', '아래로 끌면 뒤로 가요']],
+    split: [['up', '▲ 버튼', '오른쪽 아래 ▲를 누르면 앞으로 가요'], ['right', '▶ 버튼', '왼쪽 아래 ▶를 누르면 옆으로 가요'], ['left', '◀ 버튼', '◀를 눌러 보세요'], ['run', '▲ 꾹 누르기', '누르고 있으면 계속 가요']],
+    key: [['up', '↑ 키', '위 방향키(또는 W)를 누르면 앞으로 가요'], ['right', '→ 키', '오른쪽 방향키로 옆으로'], ['left', '← 키', '왼쪽 방향키로 옆으로'], ['down', '↓ 키', '아래 방향키로 뒤로'], ['run', '↑ 키 꾹 누르기', '누르고 있으면 계속 가요']],
+  };
+  return T[k] || T.split;
+}
+function tutShow() {
+  const el = $('#tut'); if (!el) return;
+  if (!G || !G.tut) { el.hidden = true; return; }
+  const S = tutSteps(), t = G.tut;
+  if (t.step >= S.length) {
+    el.innerHTML = `<div class="tw done"><small>연습 끝!</small><b>잘했어요 👍</b><span>이제 진짜 경기예요. 주자와 공을 피해서 홈까지!</span></div>`; el.hidden = false; return;
+  }
+  const [, title, sub] = S[t.step];
+  el.innerHTML = `<div class="tw"><small>조작 연습 ${t.step + 1} / ${S.length}</small><b>${title}</b><span>${sub}</span><div class="dots">${S.map((_, i) => `<i class="${i < t.step ? 'ok' : i === t.step ? 'now' : ''}"></i>`).join('')}</div><button id="tutSkip">건너뛰기 ›</button></div>`;
+  el.hidden = false; $('#tutSkip').onclick = e => { e.stopPropagation(); tutEnd(true); };
+}
+function tutMove(dir) {
+  const S = tutSteps(), t = G.tut; if (!t || t.step >= S.length || t.wait) return;
+  const need = S[t.step][0], now = performance.now();
+  if (dir === 'up') { t.ups.push(now); t.ups = t.ups.filter(x => now - x < 1300); }
+  const ok = need === 'run' ? (dir === 'up' && t.ups.length >= 4) : dir === need;
+  if (!ok) return;
+  t.wait = 1; sfx('item'); pop(G.p.col + 0.5, G.p.row + 1.2, 'GOOD!', CFG.colors.yellow); $('#tut').classList.add('ok');
+  setTimeout(() => { if (!G || G.tut !== t) return; t.wait = 0; t.step++; t.ups = []; $('#tut').classList.remove('ok'); tutShow(); if (t.step >= S.length) setTimeout(() => { if (G && G.tut === t) tutEnd(false); }, 1500); }, 550);
+}
+const tutBtn = () => (!G && READY) ? '<button class="btn-sub" id="shTut">🎯 조작 연습 다시 하기</button>' : '';
+function tutBind() { const b = $('#shTut'); if (b) b.onclick = () => { $('#sheet').hidden = true; auInit(); goFull(); newGame(true); }; }
+function tutEnd(skip) {
+  LS.set('tut', true); $('#tut').hidden = true;
+  if (!G || !G.tut) return; G.tut = null; newGame();
 }
 function showRank() {
   const rk = LS.get('rank', []), me = G && G.myStamp;
@@ -738,7 +778,8 @@ function showSet() {
   sheet(`<h2>⚙ 설정</h2>
     <h3>효과음</h3>${seg('sSnd', [[1, '켜기'], [0, '끄기']], AU.sfxOn ? 1 : 0)}
     <h3>배경 음악</h3>${seg('sBgm', [[1, '켜기'], [0, '끄기']], AU.bgmOn ? 1 : 0)}
-    ${TOUCH ? `<h3>조작 방식</h3>${seg('sCtl', [['swipe', '톡·밀기'], ['zone', '칸 터치'], ['hold', '꾹 달리기'], ['split', '버튼']], CTL === 'dpad' ? 'split' : CTL)}<h3>부딪힐 때 진동</h3>${seg('sVib', [[1, '켜기'], [0, '끄기']], LS.get('vib', true) ? 1 : 0)}` : ''}`);
+    ${TOUCH ? `<h3>조작 방식</h3>${seg('sCtl', [['swipe', '톡·밀기'], ['zone', '칸 터치'], ['hold', '꾹 달리기'], ['split', '버튼']], CTL === 'dpad' ? 'split' : CTL)}<h3>부딪힐 때 진동</h3>${seg('sVib', [[1, '켜기'], [0, '끄기']], LS.get('vib', true) ? 1 : 0)}` : ''}`, null, null, tutBtn());
+  tutBind();
   const bind = (id, fn) => { const el = $('#' + id); if (!el) return; el.onclick = e => { const b = e.target.closest('button'); if (!b) return; [...el.children].forEach(c => c.classList.toggle('on', c === b)); fn(b.dataset.v); auInit(); sfx('ui'); }; };
   bind('sSnd', v => { AU.sfxOn = v === '1'; LS.set('snd', AU.sfxOn); syncSnd(); });
   bind('sBgm', v => { AU.bgmOn = v === '1'; LS.set('bgm', AU.bgmOn); syncSnd(); });
@@ -747,7 +788,7 @@ function showSet() {
 }
 function syncSnd() { const on = AU.sfxOn || AU.bgmOn; $('#tSnd').textContent = on ? '🔊' : '🔇'; $('#bPSnd').textContent = on ? '🔊 소리 켜짐' : '🔇 소리 꺼짐'; }
 function toggleSnd() { const on = !(AU.sfxOn || AU.bgmOn); AU.sfxOn = AU.bgmOn = on; LS.set('snd', on); LS.set('bgm', on); syncSnd(); if (on) { auInit(); sfx('ui'); } }
-$('#bStart').onclick = start; $('#bHow').onclick = () => showHow(); $('#bRank').onclick = showRank; $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
+$('#bStart').onclick = start; $('#bHow').onclick = () => showHow(() => {}, '닫기'); $('#bRank').onclick = showRank; $('#bSet').onclick = showSet; $('#tSnd').onclick = toggleSnd;
 $('#bPause').onclick = () => setPause(true); $('#bResume').onclick = () => setPause(false);
 $('#bRetry').onclick = () => { $('#pause').hidden = true; newGame(); }; $('#bQuit').onclick = toTitle; $('#bPSnd').onclick = toggleSnd;
 $('#bAgain').onclick = again; $('#bRsHome').onclick = toTitle; $('#bRsRank').onclick = () => { saveRank(); showRank(); };
