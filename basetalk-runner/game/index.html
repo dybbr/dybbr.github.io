@@ -512,6 +512,29 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   @media (max-width:480px) { html.m .mTop #toTitle, html.m .mTop #toTut { padding:0 10px; } html.m #dlBar { padding:6px 10px; gap:6px; } html.m #dlBar span { display:none; } html.m #dlBar b { white-space:nowrap; } html.m #dlBar b::before { content:"💾 "; } } /* 좁은 폰: 튜토리얼 버튼 자리 */
   html.m .tutCard { zoom:1 !important; width:calc(100vw - 48px); max-width:400px; box-sizing:border-box; } html.m .tutCard .big { font-size:26px; }
   .tutCard .row { flex-direction:column; gap:10px; } .tutCard .row button { width:100%; min-height:54px; font-size:19px; }
+
+  /* ===== [D6-11] 태블릿 (html.m.t): 4·5·6·8키 + 판정·배속·연습·효과를 패널 밖에. 하코 선택 A(오른쪽 2단 패널) ===== */
+  html.m.t #selPanel { --u:calc(var(--k,1) * min(1vh, 1vw) * 1.05); overflow-y:auto; overscroll-behavior:contain; touch-action:pan-y; }
+  html.m.t #selInfo { display:flex; } html.m.t #selOpts { overflow:visible; } html.m.t .col { overflow:visible; }
+  html.m.t #selPanel .mRow { position:sticky; bottom:0; z-index:2; padding-top:6px; background:linear-gradient(transparent,#0b0e17 30%); }
+  html.m.t .sec { flex:none; } html.m.t #selPanel .sh span { font-size:13px; } html.m.t .sh b { font-size:17px; }
+  html.m.t .seg button { height:56px; font-size:17px; } html.m.t .seg .ki { height:8px; } html.m.t .seg .ki i { width:4px; }
+  html.m.t .chips button { height:58px; } html.m.t #judges button { height:44px; font-size:15px; } html.m.t #judges button small { font-size:11px; }
+  html.m.t .speed button { width:56px; height:44px; font-size:18px; } html.m.t #hsv { font-size:40px; }
+  html.m.t .tg { height:44px; font-size:15px; } html.m.t .tg i { width:40px; height:22px; } html.m.t .tg i::after { width:17px; height:17px; } html.m.t .tg small { font-size:12px; }
+  html.m.t #mods button { min-height:40px; padding:0 10px; font-size:14px; }
+  html.m.t .si-t { font-size:24px; -webkit-line-clamp:3; } html.m.t .si-m { font-size:14px; }
+  html.m.t #myBest { font-size:15px; } html.m.t #myBest .sc { font-size:34px; } html.m.t .top3 { font-size:15px; } html.m.t .top3 li { padding:6px 10px; }
+  .rkBtn { margin-top:6px; min-height:44px; font-size:15px; font-weight:700; border-radius:10px; background:linear-gradient(#3a2f10,#1d1708); border:1px solid #c9a23a; color:#ffe08a; }
+  html.m.t #top3Sec { flex:1 1 auto; } html.m.t #diffs button { font-size:14px; letter-spacing:-.02em; }
+  html.m.t .ws-list #wheel { width:560px; } html.m.t .ws-list #wheel .card { width:560px; } html.m.t .ws-list #wheel .card .rt { font-size:22px; } html.m.t .ws-list #wheel .card .rp { width:80px; font-size:16px; }
+  html.m.t .ws-list #wheel .card .rd { display:flex; } /* 태블릿은 난이도 점도 */
+  /* A: 오른쪽 2단 (왼쪽 옵션 | 오른쪽 곡 정보) */
+  @media (orientation:landscape) { html.m.t #selPanel { width:48vw; height:auto; } }
+  html.m.t #selCols { display:grid; grid-template-columns:1.15fr 1fr; gap:10px; flex:1; min-height:0; }
+  @media (orientation:portrait) { html.m.t #selPanel { max-height:52vh; } }
+  /* B: 오른쪽 1단 길게 (곡 정보 위 → 옵션 아래, 넘치면 스크롤) */
+  /* C: 아래 독 (곡 목록 가로 전체, 아래에 곡 정보 | 모드·난이도·판정 | 배속·옵션·PLAY) */
 </style>
 </head>
 <body>
@@ -555,7 +578,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
     <div class="col" id="selInfo">
       <div class="sec" id="songSec"><div class="sh"><b>SELECTED SONG</b><span>선택한 곡</span></div><div id="songInfo"></div><div id="dlRing" hidden></div></div>
       <div class="sec"><div class="sh"><b>MY BEST</b><span id="bestWho"></span></div><div id="myBest"></div></div>
-      <div class="sec"><div class="sh"><b>TOP 3</b><span>이 곡·모드·난이도</span></div><ol class="top3" id="top3"></ol></div>
+      <div class="sec" id="top3Sec"><div class="sh"><b>TOP 3</b><span>이 곡·모드·난이도</span></div><ol class="top3" id="top3"></ol><button id="selRank" class="rkBtn" type="button" hidden>🏆 팀 순위 보기</button></div>
     </div>
     </div>
     <button class="go" id="start">PLAY BALL! (Enter)</button>
