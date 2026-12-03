@@ -22,7 +22,7 @@ window.CATCH_CONFIG = {
   },
   // 공·글러브·구멍 그림 (팀과 상관없이 같이 써도 됨)
   art: {
-    ball: 'assets/ball.webp', gold: 'assets/gold.webp', fire: 'assets/fire.webp', iron: 'assets/iron.webp', clock: 'assets/clock.webp',
+    ball: 'assets/ball.webp', gold: 'assets/gold.webp', fire: 'assets/fire.webp', iron: 'assets/iron.webp', clock: 'assets/clock.webp', bomb: 'assets/bomb.webp',
     glove: ['assets/glove0.webp', 'assets/glove1.webp', 'assets/glove2.webp'],   // 벌림 · 공 들어옴 · 꽉 쥠
     mitt: ['assets/mitt0.webp', 'assets/mitt1.webp'],                            // 포수 미트 벌림 · 잡음
     pitcher: ['assets/pit0.webp', 'assets/pit1.webp', 'assets/pit2.webp'],       // 투수 준비 · 와인드업 · 던짐
@@ -51,9 +51,9 @@ window.CATCH_CONFIG = {
   },
   // 게임 규칙
   rules: {
-    a: { time: 60, feverAt: 10, feverSec: 6 },                                     // 60초 동안 많이 잡기, 10연속이면 피버
-    b: { outs: 3, levelEvery: 6 },                                                // 3번 놓치면 끝, 6개 잡을 때마다 공이 빨라지고 아웃 하나 지움
-    c: { innSec: 20, targets: [6, 8, 10, 12, 14, 16, 18, 20, 22] },                // 이닝마다 20초, 목표 개수
-    points: { ball: 10, gold: 50, fire: 30, iron: 40, perfect: 30, good: 10 },
+    a: { time: 60, feverAt: 10, feverSec: 6, trap: 0.2, trapFrom: 2 },             // 60초 동안 많이 잡기, 10연속이면 피버. trap = 잡으면 안 되는 친구가 나올 비율(0~1), trapFrom = 몇 초 뒤부터
+    b: { outs: 3, levelEvery: 6, bomb: 0.16, bombFrom: 3 },                       // 3번 놓치면 끝, 6개 잡을 때마다 공이 빨라지고 아웃 하나 지움. bomb = 폭탄 공 비율, bombFrom = 몇 번째 공 뒤부터
+    c: { innSec: 20, targets: [6, 8, 10, 12, 14, 16, 18, 20, 22], trap: 0.18 },    // 이닝마다 20초, 목표 개수. trap = 잡으면 안 되는 친구 비율
+    points: { ball: 10, gold: 50, fire: 30, iron: 40, perfect: 30, good: 10, dodge: 10 },      // dodge = 잡으면 안 되는 것을 잘 참았을 때
   },
 };
