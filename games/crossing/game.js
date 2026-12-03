@@ -301,7 +301,7 @@ function syncHud(force) {
 function showHint() {
   const h = $('#hint');
   if (!TOUCH) { h.innerHTML = '<kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> 방향키로 움직여요 · <kbd>P</kbd> 잠깐 멈춤'; h.hidden = false; }
-  else if (CTL === 'swipe') { h.innerHTML = '<b>톡</b> = 앞으로 · <b>좌우로 밀기</b> = 옆으로 · <b>아래로</b> = 뒤로'; h.hidden = false; }
+  else if (CTL === 'swipe') { h.innerHTML = '<b>톡</b> = 앞으로 · <b>밀기</b> = 옆·뒤로 · <b>누르고 있으면</b> 계속 가요'; h.hidden = false; }
   else if (CTL === 'zone') { h.innerHTML = '<b>가운데</b> = 앞으로 · <b>양쪽 끝</b> = 옆으로 · <b>맨 아래</b> = 뒤로'; h.hidden = false; }
   else if (CTL === 'hold') { h.innerHTML = '<b>꾹 누르면</b> 달리고 · <b>떼면</b> 멈춰요 · 누른 채 <b>좌우로 끌기</b>'; h.hidden = false; }
   else h.hidden = true;
@@ -412,6 +412,10 @@ function update(dt) {
   if (G.state === 'ready') { if (G.st > (SHOT ? 0 : 1.15)) { G.state = 'play'; G.st = 0; } }
   else if (G.state === 'play') {
     if (G.buf && p.hop >= 1) { const d = G.buf; G.buf = null; tryMove(d); }
+    if (sw && p.hop >= 1 && !G.buf) {   // [D8-03] 누르고 있으면 계속 가기: 손가락을 멈추고 대고 있으면 마지막 방향(처음엔 앞)으로 이어서
+      const now = performance.now(), still = now - sw.mt;
+      if (still > 260 && now - sw.last > (sw.rep ? 165 : 0)) { sw.last = now; sw.rep++; if (!sw.n && sw.rep === 1) fx('tap', sw.x, sw.y); tryMove(sw.dir); }
+    }
     if (HOLD && !HOLD.back && p.hop >= 1 && !G.buf) { const now = performance.now(); if (now - HOLD.last > 170 && now - HOLD.side > 150) { HOLD.last = now; tryMove('up'); } }
     if (G.st > 2.6 && $('#gest').classList.contains('on') && !SHOT) gestHide();
     if (G.chainT > 0) { G.chainT -= dt; if (G.chainT <= 0) G.chain = 0; }
@@ -609,7 +613,7 @@ cv.addEventListener('pointerdown', e => {
     const z = { d, rep: 0 }; z.rep = setTimeout(() => { z.rep = setInterval(() => { if (playing()) tryMove(d); }, 150); }, 260); ZP.set(e.pointerId, z); return;
   }
   if (m === 'hold') { HOLD = { id: e.pointerId, x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, last: 0, side: 0, back: false }; fx('tap', e.clientX, e.clientY); return; }
-  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now() };
+  sw = { x: e.clientX, y: e.clientY, ax: e.clientX, ay: e.clientY, id: e.pointerId, axis: null, n: 0, t: performance.now(), mt: performance.now(), dir: 'up', rep: 0, last: 0 };
 });
 cv.addEventListener('pointermove', e => {
   if (HOLD && e.pointerId === HOLD.id) {
@@ -626,13 +630,13 @@ cv.addEventListener('pointermove', e => {
     sw.axis = Math.abs(dx) > Math.abs(dy) ? 'h' : 'v';
   } else if ((sw.axis === 'h' ? Math.abs(dx) : Math.abs(dy)) < Math.max(44, Math.min(W, 700) * 0.12)) return;   // 계속 밀면 한 칸 더
   const d = sw.axis === 'h' ? (dx > 0 ? 'right' : 'left') : (dy > 0 ? 'down' : 'up');
-  fx('swipe', sw.ax, sw.ay, e.clientX, e.clientY); sw.ax = e.clientX; sw.ay = e.clientY; sw.n++; if (playing()) tryMove(d);
+  fx('swipe', sw.ax, sw.ay, e.clientX, e.clientY); sw.ax = e.clientX; sw.ay = e.clientY; sw.n++; sw.dir = d; sw.mt = sw.last = performance.now(); if (playing()) tryMove(d);
 });
 const ptrEnd = e => {
   const z = ZP.get(e.pointerId); if (z) { clearTimeout(z.rep); clearInterval(z.rep); ZP.delete(e.pointerId); }
   if (HOLD && e.pointerId === HOLD.id) { HOLD = null; return; }
   if (!sw || e.pointerId !== sw.id) return;
-  if (!sw.n && e.type === 'pointerup' && performance.now() - sw.t < 450) { fx('tap', sw.x, sw.y); if (playing()) tryMove('up'); }
+  if (!sw.n && !sw.rep && e.type === 'pointerup' && performance.now() - sw.t < 450) { fx('tap', sw.x, sw.y); if (playing()) tryMove('up'); }
   sw = null;
 };
 cv.addEventListener('pointerup', ptrEnd); cv.addEventListener('pointercancel', ptrEnd);
@@ -681,7 +685,7 @@ function gestShow() {
   el.innerHTML = '<div class="gw">' + (CTL === 'zone'
     ? it('zone', '가운데 톡', '앞으로') + it('lr', '양쪽 끝 톡', '옆으로') + it('dn', '맨 아래 톡', '뒤로')
     : CTL === 'hold' ? it('hold', '꾹 누르기', '계속 달려요') + it('lr', '누른 채 끌기', '옆으로') + it('tap', '손 떼기', '멈춰요')
-    : it('tap', '톡', '앞으로 한 칸') + it('lr', '좌우로 밀기', '옆으로 (길게 밀면 두 칸)') + it('dn', '아래로 밀기', '뒤로')) + '</div>';
+    : it('tap', '톡 (꾹 누르면 계속)', '앞으로') + it('lr', '좌우로 밀기', '옆으로 (밀고 멈춰 있으면 계속)') + it('dn', '아래로 밀기', '뒤로')) + '</div>';
   el.classList.add('on'); GEST_ON = true;
 }
 function gestHide() { const el = $('#gest'); if (el && !SHOT) { el.classList.remove('on'); GEST_ON = false; } }
@@ -721,7 +725,7 @@ function showHow(onClose, label) {
     <img src="${A.cart}" alt=""><div><b>주자·공·정비차를 피해요</b><span>부딪히면 OUT! 쓰리 아웃이면 경기가 끝나요. 빨갛게 깜빡이는 줄은 강속구가 지나가요.</span></div>
     <img src="${A.gold}" alt=""><div><b>황금공 +300</b><span>쉬지 않고 앞으로 가면 「연속 진루」로 점수가 커져요.</span></div>
     <img src="${A.glove}" alt=""><div><b>글러브 보호막</b><span>한 번 부딪혀도 막아 줘요.</span></div></div>
-    <p>${!TOUCH ? '조작: 방향키(또는 W A S D). 마우스로 클릭 = 앞으로, 끌기 = 옆·뒤. P 는 잠깐 멈춤.' : CTL === 'zone' ? '조작: 화면 가운데 톡 = 앞으로, 양쪽 끝 톡 = 옆으로, 맨 아래 띠 톡 = 뒤로.' : CTL === 'hold' ? '조작: 화면을 꾹 누르고 있으면 계속 달려요. 누른 채 좌우로 끌면 옆으로, 떼면 멈춰요.' : PADS[CTL] ? '조작: 화면 아래 버튼으로 움직여요.' : '조작: 화면 아무 데나 톡 = 앞으로, 좌우로 밀기 = 옆으로(길게 밀면 두 칸), 아래로 밀기 = 뒤로.'} 설정에서 바꿀 수 있어요.</p>`, typeof onClose === 'function' ? onClose : null, label);
+    <p>${!TOUCH ? '조작: 방향키(또는 W A S D). 마우스로 클릭 = 앞으로, 끌기 = 옆·뒤. P 는 잠깐 멈춤.' : CTL === 'zone' ? '조작: 화면 가운데 톡 = 앞으로, 양쪽 끝 톡 = 옆으로, 맨 아래 띠 톡 = 뒤로.' : CTL === 'hold' ? '조작: 화면을 꾹 누르고 있으면 계속 달려요. 누른 채 좌우로 끌면 옆으로, 떼면 멈춰요.' : PADS[CTL] ? '조작: 화면 아래 버튼으로 움직여요.' : '조작: 화면 아무 데나 톡 = 앞으로, 좌우로 밀기 = 옆으로, 아래로 밀기 = 뒤로. 손을 떼지 않고 누르고 있으면 그 방향으로 계속 가요.'} 설정에서 바꿀 수 있어요.</p>`, typeof onClose === 'function' ? onClose : null, label);
 }
 function showRank() {
   const rk = LS.get('rank', []), me = G && G.myStamp;
