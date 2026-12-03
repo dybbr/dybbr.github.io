@@ -657,11 +657,14 @@ function showResult() {
   $('result').classList.add('on'); if (isNew) { SFX.crowd(.7); for (let i = 0; i < 4; i++) setTimeout(() => firework(rnd(.2, .8) * W, rnd(.15, .4) * H, true), i * 300); }
   window.HR_EVT = 'result';
 }
-function drawSpray(c) {
-  const x = c.getContext('2d'), w = c.width, h = c.height, P = { x: w / 2, y: h - 12 }, R = h - 26;
+function drawSpray(c) { // 타구 지도: 홈 아래 가운데, 펜스(122m)는 반지름의 78%
+  const x = c.getContext('2d'), w = c.width, h = c.height, P = { x: w / 2, y: h - 10 }, R = h - 16, F = R * .78;
   x.clearRect(0, 0, w, h); x.fillStyle = '#0d3b1f'; x.beginPath(); x.moveTo(P.x, P.y); x.arc(P.x, P.y, R, -Math.PI * .75, -Math.PI * .25); x.closePath(); x.fill();
-  x.strokeStyle = '#ffffff88'; x.lineWidth = 2; x.stroke();
-  for (const s of S.spray) { const a = (s.ang - 90) * Math.PI / 180, d = Math.min(1.25, s.d / 125) * R; x.fillStyle = s.r === 'hr' ? COL.ye : COL.cy; x.beginPath(); x.arc(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 4, 0, 7); x.fill(); }
+  x.fillStyle = '#14522b'; x.beginPath(); x.moveTo(P.x, P.y); x.arc(P.x, P.y, F, -Math.PI * .75, -Math.PI * .25); x.closePath(); x.fill();
+  x.strokeStyle = '#ffd23f99'; x.lineWidth = 2; x.beginPath(); x.arc(P.x, P.y, F, -Math.PI * .75, -Math.PI * .25); x.stroke();
+  x.strokeStyle = '#ffffffaa'; x.beginPath(); x.moveTo(P.x, P.y); x.lineTo(P.x - R * .707, P.y - R * .707); x.moveTo(P.x, P.y); x.lineTo(P.x + R * .707, P.y - R * .707); x.stroke();
+  x.font = '12px HRGame, sans-serif'; x.fillStyle = '#ffffffaa'; x.textAlign = 'center'; x.fillText('122m', P.x, P.y - F - 4);
+  for (const s of S.spray) { const a = (s.ang - 90) * Math.PI / 180, d = Math.min(R - 4, s.d / 122 * F); x.fillStyle = s.r === 'hr' ? COL.ye : COL.cy; x.shadowColor = x.fillStyle; x.shadowBlur = 6; x.beginPath(); x.arc(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 4.5, 0, 7); x.fill(); x.shadowBlur = 0; }
 }
 function pause(on) {
   if (!S.on || S.ended) return; S.paused = on; $('pause').classList.toggle('on', on);
@@ -727,5 +730,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, start, MODE, freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, start, MODE, end: () => endGame(), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();

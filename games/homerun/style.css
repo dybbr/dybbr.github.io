@@ -84,7 +84,15 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 .ld .bar { width:100%; height:8px; border-radius:4px; background:#ffffff1a; overflow:hidden; } .ld .bar i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cy),var(--pk)); }
 
 /* ---------- 결과 ---------- */
-#result { align-items:center; justify-content:center; overflow:auto; padding:calc(16px + var(--safeT)) 14px calc(16px + var(--safeB)); background:radial-gradient(ellipse at 50% 30%, #1a0b3acc, #070b22f2 70%); touch-action:pan-y; }
+#result { align-items:safe center; justify-content:center; overflow:auto; padding:calc(16px + var(--safeT)) 14px calc(16px + var(--safeB)); background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_t.webp) center/cover; touch-action:pan-y; }
+@media (min-aspect-ratio:1/1) { #result { background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_w.webp) center/cover; } }
+@media (min-width:900px) and (min-aspect-ratio:1/1) {
+  .rIn { width:min(100%,980px); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); column-gap:36px; row-gap:10px; align-items:center; }
+  .rHead, .rRank, .rNew, .rScore { grid-column:1; justify-self:center; }
+  .rGrid, #rSpray, .rBest, .rBtns { grid-column:2; }
+  .rHead { grid-row:1; } .rRank { grid-row:2 / span 2; } .rNew { grid-row:4; } .rScore { grid-row:5 / span 2; }
+  .rGrid { grid-row:1 / span 3; } #rSpray { grid-row:4 / span 2; max-height:30vh; width:auto; justify-self:center; } .rBest { grid-row:6; } .rBtns { grid-row:7; }
+}
 .rIn { width:min(100%,460px); display:flex; flex-direction:column; align-items:center; gap:10px; }
 .rHead { font:400 22px "HRGame"; letter-spacing:8px; color:var(--cy); text-shadow:0 0 14px var(--cy); }
 .rRank { font:400 clamp(90px,28vw,150px)/1 "HRGame"; font-style:italic; background:linear-gradient(180deg,#fff,#ffe17a 40%,#ff9a3c 65%,#ff2e88); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 0 24px #ff2e8888) drop-shadow(0 4px 0 #5a0830); }
