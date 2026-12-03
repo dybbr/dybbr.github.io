@@ -26,6 +26,7 @@ button { font:inherit; cursor:pointer; }
 .tags { display:flex; flex-wrap:wrap; gap:6px; } .tags span { font-size:13px; padding:4px 10px; border-radius:99px; background:#ffffff12; border:1px solid #ffffff22; color:#dfe5ff; }
 .soon { opacity:.55; filter:grayscale(.6); }
 .lock { font:400 13px "BRGame",sans-serif; letter-spacing:2px; color:var(--sub); }
+.gthide { margin-top:14px; font-size:13px; color:#9aa6d0; line-height:1.6; } .gthide button { border:1px solid #ffffff33; background:#ffffff12; color:#fff; border-radius:10px; padding:8px 12px; margin-left:4px; font-size:13px; font-weight:700; min-height:40px; cursor:pointer; } .gthide .ok { margin-top:6px; color:#7ee0a8; }
 footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px calc(24px + env(safe-area-inset-bottom)); }
 
 /* ===== A안: 오락실 진열장 ===== */
@@ -84,7 +85,24 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
 </head>
 <body>
 <div id="app"></div>
-<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요</footer>
+<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gtHide" class="gthide" hidden></div></footer>
+<script>
+// [D6-09] 대연초 앱 아래 「게임」 탭 숨기기 · 다시 보이기 (앱과 같은 저장소 daeyeon_games_hidden) — 이 기기에서 대연초 앱에 들어온 적 있을 때만
+(function () {
+  const el = document.getElementById('gtHide'); let ls = null;
+  try { ls = localStorage; if (!Object.keys(ls).some(k => k.indexOf('daeyeon_') === 0)) return; } catch (e) { return; }
+  const draw = () => {
+    const hid = ls.getItem('daeyeon_games_hidden') === '1';
+    el.innerHTML = hid ? '대연초 앱 아래 게임 탭을 숨겨 두었어요 · <button type="button">🎮 다시 보이기</button>' : '대연초 앱 아래 「게임」 탭이 필요 없나요? <button type="button">🙈 게임 탭 숨기기</button>';
+    el.querySelector('button').onclick = () => {
+      try { if (hid) ls.removeItem('daeyeon_games_hidden'); else ls.setItem('daeyeon_games_hidden', '1'); } catch (e) {}
+      draw(); el.insertAdjacentHTML('beforeend', '<div class="ok">' + (hid ? '다시 보여요. 대연초 앱으로 돌아가면 아래에 생겨요.' : '숨겼어요. 다시 보이려면 여기나 대연초 앱 명단 맨 아래에서 눌러 주세요.') + '</div>');
+    };
+    el.hidden = false;
+  };
+  draw();
+})();
+</script>
 <script>
 // [D6-06] 게임 모음 (하코 선택 B안: 큰 배너 + 게임 목록, ?v=a·c 는 다른 시안). 게임이 늘면 GAMES에 한 줄 추가 (hidden:true 로 숨김), 배너는 맨 앞 게임
 const GAMES = [
