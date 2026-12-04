@@ -186,13 +186,30 @@ const DZ = DZ_SET[QS.get('dz')] ? QS.get('dz') : (CFG.dz || 'c');
 const ROSTER = { easy: ['rOver', 'lOver', 'side'], normal: ['rOver', 'lOver', 'fire', 'side', 'under'], hard: ['rOver', 'lOver', 'fire', 'side', 'lSide', 'under', 'knuck'] };
 const EASY_OK = { four: 1, two: 1, sinker: 1, change: 1, curve: 1, slider: 1, eephus: 1 }; // 쉬움에 나오는 구종
 const PIT_EVERY = 3; // 공 3개마다 투수 교체
+// [D7-10] 원 안 터치 · 공 위치 여러 곳 · 볼 · 실투 (하코 12-04) — 시안 ?tz=a 도착 지점 원 / b 공 따라가는 원 / c 정타 원(가운데일수록 멀리), off = 예전(아무 데나 톡, 공은 가운데만)
+//   기본값은 config.js 의 tz (없으면 off). 볼은 안 치면 「볼」, 4개면 볼넷 → 스트라이크 1개 지움. 실투 = 한가운데로 밋밋하게 들어오는 공.
+const TZ = ['a', 'b', 'c', 'off'].includes(QS.get('tz')) ? QS.get('tz') : (CFG.tz || 'off');
+const LOC = MODE === 'a' && TZ !== 'off';
+const BALLS = 4;
+// 오늘의 투구: 같은 날(한국 날짜)엔 누구나 n번째 공이 똑같음 → 팀 순위 공정. 자정에 바뀜. 연습·자동 플레이는 제외
+const DAY = (() => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCFullYear() * 1e4 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); })();
+function seeded(n) { let a = DAY * 1000 + n; a = Math.imul(a ^ a >>> 16, 0x85ebca6b); a = Math.imul(a ^ a >>> 13, 0xc2b2ae35); a ^= a >>> 16; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ZW = 3.1, ZH = 3.8; // 스트라이크 존 반 너비·반 높이 (공 반지름 단위, drawZone 과 같음)
+function pickLoc(R, first) { // 공이 들어올 자리 (존 가운데 기준, 공 반지름 단위)
+  const r = R(), u = (a, b) => a + R() * (b - a), i3 = () => Math.min(2, Math.floor(R() * 3)) - 1;
+  if (first) return { loc: 'str', aim: [u(-1, 1), u(-1.2, 1.2)] };
+  if (r < .12) return { loc: 'mis', aim: [u(-.6, .6), u(-.7, .7)] }; // 실투: 한가운데
+  if (r < .42) { const side = Math.floor(R() * 4), o = u(1.6, 3); // 볼: 존 밖으로 공 1.6~3개
+    return { loc: 'ball', aim: side < 2 ? [(side ? 1 : -1) * (ZW + o), u(-ZH, ZH)] : [u(-ZW, ZW), (side === 2 ? -1 : 1) * (ZH + o)] }; }
+  return { loc: 'str', aim: [i3() * ZW * .66 + u(-.6, .6), i3() * ZH * .66 + u(-.7, .7)] }; // 스트라이크: 9칸 중 한 곳
+}
 function dzv() { return DZ_SET[DZ][S.tut ? 'easy' : opt.diff]; }
-function pickW(o) { let sum = 0; for (const k in o) sum += o[k]; let r = Math.random() * sum; for (const k in o) { r -= o[k]; if (r <= 0) return k; } return Object.keys(o)[0]; }
-function pickPitch(pt, lv) {
+function pickW(o, R = Math.random) { let sum = 0; for (const k in o) sum += o[k]; let r = R() * sum; for (const k in o) { r -= o[k]; if (r <= 0) return k; } return Object.keys(o)[0]; }
+function pickPitch(pt, lv, R) {
   const m = { ...PITCHERS[pt].mix };
   if (lv === 'easy') { for (const k in m) if (!EASY_OK[k]) delete m[k]; m.four = (m.four || 0) + 3; m.eephus = 1; }
   if (lv === 'normal' && pt !== 'knuck') m.eephus = .5;
-  return pickW(m);
+  return pickW(m, R);
 }
 
 // ---------- 게임 상태 ----------
@@ -204,19 +221,19 @@ let flash = 0, shake = 0, cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
 
 function newGame() {
   Object.assign(S, { on: true, paused: false, t0: now(), score: 0, hr: 0, hits: 0, outs: 0, combo: 0, maxCombo: 0, fever: false, longest: 0, total: 0, pitches: 0, pt: null, ptNew: 0,
-    phase: 'intro', phaseT: now(), ball: null, swing: null, hit: null, spray: [], judge: { P: 0, G: 0, O: 0, M: 0 }, bgmTitle: '', ended: false, charge: null, rec: null });
+    phase: 'intro', phaseT: now(), balls: 0, ball: null, swing: null, hit: null, spray: [], judge: { P: 0, G: 0, O: 0, M: 0 }, bgmTitle: '', ended: false, charge: null, rec: null });
   FX.length = 0; fireworks.length = 0; cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   $('hud').hidden = false; $('hComboBox').hidden = MODE !== 'b' && false; hudOuts(); hud();
   $('pitchInfo').hidden = true; $('gauge').hidden = MODE !== 'c'; $('lyric').hidden = MODE !== 'b'; $('prog').hidden = MODE !== 'b';
   $('hOutL').textContent = MODE === 'b' ? 'LIFE' : 'STRIKE';
-  hint(MODE === 'a' ? '공이 동그라미에 딱 맞을 때 화면을 톡!' : MODE === 'c' ? '꾹 눌러 힘을 모으고, 공이 오면 손을 떼세요' : '공이 동그라미에 닿을 때 화면을 톡!');
+  hint(MODE === 'a' ? (LOC ? '공이 들어오는 동그라미 안을 딱 맞게 톡! 볼은 참기' : '공이 동그라미에 딱 맞을 때 화면을 톡!') : MODE === 'c' ? '꾹 눌러 힘을 모으고, 공이 오면 손을 떼세요' : '공이 동그라미에 닿을 때 화면을 톡!');
   text('PLAY BALL!', W / 2, H * .42, { size: 1.1, c1: '#fff', c2: COL.cy, dur: 1300 });
   SFX.tick(); setTimeout(() => SFX.tick(true), 500);
 }
 function hint(s) { const h = $('hint'); if (!s) { h.hidden = true; return; } h.textContent = s; h.hidden = false; }
 function hudOuts() {
   const o = $('hOuts'); if (MODE === 'b') { o.innerHTML = `<b style="font-size:16px">${Math.round(S.life ?? 100)}</b>`; return; }
-  o.innerHTML = Array.from({ length: OUTS }, (_, i) => `<i class="${i < S.outs ? 'on' : ''}"></i>`).join('');
+  o.innerHTML = Array.from({ length: OUTS }, (_, i) => `<i class="${i < S.outs ? 'on' : ''}"></i>`).join('') + (LOC && !S.tut ? '<span class="sep"></span>' + Array.from({ length: BALLS - 1 }, (_, i) => `<i class="b${i < (S.balls || 0) ? ' on' : ''}"></i>`).join('') : '');
 }
 function hud() {
   $('hScore').textContent = fmt(S.score); $('hHr').textContent = MODE === 'b' ? fmt(S.judge.P) : S.hr; $('hCombo').textContent = S.combo;
@@ -247,8 +264,9 @@ function onDown(e) {
   const t = e.timeStamp && e.timeStamp > 1e3 ? e.timeStamp : now();
   if (S.phase === 'hit' && S.hit?.cine && !S.hit.landed) return cineSkip(S.hit, t); // [D7-08] 홈런 장면 톡 → 건너뛰기
   if (MODE === 'c') return chargeStart(t);
-  swing(t);
+  swing(t, e.clientX != null ? { x: e.clientX, y: e.clientY } : lastPtr);
 }
+let lastPtr = null; addEventListener('pointermove', e => { if (e.pointerType === 'mouse') lastPtr = { x: e.clientX, y: e.clientY }; }); // PC: 스페이스 바는 마우스가 있는 자리로
 function onUp(e) {
   if (!S.on || S.paused || MODE !== 'c' || !S.charge) return;
   swing(e.timeStamp && e.timeStamp > 1e3 ? e.timeStamp : now());
@@ -275,26 +293,35 @@ function earlyLate(d) { const a = Math.abs(d); if (a < 18) return '딱 맞음!';
 // ================= A·C: 투구 → 타격 =================
 function nextPitch() {
   S.pitches++; const lv = opt.diff, z = dzv();
+  const R = LOC && !S.tut && !AUTO ? seeded(S.pitches) : Math.random, rr = (a, b) => a + R() * (b - a); // [D7-10] 오늘의 투구
   if (S.tut || !S.pt) S.pt = 'rOver';
-  else if ((S.pitches - 1) % PIT_EVERY === 0 && S.pitches > 1) { const R = ROSTER[lv].filter(k => k !== S.pt); S.pt = pick(R); S.ptNew = now(); } // 투수 교체
+  else if ((S.pitches - 1) % PIT_EVERY === 0 && S.pitches > 1) { const RS = ROSTER[lv].filter(k => k !== S.pt); S.pt = RS[Math.floor(R() * RS.length)]; S.ptNew = now(); } // 투수 교체
   const P = PITCHERS[S.pt];
-  const k = S.tut || S.pitches <= 2 ? 'four' : pickPitch(S.pt, lv);
+  const k = S.tut || S.pitches <= 2 ? 'four' : pickPitch(S.pt, lv, R);
   const ramp = S.tut ? 1 : Math.max(.8, 1 - Math.floor(S.pitches / 6) * .035);
+  const gold = !S.tut && S.pitches % 6 === 0; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 스트라이크 1개 지움)
+  const L = LOC ? pickLoc(R, S.tut || S.pitches <= 2 || gold) : { loc: 'str', aim: [rr(-.025, .025), rr(-.02, .02)] }; // 골든볼은 늘 스트라이크
   // 구속 → 걸리는 시간: 포심 152km/h = 기준 0.95초(보통). 구종 사이 차이는 spread 로 키우거나 줄임
-  const rel = PITCH.four.v / (PITCH[k].v * P.velo), jit = 1 + rnd(-1, 1) * z.jit;
-  const T = .95 * (1 + (rel - 1) * (PITCH[k].lob ? 1 : z.spread)) * jit * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000; // 연습은 아주 느린 직구
-  const kmh = Math.round(PITCH[k].v * P.velo * (2 - jit) + rnd(-1.5, 1.5));
-  S.ball = { k, pt: S.pt, T, kmh, rel: 0, arrive: 0, spin: 0, seed: rnd(0, 6.28), aim: [rnd(-.025, .025), rnd(-.02, .02)], gold: !S.tut && S.pitches % 6 === 0 }; // 6번째 공마다 골든볼 (홈런이면 점수 2배 + 스트라이크 1개 지움)
+  const rel = PITCH.four.v / (PITCH[k].v * P.velo), jit = 1 + (R() * 2 - 1) * z.jit;
+  const T = .95 * (1 + (rel - 1) * (PITCH[k].lob ? 1 : z.spread)) * jit * (S.tut ? 1.45 : SPEED[lv]) * ramp * 1000 * (L.loc === 'mis' ? 1.06 : 1); // 연습은 아주 느린 직구 · 실투는 살짝 느림
+  const kmh = Math.round(PITCH[k].v * P.velo * (2 - jit) * (L.loc === 'mis' ? .96 : 1) + rr(-1.5, 1.5));
+  S.ball = { k, pt: S.pt, T, kmh, rel: 0, arrive: 0, spin: 0, seed: rr(0, 6.28), aim: L.aim, loc: L.loc, gold };
   if (S.swing) { const p = batPose(now()), k = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = k === SWF.idle ? null : { k, t: now() }; } // 스윙 끝 자세 → 타격 자세로 스르륵
-  S.phase = 'wait'; S.phaseT = now(); S.waitMs = rnd(450, 950) + (S.ptNew && now() - S.ptNew < 50 ? 900 : 0); S.swing = null; S.hit = null; S.charge = null;
+  S.phase = 'wait'; S.phaseT = now(); S.waitMs = rr(450, 950) + (S.ptNew && now() - S.ptNew < 50 ? 900 : 0); S.swing = null; S.hit = null; S.charge = null;
   if (S.ptNew && now() - S.ptNew < 50) text('투수 교체!', W / 2, H * .3, { size: .55, c1: '#fff', c2: COL.cy, dur: 1500, sub: P.ko, rise: 0 });
 }
 function releaseBall() {
   const b = S.ball; b.rel = now(); b.arrive = b.rel + b.T; S.phase = 'flight'; S.phaseT = now();
   const pi = $('pitchInfo'); pi.innerHTML = `<b>${b.kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}<small>${PITCHERS[b.pt].ko}</small>`; pi.hidden = !!S.tut; if (b.gold) SFX.tick(true);
-  if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700)); setTimeout(() => swing(b.arrive + err), b.T + err); }
+  if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700));
+    if (!(LOC && b.loc === 'ball' && Math.random() < .75)) setTimeout(() => { const e = ballPosA(LOC && TZ === 'b' ? clamp((b.arrive + err - b.rel) / b.T, 0, 1.02) : 1), q = Math.max(V.rNear * 1.25, 24) * rnd(0, .8), a = rnd(0, 6.28); swing(b.arrive + err, { x: e.x + Math.cos(a) * q, y: e.y + Math.sin(a) * q, world: true }); }, b.T + err); }
 }
-function swing(t) {
+function tapTarget(t) { // [D7-10] 맞혀야 할 동그라미: a·c = 공이 도착할 자리, b = 지금 공 자리
+  const b = S.ball; return ballPosA(TZ === 'b' ? clamp((t - b.rel) / b.T, 0, 1.02) : 1);
+}
+const ringR = () => Math.max(V.rNear * 1.25, 24); // 동그라미 반지름(px) — 손가락으로 누를 수 있게 최소 24px
+function toWorld(pos) { return pos.world ? pos : { x: (pos.x - W / 2 - cam.x) / cam.z + W / 2, y: (pos.y - H / 2 - cam.y) / cam.z + H / 2 }; }
+function swing(t, pos) {
   if (MODE === 'b') return rhythmTap(t);
   if (S.swing) return;
   const pow = MODE === 'c' ? Math.max(.12, chargePow(t)) : 1; S.charge = null;
@@ -303,11 +330,18 @@ function swing(t) {
   const b = S.ball, d = t - b.arrive;
   const w = { ...WIN[S.tut ? 'easy' : opt.diff] }; { const m = S.tut ? 1 : dzv().win; for (const k in w) w[k] *= m; } // [D7-06] 난이도 시안별 판정 구간
   if (MODE === 'c') { const m = lerp(1.4, .85, pow); for (const k in w) w[k] *= m; }
-  const j = judgeMs(d, w);
-  if (j === 'M') { S.swing.miss = true; S.swing.d = d; return; } // 헛스윙 → 공이 지나가면 스트라이크
-  b.hitAt = t; contact(j, d, w, pow);
+  let j = judgeMs(d, w), q = null;
+  if (LOC && j !== 'M') { // [D7-10] 동그라미 안을 눌렀나
+    const wp = pos ? toWorld(pos) : null, e = tapTarget(t), Rr = ringR() * 1.35, dd = wp ? Math.hypot(wp.x - e.x, wp.y - e.y) / Rr : 9;
+    if (wp) FX.push({ k: 'ring', x: wp.x, y: wp.y, t0: now(), dur: 280, c: dd <= 1 ? COL.ye : '#ff5c7a' });
+    if (dd > 1.7) { S.swing.miss = true; S.swing.d = d; S.swing.off = true; return; } // 동그라미 밖 → 헛스윙
+    if (dd > 1) j = 'F'; // 동그라미 가장자리 밖 → 빗맞아 파울
+    else if (TZ === 'c') q = dd < .45 ? { m: 1.04, tag: '정타!' } : { m: lerp(1, .74, (dd - .45) / .55), tag: dd > .8 ? '빗맞음' : '' }; // 가운데일수록 멀리
+  }
+  if (j === 'M') { S.swing.miss = true; S.swing.d = d; if (LOC && pos) { const wp = toWorld(pos); FX.push({ k: 'ring', x: wp.x, y: wp.y, t0: now(), dur: 280, c: '#ff5c7a' }); } return; } // 헛스윙 → 공이 지나가면 스트라이크
+  b.hitAt = t; contact(j, d, w, pow, q);
 }
-function contact(j, d, w, pow) {
+function contact(j, d, w, pow, q) {
   const b = S.ball; S.phase = 'hit'; S.phaseT = now();
   const dir = clamp(d / w.O, -1.3, 1.3); // 빠르면 왼쪽(당겨치기), 늦으면 오른쪽
   let dist, ang;
@@ -315,19 +349,23 @@ function contact(j, d, w, pow) {
   else { ang = clamp(dir * 38 + rnd(-5, 5), -44, 44); dist = j === 'P' ? rnd(128, 142) : j === 'G' ? rnd(110, 126) : rnd(70, 96); }
   if (MODE === 'c') dist *= lerp(.62, 1.12, pow);
   if (S.fever && j !== 'F') dist *= 1.06;
+  if (j !== 'F' && q) dist *= q.m;
+  if (j !== 'F' && b.loc === 'ball') dist *= .9; // 나쁜 공을 치면 덜 날아감
+  if (j !== 'F' && b.loc === 'mis') dist += 6; // 실투는 놓치지 말 것
   const fenceD = 98 + 24 * Math.cos(ang * Math.PI / 90); // 파울라인 98m, 가운데 122m
   const res = j === 'F' ? 'foul' : dist > fenceD ? 'hr' : 'hitOK';
   // 손맛: 톡 → (배트가 돌아 나오는 56ms) → 맞는 순간 멈칫(hit-stop) → 공이 튀어 나감
   const tap = S.swing.t, lead = MODE === 'a' ? SWING.lead : 0, stop = MODE !== 'a' || RM ? 0 : j === 'P' ? 110 : res === 'hr' ? 85 : j === 'F' ? 30 : 55;
   let from = { ...V.zone };
-  if (MODE === 'a') { const p = ballPosA(clamp((tap + lead - b.rel) / b.T, 0, 1.02)); from = { x: lerp(p.x, V.zone.x, .35), y: lerp(p.y, V.zone.y, .35), r: p.r }; }
+  if (MODE === 'a') { const p = ballPosA(clamp((tap + lead - b.rel) / b.T, 0, 1.02)), E = LOC ? ballPosA(1) : V.zone; from = { x: lerp(p.x, E.x, .35), y: lerp(p.y, E.y, .35), r: p.r }; }
+  if (q && q.tag) text(q.tag, from.x, from.y - V.rNear * 2.6, { size: .45, c1: q.tag === '정타!' ? COL.ye : '#fff', c2: q.tag === '정타!' ? COL.pk : '#8aa0ff', dur: 800, rise: 20 });
   S.swing.stop = stop;
   S.hit = { j, d, dist, ang, res, impact: tap + lead, t0: tap + lead + stop, stop, fenceD, from, trail: [] };
   S.phaseT = S.hit.t0;
   if (res === 'hr') S.hit.cine = cineNew(S.hit);
   S.judge[j === 'F' ? 'M' : j]++;
   SFX.crack(res === 'hr' ? 1 : .7);
-  S.hit.gold = b.gold;
+  S.hit.gold = b.gold; S.hit.mis = b.loc === 'mis';
   bgmDuck(.12);
   const sub = earlyLate(d);
   if (res === 'foul' && S.tut) { tutCoach('파울! ' + (d < 0 ? '조금 빨랐어요. 공을 조금 더 기다려요' : '조금 늦었어요. 동그라미가 작아지면 바로 톡'), 'warn'); text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff' }); }
@@ -364,13 +402,19 @@ function landHit() {
     SFX.crowd(.35);
   }
   if (h.res !== 'foul') S.spray.push({ x: h.landU, y: h.landV, r: h.res, d: h.dist, ang: h.ang });
-  if (h.res === 'hr' && h.j !== 'P') text(earlyLate(h.d), W / 2, H * .36 + V.md * .2, { size: .42, c1: '#fff', c2: '#0000', dur: 1400, rise: 0 });
+  if (h.res === 'hr' && (h.j !== 'P' || h.mis)) text(h.mis ? '실투를 놓치지 않았어요!' : earlyLate(h.d), W / 2, H * .36 + V.md * .2, { size: .42, c1: '#fff', c2: '#0000', dur: 1400, rise: 0 });
   hud();
+}
+function callBall() { // [D7-10] 볼을 잘 골라냄
+  S.balls = (S.balls || 0) + 1; SFX.mitt(); hudOuts();
+  if (S.balls >= BALLS) { S.balls = 0; const had = S.outs > 0; if (had) S.outs--; else S.score += 200; hudOuts(); hud(); SFX.tick(true);
+    text('볼넷!', W / 2, H * .4, { c1: '#fff', c2: '#2ee07a', sub: had ? '잘 골라냈어요 · 스트라이크 1개 지움' : '잘 골라냈어요 · +200', size: .9 }); return; }
+  text('BALL', W / 2, H * .4, { c1: '#fff', c2: '#2ee07a', sub: `잘 참았어요 · ${S.balls}볼`, size: .8 });
 }
 function strikeOut(kind) {
   if (S.tut) return tutMiss(kind);
   S.outs++; S.combo = 0; S.fever = false; S.judge.M++; hudOuts(); hud(); SFX.mitt(); setTimeout(SFX.out, 120); vib(60);
-  text(S.outs >= OUTS ? 'STRIKE OUT!' : kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: (kind === 'look' ? '안 쳤어요' : S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요') + ` · ${S.outs} 스트라이크`, size: kind === 'look' ? 1 : .8 });
+  text(S.outs >= OUTS ? 'STRIKE OUT!' : kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: (kind === 'look' ? (LOC && S.ball?.loc !== 'ball' ? '스트라이크 존에 들어왔어요' : '안 쳤어요') : S.swing?.off ? '동그라미 밖을 눌렀어요' : LOC && S.ball?.loc === 'ball' && S.swing ? '볼에 방망이가 나갔어요' : S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요') + ` · ${S.outs} 스트라이크`, size: kind === 'look' ? 1 : .8 });
   shake = 4;
   if (S.outs === OUTS - 1) setTimeout(() => S.on && !S.ended && text('LAST CHANCE', W / 2, H * .3, { size: .7, c1: COL.ye, c2: '#ff3b5c', sub: `투 스트라이크! 마지막 기회`, dur: 1300 }), 1150); // 투아웃 긴장감
 }
@@ -381,7 +425,7 @@ function stepPitch(t) {
   else if (S.phase === 'windup' && el > (MODE === 'a' ? PV_WIND : 700)) releaseBall();
   else if (S.phase === 'flight') {
     const b = S.ball;
-    if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { strikeOut(S.swing ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
+    if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { if (LOC && b.loc === 'ball' && (!S.swing || S.swing.dry)) callBall(); else strikeOut(S.swing && !S.swing.dry ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
   } else if (S.phase === 'hit') {
     const h = S.hit, dur = h.res === 'hr' ? (h.cine ? h.cine.len - h.stop : 1900) : h.res === 'foul' ? 1000 : 1300;
     if (!h.fx && t >= h.impact) impactFX();
@@ -398,9 +442,9 @@ function stepPitch(t) {
 // ---------- A: 타자 시점 그리기 ----------
 function ballPosA(u) { // u: 0(손 떠남)~1(존 도착), 원근감 있게
   const b = S.ball, d = 18.4 * (1 - u) + 3, tt = (1 / d - 1 / 21.4) / (1 / 3 - 1 / 21.4);
-  const P = PITCHERS[b.pt || 'rOver'], sx = P.lefty ? -1 : 1, p = PITCH[b.k], z = S.tut ? { brk: 1 } : dzv();
+  const P = PITCHERS[b.pt || 'rOver'], sx = P.lefty ? -1 : 1, p = PITCH[b.k], z0 = S.tut ? { brk: 1 } : dzv(), z = b.loc === 'mis' ? { brk: z0.brk * .35 } : z0; // 실투는 덜 꺾임
   const R = { x: V.mound.x + P.rx * sx * V.pitH, y: V.mound.y - P.ry * V.pitH };
-  const Z = { x: V.zone.x + b.aim[0] * V.md, y: V.zone.y + b.aim[1] * V.md }, uu = Math.max(0, u), e = Math.pow(uu, p.ex);
+  const Z = LOC ? { x: V.zone.x + b.aim[0] * V.rNear, y: V.zone.y + b.aim[1] * V.rNear } : { x: V.zone.x + b.aim[0] * V.md, y: V.zone.y + b.aim[1] * V.md }, uu = Math.max(0, u), e = Math.pow(uu, p.ex);
   // 꺾임은 실제 공처럼 '똑바른 길에서 벗어난 양'(e - u, 처음과 끝은 0)을 거리만큼 원근 크기(3/d)로 그림 → 마지막에 동그라미로 꺾여 들어옴
   const sc = 3 / d * 1.1, Bx = p.bx * sx * P.arm[0] * z.brk * V.md, By = p.by * P.arm[1] * z.brk * V.md;
   let x = lerp(R.x, Z.x, tt) + Bx * (e - uu) * sc, y = lerp(R.y, Z.y, tt) + By * (e - uu) * sc;
@@ -531,8 +575,11 @@ function drawZone(t) { // [D7-06] 스트라이크 존 테두리 (하코 12-03) �
 }
 function drawRingA(t, u, p) {
   if (S.tut && !S.swing && t > S.ball.arrive - 200 && t < S.ball.arrive + 80) { const e = ballPosA(1), k = 1 - Math.min(1, Math.abs(t - S.ball.arrive) / 200); text('지금 톡!', e.x, e.y - V.rNear * 2.4, { tag: 'tutNow', size: .5 + .15 * k, c1: '#fff', c2: COL.pk, dur: 260, rise: 0 }); }
-  const lead = .62; if (u < 1 - lead || u > 1.05) return;
-  const end = ballPosA(1), k = clamp((1 - u) / lead, 0, 1), R0 = V.rNear * 1.25;
+  const lead = LOC && TZ === 'b' ? .8 : .62; if (u < 1 - lead || u > 1.05) return;
+  const end = LOC && TZ === 'b' ? p : ballPosA(1), k = clamp((1 - u) / lead, 0, 1), R0 = LOC ? ringR() : V.rNear * 1.25;
+  if (LOC) { g.save(); g.fillStyle = `rgba(255,255,255,${.07 + .1 * (1 - k)})`; g.beginPath(); g.arc(end.x, end.y, R0 * 1.35, 0, 7); g.fill(); // 누를 수 있는 곳
+    if (TZ === 'c') { g.fillStyle = `rgba(255,210,63,${.18 + .3 * (1 - k)})`; g.beginPath(); g.arc(end.x, end.y, R0 * 1.35 * .45, 0, 7); g.fill(); g.strokeStyle = '#ffd23faa'; g.lineWidth = 1.5; g.stroke(); } // 정타 자리
+    g.restore(); }
   g.save(); g.lineWidth = Math.max(2, V.md * .006);
   g.strokeStyle = '#ffffffcc'; g.setLineDash([V.md * .012, V.md * .01]); g.beginPath(); g.arc(end.x, end.y, R0, 0, 7); g.stroke(); g.setLineDash([]);
   const col = k > .5 ? COL.cy : k > .2 ? COL.ye : COL.pk;
@@ -953,7 +1000,7 @@ addEventListener('popstate', () => {
 
 // ---------- 타이틀 ----------
 const HOW = {
-  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. <b>3스트라이크</b>면 삼진 아웃, 끝!`,
+  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${LOC ? (matchMedia('(pointer:coarse)').matches ? '<b>동그라미 안</b>을 톡' : '<b>동그라미 안</b>을 클릭') + '. 존 밖 볼은 참으면 볼, 4볼이면 스트라이크 1개 지움' : matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. <b>3스트라이크</b>면 삼진 아웃, 끝!`,
   b: '응원가 박자에 맞춰 공이 와요!<br>공이 <b>왼쪽 동그라미에 닿을 때</b> 톡. 리듬게임처럼 콤보를 이어 가요.',
   c: '야구장을 위에서 내려다봐요!<br><b>꾹 눌러 힘을 모으고</b> 공이 오면 손을 떼요. 빠르면 왼쪽, 늦으면 오른쪽으로 날아가요.',
 };
@@ -1001,7 +1048,7 @@ async function songCards(reroll) {
 const TUT_GOAL = 3; // 공 3개를 앞으로 쳐 내면 연습 끝
 const tutSeen = () => !!store.get('tut', false);
 function tutCard(step) { // 0: 시작 안내, 1: 연습 끝 안내
-  const c = $('tutCard'), touch = matchMedia('(pointer:coarse)').matches, tap = touch ? '화면 아무 데나 <b>톡</b>' : '<b>스페이스 바</b>나 <b>클릭</b>';
+  const c = $('tutCard'), touch = matchMedia('(pointer:coarse)').matches, tap = LOC ? (touch ? '<b>동그라미 안</b>을 톡' : '<b>동그라미 안</b>을 클릭') : touch ? '화면 아무 데나 <b>톡</b>' : '<b>스페이스 바</b>나 <b>클릭</b>';
   c.innerHTML = step === 0 ? `<small>PRACTICE</small><h2>연습해 볼까요?</h2>
     <ol><li><i class="tR"></i><span>공이 날아오면 <b>동그라미</b>가 점점 작아져요.</span></li>
     <li><i class="tD"></i><span>작아진 동그라미가 <b>하얀 점선에 딱 겹칠 때</b> ${tap}!</span></li>
@@ -1010,7 +1057,7 @@ function tutCard(step) { // 0: 시작 안내, 1: 연습 끝 안내
   : `<small>READY</small><h2>잘했어요!</h2>
     <ol><li><i class="tF"></i><span><b>홈런 3번 연속</b>이면 FEVER! 점수 1.5배.</span></li>
     <li><i class="tG"></i><span><b>금색 공</b>은 홈런이면 점수 2배 + 스트라이크 1개 지움.</span></li>
-    <li><i class="tO"></i><span>헛스윙·안 치면 스트라이크. <b>3스트라이크</b>면 삼진 아웃, 끝! (파울은 괜찮아요)</span></li></ol>
+    <li><i class="tO"></i><span>헛스윙·안 치면 스트라이크. <b>3스트라이크</b>면 삼진 아웃, 끝! (파울은 괜찮아요)${LOC ? ' 존 밖 <b>볼</b>은 참으면 OK, 4볼이면 스트라이크 1개 지움.' : ''}</span></li></ol>
     <div class="tBtns"><button class="sub" id="tutAgain">다시 연습</button><button class="go" id="tutPlay">진짜 시작</button></div>`;
   $('tut').classList.add('on');
   const q = id => c.querySelector('#' + id);
@@ -1066,5 +1113,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: t => swing(t ?? now()), freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: (t, pos) => swing(t ?? now(), pos), target: t => tapTarget(t), ringR: () => ringR(), TZ, DAY, freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();
