@@ -229,7 +229,7 @@ function showTitle() {
   const hi = hiScore();
   showScr(`<div class="qcard title">
     <div class="t-top"><a class="pill" href="../">‹ 게임 모음</a><button class="pill ic" data-act="set" aria-label="설정">⚙</button></div>
-    <small class="en">SPEED QUIZ AT BAT</small><h1 class="logo">스피드<br>계산 타석</h1><p class="qsub">정답 공을 골라 쳐라!</p>
+    <small class="en">SPEED QUIZ AT BAT</small><h1 class="logo">계산하는<br>타자</h1><p class="qsub">정답 공을 골라 쳐라!</p>
     <ul class="how"><li><i>1</i><span>투수가 던지면 <b>전광판에 문제</b>가 떠요</span></li><li><i>2</i><span>아래 공 3개 중 <b>정답</b>을 톡</span></li><li><i>3</i><span><b>빨리</b> 맞힐수록 안타 → 2루타 → 홈런</span></li></ul>
     <button class="qgo" data-act="start">▶ 경기 시작</button>
     <div class="t-row"><button class="qsec" data-act="rank">🏆 순위</button><button class="qsec" data-act="help">❓ 자세한 규칙</button></div>

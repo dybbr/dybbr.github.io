@@ -1,6 +1,6 @@
 {
-  "name": "베이스톡 러너 (스마트폰)",
-  "short_name": "베이스톡 러너",
+  "name": "응원 리듬왕 (스마트폰)",
+  "short_name": "응원 리듬왕",
   "description": "대연초 야구부 응원곡 리듬게임 · 스마트폰 4키",
   "start_url": "../game/?m",
   "scope": "../",
