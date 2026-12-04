@@ -52,8 +52,15 @@
   const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
   const pick = a => a[ri(0, a.length - 1)];
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = ri(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  let bag = [];                                  // 야구 상식은 한 바퀴 다 돌 때까지 같은 문제가 안 나옴
-  function trivia(needNum) { for (let k = 0; k < 2; k++) { if (!bag.length) bag = shuffle(TRIVIA); const i = bag.findIndex(t => !needNum || t.n != null); if (i >= 0) return bag.splice(i, 1)[0]; bag = []; } return TRIVIA[0]; }
+  let bag = [], POOL = TRIVIA;                   // 야구 상식은 한 바퀴 다 돌 때까지 같은 문제가 안 나옴
+  function trivia(needNum) { for (let k = 0; k < 2; k++) { if (!bag.length) bag = shuffle(POOL); const i = bag.findIndex(t => !needNum || t.n != null); if (i >= 0) return bag.splice(i, 1)[0]; bag = []; } return POOL[0]; }
+  // [D25-02] 설정(config.js): 숨길 문제 번호(1부터) · 더할 문제 → 모두에게 같은 문제 묶음
+  function configure(o) {
+    o = o || {}; const hide = new Set((o.hideTrivia || []).map(Number));
+    const add = (o.addTrivia || []).filter(t => t && t.q && t.a && Array.isArray(t.w) && t.w.length >= 2).map(t => ({ q: String(t.q), a: String(t.a), w: t.w.slice(0, 2).map(String), o: t.o, x: t.x, n: t.n, u: t.u }));
+    const p = TRIVIA.filter((t, i) => !hide.has(i + 1)).concat(add); POOL = p.length ? p : TRIVIA; bag = [];
+    return POOL.length;
+  }
 
   // ---------- 계산 문제 만들기: lv 1~3 (이닝), 돌려줌 { t: 식, n: 답 } ----------
   function gugu(lv) {
@@ -95,5 +102,5 @@
   }
   // 타순마다 나오는 종류 (모두 같음): 구구단 → 계산 → 야구 상식 → …
   const ORDER = ['gugu', 'calc', 'base'];
-  window.QUIZ_DATA = { TRIVIA, make, ORDER, setSeed(s) { seed = s >>> 0; bag = []; }, rnd, ri };
+  window.QUIZ_DATA = { TRIVIA, make, ORDER, configure, setSeed(s) { seed = s >>> 0; bag = []; }, rnd, ri };
 })();
