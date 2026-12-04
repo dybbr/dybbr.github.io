@@ -188,7 +188,7 @@ const EASY_OK = { four: 1, two: 1, sinker: 1, change: 1, curve: 1, slider: 1, ee
 const PIT_EVERY = 3; // 공 3개마다 투수 교체
 // [D7-10] 원 안 터치 · 공 위치 여러 곳 · 볼 · 실투 (하코 12-04) — 시안 ?tz=a 도착 지점 원 / b 공 따라가는 원 / c 정타 원(가운데일수록 멀리), off = 예전(아무 데나 톡, 공은 가운데만)
 //   기본값은 config.js 의 tz (없으면 off). 볼은 안 치면 「볼」, 4개면 볼넷 → 스트라이크 1개 지움. 실투 = 한가운데로 밋밋하게 들어오는 공.
-const TZ = ['a', 'b', 'c', 'off'].includes(QS.get('tz')) ? QS.get('tz') : (CFG.tz || 'off');
+const TZ = ['a', 'b', 'c', 'off'].includes(QS.get('tz')) ? QS.get('tz') : (CFG.tz || 'off'); // 대연초 = b (12-04 하코 선택)
 const LOC = MODE === 'a' && TZ !== 'off';
 const BALLS = 4;
 // 오늘의 투구: 같은 날(한국 날짜)엔 누구나 n번째 공이 똑같음 → 팀 순위 공정. 자정에 바뀜. 연습·자동 플레이는 제외
