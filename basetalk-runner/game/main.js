@@ -656,7 +656,7 @@ function renderSelect() {
   pickRow($('modes'), MODE_KEYS, opt.keys, k => { opt.keys = k; store.set('keys', k); }, k => `<span class="ki">${'<i></i>'.repeat(k)}</span>${k}K${avail(k) ? '' : '<small>준비 중</small>'}`);
   [...$('modes').children].forEach((b, i) => (b.disabled = !avail(MODE_KEYS[i])));
   const ci = info.get(opt.song?.id)?.[opt.keys];
-  pickRow($('diffs'), DIFFS, opt.diff, d => { opt.diff = d; store.set('diff', d); }, d => { const x = ci?.[d]; return `${dn(d)}<small>${x ? `Lv.${lvOf(opt.song, x)} · ${x.n}` : x === null ? '준비 중' : '…'}</small>`; });
+  pickRow($('diffs'), DIFFS, opt.diff, d => { opt.diff = d; store.set('diff', d); }, d => { const x = ci?.[d]; return `${dn(d)}<small>${x ? `Lv.${lvOf(opt.song, x)}<i> · ${x.n}</i>` : x === null ? '준비 중' : '…'}</small>`; /* [D6-14] PC 좁은 칸은 노트 수(<i>)를 숨김 */ });
   pickRow($('judges'), JUDGES, opt.judge, j => { opt.judge = j; store.set('judge', j); }, j => j === 'EASY' ? 'EASY<small>연습용</small>' : j);
   $('hsv').textContent = 'x' + opt.hs.toFixed(1);
   renderSongBox(); renderPos(); fitSelect();
