@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.186.0 · 글자 크기 가가가";
+        const APP_VERSION = "v2.187.0 · 큰 카드 화면";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -3378,6 +3378,66 @@
         .mus-adm-msg { color: #5eead4; } .mus-adm-msg.bad { color: #fca5a5; }
     }
         </style>
+<style id="d23css">
+    /* 🃏 v2.187.0 D23-03 B안 「큰 카드」 — 머리말을 탭 이름 한 줄로 줄이고, 탭마다 가장 중요한 카드 하나를 크게 */
+    #appVersionDisplay, #bkSay { display: none !important; }   /* 버전 글자는 「내 정보 ▾」 안으로 · 인사 말풍선은 머리말 둘째 줄로 (아래 카드 안 가림) */
+    .session-timer-badge.t-far { display: none !important; }   /* 잠금 시계는 5분 남았을 때만 */
+    .session-timer-badge.t-near { background: #c8102e !important; border-color: #ffb4bf !important; color: #fff !important; }
+    .header-top-bar { position: relative; z-index: 130; }   /* 「내 정보 ▾」 메뉴가 제목 · 유니폼 버튼 위로 */
+    .header-top-right { position: relative; }
+    .admin-toggle-btn.me-btn { background: rgba(255,255,255,.12) !important; color: #fff !important; border: 1px solid rgba(255,255,255,.3) !important; border-radius: 999px; font-weight: 700; white-space: nowrap; }
+    .me-menu { position: fixed; right: 8px; top: 56px; z-index: 9000; min-width: 210px; background: #fff; color: #0f172a; border-radius: 14px; box-shadow: 0 10px 30px rgba(15,33,71,.28); padding: 8px; text-align: left; }
+    .me-menu[hidden] { display: none; }
+    .me-menu .mm-who { font-size: 14px; font-weight: 800; padding: 6px 10px 8px; border-bottom: 1px solid #eef1f5; margin-bottom: 4px; }
+    .me-menu button { display: block; width: 100%; text-align: left; background: none; border: 0; border-radius: 10px; padding: 11px 10px; font: inherit; font-size: 15px; font-weight: 700; color: inherit; cursor: pointer; }
+    .me-menu button:hover, .me-menu button:focus-visible { background: #f1f5f9; }
+    .me-menu .mm-ver { font-size: 12px; color: #94a3b8; padding: 6px 10px 2px; }
+    .hd-mic { display: inline-grid; place-items: center; width: 38px; height: 38px; margin-left: 10px; border-radius: 50%; background: #ffd84a; color: #0f2147; border: 0; font-size: 18px; vertical-align: middle; cursor: pointer; box-shadow: 0 2px 8px rgba(0,0,0,.25); flex: none; }
+    html.mus-mode .hd-mic, html:not(.is-authenticated) .hd-mic { display: none; }
+    .bka-bar { display: none !important; }   /* 「부캉이에게 물어보세요」 줄 → 머리말 🎙 */
+    #hdSub { display: none; }
+    html:not(.tab-roster) #rosterCountText, html.hd-saying #rosterCountText { display: none; }
+    html:not(.tab-roster) #hdSub, html.hd-saying #hdSub { display: block; }
+    html.hd-saying #hdSub { color: #ffe07a; font-weight: 700; }
+    .jq-band { position: relative; }
+    .jq-x { position: absolute; top: 6px; right: 6px; width: 30px; height: 30px; border-radius: 50%; border: 0; background: rgba(255,255,255,.18); color: #fff; font-size: 15px; line-height: 1; display: grid; place-items: center; cursor: pointer; z-index: 2; }
+    .d23-card { background: #fff; border: 1px solid var(--card-border, #e5e9f0); border-radius: 16px; box-shadow: 0 2px 10px rgba(15,33,71,.07); margin: 0 0 12px; padding: 14px 16px; color: #0f172a; }
+    .d23-card[hidden] { display: none; }
+    .d23-h { font-size: 13px; font-weight: 800; color: #64748b; margin-bottom: 4px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .d23-dd { background: #c8102e; color: #fff; border-radius: 999px; padding: 2px 10px; font-size: 13px; font-weight: 800; white-space: nowrap; }
+    .d23-t { font-size: 21px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .d23-l { font-size: 15px; color: #334155; margin-top: 3px; overflow-wrap: anywhere; }
+    .d23-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+    .d23-btns button { flex: 1; min-width: 92px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 6px; font: inherit; font-weight: 800; font-size: 14px; background: #eef2f8; color: #0f2147; cursor: pointer; }
+    .d23-btns button.pri { background: #0f2147; color: #fff; }
+    .d23-rows { margin-top: 10px; }
+    .d23-row { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #eef1f5; background: none; font: inherit; font-size: 15px; color: inherit; text-align: left; cursor: pointer; }
+    .d23-row em { font-style: normal; color: #64748b; white-space: nowrap; font-weight: 700; }
+    .d23-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    @media (min-width: 900px) { #schedNext .d23-rows { display: none; } }   /* PC · 가로 태블릿은 달력 옆에 「다가오는 일정」이 이미 있음 */
+    .d23-row i { font-style: normal; color: #c8102e; font-weight: 800; font-size: 13px; white-space: nowrap; }
+    .d23-kid { display: flex; gap: 14px; align-items: center; }
+    .d23-jsy { width: 58px; height: 58px; border-radius: 14px; background: #e0202a; color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 900; flex: none; }
+    .d23-star { border: 2px solid #f5c400; background: linear-gradient(#fffbea, #fff); }
+    .d23-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; }
+    .d23-tiles button { background: #f1f5f9; border: 0; border-radius: 12px; padding: 10px; text-align: center; font: inherit; font-size: 13px; color: #475569; font-weight: 700; cursor: pointer; min-height: 72px; }
+    .d23-tiles b { display: block; font-size: 19px; color: #c8102e; line-height: 1.3; }
+    .d23-tiles b.off { color: #94a3b8; }
+    html.role-adm #tabBtnGames { display: none !important; }   /* 운영진은 아래 탭 6칸 — 게임은 관리 탭 「한눈에」에서 */
+    @media (max-width: 600px) {
+        #listContainer tr.clickable-row > td.td-dash, #listContainer tr.clickable-row > td:has(> .bt-none) { display: none; }   /* 휴대폰 카드: 빈 「-」·「정보없음」 줄 숨김 */
+    }
+    @media (prefers-color-scheme: dark) {
+        .d23-card, .me-menu { background: #151e2e; color: #e2e8f0; border-color: #2a374e; }
+        .d23-star { background: linear-gradient(#2a2510, #151e2e); }
+        .d23-l { color: #b6c2d2; }
+        .d23-row { border-top-color: #2a374e; }
+        .d23-btns button, .d23-tiles button { background: #1f2b40; color: #dbe4f0; }
+        .d23-btns button.pri { background: #ffd84a; color: #0f2147; }
+        .me-menu .mm-who { border-bottom-color: #2a374e; }
+        .me-menu button:hover, .me-menu button:focus-visible { background: #1f2b40; }
+    }
+</style>
 </head>
 <body>
 <div id="dyIntro" aria-hidden="true"><img alt="" width="680" height="850"></div>
@@ -3539,7 +3599,8 @@
         </div>
 
         <div class="header-top-right">
-            <button id="adminLoginBtn" class="admin-toggle-btn" onclick="openAdminModal()">🔒 관리자 로그인</button>
+            <button id="adminLoginBtn" class="admin-toggle-btn" onclick="openMeMenu(event)" aria-haspopup="menu">🔒 관리자 로그인</button>
+            <div class="me-menu" id="meMenu" role="menu" hidden></div>   <!-- 🃏 v2.187.0: 「내 정보 ▾」 — 로그아웃 · 앱 버전 -->
             <span class="app-version-tag" id="appVersionDisplay" onclick="if (currentRole === 'dev') openHistoryModal()"></span>
         </div>
     </div>
@@ -3547,6 +3608,7 @@
     <div class="header-center-title">
         <div class="header-title"><span class="bk-img bk-head" onclick="bkJump(this)" title="부캉이" aria-hidden="true"></span><span class="ht-ros">대연초 야구부 명단</span><span class="ht-mus">대연초 야구부 음악</span></div>
         <div class="header-subtitle" id="rosterCountText">선수단 데이터를 불러오는 중...</div>
+        <div class="header-subtitle" id="hdSub" aria-live="polite">대연초 야구부</div>   <!-- 🃏 v2.187.0: 명단 밖 탭의 둘째 줄 · 부캉이 인사 -->
     </div>
 
     <div class="header-bottom-cta" id="headerCtaBar">
@@ -3585,11 +3647,12 @@
         <button type="button" class="main-tab games-tab" data-tab="games" id="tabBtnGames" style="display: none;"><span class="tab-ico">🎮</span><span class="tab-txt">게임</span></button>   <!-- 🎮 v2.178.0: 게임 모음(/games) — 길게 누르면 이 폰에서 숨기기 -->
         <button type="button" class="main-tab admin-tab" data-tab="admin" id="tabBtnAdmin" style="display: none;" onclick="showMainTab('admin')"><span class="tab-ico">⚙️</span><span class="tab-txt">관리</span></button>
     </nav>
-    <div class="jq-band" id="jqBand" role="button" tabindex="0" hidden onclick="JQ.open()" onkeydown="if (event.key === 'Enter') JQ.open()"><img src="join/img/qr-join.svg" alt="" width="64" height="64"><div class="tx"><b><span data-jy>2027</span> 신입 선수 <em>모집 중</em></b><span>친구 부모님께 QR을 보여 주세요 · 12월까지 선착순</span></div><div class="go">QR 크게</div></div>   <!-- 🔳 v2.166.0: 신입 모집 QR 띠 (모든 탭 위 · 2027-01-01부터 저절로 숨김) -->
+    <div class="jq-band" id="jqBand" role="button" tabindex="0" hidden onclick="JQ.open()" onkeydown="if (event.key === 'Enter') JQ.open()"><img src="join/img/qr-join.svg" alt="" width="64" height="64"><div class="tx"><b><span data-jy>2027</span> 신입 선수 <em>모집 중</em></b><span>친구 부모님께 QR을 보여 주세요 · 12월까지 선착순</span></div><div class="go">QR 크게</div><button type="button" class="jq-x" aria-label="이번 주 그만 보기" title="이번 주 그만 보기" onclick="event.stopPropagation(); jqHideWeek()">✕</button></div>   <!-- 🃏 v2.187.0: 명단 탭에만 · ✕ 7일 숨김 --><!-- 🔳 v2.166.0: 신입 모집 QR 띠 (모든 탭 위 · 2027-01-01부터 저절로 숨김) -->
     <div class="next-event-banner" id="nextEventBanner"></div>
     <div class="duty-band" id="dutyMineBand" role="button" tabindex="0" onclick="openDutyModal()"></div>   <!-- 🧹 v2.84.0: 우리 집 청소 차례가 1주 안이면 (명단 탭) -->
 
     <div id="rosterSection">
+    <div id="kidCards" hidden></div>   <!-- 🃏 v2.187.0: ⭐ 우리 아이 -->
     <div class="bday-band" id="bdayBand" aria-live="polite"></div>
     <div class="rkb" id="rkBand" hidden></div>   <!-- 🏅 v2.185.0: 이번 시즌 1위 띠 (player-stats.js PS.band) -->
     <div class="control-card">
@@ -3660,6 +3723,7 @@
 
     <!-- 📅 일정 탭 -->
     <section id="scheduleSection" class="app-section">
+        <div class="d23-card" id="schedNext" hidden></div>   <!-- 🃏 v2.187.0: 다음 일정 큰 카드 -->
         <div class="duty-banner" id="dutyBanner" role="button" tabindex="0" onclick="openDutyModal()"></div>   <!-- 🧹 v2.84.0: 다음 부실 청소 · 우리 집 차례 -->
         <div class="season-rec" id="seasonRec"></div>   <!-- 🏆 v2.95.0: 시즌 경기 기록 (일정의 「결과」 칸을 모아서) -->
         <div class="sched-card">
@@ -3697,6 +3761,7 @@
 
     <!-- ⚙️ 관리자 탭 (관리자·개발자 로그인 시에만 표시) -->
     <section id="adminSection" class="app-section">
+        <div class="d23-card" id="admTodo" hidden></div>   <!-- 🃏 v2.187.0: 운영진 한눈에 보기 -->
         <div class="admin-panel">
             <div class="admin-panel-head">
                 <h2>⚙️ 관리자 메뉴</h2>
@@ -5407,7 +5472,7 @@
         function tip() {
             if (tipT || document.querySelector('.gt-tip')) return;
             const n = parseInt(ls('daeyeon_games_tip') || '0', 10) || 0;
-            if (n >= 2) return;
+            if (n >= 1) return;   // 🃏 v2.187.0: 두 번 → 한 번 (카드 위를 덮어서)
             tipT = setTimeout(() => {
                 tipT = 0;
                 const b = document.getElementById('tabBtnGames');
@@ -5505,16 +5570,19 @@
         if (tab === 'notice') { renderNotices(); markNoticesSeen(); if (!silent) loadNotices(Date.now() - noticeFetchedAt > TAB_STALE_MS); }
         if (tab === 'venue') { renderVenues(); if (!silent) loadSchedule(Date.now() - schedFetchedAt > TAB_STALE_MS); }   // v2.43.0: 🏟️ 구장 (구장 목록은 일정과 함께 받음)
         renderNextEventBanner();
+        try { d23Head(tab); jqBandSync(); } catch (e) {}   // 🃏 v2.187.0: 머리말 제목 = 탭 이름 · QR 띠는 명단 탭만
         if (!silent) window.scrollTo({ top: 0 });
     }
 
     // 명단 탭 위의 "다음 일정" 한 줄
     function renderNextEventBanner() {
+        renderD23();   // 🃏 v2.187.0
         try { renderDutyMineBand(); } catch (e) {}   // 🧹 v2.84.0: 명단 탭 — 우리 집 청소 차례 알림
         try { if (window.SB) SB.band(); } catch (e) {}   // ⚾ v2.153.0: 경기 날 맨 위 「기록 시작」 띠 (대표님 · 개발자만)
         const el = document.getElementById('nextEventBanner');
         if (!el) return;
         if (currentMainTab !== 'roster' || !canViewSchedule() || !schedLoaded) { el.style.display = 'none'; return; }
+        if (!document.getElementById('kidCards').hidden) { el.style.display = 'none'; return; }   // 🃏 v2.187.0: 우리 아이 카드가 있으면 그 카드가 다음 경기를 알려 줌
         const today = ymdOf(new Date());
         // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌
         const next = visibleEvents().find(ev => ev.date >= today && ev.type !== '휴식' && !(ev.date === today && parseResult(ev)));
@@ -5536,6 +5604,131 @@
         el.onclick = function () { calSelected = next.date; calCursor = dateOf(next.date); showMainTab('schedule'); };
         el.style.display = 'flex';
     }
+
+    // ==========================================================
+    // 🃏 v2.187.0 D23-03 B안 「큰 카드」 (하코 선택 · 시안 D23-02)
+    //   · 📅 일정 탭 맨 위: 다음 일정(집합 · 장소 · 길찾기 · 자세히) + 다가오는 3개
+    //   · 👥 명단 탭 맨 위: ⭐ 우리 아이 카드(보호자) — 내 노래 · 내 기록 · 게임
+    //   · ⚙️ 관리 탭 맨 위: 한눈에(급식당번 · 청소 · 유니폼 · 다음 경기) — 이미 받은 자료만 씀 (서버 호출 없음)
+    // ==========================================================
+    const D23_TAB = { schedule: '일정', notice: '공지', roster: '명단', music: '음악', venue: '구장', admin: '관리' };
+    function d23Next() {
+        if (!canViewSchedule() || !schedLoaded) return [];
+        const today = ymdOf(new Date());
+        return visibleEvents().filter(ev => ev.date >= today && ev.type !== '휴식' && !(ev.date === today && parseResult(ev)));
+    }
+    function renderSchedNext() {
+        const el = document.getElementById('schedNext'); if (!el) return;
+        const L = d23Next();
+        if (currentMainTab !== 'schedule' || !L.length) { el.hidden = true; return; }
+        const ev = L[0], m = typeMeta(ev.type), h = eventHeadline(ev), dd = ddayLabel(ev.date);
+        const v = ev.place ? findVenue(ev.place) : null;
+        const rows = L.slice(1, 4).map(x => { const hh = eventHeadline(x); return `<button type="button" class="d23-row" data-ev="${escapeHtml(x.id)}"><em>${escapeHtml(fmtMD(x.date))}${x.start ? ' ' + escapeHtml(x.start) : ''}</em><span>${typeMeta(x.type).i} ${escapeHtml(hh.title || x.type)} ${escapeHtml(hh.vs || '')}</span><i>${escapeHtml(ddayLabel(x.date))}</i></button>`; }).join('');
+        el.innerHTML = `<div class="d23-h">다음 일정 ${dd ? `<span class="d23-dd">${escapeHtml(dd)}</span>` : ''}</div>
+            <div class="d23-t">${m.i} ${escapeHtml(h.title || ev.type)} ${escapeHtml(h.vs || '')}</div>
+            <div class="d23-l">🕘 ${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}${ev.meet ? ' · 집합 ' + escapeHtml(ev.meet) : ''}</div>
+            ${ev.place ? `<div class="d23-l">📍 ${escapeHtml(ev.place)}${v && v.addr ? ' <small>(' + escapeHtml(v.addr) + ')</small>' : ''}</div>` : ''}
+            <div class="d23-btns">${v ? '<button type="button" class="pri" data-act="map">🗺 길찾기</button>' : ''}<button type="button" data-act="more"${v ? '' : ' class="pri"'}>📋 자세히</button></div>
+            ${rows ? `<div class="d23-rows">${rows}</div>` : ''}`;
+        el.onclick = e => {
+            const r = e.target.closest('[data-ev]'); if (r) { openEventDetail(r.dataset.ev); return; }
+            const b = e.target.closest('[data-act]'); if (!b) return;
+            openEventDetail(ev.id);   // 상세 창에 주소 · 지도 · 길찾기가 있음
+            if (b.dataset.act === 'map') setTimeout(() => { try { plToggleRoute(); } catch (err) {} }, 350);   // 상세 창의 「🚗 길찾기」와 같음
+        };
+        el.hidden = false;
+    }
+    function d23Kids() {
+        const me = getActiveUser(); if (!me || !Array.isArray(me.children)) return [];
+        const ns = x => String(x || '').replace(/\s+/g, '');
+        return me.children.map(c => players.find(p => (c.no && p.no) ? Number(c.no) === Number(p.no) && ns(c.name) === ns(p.name) : ns(c.name) === ns(p.name)) || players.find(p => ns(c.name) === ns(p.name))).filter(Boolean).slice(0, 3);
+    }
+    function renderKidCards() {
+        const el = document.getElementById('kidCards'); if (!el) return;
+        const K = (currentMainTab === 'roster' && isAuthValid()) ? d23Kids() : [];
+        if (!K.length) { el.hidden = true; el.innerHTML = ''; return; }
+        const nx = d23Next().find(e => isGameEvent(e));
+        el.innerHTML = K.map(p => {
+            const path = wnPath(p);
+            const big = K.length === 1;
+            return `<div class="d23-card d23-star" data-path-kid="${escapeHtml(path)}">
+                <div class="d23-h">⭐ 우리 아이</div>
+                <div class="d23-kid"><div class="d23-jsy"${big ? '' : ' style="width:46px;height:46px;font-size:21px"'}>${escapeHtml(p.no || '-')}</div><div style="min-width:0">
+                    <div class="d23-t"${big ? ' style="font-size:24px"' : ''}>${escapeHtml(p.name)}</div>
+                    <div class="d23-l">${escapeHtml([p.grade && /^\d$/.test(String(p.grade)) ? p.grade + '학년' : p.grade, p.pos && p.pos !== '-' ? p.pos : '', p.bt && p.bt !== '-' ? p.bt : ''].filter(Boolean).join(' · '))}</div>
+                    ${big && nx ? `<div class="d23-l" style="color:#c8102e;font-weight:700">다음 경기 ${escapeHtml(fmtMD(nx.date))} ${escapeHtml(ddayLabel(nx.date))}</div>` : ''}
+                </div></div>
+                <div class="d23-btns"><button type="button" class="pri" data-go="song">🎵 내 노래</button><button type="button" data-go="rec">📊 내 기록</button><button type="button" data-go="game">🎮 게임</button></div>
+            </div>`;
+        }).join('');
+        el.onclick = e => {
+            const b = e.target.closest('[data-go]'), card = e.target.closest('[data-path-kid]');
+            if (!card) return;
+            const path = card.dataset.pathKid;
+            if (b && b.dataset.go === 'game') { location.href = 'games/'; return; }
+            location.href = `player.html?path=${encodeURIComponent(path)}${b && b.dataset.go === 'rec' ? '#rec' : ''}`;
+        };
+        el.hidden = false;
+    }
+    function renderAdmTodo() {
+        const el = document.getElementById('admTodo'); if (!el) return;
+        if (VALID_ROLES.indexOf(currentRole) === -1) { el.hidden = true; return; }
+        const T = [];
+        const nx = d23Next().find(e => isGameEvent(e));
+        if (nx) T.push(['game', `${ddayLabel(nx.date) || fmtMD(nx.date)}`, `다음 경기 ${fmtMD(nx.date)}`, true]);
+        try {
+            const c = window.MEAL_CFG_EARLY;
+            if (c && c.on) {
+                const now = Date.now(), t = s => s ? new Date(String(s).replace(' ', 'T') + ':00+09:00').getTime() : NaN;
+                const op = t(c.open), cl = t(c.close);
+                const st = now < op ? '신청 전' : now <= cl ? '신청 중' : '마감';
+                T.push(['meal', st, (st === '신청 중' && cl ? `급식당번 ~${fmtMD(ymdOf(new Date(cl)))}` : '급식당번'), st !== '마감']);
+            } else T.push(['meal', '꺼짐', '급식당번', false]);
+        } catch (e) {}
+        try { const up = dutyUp(), n = up.find(u => !u.s); if (n) T.push(['duty', dutyDdU(n), '다음 부실 청소', true]); } catch (e) {}
+        if (isSuperOrDev() || currentRole === 'general') T.push(['uni', isUniformActive ? '접수 중' : '꺼짐', '유니폼 접수', !!isUniformActive]);
+        T.push(['games', '🎮', '게임 모음', true]);
+        el.innerHTML = `<div class="d23-h">한눈에 보기</div><div class="d23-tiles">${T.map(x => `<button type="button" data-k="${x[0]}"><b class="${x[3] ? '' : 'off'}">${escapeHtml(x[1])}</b>${escapeHtml(x[2])}</button>`).join('')}</div>`;
+        el.onclick = e => {
+            const b = e.target.closest('[data-k]'); if (!b) return;
+            const k = b.dataset.k;
+            if (k === 'game') { calSelected = nx.date; calCursor = dateOf(nx.date); showMainTab('schedule'); }
+            else if (k === 'meal') { try { MEAL.open(); } catch (err) {} }
+            else if (k === 'duty') openDutyModal();
+            else if (k === 'uni') { if (isSuperOrDev()) openOrdersSummaryModal(); else openUniformModal(); }
+            else if (k === 'games') location.href = 'games/';
+        };
+        el.hidden = false;
+    }
+    function renderD23() {
+        try { renderSchedNext(); } catch (e) { console.warn('다음 일정 카드:', e); }
+        try { renderKidCards(); } catch (e) { console.warn('우리 아이 카드:', e); }
+        try { renderAdmTodo(); } catch (e) { console.warn('한눈에 보기:', e); }
+    }
+    function d23Head(tab) {
+        const t = document.querySelector('.ht-ros'); if (t && D23_TAB[tab]) t.textContent = D23_TAB[tab];
+        const R = document.documentElement.classList;
+        Object.keys(D23_TAB).forEach(k => R.toggle('tab-' + k, k === tab));
+    }
+    // 「👤 내 정보 ▾」 — 누구로 들어왔는지 · 로그아웃 · 앱 버전 (예전 오른쪽 위 빨간 「로그아웃」 · 버전 글자)
+    function openMeMenu(ev) {
+        if (ev) ev.stopPropagation();
+        if (!(currentRole !== 'guest' || isAuthValid())) { openAdminModal(); return; }   // 로그인 전엔 예전처럼 관리자 로그인
+        const mm = document.getElementById('meMenu'); if (!mm) { openAdminModal(); return; }
+        if (!mm.hidden) { mm.hidden = true; return; }
+        const u = getActiveUser();
+        const who = VALID_ROLES.indexOf(currentRole) !== -1 ? (ADMIN_ROLE_LABEL[currentRole] || currentRole) : (u && u.name ? u.name : '보호자');
+        mm.innerHTML = `<div class="mm-who">${escapeHtml(who)}</div>
+            <button type="button" data-m="out">🔓 로그아웃</button>
+            ${currentRole === 'dev' ? '<button type="button" data-m="hist">📜 업데이트 기록</button>' : ''}
+            <div class="mm-ver">앱 버전 ${escapeHtml(String(APP_VERSION).split(' · ')[0])}</div>`;
+        if (mm.parentNode !== document.body) document.body.appendChild(mm);   // 머리말 안 쌓임 순서와 상관없이 맨 위에
+        const z = (typeof getUiZoom === 'function') ? (getUiZoom() || 1) : 1, br = document.getElementById('adminLoginBtn').getBoundingClientRect();
+        mm.style.top = ((br.bottom + 6) / z) + 'px'; mm.style.right = Math.max(8, (document.documentElement.clientWidth - br.right) / z) + 'px';
+        mm.onclick = e => { const b = e.target.closest('[data-m]'); if (!b) return; mm.hidden = true; if (b.dataset.m === 'out') openAdminModal(); else openHistoryModal(); };
+        mm.hidden = false;
+    }
+    document.addEventListener('click', e => { const mm = document.getElementById('meMenu'); if (mm && !mm.hidden && !e.target.closest('#meMenu, #adminLoginBtn')) mm.hidden = true; });
 
     // ==========================================================
     // 🧹 v2.84.0: 부실 청소 당번 (서버 v2.31.0 · 시트 「당번」 탭)
@@ -8699,6 +8892,8 @@
                 const hours = Math.floor(diff / (1000 * 60 * 60));
                 const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
                 const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                badge.classList.toggle('t-far', diff > 5 * 60 * 1000);   // 🃏 v2.187.0: 5분 남았을 때만 보임
+                badge.classList.toggle('t-near', diff <= 5 * 60 * 1000);
                 if (hours > 0) {
                     countdownEl.textContent = String(hours).padStart(2, '0') + ":" + String(minutes).padStart(2, '0') + ":" + String(seconds).padStart(2, '0');
                 } else {
@@ -9577,26 +9772,17 @@
     let bkSayTimer = null;
     // 🍗🏆 말풍선 끝 이모티콘이 혼자 다음 줄로 떨어지지 않게 바로 앞 낱말에 붙임 (v2.39.1) — 띄어쓰기를 줄바꿈 안 되는 칸으로
     function bkGlueEmoji(t) { return String(t || '').replace(/\s+((?:\p{Extended_Pictographic}|\uFE0F|\u200D)+)\s*$/u, '\u00A0$1'); }
+    // 🃏 v2.187.0: 인사 말풍선은 머리말 둘째 줄에 잠깐 (예전엔 머리말 아래에 걸쳐 띄워 첫 카드 · QR 띠 글자를 가렸음)
     function showBkSay(text, ms) {
-        const el = document.getElementById('bkSay'), head = document.querySelector('.bk-head'), hd = document.querySelector('header');
-        if (!el || !head || !hd || !document.documentElement.classList.contains('is-authenticated')) return;
-        const bn = document.getElementById('bkNote'); if (bn && bn.classList.contains('on')) return;   // 부캉이 알림 중엔 인사 말풍선 안 띄움 (겹침 방지)
-        el.textContent = bkGlueEmoji(text || bkSayText());
-        el.style.left = '0px';   // 실제 말풍선 폭을 먼저 잼 (v2.39.2: 최대 340px, 짧은 말은 그만큼만)
-        const z = (typeof getUiZoom === 'function') ? getUiZoom() : 1;
-        const hr = head.getBoundingClientRect(), hb = hd.getBoundingClientRect();
-        const headW = hb.width / z, bubbleW = Math.min(el.getBoundingClientRect().width / z || 340, headW - 32);
-        const cx = (hr.left - hb.left + hr.width / 2) / z;
-        let left = Math.max(16, Math.min(cx - 22, headW - 16 - bubbleW));
-        // v2.95.0: 헤더 아래 끝에 걸쳐 띄움 (부캉이 바로 아래에 띄우면 부제목 · 「유니폼 주문 접수」 버튼을 가렸음)
-        el.style.top = ((hb.bottom - hb.top) / z - 6) + 'px';
-        el.style.left = left + 'px';
-        el.style.setProperty('--tail', Math.max(10, Math.min(bubbleW - 24, cx - left - 6)) + 'px');
-        el.classList.add('on');
+        const sub = document.getElementById('hdSub');
+        if (!sub || !document.documentElement.classList.contains('is-authenticated')) return;
+        const bn = document.getElementById('bkNote'); if (bn && bn.classList.contains('on')) return;   // 부캉이 알림 중엔 인사 안 함 (겹침 방지)
+        sub.textContent = bkGlueEmoji(text || bkSayText());
+        document.documentElement.classList.add('hd-saying');
         clearTimeout(bkSayTimer);
         bkSayTimer = setTimeout(hideBkSay, ms || 6500);
     }
-    function hideBkSay() { const el = document.getElementById('bkSay'); if (el) el.classList.remove('on'); }
+    function hideBkSay() { document.documentElement.classList.remove('hd-saying'); const sub = document.getElementById('hdSub'); if (sub) sub.textContent = '대연초 야구부'; }
 
     // v2.95.0: 화면을 내리는 동안 떠 있는 🔊 · % 버튼을 흐리게 → 멈추면 0.9초 뒤 다시 (명단 · 일정 글자를 가리지 않게)
     (function () {
@@ -10064,8 +10250,8 @@
                     <td>${getGradeBadge(p.grade)}</td>
                     <td>${getPosBadge(p.pos, p.grade)}</td>
                     <td>${getBtBadge(p.bt, p.grade)}</td>
-                    <td class="td-meta">${formatBirth(p)}</td>
-                    <td class="td-meta">${formatPhys(p)}</td>
+                    <td class="td-meta${formatBirth(p) === '-' ? ' td-dash' : ''}">${formatBirth(p)}</td>
+                    <td class="td-meta${formatPhys(p) === '-' ? ' td-dash' : ''}">${formatPhys(p)}</td>
                 </tr>
             `;
         }).join('');
@@ -11746,8 +11932,9 @@
 
         if (VALID_ROLES.indexOf(currentRole) !== -1) {
             adminBtn.style.display = '';
-            adminBtn.textContent = '🔓 로그아웃';
-            adminBtn.classList.add('logged-in');
+            adminBtn.textContent = '⚙ ' + (ADMIN_ROLE_LABEL[currentRole] || '운영진') + ' ▾';   // 🃏 v2.187.0: 로그아웃은 이 메뉴 안으로
+            adminBtn.classList.add('logged-in', 'me-btn');
+            document.documentElement.classList.add('role-adm');
             adminBar.style.display = 'flex';
             roleText.textContent = ADMIN_ROLE_LABEL[currentRole] || currentRole.toUpperCase();
             roleText.className = 'admin-role-pill ' + currentRole;
@@ -11762,8 +11949,10 @@
             // 보호자 · 일반 열람자: 관리 메뉴는 숨기고, 오른쪽 위 「🔓 로그아웃」만 (v2.50.0 — 예전 「화면 잠금」 자리)
             const loggedIn = isAuthValid() && !!getToken();
             adminBtn.style.display = loggedIn ? '' : 'none';
-            adminBtn.textContent = '🔓 로그아웃';
+            adminBtn.textContent = '👤 내 정보 ▾';   // 🃏 v2.187.0: 로그아웃은 이 메뉴 안으로
             adminBtn.classList.toggle('logged-in', loggedIn);
+            adminBtn.classList.add('me-btn');
+            document.documentElement.classList.remove('role-adm');
             adminBar.style.display = 'none';
         }
         try { updateAdminPanel(); } catch (e) {}
@@ -12237,7 +12426,8 @@ window.JQ = (function () {
   return { open: open, close: close };
 })();
 // 🌐 v2.173.0: 띠는 연도가 바뀌는 달(관리 탭, 기본 11월) ~ 12월에만 · 글자 연도도 자동 (예전: 2027-01-01 부터 숨김 고정)
-function jqBandSync() { var b = document.getElementById('jqBand'); if (!b || !window.JY) return; var j = JY(); b.hidden = !j.sp; b.querySelectorAll('[data-jy]').forEach(function (e) { e.textContent = j.y; }); var o = document.getElementById('jqOv'); if (o && !o.classList.contains('on')) o.remove(); }
+function jqHideWeek() { try { localStorage.setItem('daeyeon_jq_hide', String(Date.now() + 7 * 864e5)); } catch (e) {} jqBandSync(); }
+function jqBandSync() { var b = document.getElementById('jqBand'); if (!b || !window.JY) return; var j = JY(); var off = 0; try { off = parseInt(localStorage.getItem('daeyeon_jq_hide'), 10) || 0; } catch (e) {} b.hidden = !j.sp || (typeof currentMainTab !== 'undefined' && currentMainTab !== 'roster') || Date.now() < off; /* 🃏 v2.187.0: 명단 탭에만 · ✕ 누르면 7일 */ b.querySelectorAll('[data-jy]').forEach(function (e) { e.textContent = j.y; }); var o = document.getElementById('jqOv'); if (o && !o.classList.contains('on')) o.remove(); }
 jqBandSync();
 </script>
 </body>

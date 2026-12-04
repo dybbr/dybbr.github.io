@@ -2477,16 +2477,13 @@
     })();
     window.addEventListener('resize', () => { if (isOpenNow && pan) { const side = innerWidth >= 760; pan.classList.toggle('side', side); pan.classList.toggle('ph', !side); } if (mode === 'bub') { if (!phone()) open(true); else place(); } });
 
-    // 각 탭 맨 위 「부캉이에게 물어보세요」 줄
+    // 🃏 v2.187.0 (D23-03): 각 탭 맨 위 「부캉이에게 물어보세요」 줄 → 머리말 제목 옆 🎙 버튼 하나 (화면 위쪽을 줄이려고)
     function bars() {
-        ['rosterSection', 'scheduleSection', 'noticeSection', 'venueSection'].forEach(id => {
-            const sec = $(id); if (!sec || sec.querySelector(':scope > .bka-bar')) return;
-            const b = document.createElement('div'); b.className = 'bka-bar';
-            b.innerHTML = `<button type="button" class="bka-bar-q"><i class="bka-bk" aria-hidden="true"></i><span>부캉이에게 물어보세요</span></button>${SR ? '<button type="button" class="bka-bar-mic" aria-label="말로 묻기">🎙</button>' : ''}`;
-            b.querySelector('.bka-bar-q').addEventListener('click', () => { open(); setTimeout(() => { if (!SR && inp && mode === 'pan') inp.focus(); }, 50); });
-            const mb = b.querySelector('.bka-bar-mic'); if (mb) mb.addEventListener('click', () => { open(); listen(); });
-            sec.insertBefore(b, sec.firstChild);
-        });
+        const t = document.querySelector('header .header-title'); if (!t || t.querySelector('.hd-mic')) return;
+        const b = document.createElement('button'); b.type = 'button'; b.className = 'hd-mic';
+        b.setAttribute('aria-label', '부캉이에게 물어보기'); b.title = '부캉이에게 물어보기'; b.textContent = '🎙';
+        b.addEventListener('click', e => { e.stopPropagation(); open(); if (SR) listen(); else setTimeout(() => { if (inp && mode === 'pan') inp.focus(); }, 50); });
+        t.appendChild(b);
     }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bars); else bars();
     document.addEventListener('visibilitychange', () => { if (document.hidden) stopListen(); });

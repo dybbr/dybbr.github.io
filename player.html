@@ -1580,7 +1580,8 @@
                 <div id="psBox"></div>
             </div>
         `;
-        try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}   // 📊 v2.155.0: 시즌 기록 카드
+        try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}
+        if (location.hash === '#rec') setTimeout(() => { const b = document.getElementById('psBox'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400);   // 🃏 v2.187.0: 명단 「⭐ 우리 아이 · 📊 내 기록」에서 오면 기록 카드로   // 📊 v2.155.0: 시즌 기록 카드
         if (keepCheer && keepCheer.dataset.who === cheerWho(p)) card.querySelector('.profile-body').appendChild(keepCheer);
         else mountCheerSong(p);
         if (keepVid && keepVid.dataset.who === cheerWho(p)) card.querySelector('.profile-body').appendChild(keepVid);
