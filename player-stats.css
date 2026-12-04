@@ -138,3 +138,34 @@ body.ps-open { overflow: hidden; }
 .rka-foot { display: flex; gap: 8px; align-items: center; } .rka-foot small { flex: 1; color: #64708a; font-size: 12px; }
 .rka-foot button { min-height: 40px; padding: 0 18px; border-radius: 10px; border: 0; background: #c8102e; color: #fff; font-weight: 800; } .rka-foot button:disabled { background: #cbd5e1; }
 @media (min-width: 760px) { .rkb-c { flex-basis: 124px; } .rkb-lds { grid-template-columns: repeat(8, 1fr); } }
+
+/* 🌙 v2.193.0 (D27-01 · 하코 선택 A안) 「앱과 같은 남색 카드」 — 다크 모드에서 순위 띠 · 순위 보드 · 관리 설정을 다른 화면과 같은 남색 카드로 */
+@media (prefers-color-scheme: dark) {
+  .rkb-h b { color: #f1f4f9; } .rkb-h small { color: #97a3b7; }
+  .rkb-h button { color: #ffd84a; }
+  .rkb-c { background: #151e2e; border-color: #2a374e; color: #f1f4f9; }
+  .rkb-ph { box-shadow: 0 0 0 2px #151e2e, 0 0 0 4px #f5b301; }
+  .rkb-t, .rkb-c b small { color: #97a3b7; }
+  .rkb-c em { color: #ff8a9a; }
+  .rkb-bk { background: #151e2e; border-color: #3a4a66; color: #cfd7e3; }
+  .rkb-pop { background: rgba(3, 8, 18, .7); }
+  .rkb-pop .ps-popin { background: #0e1522; color: #f1f4f9; }
+  .rkb-pop .ps-poph b { color: #f1f4f9; }
+  .rkb-pop .ps-poph button { background: #1f2b40; border-color: #3a4a66; color: #f1f4f9; }
+  .rkb-pop .ps-ld { background: #151e2e; border-color: #2a374e; color: #f1f4f9; }
+  .rkb-pop .ps-ld span, .rkb-lds .ps-ld span { color: #dbe4f0; }
+  .rkb-pop .ps-ld.on { background: #3a1a22; border-color: #ff6b81; }
+  .rkb-pop .ps-lb { background: #151e2e; border-color: #2a374e; }
+  .rkb-pop .ps-lbh { background: #1b2638; color: #f1f4f9; } .rkb-pop .ps-lbh small { color: #97a3b7; }
+  .rkb-pop .ps-lr { border-top-color: #2a374e; color: #f1f4f9; }
+  .rkb-pop .ps-lr .rn { color: #97a3b7; }
+  .rkb-pop .ps-lr .nm b { color: #f1f4f9; } .rkb-pop .ps-lr .nm small { color: #97a3b7; }
+  .rkb-pop .ps-lr .bar { background: #2a374e; } .rkb-pop .ps-lr .bar i { background: #6f9be0; }
+  .rkb-pop .ps-lr.t1 { background: #2a2310; } .rkb-pop .ps-lr.t1 .bar i { background: #ff5a6e; } .rkb-pop .ps-lr.t1 .v { color: #ffd84a; }
+  .rkb-pop .ps-lr .v { color: #f1f4f9; }
+  .rkb-pop .ps-note, .rkb-pop .ps-empty { color: #97a3b7; }
+  .rka { color: #dde3ec; } .rka-on small, .rka-row > span, .rka-foot small { color: #97a3b7; }
+  .rka-row button { background: #1f2b40; border-color: #3a4a66; color: #f1f4f9; } .rka-row button.on { background: #ffd84a; border-color: #ffd84a; color: #0f2147; }
+  .rka-cats label { background: #1f2b40; color: #f1f4f9; }
+  .rka-foot button:disabled { background: #2a374e; color: #6b7890; }
+}
