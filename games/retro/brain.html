@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>오락실 두뇌 게임 시제품 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#000">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/favicon-48.png">
+<style>
+/* [D24-02] 오락실 두뇌 게임 시안 시제품 — ?v=a 감독 사인 기억왕 · ?v=b 틀린 그림 찾기 · ?v=c 스피드 계산 타석 */
+:root { --ink:#fff; --sub:#9aa3c7; --hot:#ff3b6b; --cy:#38e8ff; --ye:#ffd23f; --ok:#3fd46a; }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:#000; color:var(--ink); overflow:hidden; font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+#cab { position:fixed; inset:0; display:grid; grid-template-rows:auto 1fr auto; }
+#marq { display:flex; align-items:center; justify-content:center; gap:10px; padding:max(6px, env(safe-area-inset-top)) 12px 6px; background:linear-gradient(180deg,#1a0b2e,#070312); border-bottom:3px solid #000; box-shadow:0 2px 0 #ff3b6b55; position:relative; text-align:center; }
+#marq b { font:900 22px/1.1 "Noto Sans KR",sans-serif; letter-spacing:1px; background:linear-gradient(180deg,#fff 0%,#ffe27a 45%,#ff7a2f 100%); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 0 #7a1020) drop-shadow(0 0 10px #ff3b6b88); }
+#marq small { font:700 11px monospace; letter-spacing:3px; color:var(--cy); }
+#marq .tag { position:absolute; left:10px; top:50%; transform:translateY(-50%); font:700 11px sans-serif; padding:3px 7px; border-radius:5px; background:#ffd23f; color:#201400; }
+#mid { display:flex; align-items:center; justify-content:center; gap:22px; min-height:0; padding:6px; background:radial-gradient(ellipse at 50% 40%, #16123a 0%, #05040e 70%); }
+#mid.port { flex-direction:column; }
+#scr { position:relative; border:6px solid #111; border-radius:14px; box-shadow:0 0 0 2px #333, 0 0 40px #38e8ff22; background:#000; overflow:hidden; flex:none; }
+#scr::after { content:""; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg, #0000 0 2px, #00000030 2px 3px); box-shadow:inset 0 0 50px #000a; z-index:50; }
+#stage { position:absolute; left:0; top:0; width:360px; height:480px; transform-origin:0 0; background:#070818; overflow:hidden; }
+.side { display:none; width:230px; align-self:stretch; flex-direction:column; justify-content:center; gap:14px; }
+.panel { background:#0d0b22; border:2px solid #2b2660; border-radius:12px; padding:14px; }
+.panel h3 { margin:0 0 8px; font:800 15px sans-serif; color:var(--ye); }
+.panel p, .panel li { margin:0; font-size:14px; line-height:1.6; color:#d7dcf5; }
+.panel ul { margin:0; padding-left:18px; }
+.panel .big { font:900 26px monospace; letter-spacing:2px; }
+.coin { text-align:center; font:700 14px monospace; letter-spacing:3px; color:var(--hot); animation:blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity:.2; } }
+.howP { display:none; width:min(92vw, 520px); margin-top:14px; }
+#foot { padding:8px 12px calc(8px + env(safe-area-inset-bottom)); text-align:center; font-size:14px; color:var(--sub); background:#05040e; border-top:1px solid #1d1a40; }
+@media (min-width:900px) and (min-aspect-ratio:1/1) { .side { display:flex; } #marq b { font-size:30px; } #marq { padding:12px; } }
+@media (min-width:700px) and (max-aspect-ratio:1/1) { #marq b { font-size:28px; } #marq { padding:14px; } #foot { font-size:16px; padding:14px; } }
+@media (max-width:600px) { #marq { flex-direction:column; gap:2px; } #marq .tag { position:static; transform:none; } }
+
+/* 화면 안 공통 */
+.hud { position:absolute; left:0; right:0; top:0; height:40px; display:flex; align-items:center; justify-content:space-between; padding:0 12px; font:900 13px/1.1 monospace; letter-spacing:1px; background:#000c; z-index:5; }
+.hud small { display:block; color:var(--hot); font-size:11px; }
+.hud b { color:#fff; font-size:16px; }
+.tbar { position:absolute; left:0; right:0; top:40px; height:6px; background:#222; z-index:5; }
+.tbar i { display:block; height:100%; background:linear-gradient(90deg,var(--ok),var(--ye)); }
+.msg { position:absolute; left:0; right:0; text-align:center; font:900 22px "Noto Sans KR",sans-serif; text-shadow:0 2px 0 #000, 0 0 12px #000; z-index:6; pointer-events:none; }
+.pop { position:absolute; font:900 18px monospace; color:var(--ye); text-shadow:0 2px 0 #000; pointer-events:none; z-index:7; animation:up .9s forwards; }
+@keyframes up { to { transform:translateY(-30px); opacity:0; } }
+canvas.px { image-rendering:pixelated; image-rendering:crisp-edges; }
+
+/* A 사인 */
+.coach { position:absolute; left:50%; top:52px; width:176px; height:176px; margin-left:-88px; }
+.bubble { position:absolute; left:50%; top:232px; transform:translateX(-50%); min-width:200px; padding:8px 14px; border-radius:12px; background:#fff; color:#111; font:900 20px "Noto Sans KR",sans-serif; text-align:center; z-index:4; }
+.bubble::before { content:""; position:absolute; left:50%; top:-8px; margin-left:-8px; border:8px solid transparent; border-top:0; border-bottom-color:#fff; }
+.seq { position:absolute; left:0; right:0; top:282px; display:flex; justify-content:center; gap:6px; }
+.seq i { width:16px; height:16px; border-radius:4px; background:#2a2a4a; border:2px solid #44447a; }
+.seq i.ok { background:var(--ok); border-color:#b9ffc9; }
+.pad { position:absolute; left:12px; right:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.pad button { height:76px; border-radius:14px; border:3px solid #000; color:#fff; font:900 15px "Noto Sans KR",sans-serif; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; box-shadow:inset 0 -6px 0 #0006, 0 3px 0 #000; cursor:pointer; }
+.pad button span { font-size:26px; line-height:1; }
+.pad button.lit { filter:brightness(1.7); transform:translateY(2px); box-shadow:0 0 18px #fff8, inset 0 -2px 0 #0006; }
+
+/* B 틀린 그림 */
+.pics { position:absolute; left:0; right:0; top:52px; bottom:0; display:flex; flex-direction:column; align-items:center; gap:6px; }
+.pic { position:relative; width:344px; height:200px; border:2px solid #fff3; border-radius:6px; overflow:hidden; cursor:crosshair; }
+.pic canvas { width:100%; height:100%; display:block; }
+.ring { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; border:4px solid var(--hot); border-radius:50%; box-shadow:0 0 0 2px #fff, 0 0 12px var(--hot); pointer-events:none; }
+.xmark { position:absolute; margin:-14px 0 0 -10px; font:900 26px sans-serif; color:#fff; text-shadow:0 0 6px #f00; pointer-events:none; animation:up .7s forwards; }
+.found { display:flex; gap:6px; }
+.found i { width:14px; height:14px; border-radius:50%; border:2px solid var(--hot); }
+.found i.on { background:var(--hot); }
+
+/* C 계산 타석 */
+.field { position:absolute; inset:46px 0 0 0; }
+.prob { position:absolute; left:50%; transform:translate(-50%,-50%); padding:6px 14px; border-radius:12px; background:#fff; color:#111; font:900 30px monospace; white-space:nowrap; box-shadow:0 4px 0 #0008; z-index:4; }
+.ans { position:absolute; left:12px; right:12px; bottom:12px; display:grid; grid-template-columns:repeat(3,1fr); gap:10px; }
+.ans button { height:78px; border-radius:16px; border:3px solid #000; background:linear-gradient(180deg,#ffd9a0,#c97a2c); color:#2a1200; font:900 34px monospace; box-shadow:inset 0 -6px 0 #0004, 0 3px 0 #000; cursor:pointer; }
+.ans button.right { background:linear-gradient(180deg,#b9ffc9,#2fae55); }
+.ans button.wrong { background:linear-gradient(180deg,#ffb0b0,#c22); }
+.count { position:absolute; left:12px; top:56px; font:900 14px monospace; line-height:1.5; z-index:4; text-shadow:0 1px 0 #000; }
+.count i { display:inline-block; width:12px; height:12px; border-radius:50%; margin-left:3px; background:#333; border:1px solid #666; vertical-align:-1px; }
+.count .s.on { background:#ffd23f; } .count .o.on { background:#ff3b6b; }
+.board { position:absolute; right:12px; top:56px; text-align:right; font:900 13px monospace; line-height:1.5; z-index:4; text-shadow:0 1px 0 #000; }
+.board b { color:var(--ye); font-size:15px; }
+</style>
+</head>
+<body>
+<div id="cab">
+  <header id="marq"><span class="tag" id="tag">시안</span><div><small id="en"></small><br><b id="ko"></b></div></header>
+  <div id="mid">
+    <aside class="side" id="sideL"></aside>
+    <div id="scr"><div id="stage"></div></div>
+    <div class="howP" id="howP"></div>
+    <aside class="side" id="sideR"></aside>
+  </div>
+  <footer id="foot"></footer>
+</div>
+<script>
+'use strict';
+const Q = new URLSearchParams(location.search);
+const V = ['a', 'b', 'c'].includes(Q.get('v')) ? Q.get('v') : 'a';
+const DEMO = Q.has('demo');
+const ST = document.getElementById('stage');
+let seed = +(Q.get('seed') || 11);
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+const ri = (a, b) => a + Math.floor(rnd() * (b - a + 1));
+const $ = s => ST.querySelector(s);
+const pad = (n, l) => String(Math.floor(n)).padStart(l, '0');
+let AC = null;
+function beep(f, d = .08, type = 'square', vol = .05, slide = 0) { if (DEMO) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(); o.type = type; o.frequency.value = f; if (slide) o.frequency.linearRampToValueAtTime(Math.max(40, f + slide), AC.currentTime + d); v.gain.value = vol; v.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(v).connect(AC.destination); o.start(); o.stop(AC.currentTime + d); } catch (e) {} }
+function popAt(x, y, t, c) { const p = document.createElement('div'); p.className = 'pop'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.textContent = t; if (c) p.style.color = c; ST.appendChild(p); setTimeout(() => p.remove(), 900); }
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+function spr(rows, pal, sc = 1) { const h = rows.length, w = Math.max(...rows.map(r => r.length)), c = document.createElement('canvas'); c.width = w * sc; c.height = h * sc; const x = c.getContext('2d'); rows.forEach((r, j) => [...r].forEach((ch, i) => { if (pal[ch]) { x.fillStyle = pal[ch]; x.fillRect(i * sc, j * sc, sc, sc); } })); c.className = 'px'; return c; }
+const PAL = { k:'#141420', r:'#e0283c', b:'#3a8de0', B:'#1d4f9a', l:'#bfe3ff', w:'#ffffff', e:'#0b0b14', y:'#ffd23f', o:'#a8642a', n:'#f2c79a', N:'#c98f5e', g:'#3fd46a', G:'#1d7a36', s:'#c8ccd8', S:'#7b8098', p:'#ff7ac0', u:'#25306e' };
+
+// =====================================================================
+// A · 감독 사인 기억왕 — 감독님이 보내는 사인 순서를 기억했다가 똑같이 누르기
+// =====================================================================
+const SIGNS = [
+  { k: 'cap', ko: '모자', ic: '🧢', c: '#d6303f' }, { k: 'nose', ko: '코', ic: '👃', c: '#e08a1e' }, { k: 'ear', ko: '귀', ic: '👂', c: '#c9a400' },
+  { k: 'chest', ko: '가슴', ic: '🫀', c: '#2f9d55' }, { k: 'arm', ko: '팔', ic: '💪', c: '#2f6fd0' }, { k: 'clap', ko: '박수', ic: '👏', c: '#8a4fd6' }];
+// 감독님 (도트) — 손 위치만 사인마다 바뀜
+const COACH_BODY = [
+  '......kkkkkkkk......',
+  '.....kkkkkkkkkk.....',
+  '....kkkkkwrwkkkk....',
+  '....kkkkkrwrkkkk....',
+  '...kkkkkkkkkkkkkkk..',
+  '.....nnnnnnnnnn.....',
+  '....nnnennnnennn....',
+  '....nnnnnnnnnnnn....',
+  '....nnnnnNNnnnnn....',
+  '....nnnnkkkknnnn....',
+  '.....nnnnnnnnnn.....',
+  '......nnnnnnnn......',
+  '....uuuuuuuuuuuu....',
+  '...uuuuuuwwuuuuuu...',
+  '..uuuuuuuwwuuuuuuu..',
+  '..uuuuuuurruuuuuuu..',
+  '..uuuuuuuuuuuuuuuu..',
+  '..uuuuuuuuuuuuuuuu..',
+  '..uuuuuuuuuuuuuuuu..',
+  '...uuuuuuuuuuuuuu...',
+  '...ssssssssssssss...',
+  '...ssss......ssss...',
+  '...ssss......ssss...',
+  '...kkkk......kkkk...'];
+const HANDS = { idle: [[1, 18], [18, 18]], cap: [[7, 3], [18, 18]], nose: [[9, 8], [18, 18]], ear: [[3, 7], [18, 18]], chest: [[8, 15], [18, 18]], arm: [[1, 18], [12, 13]], clap: [[9, 13], [10, 13]] };
+function coachCanvas(pose) {
+  const rows = COACH_BODY.map(r => r.split(''));
+  (HANDS[pose] || HANDS.idle).forEach(([x, y]) => { for (let j = 0; j < 2; j++) for (let i = 0; i < 2; i++) if (rows[y + j] && x + i < 20) rows[y + j][x + i] = 'h'; });
+  return spr(rows.map(r => r.join('')), { ...PAL, h: '#ffffff' }, 8);
+}
+const A = {
+  init() {
+    ST.innerHTML = `<div class="hud"><div><small>SCORE</small><b id="aS">000000</b></div><div style="text-align:center"><small>ROUND</small><b id="aR">1</b></div><div style="text-align:right"><small>HI-SCORE</small><b>012400</b></div></div>
+      <div class="tbar"><i id="aT" style="width:100%"></i></div>
+      <div class="coach" id="coach"></div><div class="bubble" id="bub">사인 잘 봐!</div><div class="seq" id="seq"></div>
+      <div class="pad">${SIGNS.map((s, i) => `<button data-i="${i}" style="background:${s.c}"><span>${s.ic}</span>${s.ko}</button>`).join('')}</div>`;
+    this.score = 0; this.round = 1; this.list = []; this.pos = 0; this.busy = true;
+    this.setPose('idle');
+    ST.querySelectorAll('.pad button').forEach(b => b.onpointerdown = () => this.press(+b.dataset.i));
+    if (DEMO) { this.list = [0, 3, 1, 4, 5]; this.round = 5; this.score = 7350; this.pos = 2; this.busy = false; this.draw(); this.setPose('nose'); $('#bub').textContent = '이제 따라 해 봐!'; ST.querySelectorAll('.pad button')[1].classList.add('lit'); $('#aT').style.width = '62%'; return; }
+    this.next();
+  },
+  setPose(p) { const c = $('#coach'); c.innerHTML = ''; c.appendChild(coachCanvas(p)); },
+  draw() { $('#aS').textContent = pad(this.score, 6); $('#aR').textContent = this.round; $('#seq').innerHTML = this.list.map((_, i) => `<i class="${i < this.pos ? 'ok' : ''}"></i>`).join(''); },
+  async next() {
+    this.busy = true; this.pos = 0; this.list.push(ri(0, 5)); this.draw(); $('#bub').textContent = '사인 잘 봐!';
+    await sleep(700); const gap = Math.max(260, 620 - this.round * 30);
+    for (const i of this.list) { this.setPose(SIGNS[i].k); $('#bub').textContent = SIGNS[i].ko + '!'; const b = ST.querySelectorAll('.pad button')[i]; b.classList.add('lit'); beep(330 + i * 90, .18, 'square', .04); await sleep(gap); b.classList.remove('lit'); this.setPose('idle'); await sleep(gap * .45); }
+    $('#bub').textContent = '이제 따라 해 봐!'; this.busy = false; this.t0 = performance.now(); this.tick();
+  },
+  tick() { if (this.busy) return; const lim = 3000 + this.list.length * 900, left = 1 - (performance.now() - this.t0) / lim; $('#aT').style.width = Math.max(0, left * 100) + '%'; if (left <= 0) return this.fail('시간 끝!'); requestAnimationFrame(() => this.tick()); },
+  press(i) {
+    if (this.busy) return; const b = ST.querySelectorAll('.pad button')[i]; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 150); this.setPose(SIGNS[i].k);
+    if (i !== this.list[this.pos]) return this.fail('사인 미스!');
+    beep(330 + i * 90, .1, 'square', .04); this.pos++; this.draw();
+    if (this.pos === this.list.length) { this.busy = true; const bonus = Math.max(0, Math.round((1 - (performance.now() - this.t0) / (3000 + this.list.length * 900)) * 100)) * 10; const pts = this.list.length * 100 + bonus; this.score += pts; popAt(150, 250, '+' + pts); $('#bub').textContent = '나이스 사인!'; beep(880, .2, 'triangle', .05, 400); this.round++; this.draw(); setTimeout(() => this.next(), 900); }
+  },
+  fail(t) { this.busy = true; $('#bub').textContent = t + ' 게임 끝'; beep(160, .5, 'sawtooth', .05, -100); setTimeout(() => { this.init(); }, 2200); }
+};
+
+// =====================================================================
+// B · 구장 틀린 그림 찾기 — 위아래 두 그림에서 다른 곳 5개
+// =====================================================================
+const PW = 172, PH = 100;   // 도트 해상도 (화면에선 2배)
+function scene(sd) {
+  seed = sd; const o = [];
+  o.push({ t: 'sun', x: ri(10, 160), y: 10, c: '#ffd23f' });
+  for (let i = 0; i < 3; i++) o.push({ t: 'cloud', x: ri(0, 150), y: ri(6, 22), c: '#ffffff' });
+  o.push({ t: 'board', x: 64, y: 8, c: '#1d7a36', d: [ri(0, 9), ri(0, 9)] });
+  for (let i = 0; i < 4; i++) o.push({ t: 'flag', x: 12 + i * 46, y: 30, c: ['#e0283c', '#3a8de0', '#ffd23f', '#3fd46a'][i] });
+  for (let i = 0; i < 26; i++) o.push({ t: 'fan', x: 4 + i * 6.5, y: 42 + (i % 2) * 4, c: ['#e0283c', '#3a8de0', '#ffd23f', '#ff7ac0', '#ffffff'][ri(0, 4)] });
+  o.push({ t: 'base', x: 86, y: 92, c: '#fff' }, { t: 'base', x: 132, y: 72, c: '#fff' }, { t: 'base', x: 86, y: 58, c: '#fff' }, { t: 'base', x: 40, y: 72, c: '#fff' });
+  o.push({ t: 'player', x: 70, y: 66, c: '#e0283c' }, { t: 'player', x: 118, y: 80, c: '#e0283c' }, { t: 'player', x: 30, y: 62, c: '#3a8de0' });
+  o.push({ t: 'shark', x: 92, y: 74 }, { t: 'ball', x: 104, y: 52, c: '#fff' }, { t: 'bat', x: 150, y: 90, c: '#a8642a' }, { t: 'glove', x: 18, y: 88, c: '#a8642a' });
+  return o;
+}
+function mutate(objs, sd) {
+  seed = sd; const pool = objs.map((o, i) => i).filter(i => !['base'].includes(objs[i].t)); const pick = [];
+  while (pick.length < 5) { const i = pool[ri(0, pool.length - 1)]; if (!pick.some(j => Math.hypot(objs[j].x - objs[i].x, objs[j].y - objs[i].y) < 14)) pick.push(i); }
+  const b = objs.map(o => ({ ...o, d: o.d ? [...o.d] : undefined }));
+  pick.forEach((i, n) => { const o = b[i]; const kind = n % 3;
+    if (o.t === 'board') o.d = [(o.d[0] + 3) % 10, o.d[1]];
+    else if (kind === 0) o.hide = true; else if (kind === 1 && o.c) o.c = o.c === '#ffd23f' ? '#3fd46a' : '#ffd23f'; else o.flip = true; });
+  return { b, diffs: pick.map(i => ({ x: objs[i].x, y: objs[i].y })) };
+}
+function paint(cv, objs) {
+  const g = cv.getContext('2d'); cv.width = PW; cv.height = PH;
+  const sky = g.createLinearGradient(0, 0, 0, 40); sky.addColorStop(0, '#5fb8ff'); sky.addColorStop(1, '#bfe8ff'); g.fillStyle = sky; g.fillRect(0, 0, PW, 40);
+  g.fillStyle = '#3a3f6e'; g.fillRect(0, 38, PW, 14); g.fillStyle = '#2a2e55'; for (let x = 0; x < PW; x += 6) g.fillRect(x, 38, 1, 14);
+  g.fillStyle = '#2e9a48'; g.fillRect(0, 52, PW, 48); g.fillStyle = '#35a851'; for (let x = 0; x < PW; x += 16) g.fillRect(x, 52, 8, 48);
+  g.fillStyle = '#c8894f'; g.beginPath(); g.moveTo(86, 54); g.lineTo(140, 74); g.lineTo(86, 98); g.lineTo(32, 74); g.closePath(); g.fill();
+  g.fillStyle = '#2e9a48'; g.beginPath(); g.moveTo(86, 64); g.lineTo(122, 74); g.lineTo(86, 88); g.lineTo(50, 74); g.closePath(); g.fill();
+  const R = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); };
+  objs.forEach(o => { if (o.hide) return; const x = o.x, y = o.y, f = o.flip ? -1 : 1;
+    switch (o.t) {
+      case 'sun': R(x - 4, y - 4, 8, 8, o.c); R(x - 6, y - 1, 12, 2, o.c); R(x - 1, y - 6, 2, 12, o.c); break;
+      case 'cloud': R(x, y, 14, 4, o.c); R(x + 3, y - 3, 8, 3, o.c); break;
+      case 'board': R(x - 2, y - 2, 48, 22, '#0d3d1c'); R(x, y, 44, 18, o.c); R(x + 4, y + 4, 10, 10, '#000'); R(x + 30, y + 4, 10, 10, '#000'); g.fillStyle = '#ffd23f'; g.font = 'bold 9px monospace'; g.fillText(o.d[0], x + 6, y + 12); g.fillText(o.d[1], x + 32, y + 12); R(x + 18, y + 7, 8, 2, '#fff'); break;
+      case 'flag': R(x, y - 12, 1, 12, '#ddd'); f > 0 ? R(x + 1, y - 12, 7, 5, o.c) : R(x - 7, y - 12, 7, 5, o.c); break;
+      case 'fan': R(x, y, 4, 4, '#f2c79a'); R(x - 1, y + 4, 6, 4, o.c); break;
+      case 'base': R(x - 2, y - 2, 4, 4, o.c); break;
+      case 'player': R(x - 2, y - 9, 5, 2, '#141420'); R(x - 2, y - 7, 5, 4, '#f2c79a'); R(x - 3, y - 3, 7, 6, o.c); R(x - 2, y + 3, 2, 4, '#fff'); R(x + 1, y + 3, 2, 4, '#fff'); R(x + (f > 0 ? 4 : -5), y - 3, 2, 5, '#f2c79a'); break;
+      case 'shark': R(x - 4, y - 10, 9, 3, '#141420'); R(x - 4, y - 7, 9, 7, '#3a8de0'); R(x - 2, y - 5, 1, 1, '#000'); R(x + 2, y - 5, 1, 1, '#000'); R(x - 4, y, 9, 5, '#e0283c'); R(x + (f > 0 ? 5 : -7), y - 5, 3, 3, '#3a8de0'); break;
+      case 'ball': R(x - 2, y - 2, 4, 4, o.c); R(x - 1, y - 1, 1, 2, '#e0283c'); break;
+      case 'bat': for (let i = 0; i < 12; i++) R(x - 6 * f + i * f, y - i / 2, 2, 2, o.c); break;
+      case 'glove': R(x - 4, y - 4, 8, 7, o.c); R(x - 4 + (f > 0 ? 0 : 6), y - 7, 2, 3, o.c); R(x - 2, y - 2, 4, 3, '#6b3a14'); break;
+    } });
+}
+const B = {
+  init() {
+    ST.innerHTML = `<div class="hud"><div><small>SCORE</small><b id="bS">000000</b></div><div style="text-align:center"><small>STAGE 1 / 5</small><div class="found" id="bF"></div></div><div style="text-align:right"><small>HI-SCORE</small><b>018600</b></div></div>
+      <div class="tbar"><i id="bT" style="width:100%"></i></div>
+      <div class="pics"><div class="pic" id="p1"><canvas class="px"></canvas></div><div class="pic" id="p2"><canvas class="px"></canvas></div></div>`;
+    const base = scene(5); const m = mutate(base, 77); this.diffs = m.diffs.map(d => ({ ...d, got: false }));
+    paint($('#p1 canvas'), base); paint($('#p2 canvas'), m.b);
+    this.score = 0; this.t0 = performance.now(); this.lim = 60000; this.pen = 0; this.done = false;
+    ['#p1', '#p2'].forEach(id => $(id).onpointerdown = e => { const r = e.currentTarget.getBoundingClientRect(); this.tap((e.clientX - r.left) / r.width * PW, (e.clientY - r.top) / r.height * PH); });
+    if (DEMO) { this.diffs[0].got = this.diffs[2].got = true; this.score = 2400; this.pen = 0; this.t0 = performance.now() - 23000; }
+    this.draw(); this.tick();
+  },
+  ring(d) { ['#p1', '#p2'].forEach(id => { const r = document.createElement('div'); r.className = 'ring'; r.style.left = d.x * 2 + 'px'; r.style.top = d.y * 2 + 'px'; $(id).appendChild(r); }); },
+  draw() { $('#bS').textContent = pad(this.score, 6); $('#bF').innerHTML = this.diffs.map(d => `<i class="${d.got ? 'on' : ''}"></i>`).join(''); ST.querySelectorAll('.ring').forEach(r => r.remove()); this.diffs.filter(d => d.got).forEach(d => this.ring(d)); },
+  tap(x, y) {
+    if (this.done) return; const d = this.diffs.find(d => !d.got && Math.hypot(d.x - x, d.y - y) < 11);
+    if (d) { d.got = true; const left = this.left(); const pts = 500 + Math.round(left * 500); this.score += pts; popAt(d.x * 2 + 8, 60 + d.y * 2, '+' + pts); beep(990, .15, 'triangle', .05, 300); this.draw();
+      if (this.diffs.every(d => d.got)) { this.done = true; this.score += Math.round(left * 3000); this.draw(); this.say('스테이지 클리어!', '#3fd46a'); setTimeout(() => this.init(), 2500); } }
+    else { this.pen += 5000; beep(140, .25, 'sawtooth', .05); popAt(x * 2 + 4, 60 + y * 2, '-5초', '#ff3b6b'); }
+  },
+  left() { return Math.max(0, 1 - (performance.now() - this.t0 + this.pen) / this.lim); },
+  say(t, c) { const m = document.createElement('div'); m.className = 'msg'; m.style.top = '220px'; m.style.color = c; m.textContent = t; ST.appendChild(m); },
+  tick() { if (this.done) return; const l = this.left(); $('#bT').style.width = l * 100 + '%'; if (l <= 0) { this.done = true; this.diffs.forEach(d => { if (!d.got) { d.got = true; } }); this.draw(); this.say('시간 끝! 게임 오버', '#ff3b6b'); setTimeout(() => this.init(), 2500); return; } requestAnimationFrame(() => this.tick()); }
+};
+
+// =====================================================================
+// C · 스피드 계산 타석 — 날아오는 공의 계산 문제, 정답 배트를 빨리 톡
+// =====================================================================
+const PITCHER = spr([
+  '....kkkkkk....',
+  '...kkkkkkkk...',
+  '..kkkkkkkkkkk.',
+  '....nnnnnn....',
+  '....nennen....',
+  '....nnnnnn....',
+  '..ssssssssss..',
+  '.ssssssssssss.',
+  'nsssssbbsssssn',
+  'n.ssssssssss.n',
+  '..ssssssssss..',
+  '...BBB..BBB...',
+  '...BBB..BBB...',
+  '...kkk..kkk...'], PAL, 5);
+const BATTER = spr([
+  '......kkkkkk',
+  '.....kkwrwkk',
+  '....kkkkkkkkk',
+  '.....bbbbbbb',
+  '.....bwebweb',
+  '.....bbbbbbb',
+  '....rrrrrrrr',
+  'oo..rrrwwrrr',
+  '.ooorrrrrrrr',
+  '...oorrrrrr.',
+  '.....BB..BB.',
+  '.....BB..BB.'], PAL, 5);
+const C = {
+  init() {
+    ST.innerHTML = `<div class="hud"><div><small>SCORE</small><b id="cS">000000</b></div><div style="text-align:center"><small>INNING</small><b id="cI">1</b></div><div style="text-align:right"><small>HI-SCORE</small><b>021300</b></div></div>
+      <div class="field" id="fld"></div>
+      <div class="count" id="cnt"></div><div class="board" id="brd"></div>
+      <div class="prob" id="prob" style="top:165px">?</div>
+      <div class="ans">${[0, 1, 2].map(i => `<button data-i="${i}"></button>`).join('')}</div>`;
+    const f = $('#fld'); f.style.background = 'linear-gradient(180deg,#0e1a4a 0%,#14306a 30%,#2e9a48 30%,#35a851 100%)';
+    f.insertAdjacentHTML('beforeend', `<div style="position:absolute;left:50%;top:150px;width:220px;height:120px;margin-left:-110px;background:#c8894f;border-radius:50% 50% 0 0/100% 100% 0 0"></div>`);
+    const p = PITCHER; p.style.cssText = 'position:absolute;left:50%;top:70px;margin-left:-35px;width:70px'; f.appendChild(p);
+    const bt = BATTER; bt.style.cssText = 'position:absolute;left:44px;top:216px;width:65px'; f.appendChild(bt);
+    for (let i = 0; i < 9; i++) f.insertAdjacentHTML('beforeend', `<i style="position:absolute;left:${20 + i * 38}px;top:${10 + (i % 2) * 6}px;width:6px;height:6px;border-radius:50%;background:#fff6;box-shadow:0 0 10px #fff"></i>`);
+    this.score = 0; this.inn = 1; this.s = 0; this.o = 0; this.runs = 0; this.bases = 0; this.combo = 0; this.lock = true;
+    ST.querySelectorAll('.ans button').forEach(b => b.onpointerdown = () => this.pick(+b.dataset.i));
+    if (DEMO) { this.score = 4820; this.s = 1; this.o = 1; this.runs = 3; this.combo = 4; this.inn = 3; this.mk(); this.y0 = performance.now() - 900; this.draw(); this.lock = false; this.fly(true); return; }
+    this.draw(); setTimeout(() => this.pitch(), 600);
+  },
+  mk() { const lv = this.inn; let a, b, op = ['+', '-', '×'][ri(0, lv > 1 ? 2 : 1)], r;
+    if (op === '+') { a = ri(3, 9 + lv * 4); b = ri(2, 9 + lv * 3); r = a + b; } else if (op === '-') { a = ri(8, 15 + lv * 4); b = ri(2, a - 1); r = a - b; } else { a = ri(2, 9); b = ri(2, 4 + lv); r = a * b; }
+    const set = new Set([r]); while (set.size < 3) set.add(Math.max(0, r + [-10, -2, -1, 1, 2, 10][ri(0, 5)]));
+    this.q = { t: `${a} ${op} ${b}`, r, ch: [...set].sort(() => rnd() - .5) };
+    $('#prob').textContent = '⚾ ' + this.q.t + ' = ?'; ST.querySelectorAll('.ans button').forEach((b, i) => { b.textContent = this.q.ch[i]; b.className = ''; }); },
+  pitch() { this.mk(); this.y0 = performance.now(); this.lock = false; this.fly(); },
+  dur() { return Math.max(2600, 5200 - (this.inn - 1) * 500 - this.combo * 60); },
+  fly(once) { if (this.lock && !once) return; const k = Math.min(1, (performance.now() - this.y0) / this.dur()); const p = $('#prob'); p.style.top = (165 + k * 140) + 'px'; p.style.transform = `translate(-50%,-50%) scale(${.7 + k * .5})`;
+    if (k >= 1 && !once) return this.miss('스트라이크!'); if (!once) requestAnimationFrame(() => this.fly()); },
+  pick(i) { if (this.lock) return; this.lock = true; const b = ST.querySelectorAll('.ans button'); const ok = this.q.ch[i] === this.q.r;
+    b[this.q.ch.indexOf(this.q.r)].classList.add('right'); if (!ok) { b[i].classList.add('wrong'); return this.miss('헛스윙!'); }
+    const k = (performance.now() - this.y0) / this.dur(); const hit = k < .35 ? ['홈런!', 4] : k < .55 ? ['3루타!', 3] : k < .75 ? ['2루타!', 2] : ['안타!', 1];
+    this.combo++; const pts = hit[1] * 300 + this.combo * 20; this.score += pts; this.runs += hit[1] === 4 ? 1 : 0; this.s = 0; popAt(150, 180, '+' + pts); this.say(hit[0], hit[1] === 4 ? '#ffd23f' : '#fff'); beep(500 + hit[1] * 200, .2, 'square', .05, 600); this.draw(); setTimeout(() => this.pitch(), 1100); },
+  miss(t) { this.lock = true; this.combo = 0; this.s++; beep(150, .3, 'sawtooth', .05, -60); if (this.s >= 3) { this.s = 0; this.o++; t = '삼진 아웃!'; } if (this.o >= 3) { this.o = 0; this.inn++; t = '체인지! ' + this.inn + '회'; } this.say(t, '#ff3b6b'); this.draw(); if (this.inn > 3) { setTimeout(() => this.init(), 2500); return; } setTimeout(() => this.pitch(), 1200); },
+  say(t, c) { const m = document.createElement('div'); m.className = 'msg'; m.style.top = '240px'; m.style.color = c; m.textContent = t; ST.appendChild(m); setTimeout(() => m.remove(), 1000); },
+  draw() { $('#cS').textContent = pad(this.score, 6); $('#cI').textContent = this.inn + ' / 3'; $('#cnt').innerHTML = `S ${[0, 1].map(i => `<i class="s ${i < this.s ? 'on' : ''}"></i>`).join('')}<br>O ${[0, 1].map(i => `<i class="o ${i < this.o ? 'on' : ''}"></i>`).join('')}`; $('#brd').innerHTML = `연속 <b>${this.combo}</b><br>홈런 <b>${this.runs}</b>`; }
+};
+
+// ---------- 시안별 글 ----------
+const INFO = {
+  a: { en: 'SIGN MASTER', ko: '감독 사인 기억왕', tag: '시안 A · 기억력', how: ['감독님이 보내는 <b>사인 순서</b>를 잘 봐요 (모자 · 코 · 귀 · 가슴 · 팔 · 박수)', '끝나면 <b>똑같은 순서로</b> 버튼을 톡톡', '맞히면 사인이 하나씩 늘어나요', '한 번 틀리거나 시간이 끝나면 게임 끝'], foot: '감독님 사인 순서를 기억했다가 똑같이 눌러요' },
+  b: { en: 'SPOT THE DIFFERENCE', ko: '구장 틀린 그림 찾기', tag: '시안 B · 관찰력', how: ['위 · 아래 두 구장 그림에서 <b>다른 곳 5개</b>를 찾아 톡', '빨리 찾을수록 점수가 커요', '아무 데나 누르면 <b>5초 깎여요</b>', '스테이지 5개, 시간 안에 다 찾기'], foot: '위아래 그림에서 다른 곳을 찾아 눌러요' },
+  c: { en: 'BRAIN BATTER', ko: '스피드 계산 타석', tag: '시안 C · 순발력 계산', how: ['투수가 던진 공에 <b>계산 문제</b>가 적혀 있어요', '아래 배트 3개 중 <b>정답</b>을 톡', '빨리 맞힐수록 안타 → 2루타 → 홈런', '틀리거나 늦으면 스트라이크, 3이닝 동안'], foot: '공에 적힌 계산 문제의 정답 배트를 빨리 눌러요' }
+};
+const I = INFO[V];
+document.getElementById('en').textContent = I.en; document.getElementById('ko').textContent = I.ko; document.getElementById('tag').textContent = I.tag;
+document.getElementById('foot').textContent = '👆 ' + I.foot;
+const howHtml = `<div class="panel"><h3>하는 법</h3><ul>${I.how.map(h => `<li>${h}</li>`).join('')}</ul></div>`;
+document.getElementById('sideL').innerHTML = howHtml + `<div class="panel"><h3>조작</h3><p>휴대폰 · 태블릿: 손가락으로 톡<br>PC: 마우스 클릭</p></div>`;
+document.getElementById('howP').innerHTML = howHtml;
+document.getElementById('sideR').innerHTML = `<div class="panel"><h3>🏆 팀 순위</h3><p>1위 김OO <span style="float:right">21,300</span><br>2위 이OO <span style="float:right">18,050</span><br>3위 박OO <span style="float:right">15,900</span></p></div><div class="coin">INSERT COIN</div>`;
+
+function fit() {
+  const mid = document.getElementById('mid'), side = getComputedStyle(document.getElementById('sideL')).display !== 'none', hp = document.getElementById('howP');
+  mid.classList.toggle('port', !side);
+  const aw = mid.clientWidth - 24 - (side ? 2 * 252 : 0), ah = mid.clientHeight - 24;
+  let s = Math.min(aw / 360, ah / 480); const spare = ah - 480 * s;
+  hp.style.display = !side && spare > 190 ? 'block' : 'none'; if (hp.style.display === 'block') s = Math.min(s, (ah - 200) / 480);
+  const scr = document.getElementById('scr'); scr.style.width = (360 * s + 12 | 0) + 'px'; scr.style.height = (480 * s + 12 | 0) + 'px'; ST.style.transform = `scale(${s})`;
+}
+addEventListener('resize', fit); fit();
+({ a: A, b: B, c: C })[V].init();
+</script>
+</body>
+</html>
