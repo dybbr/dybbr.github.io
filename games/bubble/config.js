@@ -2,7 +2,7 @@
 // 게임 코드(game.js)는 서버를 부르지 않고, 점수는 기기에만 저장합니다. 다른 앱(베이스톡 등)에 넣을 때는 이 폴더를 통째로 복사한 뒤 이 파일만 고치세요.
 window.BUBBLE_CONFIG = {
   // 게임 이름
-  title: { en: 'STRIKE POP', ko: '야구공 팡팡' },
+  title: { en: 'STRIKE POP', ko: '야구공 팡팡팡' },
   // 팀 정보 (화면 글자)
   team: { name: '대연초 야구부', short: '대연', mascot: '부캉이', initials: 'DYB' },
   // 나가기 버튼이 가는 곳

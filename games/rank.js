@@ -19,11 +19,11 @@
   const KEY = 'dybbr2026hacohadrone';
   const P = 'dyrank.';                       // 기기 저장 이름 앞머리
   const GAMES = {
-    runner: { ko: '베이스톡 러너', icon: '🎵' }, homerun: { ko: '홈런 더비', icon: '💥' }, crossing: { ko: '부캉이 홈인!', icon: '🦈' },
-    bubble: { ko: '야구공 팡팡', icon: '🫧' }, dash: { ko: '베이스 대시', icon: '🏃' }, blocks: { ko: '더블 플레이', icon: '🧩' },
+    runner: { ko: '응원 리듬왕', icon: '🎵' }, homerun: { ko: '홈런 한 방', icon: '💥' }, crossing: { ko: '부캉이 홈인!', icon: '🦈' },
+    bubble: { ko: '야구공 팡팡팡', icon: '🫧' }, dash: { ko: '베이스 대시', icon: '🏃' }, blocks: { ko: '더블 플레이', icon: '🧩' },
     brick: { ko: '벽돌 홈런', icon: '🧱' }, steal: { ko: '연타! 도루왕', icon: '💨' }, catch: { ko: '나이스 캐치!', icon: '🧤' },
-    quiz: { ko: '스피드 계산 타석', icon: '🧮' },   // [D25-02]
-    sign: { ko: '감독 사인 기억왕', icon: '🤙' }   // [D24-05]
+    quiz: { ko: '계산하는 타자', icon: '🧮' },   // [D25-02]
+    sign: { ko: '사인 기억왕', icon: '🤙' }   // [D24-05]
   };
   const CALC = { pts: '등수 점수 합 (1위 10점 … 10위 1점)', medal: '메달 수 (금 → 은 → 동)', pct: '1등 대비 점수 (게임마다 100점 만점)' };
   // 공평하게: 시안 · 시험용 주소 꼬리(?seed= ?v= ?dz= …)로 연 판은 팀 순위에 안 올림 (기기 순위만)

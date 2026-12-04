@@ -236,7 +236,7 @@ function frame(now) {
     g.globalAlpha = sub;
     g.fillStyle = '#fff'; g.font = `900 ${Math.round(Math.min(W * 0.03, 34))}px "Malgun Gothic",sans-serif`;
     g.shadowColor = '#000'; g.shadowBlur = 10;
-    g.fillText('베이스톡 러너', W / 2, ly + logo.h * 0.8);
+    g.fillText('응원 리듬왕', W / 2, ly + logo.h * 0.8);
     g.fillStyle = '#b8c3e6'; g.font = '600 16px "Malgun Gothic",sans-serif';
     g.fillText('대연초 야구부 응원곡 리듬 게임', W / 2, ly + logo.h * 0.8 + 30);
     g.shadowBlur = 0; g.globalAlpha = 1;

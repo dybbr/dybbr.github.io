@@ -1000,14 +1000,14 @@ addEventListener('popstate', () => {
 
 // ---------- 타이틀 ----------
 const HOW = {
-  a: `타석 뒤에서 보는 진짜 홈런 더비!<br>공이 <b>동그라미에 딱 맞을 때</b> ${LOC ? (matchMedia('(pointer:coarse)').matches ? '<b>동그라미 안</b>을 톡' : '<b>동그라미 안</b>을 클릭') + '. 존 밖 볼은 참으면 볼, 4볼이면 스트라이크 1개 지움' : matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. <b>3스트라이크</b>면 삼진 아웃, 끝!`,
+  a: `타석 뒤에서 보는 진짜 홈런 한 방!<br>공이 <b>동그라미에 딱 맞을 때</b> ${LOC ? (matchMedia('(pointer:coarse)').matches ? '<b>동그라미 안</b>을 톡' : '<b>동그라미 안</b>을 클릭') + '. 존 밖 볼은 참으면 볼, 4볼이면 스트라이크 1개 지움' : matchMedia('(pointer:coarse)').matches ? '화면 아무 데나 톡' : '스페이스 바나 마우스 클릭'}. <b>3스트라이크</b>면 삼진 아웃, 끝!`,
   b: '응원가 박자에 맞춰 공이 와요!<br>공이 <b>왼쪽 동그라미에 닿을 때</b> 톡. 리듬게임처럼 콤보를 이어 가요.',
   c: '야구장을 위에서 내려다봐요!<br><b>꾹 눌러 힘을 모으고</b> 공이 오면 손을 떼요. 빠르면 왼쪽, 늦으면 오른쪽으로 날아가요.',
 };
 function titleInit() {
   document.body.classList.add('m' + MODE);
   $('tTeam').textContent = (CFG.team?.en || '') + (MODE === 'b' ? ' · RHYTHM' : '');
-  $('tKo').textContent = `${CFG.team?.short || ''} 홈런 더비`;
+  $('tKo').textContent = `${CFG.team?.short || ''} 홈런 한 방`;
   $('tHow').innerHTML = HOW[MODE];
   if (CFG.mascot?.cheer) $('tMascot').src = CFG.mascot.cheer;
   $('tHome').href = CFG.home || '../'; if (CFG.home === 'back') $('tHome').onclick = e => { e.preventDefault(); history.back(); };
