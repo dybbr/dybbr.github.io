@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>감독 사인 기억왕 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/favicon-48.png">
+<style>
+/* [D24-05] 감독 사인 기억왕 완성 — 하코 선택 B 부캉이 감독 (고품질 그림 7장)
+   기본 = 부캉이 감독. 시안 비교용 ?v=a 실사 감독님 · ?v=c 중계 클로즈업 (시험용 주소라 팀 순위 제외)
+   ?demo 캡처용 장면 고정 · 팀 순위 games/rank.js (game: 'sign', mode: 'a') */
+@font-face { font-family:"BRGame"; src:url(../../basetalk-runner/game/assets/fonts/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF; }
+:root { --ink:#fff; --sub:#b9c2e6; --hot:#ff3b6b; --ye:#ffd23f; --ok:#3fe07a; --cy:#38e8ff; --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); }
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; background:#060a1c; color:var(--ink); overflow:hidden; font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; -webkit-tap-highlight-color:transparent; user-select:none; -webkit-user-select:none; touch-action:manipulation; }
+#wrap { position:fixed; inset:0; display:flex; align-items:center; justify-content:center; gap:28px; }
+/* 게임 화면: 세로 9:16 기준, 화면에 맞춰 늘고 줄어듦 */
+#game { position:relative; width:100vw; height:100vh; height:100dvh; overflow:hidden; background:#000; container-type:size; }
+@media (min-aspect-ratio:2/3) { #game { border-radius:18px; box-shadow:0 0 0 2px #ffffff18, 0 30px 80px #000c; height:96vh; width:54vh; } }
+.bg { position:absolute; inset:-3%; background:center/cover no-repeat; transform:scale(1.04); transition:transform 1.2s var(--ease), filter .6s; }
+.bg.zoom { transform:scale(1.10); }
+.vign { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 42%, #0000 40%, #000a 100%), linear-gradient(180deg, #0008 0%, #0000 18%, #0000 55%, #000d 100%); pointer-events:none; }
+/* 감독 (두 장을 겹쳐 부드럽게 바꿈) */
+.a .pad button .th { --ty:6%; --ts:185%; }
+.c .pad button .th { --ty:6%; --ts:185%; }
+.coach { position:absolute; left:50%; bottom:2cqh; height:68cqh; aspect-ratio:2/3; transform:translateX(-50%); transform-origin:50% 100%; transition:transform .5s var(--ease); }
+.coach img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; object-position:50% 100%; opacity:0; transition:opacity .16s linear, transform .32s var(--spring); transform:scale(.985); filter:drop-shadow(0 18px 24px #000a); }
+.coach img.on { opacity:1; transform:scale(1); }
+.coach .ph { position:absolute; inset:8% 18% 0; border-radius:40% 40% 8% 8%; background:linear-gradient(#ffffff22,#ffffff08); display:grid; place-items:center; font:700 3.6cqw sans-serif; color:#fff9; text-align:center; }
+.coach.breath { animation:breath 2.6s ease-in-out infinite; }
+@keyframes breath { 50% { transform:translateX(-50%) translateY(-.4%) scale(1.006); } }
+.glow { position:absolute; width:16cqw; height:16cqw; margin:-8cqw 0 0 -8cqw; border-radius:50%; border:.8cqw solid var(--ye); box-shadow:0 0 3cqw #ffd23fcc, inset 0 0 2cqw #ffd23f88; opacity:0; transform:scale(1.8); transition:opacity .18s, transform .35s var(--spring); pointer-events:none; z-index:3; }
+.c .glow { display:none; }
+.glow.on { opacity:1; transform:scale(1); }
+/* 위 점수판 */
+.hud { position:absolute; left:3cqw; right:3cqw; top:calc(2cqh + env(safe-area-inset-top)); display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:2cqw; z-index:5; }
+.chip { background:#0b1030cc; border:1px solid #ffffff22; border-radius:3cqw; padding:1.2cqh 3cqw; backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px); }
+.chip small { display:block; font:400 2.6cqw "BRGame",sans-serif; letter-spacing:.3cqw; color:var(--hot); }
+.chip b { font:400 5.4cqw/1.1 "BRGame",sans-serif; letter-spacing:.2cqw; font-variant-numeric:tabular-nums; }
+.chip.r { text-align:right; } .chip.c { text-align:center; min-width:22cqw; }
+.chip.c b { color:var(--ye); }
+.back { position:absolute; left:3cqw; top:calc(10cqh + env(safe-area-inset-top)); z-index:6; font-size:3.4cqw; color:var(--sub); background:#0007; border-radius:99px; padding:.8cqh 3cqw; text-decoration:none; }
+.tbar { position:absolute; left:3cqw; right:3cqw; top:calc(9.4cqh + env(safe-area-inset-top)); height:1cqh; border-radius:99px; background:#ffffff1f; overflow:hidden; z-index:5; opacity:0; transition:opacity .3s; }
+.tbar.on { opacity:1; }
+.tbar i { display:block; height:100%; width:100%; transform-origin:0 50%; background:linear-gradient(90deg,var(--ok),var(--ye),var(--hot)); }
+/* 말풍선 */
+.bub { position:absolute; left:50%; top:calc(14cqh + env(safe-area-inset-top)); transform:translate(-50%, 0) scale(1); padding:1.4cqh 5cqw; border-radius:99px; background:#fff; color:#0c1230; font:900 5.6cqw/1.2 "Noto Sans KR",sans-serif; white-space:nowrap; box-shadow:0 1cqh 3cqh #0008; z-index:6; transition:transform .3s var(--spring), background .2s, color .2s; }
+.bub.pop { animation:bubpop .35s var(--spring); }
+@keyframes bubpop { 0% { transform:translate(-50%,0) scale(.7); } 100% { transform:translate(-50%,0) scale(1); } }
+.bub.go { background:var(--ye); }
+.bub.bad { background:var(--hot); color:#fff; }
+/* 순서 점 */
+.seq { position:absolute; left:0; right:0; top:calc(22cqh + env(safe-area-inset-top)); display:flex; justify-content:center; gap:1.6cqw; z-index:6; flex-wrap:wrap; padding:0 8cqw; }
+.seq i { width:3.6cqw; height:3.6cqw; border-radius:50%; background:#ffffff26; border:2px solid #ffffff55; transition:background .2s, transform .3s var(--spring), border-color .2s; }
+.seq i.ok { background:var(--ok); border-color:#d9ffe6; transform:scale(1.25); }
+.seq i.now { border-color:var(--ye); transform:scale(1.15); }
+/* 사인 버튼 6개 (실사 사진 썸네일) */
+.pad { position:absolute; left:3cqw; right:3cqw; bottom:calc(2.4cqh + env(safe-area-inset-bottom)); display:grid; grid-template-columns:repeat(3,1fr); gap:2.2cqw; z-index:6; }
+.pad button { position:relative; height:13.4cqh; border:0; border-radius:4cqw; padding:0; overflow:hidden; color:#fff; cursor:pointer; background:#111830; box-shadow:0 .6cqh 0 #000a, inset 0 0 0 2px #ffffff26; transition:transform .18s var(--spring), box-shadow .18s, filter .18s; }
+.pad button .th { position:absolute; inset:0; background:center var(--ty,16%)/var(--ts,150%) no-repeat; opacity:.9; transition:transform .4s var(--ease); }
+.pad button .sh { position:absolute; inset:0; background:linear-gradient(180deg,#0000 35%,#000c 100%); }
+.pad button span { position:absolute; left:0; right:0; bottom:1.1cqh; text-align:center; font:900 4.4cqw/1 "Noto Sans KR",sans-serif; text-shadow:0 2px 4px #000; }
+.pad button em { position:absolute; left:2cqw; top:1cqh; font:400 3cqw "BRGame",sans-serif; font-style:normal; color:#fff9; }
+.pad button.lit { transform:translateY(.5cqh) scale(.97); box-shadow:0 0 0 3px var(--ye), 0 0 3cqh #ffd23faa; filter:brightness(1.25); }
+.pad button.lit .th { transform:scale(1.08); }
+.pad button.bad { box-shadow:0 0 0 3px var(--hot), 0 0 3cqh #ff3b6baa; }
+.pad.lock button { filter:saturate(.6) brightness(.8); }
+.pad.lock button.lit { filter:brightness(1.25); }
+/* 점수 튀기 · 큰 글씨 */
+.pts { position:absolute; z-index:8; font:400 7cqw "BRGame",sans-serif; color:var(--ye); text-shadow:0 3px 0 #0008; pointer-events:none; animation:pts 1s var(--ease) forwards; }
+@keyframes pts { 0% { transform:translate(-50%,0) scale(.6); opacity:0; } 20% { transform:translate(-50%,-2cqh) scale(1.15); opacity:1; } 100% { transform:translate(-50%,-9cqh) scale(1); opacity:0; } }
+.big { position:absolute; left:0; right:0; top:42cqh; text-align:center; z-index:8; font:900 11cqw/1 "Noto Sans KR",sans-serif; color:#fff; text-shadow:0 .6cqh 0 #0008, 0 0 4cqh var(--hot); opacity:0; pointer-events:none; }
+.big.show { animation:big 1.3s var(--ease) forwards; }
+@keyframes big { 0% { opacity:0; transform:scale(1.6); } 18% { opacity:1; transform:scale(1); } 80% { opacity:1; } 100% { opacity:0; transform:scale(.96); } }
+.spark { position:absolute; width:1.6cqw; height:1.6cqw; border-radius:50%; background:var(--ye); z-index:7; pointer-events:none; }
+/* 시작 · 끝 */
+.ov { position:absolute; inset:0; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:2cqh; padding:0 8cqw calc(8cqh + env(safe-area-inset-bottom)); background:linear-gradient(180deg,#0000 30%,#000d 70%); transition:opacity .4s; }
+.ov.hide { opacity:0; pointer-events:none; }
+.ov h1 { margin:0; text-align:center; font:900 10cqw/1.05 "Noto Sans KR",sans-serif; letter-spacing:-.02em; text-shadow:0 .6cqh 2cqh #000; }
+.ov h1 small { display:block; font:400 3.4cqw "BRGame",sans-serif; letter-spacing:.8cqw; color:var(--cy); margin-bottom:1cqh; }
+.ov p { margin:0; text-align:center; color:#dfe4ff; font-size:3.8cqw; line-height:1.55; }
+.obtn { display:flex; gap:2.4cqw; width:100%; } .obtn a, .obtn button { flex:1; height:6.4cqh; display:grid; place-items:center; border-radius:3cqw; border:1px solid #ffffff40; background:#ffffff18; color:#fff; font:800 3.9cqw "Noto Sans KR",sans-serif; text-decoration:none; cursor:pointer; }
+.start { width:100%; height:9cqh; border:0; border-radius:4cqw; font:900 5.6cqw "Noto Sans KR",sans-serif; color:#fff; background:linear-gradient(180deg,#ff5b8a,#e0155f); box-shadow:0 .8cqh 0 #7a0a32, 0 2cqh 5cqh #ff2e8866; cursor:pointer; animation:pulse 1.6s ease-in-out infinite; }
+@keyframes pulse { 50% { transform:scale(1.03); } }
+.b .coach { height:52cqh; bottom:19cqh; }
+/* C안 중계 화면 */
+.c .coach { height:86cqh; bottom:-8cqh; transition:transform .55s var(--ease); }
+.c .lower { position:absolute; left:0; right:0; bottom:33cqh; z-index:6; display:flex; align-items:stretch; height:5.6cqh; transform:translateX(-102%); transition:transform .45s var(--ease); }
+.c .lower.on { transform:none; }
+.c .lower b { background:var(--hot); padding:0 3cqw; display:flex; align-items:center; font:900 3.8cqw "Noto Sans KR",sans-serif; }
+.c .lower span { background:#0b1030e6; padding:0 4cqw; display:flex; align-items:center; font:700 3.8cqw "Noto Sans KR",sans-serif; flex:1; }
+.c .live { position:absolute; right:3cqw; top:calc(14.4cqh + env(safe-area-inset-top)); z-index:6; font:400 3cqw "BRGame",sans-serif; letter-spacing:.3cqw; background:#e0155f; padding:.4cqh 2cqw; border-radius:1cqw; }
+.c .live::before { content:"● "; animation:blink 1s steps(2) infinite; }
+@keyframes blink { 50% { opacity:.2; } }
+.c .pad button { height:11cqh; }
+.c .bub { top:auto; bottom:40cqh; }
+/* 옆 설명 (넓은 화면) */
+.side { display:none; width:260px; flex-direction:column; gap:14px; }
+.side .p { background:#0d1230; border:1px solid #2a3470; border-radius:14px; padding:16px; }
+.side h3 { margin:0 0 8px; font-size:16px; color:var(--ye); }
+.side p, .side li { margin:0; font-size:14px; line-height:1.65; color:#d7dcf5; }
+.side ul { margin:0; padding-left:18px; }
+@media (min-aspect-ratio:5/4) and (min-width:900px) { .side { display:flex; } }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
+</style>
+</head>
+<body>
+<div id="wrap">
+  <aside class="side" id="sideL"></aside>
+  <div id="game">
+    <div class="bg" id="bg"></div>
+    <div class="coach" id="coach"><div class="ph" id="ph">감독님 실사 그림<br>자리</div></div>
+    <div class="glow" id="glow"></div>
+    <div class="vign"></div>
+    <div class="hud">
+      <div class="chip"><small>SCORE</small><b id="score">0</b></div>
+      <div class="chip c"><small>ROUND</small><b id="round">1</b></div>
+      <div class="chip r"><small>BEST</small><b id="best">0</b></div>
+    </div>
+    <div class="tbar" id="tbar"><i id="tfill"></i></div>
+    <div class="bub" id="bub">사인 잘 봐!</div>
+    <div class="seq" id="seq"></div>
+    <div class="pad lock" id="pad"></div>
+    <div class="big" id="big"></div>
+    <div class="ov" id="ov">
+      <h1><small>SIGN MASTER</small>감독 사인<br>기억왕</h1>
+      <p id="ovTxt">감독님이 보내는 사인 순서를 기억했다가<br>똑같은 순서로 눌러요</p>
+      <button class="start" id="start" type="button">▶ 게임 시작</button>
+      <div class="obtn"><button type="button" id="rankBtn">🏆 순위 보기</button><a href="../">‹ 게임 모음</a></div>
+    </div>
+  </div>
+  <aside class="side" id="sideR"></aside>
+</div>
+<script src="../rank.js?v=1"></script>
+<script>
+'use strict';
+{
+const Q = new URLSearchParams(location.search);
+const V = ['a', 'b', 'c'].includes(Q.get('v')) ? Q.get('v') : 'b';
+const DEMO = Q.has('demo');
+// 사인 6가지 — 감독님 손이 닿는 곳 (그림 안 비율 위치: 빛나는 점)
+const SIGNS = [{ k: 'cap', ko: '모자' }, { k: 'nose', ko: '코' }, { k: 'ear', ko: '귀' }, { k: 'chest', ko: '가슴' }, { k: 'arm', ko: '팔' }, { k: 'clap', ko: '박수' }];
+const SPOT = { // 그림 안 비율 위치 (빛나는 점 · C안 카메라 중심)
+  a: { cap: [.47, .04], nose: [.50, .11], ear: [.42, .11], chest: [.50, .25], arm: [.50, .36], clap: [.52, .24] },
+  b: { cap: [.40, .14], nose: [.48, .30], ear: [.32, .27], chest: [.45, .55], arm: [.50, .60], clap: [.52, .56] } };
+const STYLE = {
+  a: { dir: 'a', bg: '../homerun/assets/arena_t.webp', en: 'SIGN MASTER', name: '실사 감독님 (3루 코치석)' },
+  b: { dir: 'b', bg: '../../basetalk-runner/game/assets/bg/dugout_t.jpg', en: 'SIGN MASTER', name: '부캉이 감독 (덕아웃)' },
+  c: { dir: 'a', bg: '../homerun/assets/arena_t.webp', en: 'LIVE SIGN', name: '중계 클로즈업' }
+}[V];
+const G = document.getElementById('game'); G.classList.add(V);
+const $ = id => document.getElementById(id);
+$('bg').style.backgroundImage = `url(${STYLE.bg})`;
+const src = k => `assets/${STYLE.dir}/${k}.webp`;
+
+// ---------- 그림 미리 받기 · 두 장 겹침 ----------
+const POSES = ['idle', ...SIGNS.map(s => s.k)], IMG = {};
+let hasArt = false;
+POSES.forEach(k => { const im = new Image(); im.decoding = 'async'; im.alt = ''; im.onload = () => { if (!hasArt) { hasArt = true; $('ph').remove(); } }; im.onerror = () => im.remove(); im.src = src(k); IMG[k] = im; $('coach').appendChild(im); });
+let curPose = '';
+function pose(k) {
+  if (k === curPose) return; curPose = k;
+  POSES.forEach(p => IMG[p].classList.toggle('on', p === k));
+  const s0 = SIGNS.find(x => x.k === k), sp = s0 && SPOT[STYLE.dir][k], s = sp && { x: sp[0], y: sp[1] }, c = $('coach'), gl = $('glow');
+  if (s) { const r = c.getBoundingClientRect(), g = G.getBoundingClientRect(); gl.style.left = (r.left - g.left + r.width * s.x) + 'px'; gl.style.top = (r.top - g.top + r.height * s.y) + 'px'; gl.classList.add('on'); }
+  else gl.classList.remove('on');
+  if (V === 'c') { // 카메라가 사인 부위로 다가감
+    c.style.transformOrigin = s ? `${s.x * 100}% ${s.y * 100}%` : '50% 100%';
+    c.style.transform = s ? 'translateX(-50%) scale(1.45)' : 'translateX(-50%) scale(1)';
+  }
+}
+
+// ---------- 소리 (파일 없이) ----------
+let AC = null;
+function tone(f, d = .12, type = 'triangle', vol = .06, slide = 0) { if (DEMO) return; try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), v = AC.createGain(), t = AC.currentTime; o.type = type; o.frequency.setValueAtTime(f, t); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(40, f + slide), t + d); v.gain.setValueAtTime(vol, t); v.gain.exponentialRampToValueAtTime(.0001, t + d); o.connect(v).connect(AC.destination); o.start(t); o.stop(t + d + .02); } catch (e) {} }
+const NOTE = [523, 587, 659, 698, 784, 880];
+const buzz = () => { try { navigator.vibrate && navigator.vibrate(30); } catch (e) {} };
+
+// ---------- 버튼 ----------
+$('pad').innerHTML = SIGNS.map((s, i) => `<button type="button" data-i="${i}" aria-label="${s.ko}"><div class="th" style="background-image:url(${src(s.k)})"></div><div class="sh"></div><em>${i + 1}</em><span>${s.ko}</span></button>`).join('');
+const BTN = [...$('pad').querySelectorAll('button')];
+BTN.forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); press(+b.dataset.i); }));
+addEventListener('keydown', e => { const n = +e.key; if (n >= 1 && n <= 6) press(n - 1); });
+
+// ---------- 게임 ----------
+const S = { score: 0, shown: 0, round: 1, list: [], pos: 0, busy: true, t0: 0, lim: 0, best: 0 };
+try { S.best = +localStorage.getItem('dysign.best') || 0; } catch (e) {}
+$('best').textContent = S.best.toLocaleString('ko-KR');
+const wait = ms => new Promise(r => setTimeout(r, ms));
+let seed = (Date.now() % 100000) | 0;
+const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
+function say(t, cls) { const b = $('bub'); b.textContent = t; b.className = 'bub' + (cls ? ' ' + cls : ''); void b.offsetWidth; b.classList.add('pop'); }
+function dots() { $('seq').innerHTML = S.list.map((_, i) => `<i class="${i < S.pos ? 'ok' : i === S.pos && !S.busy ? 'now' : ''}"></i>`).join(''); }
+function countTo(n) { const from = S.shown, t0 = performance.now(); const step = now => { const k = Math.min(1, (now - t0) / 500); S.shown = Math.round(from + (n - from) * (1 - Math.pow(1 - k, 3))); $('score').textContent = S.shown.toLocaleString('ko-KR'); if (k < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+function ptsAt(x, y, t) { const p = document.createElement('div'); p.className = 'pts'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.textContent = t; G.appendChild(p); setTimeout(() => p.remove(), 1000); }
+function sparks(x, y) { for (let i = 0; i < 14; i++) { const s = document.createElement('i'); s.className = 'spark'; s.style.left = x + 'px'; s.style.top = y + 'px'; G.appendChild(s); const a = Math.random() * 6.28, d = 40 + Math.random() * 70; s.animate([{ transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }, { transform: `translate(${Math.cos(a) * d - 8}px,${Math.sin(a) * d - 8}px) scale(.2)`, opacity: 0 }], { duration: 700 + Math.random() * 300, easing: 'cubic-bezier(.2,.8,.2,1)' }).onfinish = () => s.remove(); } }
+function bigText(t) { const b = $('big'); b.textContent = t; b.classList.remove('show'); void b.offsetWidth; b.classList.add('show'); }
+function lower(on, t) { const l = document.querySelector('.lower'); if (!l) return; if (t) l.querySelector('span').textContent = t; l.classList.toggle('on', on); }
+
+async function showSeq() {
+  S.busy = true; S.pos = 0; $('pad').classList.add('lock'); $('tbar').classList.remove('on');
+  S.list.push(Math.floor(rnd() * 6)); dots(); $('round').textContent = S.round;
+  say('사인 잘 봐!'); lower(true, `${S.round}회 · 감독님 사인 ${S.list.length}개`); pose('idle'); $('coach').classList.remove('breath');
+  await wait(800);
+  const on = Math.max(340, 760 - S.round * 32), off = Math.max(150, 300 - S.round * 10);
+  for (let n = 0; n < S.list.length; n++) { const i = S.list[n];
+    pose(SIGNS[i].k); say(SIGNS[i].ko + '!'); BTN[i].classList.add('lit'); tone(NOTE[i], .22, 'triangle', .07); $('bg').classList.add('zoom');
+    await wait(on); BTN[i].classList.remove('lit'); pose('idle'); $('bg').classList.remove('zoom'); await wait(off); }
+  say('이제 따라 해 봐!', 'go'); lower(false); $('coach').classList.add('breath');
+  S.busy = false; $('pad').classList.remove('lock'); dots();
+  S.lim = 2500 + S.list.length * 800; S.t0 = performance.now(); $('tbar').classList.add('on'); tick();
+}
+function tick() { if (S.busy) return; const k = Math.max(0, 1 - (performance.now() - S.t0) / S.lim); $('tfill').style.transform = `scaleX(${k})`; if (k <= 0) return over('시간 끝!'); requestAnimationFrame(tick); }
+function press(i) {
+  if (S.busy) return; const b = BTN[i]; b.classList.add('lit'); setTimeout(() => b.classList.remove('lit'), 170); pose(SIGNS[i].k); setTimeout(() => { if (!S.busy) pose('idle'); }, 260);
+  if (i !== S.list[S.pos]) { b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 600); return over('사인 미스!'); }
+  tone(NOTE[i], .14, 'triangle', .06); buzz(); S.pos++; dots();
+  if (S.pos === S.list.length) {
+    S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on');
+    const left = Math.max(0, 1 - (performance.now() - S.t0) / S.lim), pts = S.list.length * 100 + Math.round(left * 50) * 10;
+    S.score += pts; countTo(S.score); const r = b.getBoundingClientRect(), g = G.getBoundingClientRect();
+    ptsAt(r.left - g.left + r.width / 2, r.top - g.top, '+' + pts); sparks(g.width / 2, g.height * .42);
+    say(S.list.length % 5 === 0 ? '대단해! 사인 ' + S.list.length + '개!' : '나이스 사인!', 'go'); bigText(left > .6 ? 'PERFECT!' : 'GOOD!');
+    [784, 988, 1175].forEach((f, n) => setTimeout(() => tone(f, .16, 'square', .035), n * 90));
+    S.round++; setTimeout(showSeq, 1300);
+  }
+}
+function over(t) {
+  S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on'); say(t, 'bad'); tone(220, .5, 'sawtooth', .05, -120); G.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-1.2%)' }, { transform: 'translateX(1.2%)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  if (S.score > S.best) { S.best = S.score; try { localStorage.setItem('dysign.best', S.best); } catch (e) {} }
+  if (!DEMO && window.DYRank) setTimeout(() => DYRank.submit({ score: S.score, mode: 'a' }), 1500);   // 팀 순위 · 기기 순위 (rank.js)
+  setTimeout(() => { $('best').textContent = S.best.toLocaleString('ko-KR'); $('ovTxt').innerHTML = `사인 <b>${S.list.length - 1}개</b>까지 기억했어요<br>점수 <b>${S.score.toLocaleString('ko-KR')}</b>`; $('start').textContent = '▶ 다시 하기'; $('ov').classList.remove('hide'); }, 1400);
+}
+function start() { $('ov').classList.add('hide'); Object.assign(S, { score: 0, shown: 0, round: 1, list: [], pos: 0 }); $('score').textContent = '0'; tone(660, .1); setTimeout(showSeq, 500); }
+$('start').onclick = start;
+
+if (V === 'c') { G.insertAdjacentHTML('beforeend', '<div class="lower"><b>3루 코치</b><span>감독님 사인</span></div><div class="live">LIVE</div>'); }
+const HOW = ['감독님이 보내는 <b>사인 순서</b>를 잘 봐요', '끝나면 <b>똑같은 순서로</b> 사진 버튼을 톡톡', '맞힐 때마다 사인이 하나씩 늘어나요', '틀리거나 시간이 끝나면 게임 끝'];
+$('sideL').innerHTML = `<div class="p"><h3>하는 법</h3><ul>${HOW.map(h => `<li>${h}</li>`).join('')}</ul></div><div class="p"><h3>조작</h3><p>휴대폰 · 태블릿: 손가락으로 톡<br>PC: 마우스 또는 숫자키 1~6</p></div>`;
+$('sideR').innerHTML = `<div class="p"><h3>점수</h3><ul><li>사인을 다 맞히면 <b>사인 수 × 100점</b></li><li>빨리 누를수록 보너스 최대 500점</li><li>사인 보여 주는 속도는 회가 갈수록 빨라져요</li></ul></div><div class="p"><h3>🏆 팀 순위</h3><p>게임이 끝나면 점수가 팀 순위에 올라가요.</p><p style="margin-top:10px"><button type="button" id="rankBtn2" style="width:100%;min-height:44px;border-radius:10px;border:1px solid #ffd23f;background:#ffd23f22;color:#fff;font:800 15px 'Noto Sans KR',sans-serif;cursor:pointer">순위 보기</button></p></div>`;
+const openRank = () => { if (window.DYRank) DYRank.open({ mode: 'a' }); };
+$('rankBtn').onclick = openRank; $('rankBtn2').onclick = openRank;
+if (window.DYRank) DYRank.setup({ game: 'sign', modes: { a: '기본' }, unit: '점' });
+pose('idle'); $('coach').classList.add('breath');
+
+// 캡처용: 사인 다섯 개 중 두 개 맞힌 장면
+if (DEMO) { $('ov').classList.add('hide'); S.list = [0, 3, 1, 4, 5]; S.pos = 2; S.busy = false; S.round = 5; S.score = S.shown = 7350; S.best = 12400;
+  $('score').textContent = '7,350'; $('round').textContent = '5'; $('best').textContent = '12,400'; $('pad').classList.remove('lock'); dots(); say('이제 따라 해 봐!', 'go');
+  $('tbar').classList.add('on'); $('tfill').style.transform = 'scaleX(.62)'; BTN[1].classList.add('lit'); lower(true, '5회 · 감독님 사인 5개'); setTimeout(() => pose('nose'), 300); }
+window.__sign = { S, pose, start };
+}
+</script>
+</body>
+</html>

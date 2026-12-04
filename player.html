@@ -718,6 +718,17 @@
         .chk-open-row input[type="checkbox"] { flex-shrink: 0; margin: 0; width: 18px; height: 18px; padding: 0; }   /* v2.118.1: 「.form-group input」의 width 100% 때문에 체크 상자가 줄을 다 차지해 글자가 세로로 서던 것 고침 */
         .chk-open-row span { flex: 1; text-align: left; }
 
+
+        /* 🔠 v2.186.0 (D22-01): 글자 크기 「가 가 가」 — 작게 90% · 보통 100% · 크게 120% (예전 ＋/－/% 배율 버튼 대신) */
+        .fsz { display: inline-flex; align-items: stretch; flex: none; background: rgba(255,255,255,0.14); border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 9px; overflow: hidden; zoom: calc(1 / var(--ui-zoom, 1)); -webkit-user-select: none; user-select: none; }
+        .fsz button { flex: none; width: 32px; height: 30px; margin: 0; padding: 0; border: 0; border-radius: 0; background: transparent; color: #ffffff;
+            font-family: inherit; font-weight: 800; line-height: 1; display: flex; align-items: center; justify-content: center; cursor: pointer;
+            box-shadow: none; -webkit-tap-highlight-color: transparent; }
+        .fsz button + button { border-left: 1px solid rgba(255,255,255,0.22); }
+        .fsz button.s { font-size: 12px; } .fsz button.m { font-size: 15px; } .fsz button.l { font-size: 19px; }
+        .fsz button.on { background: #ffffff; color: #0b2240; }
+        .fsz button:not(.on):active { background: rgba(255,255,255,0.2); }
         /* 🔍 화면 크기(확대/축소) 조절 버튼 — 지도 +/- 처럼 오른쪽 아래에 떠 있음 (터치 기기에서만 표시) */
         body { zoom: var(--ui-zoom, 1); }
         .ui-zoom-ctrl {
@@ -754,6 +765,7 @@
         }
         @media (pointer: coarse) {
             .ui-zoom-ctrl { display: flex; }
+            .ui-zoom-ctrl #sfxToggle { border-bottom: 0; }
             .container { padding-bottom: 90px !important; }
         }
     
@@ -1007,53 +1019,37 @@
 <div class="bk-note" id="bkNote" role="status" aria-live="polite" onclick="bkNoteHide()"><span class="bk-img bk-note-img" aria-hidden="true"></span><div class="bk-note-bub"></div></div>
 <div class="bk-ask" id="bkAsk" hidden role="dialog" aria-modal="true" aria-labelledby="bkAskText" onclick="if (event.target === this) bkAskClose(false)"><div class="bk-ask-card"><div class="bk-ask-top"><span class="bk-img bk-ask-img" aria-hidden="true"></span><div class="bk-ask-bub"><b id="bkAskText"></b><small id="bkAskSub" hidden></small></div></div><div class="bk-ask-btns"><button type="button" id="bkAskNo" onclick="bkAskClose(false)">취소</button><button type="button" id="bkAskYes" onclick="bkAskClose(true)">확인</button></div></div></div>
 
-<!-- 🔍 화면 크기 조절: 평소엔 현재%만 보임 → 누르면 ＋/－ 펼침(3초 뒤 접힘) · 길게 누르면 100% -->
-<div class="ui-zoom-ctrl" id="uiZoomCtrl" aria-label="화면 크기 조절 · 효과음">
+<!-- 🔊 효과음 켜기/끄기 (v2.186.0: 화면 크기 ＋/－/% 버튼은 빼고 위쪽 「가 가 가」로) -->
+<div class="ui-zoom-ctrl" id="uiZoomCtrl" aria-label="효과음">
     <button type="button" id="sfxToggle" onclick="toggleSfx()" aria-label="효과음 켜기/끄기" aria-pressed="true">🔊</button>
-    <button type="button" id="uiZoomIn" onclick="changeUiZoom(1)" aria-label="크게">＋</button>
-    <button type="button" id="uiZoomOut" onclick="changeUiZoom(-1)" aria-label="작게">－</button>
-    <button type="button" class="zoom-level" id="uiZoomLevel" onclick="toggleUiZoomCtrl()" title="누르면 ＋/－ 펼침 · 길게 누르면 100%">100%</button>
 </div>
 <script>
-    // 화면 크기 단계 (60% ~ 130%). 기기마다 따로 저장됨 (localStorage).
-    var UI_ZOOM_STEPS = [0.6, 0.7, 0.8, 0.9, 1, 1.1, 1.2, 1.3];
+    // 🔠 v2.186.0 (D22-01): 글자 크기 3단계 (작게 90% · 보통 100% · 크게 120%). 기기마다 따로 저장 (localStorage).
+    //   예전에 60~130% 중 다른 값을 골라 둔 기기는 가장 가까운 단계로 맞춤
+    var UI_ZOOM_STEPS = [0.9, 1, 1.2];
     function getUiZoom() {
         var z = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--ui-zoom'));
-        return (z >= 0.6 && z <= 1.3) ? z : 1;
+        if (!(z >= 0.6 && z <= 1.3)) return 1;
+        var best = 1, d = 99;
+        for (var i = 0; i < UI_ZOOM_STEPS.length; i++) { var x = Math.abs(UI_ZOOM_STEPS[i] - z); if (x < d) { d = x; best = UI_ZOOM_STEPS[i]; } }
+        return best;
+    }
+    function fszSync(z) {
+        var bs = document.querySelectorAll('.fsz button');
+        for (var i = 0; i < bs.length; i++) { var on = Math.abs(parseFloat(bs[i].getAttribute('data-z')) - z) < 0.01; bs[i].classList.toggle('on', on); bs[i].setAttribute('aria-pressed', on ? 'true' : 'false'); }
     }
     function applyUiZoom(z) {
         document.documentElement.style.setProperty('--ui-zoom', z);
         try { localStorage.setItem('daeyeon_ui_zoom', String(z)); } catch (e) {}
-        var lv = document.getElementById('uiZoomLevel');
-        if (lv) lv.textContent = Math.round(z * 100) + '%';
-        var zi = document.getElementById('uiZoomIn'), zo = document.getElementById('uiZoomOut');
-        if (zi) zi.disabled = z >= UI_ZOOM_STEPS[UI_ZOOM_STEPS.length - 1];
-        if (zo) zo.disabled = z <= UI_ZOOM_STEPS[0];
+        fszSync(z);
     }
-    function changeUiZoom(dir) {
-        var cur = getUiZoom(), idx = 0, best = 99;
-        for (var i = 0; i < UI_ZOOM_STEPS.length; i++) {
-            var d = Math.abs(UI_ZOOM_STEPS[i] - cur);
-            if (d < best) { best = d; idx = i; }
-        }
-        idx = Math.max(0, Math.min(UI_ZOOM_STEPS.length - 1, idx + dir));
-        applyUiZoom(UI_ZOOM_STEPS[idx]);
-        zoomCtrlOpen();   // 조작 중엔 접히지 않게 타이머 연장
+    function changeUiZoom(dir) {   // 부캉이 비서 「글씨 크게/작게」 (bukang-ai.js)
+        var i = UI_ZOOM_STEPS.indexOf(getUiZoom()); if (i < 0) i = 1;
+        applyUiZoom(UI_ZOOM_STEPS[Math.max(0, Math.min(UI_ZOOM_STEPS.length - 1, i + dir))]);
     }
-    // 🔍 접힘/펼침: 평소엔 현재 %만, 누르면 ＋/－ 펼침 → 3초 동안 조작이 없으면 접힘. 길게(0.6초) 누르면 100%로 되돌림 (v2.27.3)
-    var _zoomFoldTimer = null, _zoomPressTimer = null, _zoomLongPressed = false;
-    function zoomCtrlOpen() { var c = document.getElementById('uiZoomCtrl'); if (!c) return; c.classList.add('open'); clearTimeout(_zoomFoldTimer); _zoomFoldTimer = setTimeout(function () { c.classList.remove('open'); }, 3000); }
-    function zoomCtrlFold() { var c = document.getElementById('uiZoomCtrl'); if (c) c.classList.remove('open'); clearTimeout(_zoomFoldTimer); }
-    function toggleUiZoomCtrl() { if (_zoomLongPressed) { _zoomLongPressed = false; return; } var c = document.getElementById('uiZoomCtrl'); if (!c) return; if (c.classList.contains('open')) zoomCtrlFold(); else zoomCtrlOpen(); }
-    function resetUiZoom() { applyUiZoom(1); zoomCtrlOpen(); }
-    (function () {
-        var lv = document.getElementById('uiZoomLevel'); if (!lv) return;
-        var start = function () { clearTimeout(_zoomPressTimer); _zoomPressTimer = setTimeout(function () { _zoomLongPressed = true; resetUiZoom(); }, 600); };
-        var stop = function () { clearTimeout(_zoomPressTimer); };
-        lv.addEventListener('pointerdown', start); lv.addEventListener('pointerup', stop); lv.addEventListener('pointerleave', stop); lv.addEventListener('pointercancel', stop);
-        lv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
-    })();
+    function resetUiZoom() { applyUiZoom(1); }
     applyUiZoom(getUiZoom());
+    document.addEventListener('DOMContentLoaded', function () { fszSync(getUiZoom()); });
 </script>
 
 <header>
@@ -1061,6 +1057,7 @@
         <a href="index.html" class="btn-back">← 전체 목록</a>
         <div class="header-title">선수 상세 프로필</div>
     </div>
+    <div class="fsz" role="group" aria-label="글자 크기"><button type="button" class="s" data-z="0.9" onclick="applyUiZoom(0.9)" aria-label="글자 작게" title="작게">가</button><button type="button" class="m" data-z="1" onclick="applyUiZoom(1)" aria-label="글자 보통" title="보통">가</button><button type="button" class="l" data-z="1.2" onclick="applyUiZoom(1.2)" aria-label="글자 크게" title="크게">가</button></div>
 </header>
 
 <div class="container">
@@ -1583,7 +1580,8 @@
                 <div id="psBox"></div>
             </div>
         `;
-        try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}   // 📊 v2.155.0: 시즌 기록 카드
+        try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}
+        if (location.hash === '#rec') setTimeout(() => { const b = document.getElementById('psBox'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400);   // 🃏 v2.187.0: 명단 「⭐ 우리 아이 · 📊 내 기록」에서 오면 기록 카드로   // 📊 v2.155.0: 시즌 기록 카드
         if (keepCheer && keepCheer.dataset.who === cheerWho(p)) card.querySelector('.profile-body').appendChild(keepCheer);
         else mountCheerSong(p);
         if (keepVid && keepVid.dataset.who === cheerWho(p)) card.querySelector('.profile-body').appendChild(keepVid);
