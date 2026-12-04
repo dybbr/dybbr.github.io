@@ -535,6 +535,10 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   @media (orientation:portrait) { html.m.t #selPanel { max-height:52vh; } }
   /* B: 오른쪽 1단 길게 (곡 정보 위 → 옵션 아래, 넘치면 스크롤) */
   /* C: 아래 독 (곡 목록 가로 전체, 아래에 곡 정보 | 모드·난이도·판정 | 배속·옵션·PLAY) */
+  /* [D6-14] 난이도 버튼 글자 잘림(하코: 태블릿 가로에서 NORMAL → IORMA): 칸 너비에 맞춰 글자 크기를 줄이고, PC 좁은 칸은 Lv만 (노트 수는 곡 정보에 있음) */
+  #diffs { container-type:inline-size; } #diffs button { letter-spacing:-.04em; padding:0; } #diffs button small i { font-style:normal; }
+  html:not(.m) #diffs button { font-size:min(calc(var(--u) * 2.1), 5.1cqi); } html:not(.m) #diffs button small { font-size:min(calc(var(--u) * 1.35), 4.6cqi); } html:not(.m) #diffs button small i { display:none; }
+  html.m #selPanel #diffs button { font-size:min(17px, 6cqi); } html.m.t #selPanel #diffs button { font-size:min(15px, 5.4cqi); } html.m #selPanel #diffs button small { font-size:min(12px, 3.3cqi) !important; }
 </style>
 </head>
 <body>
