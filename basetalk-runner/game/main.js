@@ -7,7 +7,7 @@ import { loadLrc, karaokeList, lyricEditor } from './lyrics.js';
 import { resetFx, judgeFx, tickFx, holdSpark, holdEndFx, chordFx, drawFx, drawJudge, drawMilestone, setFxLow } from './fx.js';
 
 const $ = id => document.getElementById(id);
-// 피아노 건반식 흰/파랑 + 폭·모양 차이로 색 없이도 레인 구분 (S·L 공, D·K 얇은 막대, F·J 굵은 막대)
+// 피아노 건반식 흰/파랑. 6키는 전부 같은 두께 막대 노트(D6-15), 다른 키 모드는 폭·모양 차이로 레인 구분
 const WHITE = '#F4F8FF', BLUE = '#1F5BFF';
 const PRESSED = { [WHITE]: '#DCE2EE', [BLUE]: '#1A50E6' }; // 눌린 윗면: 살짝 어둡게
 const W_ = WHITE, B_ = BLUE, GAP = 26; // 왼손 | 오른손 분리대 (짝수 모드)
@@ -61,6 +61,8 @@ let KB = !M; // 키보드로 치는 중 → 레인에 키 글자 (태블릿에 �
 const SP = M ? 'brm.' : 'br.';
 const LY = ['a', 'b', 'c', 'd'].includes(QS.get('ly')) ? QS.get('ly') : 'd'; // [D6-02] 폰 가사: 하코 선택 D-2(레인 위에 흐릿하게 + 글자 톡톡). 다른 시안은 ?ly=a|b|c
 const LYV = { a: { lead: 0, shown: 3 }, b: { lead: 1, shown: 3 }, c: { lead: 0, shown: 4 }, d: { lead: 0, shown: 2 } }[LY];
+// [D6-15] 6키 건반 노트 (하코 선택 A 납작 막대): 6키는 야구공 없이 레인 폭 막대, 흰 건반 줄 = 흰 노트 · 파랑 건반 줄 = 파랑 노트
+const keyNotes = () => SKIN === 'arena' && KEYS.length === 6;
 const LFX = LY !== 'd' ? 0 : ['1', '2', '3'].includes(QS.get('lfx')) ? +QS.get('lfx') : 2; // [D6-02] D안 가사 효과: 기본 2(글자 톡톡), 시안 확인 ?lfx=1(박자 빛) 3(떠오르기)
 if (LFX) LYV.fx = LFX;
 if (M) document.documentElement.classList.add('ly-' + LY, ...(LFX ? ['lfx-' + LFX] : []));
@@ -1181,6 +1183,7 @@ function autoPlay(now) {
 function drawNote(l, y, alpha = 1) {
   if (SKIN === 'dugout') return drawDugoutNote(l, y, alpha);
   if (SKIN === 'diamond') return drawDiamondNote(l, y, alpha);
+  if (keyNotes()) return drawKeyNote(l, y, alpha);
   const x = LANE_X[l], w = LANE_W[l], c = COLORS[l], cx = x + w / 2;
   g.globalAlpha = alpha;
   g.shadowColor = c === WHITE ? '#bfe9ff' : '#3d7bff'; g.shadowBlur = 12;
@@ -1196,6 +1199,16 @@ function drawNote(l, y, alpha = 1) {
     g.fillRect(x + 4, y - h / 2, w - 8, h); g.shadowBlur = 0; g.strokeRect(x + 4, y - h / 2, w - 8, h);
   }
   g.shadowBlur = 0; g.globalAlpha = 1;
+}
+
+// [D6-15] 6키 건반 노트: 공 없이 레인 폭 막대, 흰 건반 레인 = 흰 노트 · 파랑 건반 레인 = 파랑 노트
+function drawKeyNote(l, y, alpha) {
+  const white = COLORS[l] === WHITE, x = LANE_X[l] + 3, w = LANE_W[l] - 6, h = 15;
+  g.globalAlpha = alpha;
+  g.fillStyle = white ? '#F6F9FF' : '#2F6BFF'; g.fillRect(x, y - h / 2, w, h);
+  g.fillStyle = white ? '#ffffff' : '#8fb4ff'; g.fillRect(x, y - h / 2, w, 3); // 윗줄 광택
+  g.fillStyle = white ? '#9aa6c4' : '#12349c'; g.fillRect(x, y + h / 2 - 3, w, 3); // 아랫줄 그늘
+  g.globalAlpha = 1;
 }
 
 // [D6-04] 실사 배경(힉스필드, 밤 프로야구장): 레인 캔버스는 세로 사진(_t)을 깔고 위에 원래 무늬를 반투명으로. ?photo=0 이면 예전 그림
@@ -1382,7 +1395,9 @@ function draw(now) {
 
   for (let l = 0; l < KEYS.length; l++) {
     const x = LANE_X[l], w = LANE_W[l];
-    if (COLORS[l] === BLUE) { g.fillStyle = S.tint; quad(x, x + w, 0, JY); g.fill(); }
+    if (keyNotes()) { // [D6-15] 흰 건반 레인은 밝은 회색, 파랑 건반 레인은 파랑으로 확실히
+      g.fillStyle = COLORS[l] === BLUE ? 'rgba(47,107,255,.26)' : 'rgba(255,255,255,.07)'; quad(x, x + w, 0, JY); g.fill();
+    } else if (COLORS[l] === BLUE) { g.fillStyle = S.tint; quad(x, x + w, 0, JY); g.fill(); }
     g.fillStyle = S.sep; quad(x, x + 1, 0, JY); g.fill(); quad(x + w - 1, x + w, 0, JY); g.fill();
     g.fillStyle = S.floor; g.font = '900 34px "Arial Black",sans-serif'; g.textAlign = 'center';
     if (KB) g.fillText(LABELS[l], PX(x + w / 2, JY - 30), JY - 30); // 레인 바닥 글자 (폰은 없음)
@@ -1416,7 +1431,7 @@ function draw(now) {
     if (y < -40) break; // 노트는 시간순: 이후는 모두 화면 위
     if (held) y = JY;
     if (n.len) {
-      const ty = noteY(n.t + n.len, now, G.vhs, JY), w = LANE_W[n.lane] * (SHAPE[n.lane] === 'thin' ? 0.35 : 0.5);
+      const ty = noteY(n.t + n.len, now, G.vhs, JY), w = LANE_W[n.lane] * (keyNotes() ? 0.66 : SHAPE[n.lane] === 'thin' ? 0.35 : 0.5);
       g.fillStyle = SKIN === 'diamond' ? (SHAPE[n.lane] === 'thick' ? (held ? 'rgba(255,225,120,.85)' : 'rgba(255,210,63,.45)') : COLORS[n.lane] === WHITE ? (held ? 'rgba(244,247,255,.85)' : 'rgba(244,247,255,.45)') : (held ? 'rgba(120,170,255,.85)' : 'rgba(29,95,208,.5)'))
         : SKIN === 'dugout' ? (COLORS[n.lane] === WHITE ? (held ? 'rgba(245,245,235,.8)' : 'rgba(245,245,235,.35)') : (held ? 'rgba(124,217,146,.85)' : 'rgba(63,174,94,.45)'))
         : COLORS[n.lane] === WHITE ? (held ? '#ffffffcc' : '#ffffff55') : (held ? '#3d7bffdd' : '#1F5BFF77');
