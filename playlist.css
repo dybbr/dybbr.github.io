@@ -253,6 +253,9 @@ html.pl-snd-on.pl-on.is-authenticated .bk-upd { bottom: calc(76px + 62px + 62px 
     html.pl-snd-on.pl-on.is-authenticated .bk-upd { bottom: calc(142px * var(--ui-zoom, 1) + 62px + env(safe-area-inset-bottom, 0px)); }
 }
 html.pl-big-on .ui-zoom-ctrl { display: none !important; }
+/* v2.194.1 [D29-01]: 큰 플레이어가 떠 있는 동안 뒤 화면(명단 등)이 같이 스크롤되지 않게 잠금
+   — 뒤 화면이 움직이면 삼성 인터넷 · 앱 브라우저가 화면 아래 가운데에 「맨 위로/맨 아래로」 동그란 버튼을 띄워 재생 버튼을 가렸음 */
+html.pl-big-on, html.pl-big-on body { overflow: hidden !important; overscroll-behavior: none; }
 html.pl-lu-on .ui-zoom-ctrl { display: none !important; }   /* 타순 정하기: 아래 타순 띠를 가리지 않게 */
 
 /* ───── 큰 플레이어 (아래 탭은 그대로 보임) ───── */
