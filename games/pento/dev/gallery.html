@@ -1,0 +1,21 @@
+<!doctype html><meta charset="utf-8"><title>pento gallery</title>
+<body style="margin:0;background:#888">
+<canvas id="c"></canvas>
+<script src="../core.js"></script><script src="../art.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), th = q.get('v') || 'a', s = +(q.get('s') || 96);
+  await PentoArt.load(th, '../assets/');
+  const C = PentoCore, cv = document.getElementById('c'); const N = 10;
+  const L = { W: 1500, H: 1500 + s * 4.6, dpr: 2, cell: s, N, pad: s * .32, bx: 90 + s * .32, by: 90 + s * .32 };
+  L.tray = { x: 90, y: L.by + s * N + s * .32 + s * .3, w: s * N + s * .64, h: s * 3.6 };
+  cv.width = L.W; cv.height = L.H; const x = cv.getContext('2d');
+  PentoArt.board(x, th, L);
+  const lay = [['F',0,0],['I',4,0],['L',0,3],['N',2,4],['P',4,2],['T',7,1],['U',4,5],['V',7,4],['W',0,7],['X',3,7],['Y',6,7],['Z',8,7]];   // 겹치는 건 상관없이 보기용
+  const frs = lay.map(([ch, px, py]) => { const ci = C.LETTERS.indexOf(ch); let cs = C.base(ch); if (ch==='Y'||ch==='Z') cs = C.rot(cs); cs = cs.filter(c => px + c.x < N && py + c.y < N); const bb = PentoArt.bbox(cs); return { fr: PentoArt.fragment(th, cs, s, { ci, lk: C.LETTER_K[ch] }), px: px + bb.x0, py: py + bb.y0 }; });
+  frs.forEach(o => x.drawImage(o.fr.under, L.bx + o.px * s - o.fr.m, L.by + o.py * s - o.fr.m));
+  frs.forEach(o => x.drawImage(o.fr.face, L.bx + o.px * s - o.fr.m, L.by + o.py * s - o.fr.m));
+  ['T','L','W'].forEach((ch, i) => { const ci = C.LETTERS.indexOf(ch), sp = PentoArt.sprite(th, C.base(ch), s, { ci, lk: C.LETTER_K[ch] }); const k = .6; x.drawImage(sp.one, L.tray.x + L.tray.w * (i + .5) / 3 - sp.w * k / 2, L.tray.y + L.tray.h / 2 - sp.h * k / 2, sp.w * k, sp.h * k); });
+  document.title = 'ready';
+})();
+</script>
