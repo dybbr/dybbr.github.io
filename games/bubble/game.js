@@ -74,7 +74,7 @@ const G = {
   state: 'load', mode: 'inning', inning: 1, level: 1, score: 0, shown: 0, best: 0,
   grid: [], parity: 0, ceil: 0, shift: 0,
   cur: 0, next: 1, fire: false, ang: 0, aiming: false, pull: 0, shot: null, reload: 1,
-  B: 0, S: 0, combo: 0, colors: 3, startScore: 0, recorded: false, sinceRow: 0, st: null, run: null,
+  B: 0, S: 0, combo: 0, colors: 3, startScore: 0, recorded: false, ringOffT: 1, sinceRow: 0, st: null, run: null,
   parts: [], falls: [], pops: [], texts: [], calls: [],
   shake: 0, t: 0, bk: 'idle', bkT: 0, danger: false, flash: 0, padDir: 0, keyDir: 0, keyHold: 0, paused: false, endT: 0,
 };
@@ -316,12 +316,13 @@ function swap() {
   const t = G.cur; G.cur = G.next; G.next = t; G.reload = .5; SFX.ui(); hud();
   if (G.mode === 'tutorial') tutSwapped();
 }
+function ringNotice() { if (G.st.shots === ringLimit() && G.mode !== 'tutorial') { G.ringOffT = 0; addText(W / 2, DEAD_Y - 24, L('이제 예상 위치 표시가 사라져요!', 'GUIDE OFF!'), '#ffd23f', 15); } }
 function shoot() {
   if (G.state !== 'play' || G.shot || G.cur < 0 || (G.mode === 'tutorial' && G.tut.busy)) return;
   AU.init();
   G.shot = { x: LX, y: LY, dx: Math.sin(G.ang), dy: -Math.cos(G.ang), c: G.cur, fire: G.fire, rot: 0, trail: [], burned: 0 };
   if (G.fire) SFX.fire(); else SFX.shoot();
-  G.fire = false; G.cur = G.next; G.next = G.mode === 'tutorial' ? G.cur : pickColor(); G.reload = 0; G.st.shots++; G.aiming = false; G.pull = 0;
+  G.fire = false; G.cur = G.next; G.next = G.mode === 'tutorial' ? G.cur : pickColor(); G.reload = 0; G.st.shots++; ringNotice(); G.aiming = false; G.pull = 0;
   setBk('throw', .32); hud();
 }
 function removeCells(list, how, ox, oy) {
@@ -765,6 +766,7 @@ function update(dt) {
     if (G.reload < 1) G.reload = Math.min(1, G.reload + dt * 6);
     if (G.shot) updShot(dt);
   }
+  if (G.ringOffT < 1) G.ringOffT = Math.min(1, G.ringOffT + dt * .8);
   if (G.shift) { G.shift += dt * 220; if (G.shift > 0) G.shift = 0; }
   if (G.shake > 0) G.shake = Math.max(0, G.shake - dt);
   if (G.flash > 0) G.flash = Math.max(0, G.flash - dt * 1.6);
@@ -845,6 +847,10 @@ function drawGrid() {
   });
   for (const p of G.pops) { const w = 1 + Math.sin(G.t * 40 + p.i) * .05; ball(p.c, p.x, p.y, w); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45; ball(p.c, p.x, p.y, w); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
 }
+// [D10-03] 착지 예상 위치(점선 원)는 초반에만: 모두 같은 조건(개인 설정 없음). 값은 팀 설정 config.js assist 에서만 바꿈
+const AS = Object.assign({ ringInnings: 2, ringShots: 3, endlessShots: 5 }, CFG.assist || {});
+function ringLimit() { if (G.mode === 'tutorial') return Infinity; if (G.mode === 'endless') return AS.endlessShots; return G.inning <= AS.ringInnings ? Infinity : AS.ringShots; }
+function ringK() { const lim = ringLimit(), n = G.st.shots; if (n < lim) return 1; if (!G.shot && n === lim && G.ringOffT < 1) return 1 - G.ringOffT; return 0; }
 function drawGuide() {
   if (G.state !== 'play' || G.shot || G.cur < 0) return;
   const tr = trace(G.ang), strong = G.aiming || CTRL === 'pad' || G.keyDir || root.dataset.layout === 'wide';
@@ -860,7 +866,8 @@ function drawGuide() {
     }
     acc = (acc - seg) % 16; if (acc < 0) acc += 16; total += seg;
   }
-  if (tr.cell) { const x = cellX(tr.cell[0], tr.cell[1]), y = cellY(tr.cell[0]); ctx.save(); ctx.globalAlpha = a0 * .9; ctx.lineWidth = 2; ctx.strokeStyle = light ? '#fff' : col; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -G.t * 30; if (!light) { ctx.shadowColor = col; ctx.shadowBlur = 8; } ctx.beginPath(); ctx.arc(x, y, R - 2, 0, TAU); ctx.stroke(); ctx.restore(); ball(G.cur, x, y, .96, 0, a0 * .28); }
+  const rk = ringK();
+  if (tr.cell && rk > 0) { const x = cellX(tr.cell[0], tr.cell[1]), y = cellY(tr.cell[0]); ctx.save(); ctx.globalAlpha = a0 * .9 * rk; ctx.lineWidth = 2; ctx.strokeStyle = light ? '#fff' : col; ctx.setLineDash([5, 4]); ctx.lineDashOffset = -G.t * 30; if (!light) { ctx.shadowColor = col; ctx.shadowBlur = 8; } ctx.beginPath(); ctx.arc(x, y, R - 2, 0, TAU); ctx.stroke(); ctx.restore(); ball(G.cur, x, y, .96, 0, a0 * .28 * rk); }
 }
 function drawLauncher() {
   const light = V === 'c', dx = Math.sin(G.ang), dy = -Math.cos(G.ang);
@@ -975,6 +982,6 @@ function bestMove(col) { // 시험용: 그 색 공으로 가장 많이 터지는
   return { ang: best, score: bn };
 }
 const bestAng = () => bestMove(G.cur).ang;
-window.__bubble = { bestAng, bestMove, G, update, INNINGS, start, shoot, swap, callout, burst, hud, fit, land, mk, rowAt, cellX, cellY, setBk, showEnd, T };
+window.__bubble = { ringK: () => ringK(), bestAng, bestMove, G, update, INNINGS, start, shoot, swap, callout, burst, hud, fit, land, mk, rowAt, cellX, cellY, setBk, showEnd, T };
 boot();
 })();

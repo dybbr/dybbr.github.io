@@ -13,6 +13,8 @@ window.BUBBLE_CONFIG = {
   variant: 'a',
   // 조작 방식: default = aim(겨누고 손 떼기) · pad(레버와 버튼) · sling(당겼다 놓기), 비우면 화면 시안에 맞춤. choose 를 true 로 하면 설정에서 고를 수 있음
   controls: { default: '', choose: false },
+  // 착지 예상 위치(점선 원) 표시: 1~ringInnings회는 끝까지, 그 뒤 이닝은 처음 ringShots발까지, 끝없이 모드는 처음 endlessShots발까지. 모두 같은 조건(개인 설정 없음)
+  assist: { ringInnings: 2, ringShots: 3, endlessShots: 5 },
   // 팀 색 (화면 강조색)
   colors: { main: '#ff2e88', sub: '#36e6ff', point: '#ffd23f', team: '#e0263c' },
   // 팀 캐릭터 그림 (투명 배경, 세로 400px 안팎)
