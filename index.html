@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.197.3 · 민찬 새 곡 3곡";
+        const APP_VERSION = "v2.198.0 · 게임 친구랑 대결 준비";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -3850,6 +3850,12 @@
                 <div class="rka" id="popAdm"></div>
             </div>
 
+            <!-- 🤝 v2.198.0 (D32-02): 게임 「친구랑 대결」 설정 — 대표님 · 개발자만 (서버 VS_CFG, 서버 v2.60.0 부터 보임) -->
+            <div class="admin-group" id="adminGroupVs" style="display: none;">
+                <div class="admin-group-title">🤝 게임 친구랑 대결</div>
+                <div class="rka" id="vsAdm"></div>
+            </div>
+
             <!-- 🌐 v2.173.0: 모집 페이지(/join/) 연락처 · 연도 — 대표님 · 개발자만 -->
             <div class="admin-group" id="adminGroupJoin" style="display: none;">
                 <button type="button" class="admin-fold" id="jstFoldBtn" aria-expanded="false" aria-controls="jstBody" onclick="jstToggle()"><span class="admin-group-title">🌐 모집 페이지 연락처 · 연도</span><span class="fold-r"><span id="jstFoldLbl">펼치기</span> <span class="fold-ar">▾</span></span></button>
@@ -4937,6 +4943,7 @@
         try { jstRefresh(false); } catch (e) {}   // 🌐 v2.173.0: 모집 페이지 연락처 · 연도
         try { rkAdmRefresh(); } catch (e) {}   // 🏅 v2.185.0: 학부모 순위 보드 공개 설정
         try { popAdmRefresh(); } catch (e) {}   // 🔥 v2.194.0: 주제곡 인기 순위 점수 설정
+        try { vsAdmRefresh(); } catch (e) {}   // 🤝 v2.198.0: 게임 「친구랑 대결」 설정
         const grp = document.getElementById('adminGroupOfc');
         if (!grp) return;
         grp.style.display = ofaCan() ? '' : 'none';
@@ -5018,6 +5025,44 @@
             try { localStorage.setItem('daeyeon_pop_cfg', JSON.stringify(r.popCfg)); } catch (e) {}
             popCfgSaved = r.popCfg; popCfgEdit = Object.assign({}, r.popCfg); popAdmRender();
             bkNotify('done', r.popCfg.on ? `인기 순위: 가족 ${r.popCfg.w}% · ${r.popCfg.days}일 · 선수당 ${r.popCfg.per}곡 ✓ (30분 안에 반영)` : '「🔥 인기」 표시 꺼짐 ✓');
+        } catch (err) { bkNotify('fail', null, err.message); }
+    }
+    // 🤝 v2.198.0 (D32-02 하코 12-05): 게임 「친구랑 대결」(방 번호로 여러 폰이 함께) 슈퍼관리자 설정 — 저장은 서버 setVsCfg (서버 v2.60.0), 게임은 기기에 저장된 값만 읽음
+    var vsCfgSaved = null, vsCfgEdit = null;
+    function vsCfgNow() { try { const c = JSON.parse(localStorage.getItem('daeyeon_games_vs') || 'null'); if (c && typeof c.on === 'boolean') return c; } catch (e) {} return null; }
+    function vsCfgKey(c) { return JSON.stringify([!!c.on, c.max, c.who, !!c.guest, !!c.emo, c.quiet ? c.quiet.join('-') : '']); }
+    function vsAdmRefresh() {
+        const grp = document.getElementById('adminGroupVs'); if (!grp) return;
+        const now = vsCfgNow(), can = isSuperOrDev() && !!now;   // 서버가 아직 이 설정을 모르면(값이 안 옴) 숨김
+        grp.style.display = can ? '' : 'none';
+        if (!can) return;
+        vsCfgSaved = now; if (!vsCfgEdit) vsCfgEdit = JSON.parse(JSON.stringify(now));
+        vsAdmRender();
+    }
+    function vsAdmSet(k, v) { vsCfgEdit[k] = v; vsAdmRender(); }
+    function vsAdmRender() {
+        const el = document.getElementById('vsAdm'), e = vsCfgEdit, sv = vsCfgSaved; if (!el || !e) return;
+        const seg = (k, vals, lab) => vals.map(v => `<button type="button" class="${JSON.stringify(e[k]) === JSON.stringify(v) ? 'on' : ''}" onclick='vsAdmSet("${k}", ${JSON.stringify(v)})'>${lab(v)}</button>`).join('');
+        const dirty = vsCfgKey(e) !== vsCfgKey(sv);
+        el.innerHTML = `<label class="rka-on"><input type="checkbox" ${e.on ? 'checked' : ''} onchange="vsAdmSet('on', this.checked)"> 게임에 「🤝 친구랑 대결」 버튼 보이기 <small>끄면 모든 사람 화면에서 사라져요</small></label>
+            <div class="rka-row"><span>한 방 최대 인원</span>${seg('max', [2, 3, 4, 5, 6], v => v + '명')}</div>
+            <div class="rka-row"><span>방을 만들 수 있는 사람</span>${seg('who', ['all', 'member', 'admin'], v => ({ all: '누구나', member: '로그인한 회원', admin: '운영진만' })[v])}</div>
+            <div class="rka-row"><span>쉬는 시간 (이때는 대결 못 함)</span>${seg('quiet', [null, [21, 7], [22, 7], [23, 6]], v => v ? `밤 ${v[0] - 12}시~아침 ${v[1]}시` : '없음')}</div>
+            <label class="rka-on"><input type="checkbox" ${e.guest ? 'checked' : ''} onchange="vsAdmSet('guest', this.checked)"> 로그인 안 한 손님도 방 번호로 들어오기 <small>끄면 대연초 앱에 로그인한 사람만</small></label>
+            <label class="rka-on"><input type="checkbox" ${e.emo ? 'checked' : ''} onchange="vsAdmSet('emo', this.checked)"> 대기실 응원 이모티콘 <small>글자 대화는 원래 없어요</small></label>
+            <div class="rka-foot"><small>폰끼리 직접 이어져서 서버를 쓰지 않아요. 대결 점수는 팀 순위에 들어가지 않아요. 바꾼 설정은 각자 앱을 다시 열 때 적용돼요.</small><button type="button" ${dirty ? '' : 'disabled'} onclick="vsAdmSave()">저장</button></div>`;
+    }
+    async function vsAdmSave() {
+        bkNotify('saving', '친구랑 대결 설정 저장하는 중이캉');
+        try {
+            const want = JSON.parse(JSON.stringify(vsCfgEdit));
+            await postApi({ action: 'setVsCfg', cfg: want });   // no-cors 라 응답을 못 읽음 → 설정을 다시 받아 확인 (인기 순위 저장과 같은 방식)
+            const r = await fetchSettings();
+            if (!r || !r.vsCfg) throw new Error('서버에서 저장 결과를 확인하지 못했어요 (네트워크 확인 후 다시 눌러 주세요)');
+            if (vsCfgKey(r.vsCfg) !== vsCfgKey(want)) throw new Error('서버에 반영되지 않았어요 (권한 또는 네트워크)');
+            try { localStorage.setItem('daeyeon_games_vs', JSON.stringify(r.vsCfg)); } catch (e) {}
+            vsCfgSaved = r.vsCfg; vsCfgEdit = JSON.parse(JSON.stringify(r.vsCfg)); vsAdmRender();
+            bkNotify('done', r.vsCfg.on ? `친구랑 대결 켜짐 · 최대 ${r.vsCfg.max}명 ✓` : '친구랑 대결 꺼짐 — 게임에서 숨겨요 ✓');
         } catch (err) { bkNotify('fail', null, err.message); }
     }
     function jstToggle() { jstOpenSt = !jstOpenSt; jstFold(); if (jstOpenSt) jstRefresh(true); }
@@ -9683,6 +9728,7 @@
                 localStorage.setItem('daeyeon_uniform_active', isUniformActive ? 'true' : 'false');
                 if (typeof json.gamesOn === 'boolean') { try { GT.server(json.gamesOn); } catch (e) {} }
                 if (json.popCfg) { try { localStorage.setItem('daeyeon_pop_cfg', JSON.stringify(json.popCfg)); } catch (e) {} }   // 🔥 v2.194.0 (D28-01)
+                if (json.vsCfg) { try { localStorage.setItem('daeyeon_games_vs', JSON.stringify(json.vsCfg)); } catch (e) {} }   // 🤝 v2.198.0 (D32-02): 게임 「친구랑 대결」 설정 — 게임(/games)이 이 값을 읽음
                 if (json.rankPub) { try { if (window.PS && PS.setPub) PS.setPub(json.rankPub); else localStorage.setItem('daeyeon_rank_pub', JSON.stringify(json.rankPub)); } catch (e) {} }   // 🏅 v2.185.0   // 🎮 v2.178.0: 게임 탭 (모든 학부모) 켜기 · 끄기
                 if (json.jerseyColors) { const before = JSON.stringify(jerseyColors); applyJerseyColors(json.jerseyColors); if (JSON.stringify(jerseyColors) !== before && players.length) render(); renderJerseyPanel(); try { if (window.plJerseySync) window.plJerseySync(); } catch (e) {} }   // 🎧 v2.145.0: 음악 탭 등번호 색도 같이
                 return json;
