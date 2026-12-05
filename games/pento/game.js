@@ -9,19 +9,29 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const PROTO = !!CFG.proto;
   const QV = QS.get('v'), QN = parseInt(QS.get('n'), 10);
-  const THEME = PROTO && A.THEMES[QV] ? QV : (A.THEMES[CFG.theme] ? CFG.theme : 'b');
-  const T = A.THEMES[THEME];
-  const N = clamp(PROTO && QN ? QN : (CFG.size | 0) || 10, 8, 14);
-  const SEED = QS.get('seed'), DEMO = QS.get('demo');
-  const TEST = !!(SEED || DEMO) || (PROTO && (QV || QN));   // 저장 · 순위에서 빼는 판
-  const R = SEED || DEMO ? C.rng(+SEED || 7) : Math.random;
-  const MODE = CFG.mode || 'a';
   const P = 'dyp.';
   const LS = {
     get(k, d) { try { const v = localStorage.getItem(P + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
     set(k, v) { try { localStorage.setItem(P + k, JSON.stringify(v)); } catch (e) {} },
     del(k) { try { localStorage.removeItem(P + k); } catch (e) {} }
   };
+  // 환경설정에서 고르는 것: 스킨 · 판 칸 수 · 효과음 묶음 (고를 수 있는 목록과 처음 값은 config.js = 슈퍼관리자 옵션)
+  const listOf = (v, all, ok) => { const a = (Array.isArray(v) && v.length ? v : all).filter(ok); return a.length ? a : [all[0]]; };
+  const pickOf = (list, want, def) => list.indexOf(want) >= 0 ? want : list.indexOf(def) >= 0 ? def : list[0];
+  const SKINS = listOf(CFG.skins, ['a', 'b', 'c'], k => !!A.THEMES[k]);
+  const SIZES = listOf((CFG.sizes || []).map(n => n | 0), [10, 12, 14], n => n >= 8 && n <= 14);
+  const SOUNDS = listOf(CFG.sounds, Object.keys(Sfx.PACKS), k => !!Sfx.PACKS[k]);
+  const SKIN_KO = { a: '막내 장난감', b: '야구장', c: '원목' }, SND_DEF = { a: 'toy', b: 'ball', c: 'wood' };
+  const SIZE_SUB = { 8: '아주 짧은 판', 10: '큼직 · 짧은 판', 12: '넉넉하게', 14: '촘촘 · 긴 판' };
+  let THEME = PROTO && A.THEMES[QV] ? QV : pickOf(SKINS, LS.get('skin', ''), CFG.theme);
+  let T = A.THEMES[THEME];
+  const N = PROTO && QN ? clamp(QN, 8, 14) : pickOf(SIZES, LS.get('size', 0), CFG.size | 0);
+  const SEED = QS.get('seed'), DEMO = QS.get('demo');
+  const TEST = !!(SEED || DEMO) || (PROTO && (QV || QN));   // 저장 · 순위에서 빼는 판
+  const R = SEED || DEMO ? C.rng(+SEED || 7) : Math.random;
+  const MODE = 'n' + N;                               // 팀 순위는 칸 수마다 따로 (공평하게)
+  const SAVEK = 'save' + (N === 10 ? '' : N);         // 하던 판도 칸 수마다 따로 저장
+  const curSound = () => pickOf(SOUNDS, LS.get('sfx', ''), SND_DEF[THEME]);
   const $ = id => document.getElementById(id);
   const fmt = n => Number(n || 0).toLocaleString('ko-KR');
   const now = () => performance.now();
@@ -442,12 +452,12 @@
 
   // ---------- 저장 (이어서 하기) ----------
   function save() {
-    if (TEST || prac) return; if (S.over || !S.started) { LS.del('save'); return; }
-    LS.set('save', { v: 1, n: N, b: S.board.map(c => c ? [c.id, c.ci, c.k] : 0), t: S.tray.map(p => p ? { ch: p.ch, c: p.cells.map(c => [c.x, c.y, c.k]) } : 0), bag: S.bag, setNo: S.setNo, used: S.used,
+    if (TEST || prac) return; if (S.over || !S.started) { LS.del(SAVEK); return; }
+    LS.set(SAVEK, { v: 1, n: N, b: S.board.map(c => c ? [c.id, c.ci, c.k] : 0), t: S.tray.map(p => p ? { ch: p.ch, c: p.cells.map(c => [c.x, c.y, c.k]) } : 0), bag: S.bag, setNo: S.setNo, used: S.used,
       score: S.score, placed: S.placed, lines: S.lines, streak: S.streak, left: S.left, maxStreak: S.maxStreak, runs: S.runs, bases: S.bases, uid: S.uid, sets: S.sets, hr: S.hr, perfect: S.perfect });
   }
   function loadSave() {
-    if (TEST) return false; const d = LS.get('save', null);
+    if (TEST) return false; const d = LS.get(SAVEK, null);
     if (!d || d.v !== 1 || d.n !== N || !Array.isArray(d.b) || d.b.length !== N * N) return false;
     try {
       S.board = d.b.map(c => c ? { id: c[0], ci: c[1], k: c[2] } : null);
@@ -459,7 +469,7 @@
       checkFits(); return S.tray.some(p => p && p.fitAny);
     } catch (e) { return false; }
   }
-  const hasSave = () => { if (TEST) return false; const d = LS.get('save', null); return !!(d && d.v === 1 && d.n === N && d.score > 0); };
+  const hasSave = () => { if (TEST) return false; const d = LS.get(SAVEK, null); return !!(d && d.v === 1 && d.n === N && d.score > 0); };
 
   // ---------- 시작 · 끝 ----------
   function reset() {
@@ -535,7 +545,7 @@
     S.over = true; coachEl.hidden = true; drag = press = null; Sfx.play('over'); Sfx.vib([40, 60, 40]);
     grayT = 1; drawMid();
     const rec = S.score > S.best; if (rec) { S.best = S.score; LS.set(BESTK, S.best); }
-    LS.del('save');
+    LS.del(SAVEK);
     if (!TEST && window.DYRank && !PROTO) setTimeout(() => { try { window.DYRank.submit({ score: S.score, mode: MODE }); } catch (e) {} }, 900);
     setTimeout(() => showResult(rec), 1100);
   }
@@ -561,9 +571,34 @@
     const sv = hasSave(), h = hero();
     openOv('<span class="pTag">PENTO SWEEP</span><h1>싹쓸이 <em>펜토미노</em></h1>' + (h ? '<img class="pHero" alt="펜토미노 12조각" src="' + h + '">' : '') +
       '<p>12가지 조각을 끌어다 놓고<br>가로 · 세로 줄을 채워 싹쓸이!</p>' +
-      '<div class="pBtns">' + (sv ? '<button class="pB pMain" data-a="cont">이어서 하기<small>' + fmt(LS.get('save', {}).score) + '점에서 계속</small></button><button class="pB" data-a="new">처음부터 새로</button>' : '<button class="pB pMain" data-a="new">시작하기</button>') + '</div>' +
+      '<div class="pBtns">' + (sv ? '<button class="pB pMain" data-a="cont">이어서 하기<small>' + fmt(LS.get(SAVEK, {}).score) + '점에서 계속</small></button><button class="pB" data-a="new">처음부터 새로</button>' : '<button class="pB pMain" data-a="new">시작하기</button>') + '</div>' +
       '<div class="pBtns two"><button class="pB pSubB" data-a="how">놀이 방법</button>' + (PROTO ? '<button class="pB pSubB" data-a="hub">게임 모음</button>' : '<button class="pB pSubB" data-a="rank">🏆 순위</button>') + '</div>' +
-      (S.best ? '<p>내 최고 기록 <b style="color:#e2281f">' + fmt(S.best) + '점</b></p>' : '') + protoBox());
+      '<div class="pBtns"><button class="pB pSubB pSetB" data-a="set">⚙ 환경설정<small>' + SKIN_KO[THEME] + ' 스킨 · ' + N + '칸 · ' + Sfx.PACKS[curSound()][0] + ' 소리</small></button></div>' +
+      (S.best ? '<p>내 최고 기록 (' + N + '칸) <b style="color:#e2281f">' + fmt(S.best) + '점</b></p>' : '') + protoBox());
+  }
+  // 환경설정: 스킨 · 판 칸 수 · 효과음 묶음 · 소리/진동 켜기 (점수에 유리한 설정은 없음. 칸 수는 순위를 따로 냄)
+  let setBack = 'title';
+  function showSet(backTo) {
+    setBack = backTo || 'title'; const snd = curSound();
+    const opt = (a, v, on, inner) => '<button data-a="' + a + '" data-v="' + v + '" class="' + (on ? 'on' : '') + '">' + inner + '</button>';
+    openOv('<h2>환경설정</h2>' +
+      (SKINS.length > 1 ? '<div class="pSetH">스킨</div><div class="pOpt pSkins">' + SKINS.map(v => opt('skin', v, v === THEME, '<img alt="" src="assets/skin-' + v + '.webp?v=1"><b>' + SKIN_KO[v] + '</b>')).join('') + '</div>' : '') +
+      (SIZES.length > 1 ? '<div class="pSetH">판 칸 수<small>칸 수마다 순위 · 하던 판이 따로예요</small></div><div class="pOpt">' + SIZES.map(n => opt('size', n, n === N, '<b>' + n + '칸</b><small>' + (SIZE_SUB[n] || '') + '</small>')).join('') + '</div>' : '') +
+      (SOUNDS.length > 1 ? '<div class="pSetH">효과음<small>누르면 들려요</small></div><div class="pOpt pSnds">' + SOUNDS.map(v => opt('sfx', v, v === snd, '<b>' + Sfx.PACKS[v][0] + '</b><small>' + Sfx.PACKS[v][1] + '</small>')).join('') + '</div>' : '') +
+      '<div class="pTgl"><button data-a="snd" class="' + (Sfx.isOn() ? 'on' : '') + '">소리 ' + (Sfx.isOn() ? '켜짐' : '꺼짐') + '</button><button data-a="vib" class="' + (Sfx.isVib() ? 'on' : '') + '">진동 ' + (Sfx.isVib() ? '켜짐' : '꺼짐') + '</button></div>' +
+      '<div class="pBtns"><button class="pB" data-a="setok">닫기</button></div>');
+  }
+  function skinVars() {
+    const st = document.documentElement.style, ui = T.ui;
+    st.setProperty('--ink', ui.ink); st.setProperty('--sub', ui.sub); st.setProperty('--panel', ui.panel); st.setProperty('--line', ui.line); st.setProperty('--accent', ui.accent); st.setProperty('--accentInk', ui.accentInk);
+    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = THEME === 'a' ? '#e9e9e6' : THEME === 'c' ? '#0e1a3a' : '#0b1a10';
+    Sfx.setPack(curSound());
+  }
+  function applySkin(v) {   // 화면을 새로 열지 않고 바로 바꿈 (하던 판 그대로)
+    if (!A.THEMES[v] || v === THEME) return;
+    document.body.classList.remove('th-' + THEME); THEME = v; T = A.THEMES[v]; document.body.classList.add('th-' + v);
+    skinVars(); heroUrl = '';
+    A.load(v).then(() => { if (THEME !== v) return; A.clear(); if (L) layout(); });
   }
   function showHow(backTo) {
     openOv('<h2>놀이 방법</h2><div class="pHow">' +
@@ -579,7 +614,7 @@
     if (prac) { openOv('<h2>연습 중이에요</h2><p>연습은 점수와 순위에 들어가지 않아요</p><div class="pBtns"><button class="pB pMain" data-a="resume">계속 연습하기</button><button class="pB pSubB" data-a="skip">연습 건너뛰기</button></div><a class="pLink" data-a="hub">게임 모음으로 나가기</a>'); return; }
     openOv('<h2>잠깐 멈춤</h2><p>지금 ' + fmt(S.score) + '점 · 판은 그대로 저장돼요</p>' +
       '<div class="pBtns"><button class="pB pMain" data-a="resume">계속하기</button><button class="pB pSubB" data-a="how2">놀이 방법</button><button class="pB pSubB" data-a="restart">처음부터 다시</button></div>' +
-      '<div class="pTgl"><button data-a="snd" class="' + (Sfx.isOn() ? 'on' : '') + '">효과음 ' + (Sfx.isOn() ? '켜짐' : '꺼짐') + '</button><button data-a="vib" class="' + (Sfx.isVib() ? 'on' : '') + '">진동 ' + (Sfx.isVib() ? '켜짐' : '꺼짐') + '</button></div>' +
+      '<div class="pBtns"><button class="pB pSubB pSetB" data-a="set2">⚙ 환경설정<small>스킨 · 판 칸 수 · 효과음</small></button></div>' +
       '<a class="pLink" data-a="hub">게임 모음으로 나가기</a>');
   }
   function resume() { S.paused = false; closeOv(); }
@@ -593,7 +628,7 @@
   }
   ov.addEventListener('click', e => {
     const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a; Sfx.unlock(); Sfx.play('tap');
-    if (a === 'new') { if (tut < 2 && !DEMO && !SEED && !hasSave()) pracStart(); else { LS.del('save'); start(false); } }
+    if (a === 'new') { if (tut < 2 && !DEMO && !SEED && !hasSave()) pracStart(); else { LS.del(SAVEK); start(false); } }
     else if (a === 'prac') pracStart();
     else if (a === 'cont') start(true);
     else if (a === 'how') showHow('title'); else if (a === 'how2') showHow('pause');
@@ -601,9 +636,20 @@
     else if (a === 'pause') pause();
     else if (a === 'resume') resume();
     else if (a === 'skip') { S.paused = false; closeOv(); pracSkip(); }
-    else if (a === 'restart') { LS.del('save'); start(false); }
-    else if (a === 'snd') { Sfx.setOn(!Sfx.isOn()); LS.set('snd', Sfx.isOn()); pause(); }
-    else if (a === 'vib') { Sfx.setVib(!Sfx.isVib()); LS.set('vib', Sfx.isVib()); Sfx.vib(20); pause(); }
+    else if (a === 'restart') { LS.del(SAVEK); start(false); }
+    else if (a === 'snd') { Sfx.setOn(!Sfx.isOn()); LS.set('snd', Sfx.isOn()); el.classList.toggle('on', Sfx.isOn()); el.textContent = '소리 ' + (Sfx.isOn() ? '켜짐' : '꺼짐'); Sfx.play('tap'); }
+    else if (a === 'vib') { Sfx.setVib(!Sfx.isVib()); LS.set('vib', Sfx.isVib()); el.classList.toggle('on', Sfx.isVib()); el.textContent = '진동 ' + (Sfx.isVib() ? '켜짐' : '꺼짐'); Sfx.vib(20); }
+    else if (a === 'set') showSet('title'); else if (a === 'set2') showSet('pause');
+    else if (a === 'setok') { if (setBack === 'pause' && S.started && !S.over) pause(); else showTitle(); }
+    else if (a === 'skin' || a === 'sfx' || a === 'size') {
+      const v = el.dataset.v, mark = () => { el.parentNode.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === el)); };
+      if (a === 'skin') { LS.set('skin', v); applySkin(v); mark(); const cs = curSound(); ov.querySelectorAll('[data-a="sfx"]').forEach(b => b.classList.toggle('on', b.dataset.v === cs)); }   // 효과음을 따로 안 골랐으면 스킨에 맞는 소리로 따라감
+      else if (a === 'sfx') {
+        LS.set('sfx', v); Sfx.setPack(v); mark();
+        if (!Sfx.isOn()) { Sfx.setOn(true); LS.set('snd', true); const b = ov.querySelector('[data-a="snd"]'); if (b) { b.classList.add('on'); b.textContent = '소리 켜짐'; } }
+        Sfx.unlock(); Sfx.demo();
+      } else if (+v !== N) { save(); LS.set('size', +v); mark(); try { location.replace(location.pathname); } catch (er) { location.reload(); } }   // 칸 수는 화면을 새로 열어 바꿈 (하던 판은 칸 수별로 저장돼 있음)
+    }
     else if (a === 'rank') { if (window.DYRank) window.DYRank.open({ mode: MODE }); }
     else if (a === 'hub') { save(); location.href = '../'; }
   });
@@ -664,17 +710,14 @@
     S.shown = S.score; $('pScoreV').textContent = fmt(S.score); drawMid(); hudAll();
   }
   function dropFake() { if (drag && drag.snap) { const d = drag; drag = null; commit(d.slot, d.snap.gx, d.snap.gy); } }
-  window.__p = { S, fakeDrag, dropFake, get L() { return L; }, start, pracStart, pracSetup, get prac() { return prac; }, get pracT() { return pracT; }, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N }) };
+  window.__p = { S, fakeDrag, dropFake, get L() { return L; }, start, pracStart, pracSetup, get prac() { return prac; }, get pracT() { return pracT; }, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, showSet, applySkin, SKINS, SIZES, SOUNDS, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N, mode: MODE, snd: Sfx.pack() }) };
 
   // ---------- 준비 ----------
   (function init() {
     document.body.classList.add('th-' + THEME);
     try { if (window.matchMedia('(hover:hover) and (pointer:fine)').matches) document.body.classList.add('pFine'); } catch (e) {}
-    const st = document.documentElement.style, ui = T.ui;
-    st.setProperty('--ink', ui.ink); st.setProperty('--sub', ui.sub); st.setProperty('--panel', ui.panel); st.setProperty('--line', ui.line); st.setProperty('--accent', ui.accent); st.setProperty('--accentInk', ui.accentInk);
-    const meta = document.querySelector('meta[name="theme-color"]'); if (meta) meta.content = THEME === 'a' ? '#e9e9e6' : THEME === 'c' ? '#0e1a3a' : '#0b1a10';
-    Sfx.setOn(LS.get('snd', true)); Sfx.setVib(LS.get('vib', true)); Sfx.setWood(THEME === 'c');
-    if (window.DYRank && !PROTO) { try { window.DYRank.setup({ game: 'pento', modes: { [MODE]: CFG.modeKo || '클래식' }, unit: '점' }); } catch (e) {} }
+    Sfx.setOn(LS.get('snd', true)); Sfx.setVib(LS.get('vib', true)); skinVars();
+    if (window.DYRank && !PROTO) { try { const ms = {}; SIZES.forEach(n => { ms['n' + n] = n + '칸'; }); window.DYRank.setup({ game: 'pento', modes: ms, unit: '점' }); } catch (e) {} }
     const fonts = document.fonts && document.fonts.load ? Promise.all([document.fonts.load('20px "PT Title"'), document.fonts.load('20px "PT Round"')]).catch(() => {}) : Promise.resolve();
     Promise.all([A.load(THEME), Promise.race([fonts, new Promise(r => setTimeout(r, 1500))])]).then(() => {
       layout(); requestAnimationFrame(frame);

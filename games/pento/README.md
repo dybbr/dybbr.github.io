@@ -38,3 +38,11 @@
 - 연습은 점수 · 저장 · 팀 순위에 들어가지 않고, 「건너뛰기」로 바로 넘어갈 수 있어요. 한 번 하면(또는 건너뛰면) 다시 안 나오고, 「놀이 방법 → 연습해 보기」로 다시 볼 수 있어요.
 - 기기 저장 이름 `dyp.tut` (2 = 마침). 코드: game.js 의 `PRAC` · `pracSetup` · `pracAfter`.
 - 결과 등급 기준은 판 칸 수마다 다름: config.js `grades`(10칸) · `gradesBySize`(12 · 14칸).
+
+## 환경설정 (D31-01 완성, 하코 12-05: 「스킨 3가지 · 칸 수 · 효과음을 고르게」)
+- 처음 화면 · 멈춤 창의 「⚙ 환경설정」: 스킨(a 막내 장난감 · b 야구장 · c 원목, 화면을 새로 열지 않고 바로 바뀜) · 판 칸 수(10 · 12 · 14, 바꾸면 화면을 새로 엶) · 효과음 묶음(toy · ball · wood · arcade · bell, 누르면 들림) · 소리/진동 켜기.
+- 기기 저장: `dyp.skin` · `dyp.size` · `dyp.sfx`(안 골랐으면 스킨에 맞는 소리) · `dyp.snd` · `dyp.vib`. 하던 판 `dyp.save`(10칸) · `dyp.save12` · `dyp.save14`, 최고 기록 `dyp.best` · `dyp.best12` · `dyp.best14`.
+- 공평하게: 스킨 · 효과음은 점수와 무관. 칸 수는 점수가 달라지므로 팀 순위 모드를 따로 둠(`n10` · `n12` · `n14`, rank.js 순위 창에 칸 수 탭). 난이도 · 민감도 같은 개인 설정은 없음.
+- 슈퍼관리자 옵션(config.js): `skins` · `sizes` · `sounds`(고를 수 있는 목록, 하나만 적으면 고르기가 사라짐) · `theme` · `size`(처음 값) · `rotate` · 점수 값들 · `grades` · `gradesBySize` · `cheer`.
+- 스킨 미리보기 그림 `assets/skin-a|b|c.webp`, 목록 그림 `assets/thumb.webp`(게임 화면 캡처).
+- 소리 크기 재기(시험용): `PentoSfx.meter()`.
