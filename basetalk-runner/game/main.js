@@ -1496,7 +1496,8 @@ function draw(now) {
   else {
   const order = zigzag ? [...KEYS.keys()].sort((a, b) => (COLORS[a] === BLUE) - (COLORS[b] === BLUE)) : KEYS.keys();
   // 6키 아레나: 가운데 F·J가 가장 크고 바깥으로 갈수록 작게 (100% / 88% / 76%), 아래 맞춤. 레인·판정 폭은 그대로, 그림만
-  const SIZE6 = SKIN === 'arena' && KEYS.length === 6 ? [0.76, 0.88, 1, 1, 0.88, 0.76] : null;
+  // [D6-16] 하코: 건반 노트(D6-15)에 맞춰 6키 건반도 줄 폭 그대로 · 같은 높이 (크기 차이 없앰). F·J 돌기는 그대로
+  const SIZE6 = null, BUMP6 = SKIN === 'arena' && KEYS.length === 6;
   for (const l of order) {
     const up = zigzag && COLORS[l] === BLUE, rk = SIZE6?.[l];
     let base = zigzag ? (up ? JY + 12 : JY + 54) : JY + 22, hh = zigzag ? (up ? 62 : 84) : 96;
@@ -1510,7 +1511,7 @@ function draw(now) {
     g.fillStyle = c === WHITE ? '#0a1030' : '#ffffff';
     g.font = `900 ${Math.round((up ? 32 : 40) * (rk || 1))}px "Arial Black",sans-serif`; g.textAlign = 'center';
     if (KB) g.fillText(LABELS[l], x + w / 2, y + hh * 0.64);
-    if (rk === 1) { // 홈포지션 돌기 (F·J): 글자 아래 볼록한 짧은 막대
+    if (rk === 1 || (BUMP6 && (l === 2 || l === 3))) { // 홈포지션 돌기 (F·J): 글자 아래 볼록한 짧은 막대
       const bx = x + w / 2 - 9, by = y + hh * 0.8;
       g.fillStyle = 'rgba(0,0,0,.35)'; g.beginPath(); g.roundRect(bx, by + 1.5, 18, 4, 2); g.fill(); // 그림자
       g.fillStyle = c === WHITE ? '#c3cbe0' : '#4d7dff'; g.beginPath(); g.roundRect(bx, by, 18, 4, 2); g.fill();
