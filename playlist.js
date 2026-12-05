@@ -1427,6 +1427,7 @@
         if (r == null || r >= 10) return '';
         return r < 3 ? `<i class="pl-pop top">🔥 인기 ${r + 1}위</i>` : '<i class="pl-pop">🔥 인기</i>';
     }
+    function popDays() { try { const c = JSON.parse(localStorage.getItem('daeyeon_pop_cfg') || 'null'); if (c && [7, 14, 30].indexOf(c.days) >= 0) return c.days; } catch (e) {} return 7; }   // 🔥 v2.194.0 (D28-01)
     window.plPop = function (list) {
         popRaw = Array.isArray(list) ? list.map(String).slice(0, 40) : [];
         try { if (built) renderList(); } catch (e) {}
@@ -1536,7 +1537,7 @@
         }
         const ids = listIds();
         const lb = $('plLbar');   // 🎼 v2.146.0 A안: 목록 위 한 줄 안내 (인기순이면 기준 설명)
-        if (lb) lb.innerHTML = ids.length ? (filter === 'hot' ? `🔥 지난 7일 동안 많은 가족이 들은 순서 · <b>${ids.length}곡</b>` : `<b>${ids.length}곡</b>`) : '';
+        if (lb) lb.innerHTML = ids.length ? (filter === 'hot' ? `🔥 지난 ${popDays()}일 동안 많은 가족이 들은 순서 · <b>${ids.length}곡</b>` : `<b>${ids.length}곡</b>`) : '';
         const th = $('plTh'); if (th) th.hidden = !ids.length || filter === 'off';
         const html = ids.map((id, i) => {
             const t = byId.get(id);
@@ -2081,8 +2082,10 @@
             <div><small>하루 평균 듣는 가족</small><b>${r.famAvg}곳</b><i>가장 많은 날 ${r.famMax}곳</i></div>
             <div><small>하루 평균 재생</small><b>${dayAvg.toLocaleString()}회</b><i>기록 있는 날 ${r.dataDays}일</i></div>
             <div><small>가장 많이 듣는 때</small><b>${r.hours[peak] ? hourName(peak) : '-'}</b><i>타석 등장곡 ${r.bat.toLocaleString()}번</i></div></div>`;
-        const top = r.songs.filter(x => x[1] > 0).slice(0, 10), mx = Math.max(1, top.length ? top[0][1] : 1);
-        const topHtml = top.map((x, i) => { const f = statInfo(x[0]); return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}${f.hid ? '<i class="pl-htag">🔒 숨김</i>' : ''}</b><small>${esc(f.name)}${f.g ? ' · ' + f.g + '학년' : ''}${f.no ? ' ' + f.no + '번' : ''}</small><span class="bar"><i style="width:${Math.max(2, Math.round(x[1] / mx * 100))}%"></i></span></div><span class="v"><b>${x[1].toLocaleString()}회</b>${x[2]}가족</span></div>`; }).join('');
+        // 🔥 v2.194.0 (D28-01): 서버 v2.58.0 은 [id, 재생, 가족, 타석, 점수, 반복] · 점수 순 — 예전 서버면 재생 순 그대로
+        const scored = r.songs.some(x => typeof x[4] === 'number');
+        const top = r.songs.filter(x => x[1] > 0).slice(0, 10), mx = Math.max(1, top.length ? (scored ? top[0][4] : top[0][1]) : 1);
+        const topHtml = top.map((x, i) => { const f = statInfo(x[0]), val = scored ? x[4] : x[1]; return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}${f.hid ? '<i class="pl-htag">🔒 숨김</i>' : ''}${x[5] ? '<i class="pl-htag rep" title="어느 날 하루 30회 넘게 재생됐어요 (반복 재생일 수 있어요)">🔁 반복</i>' : ''}</b><small>${esc(f.name)}${f.g ? ' · ' + f.g + '학년' : ''}${f.no ? ' ' + f.no + '번' : ''}</small><span class="bar"><i style="width:${Math.max(2, Math.round(val / mx * 100))}%"></i></span></div><span class="v">${scored ? `<b>${Math.round(x[4])}점</b>${x[1].toLocaleString()}회 · ${x[2]}가족` : `<b>${x[1].toLocaleString()}회</b>${x[2]}가족`}</span></div>`; }).join('');
         const hours = r.hours.map((v, i) => `<i class="${i === peak && v ? 'pk' : ''}" style="height:${Math.max(2, Math.round(v / hMax * 100))}%" title="${hourName(i)} ${v}회"></i>`).join('');
         const by = {};
         r.songs.forEach(x => { const f = statInfo(x[0]); const o = by[f.pid] || (by[f.pid] = { name: f.name, g: f.g, plays: 0 }); o.plays += x[1]; });
@@ -2091,20 +2094,20 @@
         const plHtml = plShow.map((o, i) => `<div class="pl-st-r pp"><span class="n">${i + 1}</span><div class="t"><b>${esc(o.name)} <small>${o.g ? o.g + '학년' : ''}</small></b><span class="bar navy"><i style="width:${Math.max(2, Math.round(o.plays / pmx * 100))}%"></i></span></div><span class="v"><b>${o.plays.toLocaleString()}</b></span></div>`).join('');
         const bat = r.songs.filter(x => x[3] > 0).sort((a, b) => b[3] - a[3]).slice(0, 5);
         const batHtml = bat.length ? bat.map((x, i) => { const f = statInfo(x[0]); return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}</b><small>${esc(f.name)}</small></div><span class="v"><b>${x[3]}번</b></span></div>`; }).join('') : '<p class="pl-st-none">이 기간에는 타석 모드에서 튼 곡이 없어요.</p>';
-        html += `<div class="pl-st-grid"><div><div class="pl-st-card"><h4>🔥 많이 들은 곡 TOP 10<small>재생 · 들은 가족</small></h4>${topHtml}</div></div>
+        html += `<div class="pl-st-grid"><div><div class="pl-st-card"><h4>🔥 ${scored ? '인기 점수' : '많이 들은 곡'} TOP 10<small>${scored ? '가족 ' + ((r.popCfg && r.popCfg.w) || 70) + '% + 재생 등수 ' + (100 - ((r.popCfg && r.popCfg.w) || 70)) + '%' : '재생 · 들은 가족'}</small></h4>${topHtml}</div></div>
             <div><div class="pl-st-card"><h4>🕗 시간대별 재생<small>${statDays === 365 ? '1년' : statDays + '일'} 합계</small></h4><div class="pl-st-hours">${hours}</div><div class="pl-st-hx"><span>0시</span><span>6시</span><span>12시</span><span>18시</span><span>23시</span></div></div>
             <div class="pl-st-card"><h4>👦 선수별 합계<small>${statAll ? '전체 ' + pl.length + '명' : '상위 ' + Math.min(12, pl.length) + '명'}</small></h4><div class="pl-st-pp">${plHtml}</div>${pl.length > 12 ? `<button type="button" class="pl-st-more" data-pl="sall">${statAll ? '접기' : '전체 ' + pl.length + '명 보기'}</button>` : ''}</div>
             <div class="pl-st-card"><h4>⚾ 타석 등장곡으로 쓴 곡<small>따로 셈</small></h4>${batHtml}</div></div></div>`;
         box.innerHTML = html + statFoot(r) + '</div>';
     }
     function statFoot(r) {
-        return `<div class="pl-st-foot">· 운영진(대표 · 총무 · 코치 · 개발자)만 보이는 화면이에요. 학부모 화면에는 숫자 없이 「🔥 인기」만 보여요.<br>· 이름 · 전화번호 · 기기 정보는 모으지 않고 「어느 곡이 몇 번」만 세요. 30초 넘게 들은 것만 1회, 한 집이 하루에 여러 번 들어도 「1가족」이에요.<br>· 휴대폰마다 6시간에 한 번 모아 보내서 숫자는 조금 늦게 바뀌어요.${r && r.from ? ' 기간 ' + esc(r.from) + ' ~ ' + esc(r.to) + '.' : ''}</div>`;
+        return `<div class="pl-st-foot">· 운영진(대표 · 총무 · 코치 · 개발자)만 보이는 화면이에요. 학부모 화면에는 숫자 없이 「🔥 인기」만 보여요.<br>· 이름 · 전화번호 · 기기 정보는 모으지 않고 「어느 곡이 몇 번」만 세요. 30초 넘게 들은 것만 1회, 재생은 몇 번이든 다 세요. 한 휴대폰은 한 곡을 7일에 「1가족」으로만 세요.<br>· 인기 점수 = 들은 가족 수 + 재생 「등수」(몇 번이 아니라 몇 등) — 한 휴대폰 반복 재생이 순위를 독차지하지 않게 해요. 🔁 반복 = 어느 날 하루 30회 넘게 재생된 곡.<br>· 휴대폰마다 6시간에 한 번 모아 보내서 숫자는 조금 늦게 바뀌어요.${r && r.from ? ' 기간 ' + esc(r.from) + ' ~ ' + esc(r.to) + '.' : ''}</div>`;
     }
     function statCsv() {
         const r = statData[statDays]; if (!r || !r.songs.length) return;
         const q = v => { v = String(v == null ? '' : v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-        const rows = [['순위', '선수', '학년', '배번', '곡 제목', '재생', '들은 가족', '타석', '숨김']];
-        r.songs.forEach((x, i) => { const f = statInfo(x[0]); rows.push([i + 1, f.name, f.g || '', f.no || '', f.title, x[1], x[2], x[3], f.hid ? '숨김' : '']); });
+        const rows = [['순위', '선수', '학년', '배번', '곡 제목', '인기 점수', '재생', '들은 가족', '타석', '반복', '숨김']];
+        r.songs.forEach((x, i) => { const f = statInfo(x[0]); rows.push([i + 1, f.name, f.g || '', f.no || '', f.title, x[4] == null ? '' : x[4], x[1], x[2], x[3], x[5] ? '반복' : '', f.hid ? '숨김' : '']); });
         const text = '﻿' + rows.map(a => a.map(q).join(',')).join('\r\n');
         try {
             const url = URL.createObjectURL(new Blob([text], { type: 'text/csv;charset=utf-8' }));

@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.57.1)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.58.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1040,17 +1040,47 @@ function playAggregate(rows) {
   var songs = Object.keys(by).map(function (k) { return by[k]; }).sort(function (a, b) { return b[1] - a[1] || b[2] - a[2]; });
   return { plays: plays, bat: bat, hours: hours, songs: songs, days: Object.keys(dayset).length, famAvg: devDays.length ? Math.round(devSum / devDays.length * 10) / 10 : 0, famMax: devDays.reduce(function (a, d) { return Math.max(a, dev[d]); }, 0) };
 }
+// 🔥 v2.58.0 (D28-01 하코 12-05): 인기 점수 = 들은 가족 수 w% + 재생 「등수」 점수 (100-w)%
+//   · 재생은 몇 번을 들어도 그대로 셈(상한 없음). 다만 점수에는 「몇 번」 대신 「몇 등」으로 넣어, 한 기기 반복 재생이 순위를 독차지하지 않게
+//   · 가족 수: 사이트 v2.194.0 부터 같은 휴대폰은 한 곡을 7일에 한 번만 「가족 1」로 보냄 → 7일 합계 ≈ 서로 다른 기기 수
+//   · 설정(속성 POP_CFG, 대표님 · 개발자): on 켜기 · w 가족 비율 50~100 · days 7/14/30 · per 선수당 곡 수 1~3
+function getPopCfg() {
+  var d = { on: true, w: 70, days: 7, per: 2 };
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty("POP_CFG") || "null"); if (v) {
+    if (typeof v.on === "boolean") d.on = v.on;
+    var w = parseInt(v.w, 10); if (w >= 50 && w <= 100) d.w = Math.round(w / 10) * 10;
+    if ([7, 14, 30].indexOf(v.days) !== -1) d.days = v.days;
+    if ([1, 2, 3].indexOf(v.per) !== -1) d.per = v.per;
+  } } catch (e) {}
+  return d;
+}
+function setPopCfg(v) {
+  v = v || {}; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = {}; } }
+  var o = { on: v.on === true || v.on === "true", w: parseInt(v.w, 10), days: parseInt(v.days, 10), per: parseInt(v.per, 10) };
+  PropertiesService.getScriptProperties().setProperty("POP_CFG", JSON.stringify(o));
+  dropDataCache(["C_POP", "C_STAT_7", "C_STAT_30", "C_STAT_365"]);
+  return getPopCfg();
+}
+// songs([id, 재생, 가족, 타석]) 에 점수(0~100)를 붙임 → [id, 재생, 가족, 타석, 점수]
+function popScore(songs, w) {
+  var heard = songs.filter(function (s) { return s[1] > 0; }), n = heard.length || 1;
+  var fMax = Math.max(1, Math.max.apply(null, songs.map(function (s) { return s[2]; }).concat([0])));
+  var ps = heard.map(function (s) { return s[1]; }).sort(function (a, b) { return a - b; });
+  var rankOf = function (p) { if (p <= 0) return 0; var lo = 0, hi = ps.length; while (lo < hi) { var m = (lo + hi) >> 1; if (ps[m] <= p) lo = m + 1; else hi = m; } return lo / n; };
+  return songs.map(function (s) { return [s[0], s[1], s[2], s[3], Math.round((w * s[2] / fMax + (100 - w) * rankOf(s[1])) * 10) / 10]; });
+}
 // 학부모 화면 인기곡 — 곡 id 순서만 (숫자는 보내지 않음)
 function songPopList(ss) {
   return cachedData("C_POP", function () {
-    var a = playAggregate(readPlayRows(ss, 7));
+    var cfg = getPopCfg(); if (!cfg.on) return [];
+    var a = playAggregate(readPlayRows(ss, cfg.days));
     var hide = {}, live = {};
     try { readRosterRaw(ss).forEach(function (p) { var pid = (p.no || 0) + "/" + p.name; if (p.visible === false) return; live[pid] = 1; (p.hideSongs || []).forEach(function (k) { hide[pid + "/" + k] = 1; }); }); } catch (e) {}
     var per = {}, out = [];
-    a.songs.slice().sort(function (x, y) { return y[2] - x[2] || y[1] - x[1]; }).forEach(function (s) {
-      if (out.length >= 30 || s[2] < 1) return;
+    popScore(a.songs, cfg.w).sort(function (x, y) { return y[4] - x[4] || y[2] - x[2] || y[1] - x[1]; }).forEach(function (s) {
+      if (out.length >= 30 || s[1] < 1) return;
       var pid = s[0].replace(/\/[^\/]+$/, "");
-      if (!live[pid] || hide[s[0]] || (per[pid] || 0) >= 2) return;
+      if (!live[pid] || hide[s[0]] || (per[pid] || 0) >= cfg.per) return;
       per[pid] = (per[pid] || 0) + 1; out.push(s[0]);
     });
     return out;
@@ -1065,8 +1095,10 @@ function songStatsData(ss, days) {
     var rows = readPlayRows(ss, days * 2), cut = playToday(-(days - 1));
     var now = [], prev = [];
     rows.forEach(function (r) { (r[0] >= cut ? now : prev).push(r); });
-    var a = playAggregate(now), b = playAggregate(prev);
-    return { result: "success", days: days, from: cut, to: playToday(0), plays: a.plays, prevPlays: b.plays, bat: a.bat, hours: a.hours, songs: a.songs, dataDays: a.days, famAvg: a.famAvg, famMax: a.famMax, at: Date.now() };
+    var a = playAggregate(now), b = playAggregate(prev), cfg = getPopCfg(), rep = {};
+    now.forEach(function (r) { if (r[2] >= 30 && r[1].charAt(0) !== "(") rep[r[1]] = 1; });   // 🔁 v2.58.0: 하루 30회 넘게 재생된 곡 (반복 재생 의심 표시 · 운영진만)
+    a.songs = popScore(a.songs, cfg.w).map(function (s) { s.push(rep[s[0]] ? 1 : 0); return s; }).sort(function (x, y) { return y[4] - x[4] || y[1] - x[1]; });
+    return { result: "success", popCfg: cfg, days: days, from: cut, to: playToday(0), plays: a.plays, prevPlays: b.plays, bat: a.bat, hours: a.hours, songs: a.songs, dataDays: a.days, famAvg: a.famAvg, famMax: a.famMax, at: Date.now() };
   });
 }
 DATA_TTL.C_STAT_7 = PLAY_STAT_TTL; DATA_TTL.C_STAT_30 = PLAY_STAT_TTL; DATA_TTL.C_STAT_365 = PLAY_STAT_TTL;
@@ -1191,7 +1223,7 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "경기 기록은 대표님만 저장할 수 있습니다." });
-    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setJerseyColors") {
+    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setJerseyColors") {
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "권한이 없습니다." });
     } else if (a === "setHiddenSongs" && (role === "sub" || role === "general")) {
       // 🔒 v2.43.0: 코치진 · 총무님은 모든 선수 곡을 숨기고 되돌릴 수 있음 (대표 · 개발자는 아래 scopeHasPlayer 가 허용)
@@ -1235,6 +1267,8 @@ function doPost(e) {
         return json({ result: "success", gamesOn: getGamesOn() });
       case "setRankPub":   // 🏅 v2.56.0
         return json({ result: "success", rankPub: setRankPub(data.cfg) });
+      case "setPopCfg":    // 🔥 v2.58.0 (D28-01)
+        return json({ result: "success", popCfg: setPopCfg(data.cfg) });
       case "setJerseyColors":
         return json({ result: "success", jerseyColors: setJerseyColors(data.colors) });
       case "verifyAdminPw":       return handleVerifyAdminPw(ss, data);
@@ -1845,7 +1879,7 @@ function doGet(e) {
     // [0] 공용 설정 (유니폼 접수 ON/OFF) — 로그인한 사람만
     if (p.action === "getSettings") {
       if (!session) return json({ error: "auth", uniformActive: false });
-      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub() });
+      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg() });
     }
 
     // [0-0] 👕 v2.41.0: 유니폼 내 신청 조회 · 신청/수정 · 취소 — 앱이 답을 읽도록 GET 으로 받음 (쓰기는 잠금)
@@ -1903,7 +1937,7 @@ function doGet(e) {
       if (!session) return json({ result: "error", message: "인증이 필요합니다." });
       prefetchData(DATA_KEYS);   // ⚡ v2.16.0: 보관본 6칸을 한 번에
       waitForWarm(DATA_KEYS);    // ⏳ v2.17.0: 미리 데우기가 읽는 중이면 기다렸다 씀
-      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub() }, ver: {}, same: [] };
+      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg() }, ver: {}, same: [] };
       // 🔢 v2.23.0: 사이트 저장본과 번호가 같은 묶음은 빼고 보냄 (same)
       verGroup(bo, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), season: seasonCurrent() });
       if (canSeeBoard(role)) {   // 🔒 v2.24.0: 일반 열람자에게는 일정 · 공지를 보내지 않음
