@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>싹쓸이 펜토미노 · 대연초 야구부 게임</title>
+<meta name="description" content="펜토미노 12조각을 끌어다 놓고 가로 · 세로 줄을 채워 싹쓸이! 톡 치면 조각이 돌아가요.">
+<meta name="theme-color" content="#0b1a10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="preload" href="assets/pt-title.woff2?v=1" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=1">
+</head>
+<body>
+<!-- [D31-01] 싹쓸이 펜토미노 — 펜토미노 12조각 줄 지우기 퍼즐 (시안: ?v=a 막내 장난감 · ?v=b 야구장 · ?v=c 원목 보드게임) -->
+<div id="pStage">
+  <canvas id="pBg"></canvas>
+  <canvas id="pMid"></canvas>
+  <canvas id="pTop" aria-label="게임 화면"></canvas>
+</div>
+
+<header id="pHud" hidden>
+  <div class="pRow1">
+    <button id="pPause" class="pBtnR" aria-label="잠깐 멈춤"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="4.5" width="4.2" height="15" rx="1.3"/><rect x="13.8" y="4.5" width="4.2" height="15" rx="1.3"/></svg></button>
+    <div class="pScore"><small>점수</small><b id="pScoreV">0</b><span id="pStreak" hidden></span></div>
+    <div class="pBest"><small>내 최고</small><b id="pBestV">0</b></div>
+  </div>
+  <div class="pRow2">
+    <div class="pDia" title="주자와 득점">
+      <svg viewBox="0 0 60 44" aria-hidden="true">
+        <rect id="pB2" class="pBs" x="23.5" y="2.5" width="13" height="13" transform="rotate(45 30 9)"/>
+        <rect id="pB3" class="pBs" x="7.5" y="18.5" width="13" height="13" transform="rotate(45 14 25)"/>
+        <rect id="pB1" class="pBs" x="39.5" y="18.5" width="13" height="13" transform="rotate(45 46 25)"/>
+        <path class="pHome" d="M25.5 33h9v4.5L30 42l-4.5-4.5z"/>
+      </svg>
+      <span>득점 <b id="pRuns">0</b></span>
+    </div>
+    <div class="pSet"><small id="pSetNo">1세트</small><div id="pChips" aria-label="이번 세트에 놓은 조각"></div></div>
+  </div>
+  <div class="pKeys"><b>돌리기</b> 조각 클릭<br><b>끌면서 돌리기</b> 오른쪽 클릭 · 휠 · <kbd>R</kbd><br><b>멈춤</b> <kbd>Esc</kbd></div>
+</header>
+
+<div id="pCall" aria-live="polite"></div>
+<div id="pCoach" hidden></div>
+<div id="pToast" hidden></div>
+<div id="pOv" hidden></div>
+<div id="pLoad">불러오는 중…</div>
+
+<script src="config.js?v=1"></script>
+<script src="core.js?v=1"></script>
+<script src="art.js?v=1"></script>
+<script src="sfx.js?v=1"></script>
+<script src="../rank.js?v=2"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
