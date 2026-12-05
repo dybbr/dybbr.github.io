@@ -195,6 +195,7 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 /* ===== [D32-04] 투수 vs 타자 ===== */
 .tVsRow { display:flex; gap:8px; width:100%; } .tVsRow:not(:has(button:not([hidden]))) { display:none; }
 .tMenu .tVsRow .sub.vs { flex:1 1 0; width:auto; min-width:0; padding:0 6px; font-size:16px; white-space:nowrap; }
+#hOuts:has(u) { max-width:none; gap:2px; } #hOuts:has(u) i { width:8px; height:8px; }
 #hOuts u { font:400 10px/9px "HRGame",sans-serif; text-decoration:none; color:var(--sub); margin-left:3px; }
 #hOuts em { font-style:normal; font-size:11px; font-weight:700; color:#dfe6ff; letter-spacing:0; }
 #vsBar.du li i { background:var(--cy); color:#021a22; font:800 11px/18px sans-serif; font-style:normal; } #vsBar.du li.bat i { background:var(--pk); color:#fff; }
