@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.57.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.57.1)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -3809,7 +3809,7 @@ function mealBoard(ss, session, c, rows, extra) {
   });
   var out = { result: "success", cfg: mealPublic(c), days: mealDays(c), rows: list, now: now, phase: mealPhase(c, now), admin: admin, edit: canEditScheduleRole(role) };
   if (extra) for (var k in extra) out[k] = extra[k];
-  return out;
+  return json(out);   // v2.57.1 [D3-03]: 예전엔 그냥 객체를 돌려줘서 doGet 응답이 비어 「저장하지 못했어요 · 인터넷 연결」로 보였음
 }
 function mealFindPlayer(ss, no, name) {
   var raw = readRosterRaw(ss);
