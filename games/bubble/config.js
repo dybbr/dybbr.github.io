@@ -14,6 +14,10 @@ window.BUBBLE_CONFIG = {
   // 조작 방식: default = aim(겨누고 손 떼기) · pad(레버와 버튼) · sling(당겼다 놓기), 비우면 화면 시안에 맞춤. choose 를 true 로 하면 설정에서 고를 수 있음
   controls: { default: '', choose: false },
   // 착지 예상 위치(점선 원) 표시: 1~ringInnings회는 끝까지, 그 뒤 이닝은 처음 ringShots발까지, 끝없이 모드는 처음 endlessShots발까지. 모두 같은 조건(개인 설정 없음)
+  // 공 바꾸기: false = 다음 공만 보여 주고 바꿀 수 없음(하코 결정 12-05). 팀 설정에서만 바꿈
+  allowSwap: false,
+  // 불꽃 강속구(스트라이크 3개) 조건: streak true = 못 터뜨리거나 파울이면 스트라이크 0으로. minPop = 이 개수 이상 터뜨리거나 공을 떨어뜨려야 스트라이크
+  fireRule: { streak: true, minPop: 3 },
   assist: { ringInnings: 2, ringShots: 3, endlessShots: 5 },
   // 팀 색 (화면 강조색)
   colors: { main: '#ff2e88', sub: '#36e6ff', point: '#ffd23f', team: '#e0263c' },

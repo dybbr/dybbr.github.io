@@ -311,8 +311,9 @@ function setupBoard() {
   G.parts = []; G.falls = []; G.pops = []; G.texts = []; G.calls = []; G.shot = null; G.ang = 0; G.B = 0; G.S = 0; G.fire = false; G.danger = false;
   G.cur = pickColor(); G.next = pickColor(); G.reload = 0; G.sinceRow = 0; setBk('idle'); loadBg(); hud();
 }
+const SWAP = !!CFG.allowSwap;   // [D10-04] 공 바꾸기: 하코 결정으로 끔(다음 공 표시만). 팀 설정 config.js allowSwap 에서만 켬
 function swap() {
-  if (G.state !== 'play' || G.fire || G.cur < 0 || (G.mode === 'tutorial' && G.tut.busy)) return;
+  if (!SWAP || G.state !== 'play' || G.fire || G.cur < 0 || (G.mode === 'tutorial' && G.tut.busy)) return;
   const t = G.cur; G.cur = G.next; G.next = t; G.reload = .5; SFX.ui(); hud();
   if (G.mode === 'tutorial') tutSwapped();
 }
@@ -367,18 +368,21 @@ function scorePop(n, m, x, y) {
   else if (m >= 1) callout(T.hit, 'gold');
   else if (n >= 5) callout(T.nice, 'good');
   else callout(T.strike, 'good');
-  // 스트라이크 등: 3개 모이면 삼진 → 불꽃 강속구
-  G.S++; bump('#lampS'); SFX.strike();
-  if (G.S >= 3) { G.S = 0; G.B = 0; G.fire = true; setTimeout(() => { if (G.state === 'play') { callout(T.k, 'hot'); SFX.k(); addScore(300 * lv); G.flash = .4; G.st.k++; } }, 420); }
+  // 스트라이크 등: 3개 모이면 삼진 → 불꽃 강속구. [D10-05] 조건은 config.js fireRule (streak: 못 터뜨리면 0으로, minPop: 이만큼 터뜨리거나 공을 떨어뜨려야 스트라이크)
+  const strike = n >= FR.minPop || m > 0;
+  if (strike) { G.S++; bump('#lampS'); SFX.strike(); }
+  if (strike && G.S >= 3) { G.S = 0; G.B = 0; G.fire = true; setTimeout(() => { if (G.state === 'play') { callout(T.k, 'hot'); SFX.k(); addScore(300 * lv); G.flash = .4; G.st.k++; } }, 420); }
   if (G.mode === 'endless' && G.score > 1500 * G.level * (G.level + 1)) { G.level++; G.colors = Math.min(4 + Math.floor(G.level / 2), BALLS.length); callout(EN ? 'LEVEL ' + G.level : '레벨 ' + G.level, 'info'); loadBg(); }
 }
 function addScore(p) { G.score += Math.round(p); if (G.score > G.best) { G.best = G.score; LS.set('best.' + G.mode, G.best); } }
+const FR = Object.assign({ streak: true, minPop: 3 }, CFG.fireRule || {});
+function strikeReset() { if (FR.streak && G.S) { G.S = 0; hud(); } }
 function miss() {
-  G.combo = 0; G.B++; bump('#lampB');
+  G.combo = 0; strikeReset(); G.B++; bump('#lampB');
   if (G.B > 3) { G.B = 0; G.S = 0; callout(T.walk, 'bad'); SFX.walk(); push(); }
   else { SFX.ball(); addText(LX, LY - 44, T.ball + ' ' + G.B, '#3ddc84', 16); }
 }
-function foul(x, y) { SFX.wall(); addText(x, y - 20, T.foul, '#ffd23f', 16); }   // 같은 색 옆에 붙이면 파울: 볼로 세지 않음
+function foul(x, y) { strikeReset(); SFX.wall(); addText(x, y - 20, T.foul, '#ffd23f', 16); }   // 같은 색 옆에 붙이면 파울: 볼로 세지 않음
 function push() {
   if (G.mode === 'endless') newRowTop(); else G.ceil++;
   G.shift = -ROWH; G.shake = .3;
@@ -405,7 +409,7 @@ function afterShot() {
 // 색 번호: 0 빨강 · 1 파랑 · 2 노랑 · 3 초록. 칸 = [줄, 칸], 줄 0 은 9칸, 줄 1 은 8칸(반 칸 밀림)
 const TUT = [
   { rows: [[2, 0, 0, 2, 1, 1, 3, 3, 2]], cur: 0, next: 0, tgt: [1, 1] },
-  { rows: [[3, 3, 2, 0, 0, 3, 1, 1, 3]], cur: 2, next: 0, tgt: [1, 3], swap: true },
+  { rows: [[3, 3, 2, 0, 0, 3, 1, 1, 3]], cur: 0, next: 2, tgt: [1, 3] },
   { rows: [[-1, -1, -1, 1, 1, -1, -1, -1, -1], [-1, -1, 2, 2, -1, -1, -1, -1], [-1, -1, 3, 3, -1, -1, -1, -1, -1]], cur: 1, next: 1, tgt: [0, 5], drop: true },
 ];
 const coach = document.createElement('div'); coach.className = 'coach'; coach.hidden = true; $('#screen').appendChild(coach);
@@ -438,7 +442,7 @@ function tutText() {
   const i = G.tut.step, d = TUT[i];
   if (i === 0) tutSay(aimText('<b>빨간 공 2개</b> 옆에 맞혀서 3개를 만들어요!'), 1);
   else if (i === 1 && G.tut.phase === 0) tutSay(`지금 공은 <b>노란색</b>이라 맞는 짝이 없어요. ${CTRL === 'pad' ? '노란 <b>바꾸기</b> 버튼' : root.dataset.layout === 'wide' ? '왼쪽 <b>공 바꾸기</b>(또는 X 키)' : '아래 <b>공 바꾸기</b>나 왼쪽 작은 공'}을 눌러 다음 공과 바꿔요.`, 2);
-  else if (i === 1) tutSay('좋아요! 이제 <b>빨간 공 2개</b> 옆으로 던져요.', 2);
+  else if (i === 1) tutSay(`왼쪽 아래 <b>NEXT</b>는 다음에 나올 공이에요(이번엔 노랑). 공은 바꿀 수 없으니 미리 보고 계획해요! 지금은 <b>빨간 공 2개</b> 옆으로 던져요.`, 2);
   else tutSay('파란 공 3개를 터뜨리면 <b>밑에 매달린 공</b>까지 한꺼번에 떨어져요. 많이 떨어뜨리면 <b>홈런</b>!', 3);
 }
 function tutSwapped() { if (G.tut && G.tut.step === 1 && G.tut.phase === 0 && G.cur === 0) { G.tut.phase = 1; tutText(); } }
@@ -466,14 +470,17 @@ function tutEnd(done) {
     <p>${L('경기에서는 이것도 기억해요', 'REMEMBER')}</p>
     <ol class="how">
       <li><span class="pic lampx b"><u></u><u></u><u></u></span><div><b>못 터뜨리면 볼</b><p>볼 4개면 볼넷, 한 줄이 내려와요. 같은 색 옆에 붙이면 파울이라 괜찮아요</p></div></li>
-      <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>다음 공이 불꽃 강속구가 되어 길을 뚫어요</p></div></li>
+      <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>못 터뜨리지 않고 연속 3번 터뜨리면 다음 공이 불꽃 강속구!</p></div></li>
     </ol>
     <button class="btn pri" data-act="${nx === 'endless' ? 'endless' : 'inn'}" data-n="1">${nx === 'endless' ? L('끝없이 모드 시작', 'START ENDLESS') : L('1회 시작!', 'PLAY BALL')}</button>
     <div class="row"><button class="btn" data-act="tut">${L('다시 연습', 'PRACTICE')}</button><button class="btn" data-act="title">${L('처음으로', 'TITLE')}</button></div>`, 'glass');
 }
 function drawTut() {   // 겨눌 곳 표시 + 손가락 따라 하기 그림
   if (G.mode !== 'tutorial' || G.state !== 'play' || G.tut.busy || G.shot) return;
-  if (G.tut.step === 1 && G.tut.phase === 0) {   // 바꾸기 버튼 쪽 다음 공을 반짝
+  if (G.tut.step === 1) {   // 다음 공(NEXT)을 반짝
+    const q = .5 + .5 * Math.sin(G.t * 6); ctx.save(); ctx.strokeStyle = `rgba(255,210,63,${.5 + q * .5})`; ctx.lineWidth = 3; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 12; ctx.beginPath(); ctx.arc(LX - 86, LY + 16, 24 + q * 5, 0, TAU); ctx.stroke(); ctx.restore();
+  }
+  if (G.tut.step === 1 && G.tut.phase === 0) {
     const p = .5 + .5 * Math.sin(G.t * 6); ctx.save(); ctx.strokeStyle = `rgba(255,210,63,${.5 + p * .5})`; ctx.lineWidth = 3; ctx.shadowColor = '#ffd23f'; ctx.shadowBlur = 12;
     ctx.beginPath(); ctx.arc(LX - 86, LY + 16, 24 + p * 5, 0, TAU); ctx.stroke(); ctx.restore(); return;
   }
@@ -559,7 +566,7 @@ function showHow(next) {
       <li><span class="pic aim">${b(0)}<i></i></span><div><b>${ctl[0]}</b><p>${ctl[1]}</p></div></li>
       <li><span class="pic tri">${b(1)}${b(1)}${b(1)}</span><div><b>같은 색 3개면 팡!</b><p>매달린 공까지 떨어뜨리면 안타, 많이 떨어뜨리면 홈런</p></div></li>
       <li><span class="pic lampx b"><u></u><u></u><u></u></span><div><b>못 터뜨리면 볼</b><p>볼 4개면 볼넷, 한 줄이 내려와요. 같은 색 옆에 붙이면 파울이라 괜찮아요</p></div></li>
-      <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>다음 공이 불꽃 강속구가 되어 길을 뚫어요</p></div></li>
+      <li><span class="pic lampx s"><u></u><u></u><u></u></span><div><b>스트라이크 3개면 삼진</b><p>못 터뜨리지 않고 연속 3번 터뜨리면 다음 공이 불꽃 강속구!</p></div></li>
     </ol>
     <button class="btn pri" data-act="howok">${next ? L('시작하기', 'PLAY BALL') : L('알겠어요', 'OK')}</button>
     ${G.paused ? '' : `<button class="btn sm" data-act="tut">${L('연습 판에서 직접 해 보기', 'PRACTICE')}</button>`}`, 'glass');
@@ -571,7 +578,7 @@ function showSet() {
     <div class="sets">
       <button class="setb${AU.on ? ' on' : ''}" data-act="snd"><span>${L('효과음', 'SOUND')}</span><b>${onoff(AU.on)}</b></button>
       <button class="setb${BGM.on ? ' on' : ''}" data-act="bgm"><span>${L('배경 음악', 'MUSIC')}</span><b>${onoff(BGM.on)}</b></button>
-      <button class="setb" data-act="tut"><span>${L('연습 판 다시 하기', 'PRACTICE')}<small>조준·발사·공 바꾸기 따라 하기</small></span><b>${L('시작', 'GO')}</b></button>
+      <button class="setb" data-act="tut"><span>${L('연습 판 다시 하기', 'PRACTICE')}<small>조준·발사·다음 공 보기 따라 하기</small></span><b>${L('시작', 'GO')}</b></button>
       <button class="setb${OPT.shape ? ' on' : ''}" data-act="shape"><span>${L('공에 모양 표시', 'SHAPES')}<small>색 구별이 어려울 때</small></span><b>${onoff(OPT.shape)}</b></button>
       ${CC.choose ? `<button class="setb on" data-act="ctrl"><span>${L('조작 방식', 'CONTROL')}<small>누를 때마다 바뀌어요</small></span><b>${CTRL_NAME[CTRL]}</b></button>` : ''}
     </div>
@@ -709,7 +716,7 @@ elApp.addEventListener('pointerdown', e => {
   AU.init();
   if (G.state !== 'play' || G.paused || CTRL === 'pad') return;
   const [x, y] = toField(e);
-  if (Math.hypot(x - (LX - 86), y - (LY + 16)) < 30) return swap();
+  if (SWAP && Math.hypot(x - (LX - 86), y - (LY + 16)) < 30) return swap();
   P.id = e.pointerId; P.x0 = x; P.y0 = y; G.aiming = true;
   try { elApp.setPointerCapture(e.pointerId); } catch (er) { /* 오래된 브라우저 */ }
   P.ok = CTRL === 'sling' ? false : aimAt(x, y);
@@ -948,7 +955,7 @@ function loop(ts) {
 }
 function signs() {   // B안 PC 화면 양옆 안내판
   if (V !== 'b') return; {
-    $('#infoL').innerHTML = '<h3>HOW TO PLAY</h3><p><b>← →</b><span>AIM</span></p><p><b>SPACE</b><span>FIRE</span></p><p><b>X</b><span>SWAP</span></p><p><b>P</b><span>PAUSE</span></p><small>같은 색 야구공 3개를 붙이면 터져요. 못 맞히면 볼, 볼 4개면 한 줄 내려와요.</small>';
+    $('#infoL').innerHTML = '<h3>HOW TO PLAY</h3><p><b>← →</b><span>AIM</span></p><p><b>SPACE</b><span>FIRE</span></p><p><b>P</b><span>PAUSE</span></p><small>같은 색 야구공 3개를 붙이면 터져요. 못 맞히면 볼, 볼 4개면 한 줄 내려와요.</small>';
     const rk = rankGet('inning').slice(0, 5); while (rk.length < 5) rk.push({ n: '---', s: 0 });
     $('#infoR').innerHTML = '<h3>HI-SCORE</h3>' + rk.map((r, i) => `<p><b>${i + 1}. ${String(r.n).replace(/[^A-Z0-9-]/g, '').slice(0, 3)}</b><span>${String(Math.floor(+r.s || 0)).padStart(6, '0')}</span></p>`).join('') + '<small>기록은 이 기기에만 저장돼요.</small>';
   }
@@ -958,7 +965,7 @@ async function boot() {
   $('#lbInn').textContent = lb[0]; $('#lbScore').textContent = lb[1]; $('#lbBest').textContent = lb[2];
   $('#uiFireTx').textContent = T.fire;
   if (CFG.title) { $('#brandEn').textContent = CFG.title.en; $('#brandKo').textContent = CFG.title.ko; document.title = CFG.title.en + ' · ' + CFG.title.ko; }
-  $('#keys').innerHTML = '<kbd>← →</kbd><span>방향 잡기</span><kbd>SPACE</kbd><span>던지기</span><kbd>X</kbd><span>공 바꾸기</span><kbd>P</kbd><span>잠깐 멈춤</span>';
+  $('#keys').innerHTML = '<kbd>← →</kbd><span>방향 잡기</span><kbd>SPACE</kbd><span>던지기</span><kbd>P</kbd><span>잠깐 멈춤</span>';
   signs();
   $('#bg').style.backgroundImage = `url(${CFG.backgrounds[V === 'b' ? 'arcade' : V === 'c' ? 'day' : 'wide']})`;
   fit();
