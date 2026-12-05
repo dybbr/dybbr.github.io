@@ -539,6 +539,29 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   #diffs { container-type:inline-size; } #diffs button { letter-spacing:-.04em; padding:0; } #diffs button small i { font-style:normal; }
   html:not(.m) #diffs button { font-size:min(calc(var(--u) * 2.1), 5.1cqi); } html:not(.m) #diffs button small { font-size:min(calc(var(--u) * 1.35), 4.6cqi); } html:not(.m) #diffs button small i { display:none; }
   html.m #selPanel #diffs button { font-size:min(17px, 6cqi); } html.m.t #selPanel #diffs button { font-size:min(15px, 5.4cqi); } html.m #selPanel #diffs button small { font-size:min(12px, 3.3cqi) !important; }
+
+  /* [D6-18] A 건반으로 고르기: 곡 선택 아래 건반 띠 (지금 키 모드 건반 모양, 흰·파랑) */
+  #keyStrip { position:absolute; left:50%; bottom:12px; transform:translateX(-50%); z-index:250; display:flex; flex-direction:column; align-items:center; gap:4px; zoom:var(--s,1); }
+  #keyStrip[hidden] { display:none; }
+  #keyStrip .ksKeys { display:flex; gap:6px; }
+  #keyStrip button { width:86px; height:54px; min-height:0; border-radius:9px; border:0; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:800; line-height:1.1; cursor:pointer; touch-action:none; user-select:none; -webkit-user-select:none; }
+  #keyStrip button b { font-size:20px; } #keyStrip button small { font-size:12px; font-weight:800; margin-top:2px; }
+  #keyStrip button:not(:has(b)) small { font-size:15px; margin:0; }
+  #keyStrip .w { background:linear-gradient(#fafcff,#d9e1f2); color:#1b2444; box-shadow:0 3px 0 #8a95b3; }
+  #keyStrip .b { background:linear-gradient(#4b82ff,#2456d6); color:#fff; box-shadow:0 3px 0 #12349c; }
+  #keyStrip button.on, #keyStrip button:active { transform:translateY(2px); box-shadow:0 1px 0 #0006; filter:brightness(1.1); }
+  #keyStrip .ksTip { font-size:12px; color:#ffe27a; font-weight:700; text-shadow:0 1px 2px #000; }
+  #selMain.ks #confirm { bottom:calc(5% + 92px); }
+  html.m #keyStrip { position:relative; left:auto; bottom:auto; transform:none; zoom:1; flex:none; width:100%; box-sizing:border-box; padding:6px 6px 2px; }
+  html.m #keyStrip .ksKeys { width:100%; } html.m #keyStrip button { flex:1; width:auto; height:50px; }
+  html.m.t #keyStrip { max-width:620px; align-self:center; }
+  /* [D6-18] B 폴더·정렬·랜덤·즐겨찾기·등급 */
+  #gradeTabs button.fd { border-style:dashed; }
+  #gradeTabs .br { flex-basis:100%; height:0; } html.m #gradeTabs .br { display:none; }
+  #gradeTabs .srt, #gradeTabs .rnd { background:#18204a; border-color:#5ee1ff66; color:#cfe9ff; }
+  .card .fv { flex:none; color:#8a95b3; font-size:18px; margin-left:4px; cursor:pointer; line-height:1; } .card .fv.on { color:#ffd23f; }
+  .card .ttl .fv { font-size:.6em; vertical-align:middle; }
+  .card .rg { flex:none; margin-left:6px; font-size:14px; font-weight:900; }
 </style>
 </head>
 <body>
@@ -556,6 +579,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
       <div class="row selNav"><button id="toTitle">← 타이틀 (Esc)</button><button id="toTut" class="tutBtn">🔰 튜토리얼</button><button id="plPrev">◀ 이전 선수 (←)</button><button id="plNext">다음 선수 (→) ▶</button></div></div>
     <button id="dlBar" hidden title="저장 공간"></button>
     <div id="wheelBox"><div id="wheel"></div><div id="selDetail"></div></div>
+    <div id="keyStrip" hidden><div class="ksKeys"></div><div class="ksTip"></div></div>
     <div id="confirm"><div id="confirmCount">3</div><div>시작하기: <b>Enter</b>·PLAY 한 번 더 · <b>Esc</b>·여기 누르면 취소</div></div>
   </div>
   <div id="selPanel">
@@ -568,12 +592,13 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
         <div class="speed"><button id="hsDn" aria-label="배속 낮춤">◀</button><span id="hsv"></span><button id="hsUp" aria-label="배속 높임">▶</button></div></div>
       <div class="sec"><div class="sh"><b>OPTION</b><span>플레이 옵션</span></div>
         <label class="tg"><input id="practice" type="checkbox"><i></i>연습 모드 <small>탈락 없음·TOP10 제외</small><kbd>P</kbd></label>
-        <label class="tg"><input id="showMs" type="checkbox"><i></i>FAST/SLOW <small>±ms 표시</small><kbd>F</kbd></label>
+        <label class="tg"><input id="showMs" type="checkbox"><i></i>FAST/SLOW <small>±ms 표시</small><kbd>M</kbd></label>
         <label class="tg"><input id="sfxOn" type="checkbox"><i></i>타격음 <input id="sfxVol" type="range" min="0" max="1" step="0.1" aria-label="타격음 볼륨"><kbd>T</kbd></label>
         <div class="tg" id="mods" role="group" aria-label="보기 효과"><span>효과</span><button data-mod="none">없음</button><button data-mod="accel">가속</button><button data-mod="hidden">히든</button><button data-mod="sudden">서든</button></div>
         <div class="tg wsSeg" id="wsSeg" role="group" aria-label="휠 모양"><span>휠 모양</span><button type="button" data-ws="3d">기본</button><button type="button" data-ws="list">리스트</button><button type="button" data-ws="dial">다이얼</button><kbd>W</kbd></div></div>
-      <div class="sec sysSec"><button class="sys" id="sysBtn" aria-expanded="false">⚙ SYSTEM <span>싱크·키·가사</span><kbd>S</kbd></button>
+      <div class="sec sysSec"><button class="sys" id="sysBtn" aria-expanded="false">⚙ SYSTEM <span>싱크·키·가사</span><kbd>O</kbd></button>
         <div id="sysBox" hidden><div class="muted" id="offv"></div>
+          <label class="tg" id="keyStripTg"><input id="keyStripOn" type="checkbox"><i></i>건반 안내 띠 <small>곡 선택 아래 버튼</small></label>
           <div class="row"><button id="toTut2">🔰 튜토리얼</button><button id="toSync">싱크 보정</button><button id="toKeys">키 설정</button><button id="toLrc">가사 타이밍</button><button id="toStore" hidden>저장 공간</button></div></div>
         <div id="devBox" hidden><div class="muted">개발자 (Ctrl+Shift+D) · 오토 판은 기록 저장 안 함</div>
           <div class="row"><label><input id="devAuto" type="checkbox"> 오토</label> <label><input id="devDebug" type="checkbox"> 디버그</label> <label><input id="devFps" type="checkbox"> 프레임 수</label> 처음 <input id="devSkip" type="number" min="0" step="1" style="width:52px"> 개 놓치기</div>
@@ -669,7 +694,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   <div>딸깍 소리에 맞춰 <b>스페이스</b>를 누르거나 아래 <b>원을 탭</b>하세요 (8번 이상). 첫 4박은 듣기만.</div>
   <div id="syncDot"></div>
   <div id="syncLog" class="muted"></div>
-  <div class="row"><button id="syncStart">시작</button><button id="syncSave">저장</button><button id="syncBack">돌아가기</button></div>
+  <div class="row"><button id="syncStart">시작</button><button id="syncSave">저장</button><button id="syncReset">보정 0으로</button><button id="syncBack">돌아가기</button></div>
 </section>
 
 <script src="../../games/rank.js?v=2"></script>

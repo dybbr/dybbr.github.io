@@ -33,3 +33,11 @@ for keys in (4, 5, 6, 8):
             c["level"] = lv[int(r * len(lv))]
             p.write_text(json.dumps(c, ensure_ascii=False), encoding="utf-8")
             if only: print(f"{p.parent.name:22} {keys}k {diff:6} 점수 {s:5.2f} Lv{c['level']}")
+
+# [D6-18] 곡 선택 「레벨순」 정렬용 모음 charts/levels.json {곡: {키: {난이도: 레벨}}} (게임이 채보를 다 받지 않아도 되게, 레벨을 바꿀 때마다 같이 갱신)
+idx = {}
+for p in sorted((ROOT / "charts").glob("*/*k-*.json")):
+    k, d = p.stem.split("k-")
+    lv = json.loads(p.read_text(encoding="utf-8")).get("level")
+    if lv is not None: idx.setdefault(p.parent.name, {}).setdefault(k, {})[d] = lv
+(ROOT / "charts" / "levels.json").write_text(json.dumps(idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
