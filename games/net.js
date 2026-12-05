@@ -74,13 +74,15 @@
       const T = window.DYTrystero, extra = cfg().turn;   // turn: [{ urls, username, credential }] 을 넣으면 막힌 통신망에서 우회
       const room = T.joinRoom(Object.assign({ appId: APP, password: pass, identity: 'none' }, extra ? { turnConfig: extra } : {}), roomId);
       const act = room.makeAction('m');
-      let err = 0; if (room.onError) room.onError(() => { err++; });
+      const E = {}; if (room.onError) room.onError(e => { const k = (e && e.code) || 'err'; E[k] = (E[k] || 0) + 1; }); // [D32-05] 어디서 막혔는지 (peer-connect-failed = 방은 찾았는데 폰끼리 직접 연결이 막힘)
       return {
         self: () => room.getSelf().then(s => s.peerId),
         onJoin: fn => room.onPeerJoin(c => fn(c.peerId)), onLeave: fn => room.onPeerLeave(c => fn(c.peerId)),
         onMsg: fn => act.onMessage((d, c) => fn(d, c.peerId)),
         send: (d, to) => act.send(d, to ? { target: to } : undefined).catch(() => {}),
         leave: () => { try { return room.leave(); } catch (e) {} },
+        errs: () => E,
+        relays: () => { try { const s = Object.values(T.getRelaySockets()); return s.filter(x => x.readyState === 1).length + '/' + s.length; } catch (e) { return '?'; } },
         status: () => { try { const s = Object.values(T.getRelaySockets()); if (s.some(x => x.readyState === 1)) return 'ok'; return s.length && s.every(x => x.readyState === 3) ? 'fail' : 'wait'; } catch (e) { return 'wait'; } }
       };
     },
@@ -219,14 +221,19 @@
     if (view === 'room') drawQr();
     const ni = el.querySelector('#dnName'); if (ni) ni.onchange = ni.onblur = () => { setName(ni.value); };
   }
+  // [D32-05] 폰끼리 직접 연결이 막힌 경우 (회사·학교 와이파이의 기기 사이 막기, 일부 LTE) — 우회 통로(TURN)가 없으면 연결이 안 됨
+  const BLOCK_MSG = '방은 찾았는데 두 폰이 서로 연결되지 않았어요. 두 폰을 같은 와이파이에 연결하거나, 둘 다 LTE로 바꿔서 다시 해 보세요.';
+  const blockedNow = r => { try { const e = r && r.tr && r.tr.errs ? r.tr.errs() : {}; return (e['peer-connect-failed'] || 0) > 0; } catch (x) { return false; } };
+  function diagText() { try { if (!R || !R.tr || !R.tr.relays) return ''; const e = R.tr.errs(), k = Object.keys(e); return ` (중계소 ${R.tr.relays()}${k.length ? ' · ' + k.map(x => x.replace('peer-connect-failed', '직접연결 실패').replace('decrypt-failed', '암호 불일치') + ' ' + e[x]).join(', ') : ''} · ${Math.round((now() - R.t0) / 1000)}초)`; } catch (x) { return ''; } }
   function stText() {
     if (!R) return '';
     if (R.fail) return R.fail;
     const s = R.tr ? R.tr.status() : 'wait';
     if (s === 'fail') return '연결 도우미에 닿지 않아요. 인터넷을 확인해 주세요.';
-    if (view === 'wait') return s === 'ok' ? '방을 찾는 중…' : '연결하는 중…';
+    if (view === 'wait') return (blockedNow(R) ? '방장 폰을 찾았어요. 연결을 다시 시도하는 중…' : s === 'ok' ? '방을 찾는 중…' : '연결하는 중…') + diagText();
     if (s !== 'ok') return '연결하는 중… 잠깐만요';
-    return R.players.length < (O.min || 2) ? '친구가 번호를 누르면 여기에 이름이 떠요' : '모두 모였으면 시작해요!';
+    if (R.players.length < (O.min || 2)) return (blockedNow(R) ? '친구 폰이 들어오려 했지만 연결이 막혔어요. 같은 와이파이에 연결해 보세요.' : '친구가 번호를 누르면 여기에 이름이 떠요') + (Object.keys(R.tr && R.tr.errs ? R.tr.errs() : {}).length ? diagText() : '');
+    return '모두 모였으면 시작해요!';
   }
   async function drawQr() {
     const box = root.querySelector('#dnQr'); if (!box) return;
@@ -265,7 +272,7 @@
     clearInterval(tick); tick = setInterval(() => { if (R !== room) return clearInterval(tick);
       const st = root.querySelector('#dnSt'); if (st) st.textContent = stText();
       if (!room.host && room.hostId && room.state !== 'play') tr.send({ t: 'pi', x: now() }, room.hostId);
-      if (!room.host && room.state === 'join' && now() - room.t0 > (localMode() ? 2500 : 15000)) { leaveRoom(true); msg = `${code}번 방을 찾지 못했어요. 번호를 다시 확인해 주세요.`; codeIn = ''; view = 'pad'; render(); }
+      if (!room.host && room.state === 'join' && now() - room.t0 > (localMode() ? 2500 : 25000)) { const blocked = blockedNow(room); leaveRoom(true); msg = blocked ? BLOCK_MSG : `${code}번 방을 찾지 못했어요. 번호를 다시 확인하고, 방장 화면이 켜져 있는지 봐 주세요.`; codeIn = ''; view = 'pad'; render(); }
     }, 1000);
     render();
   }
