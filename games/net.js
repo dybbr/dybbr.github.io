@@ -222,7 +222,7 @@
     const ni = el.querySelector('#dnName'); if (ni) ni.onchange = ni.onblur = () => { setName(ni.value); };
   }
   // [D32-05] 폰끼리 직접 연결이 막힌 경우 (회사·학교 와이파이의 기기 사이 막기, 일부 LTE) — 우회 통로(TURN)가 없으면 연결이 안 됨
-  const BLOCK_MSG = '방은 찾았는데 두 폰이 서로 연결되지 않았어요. 두 폰을 같은 와이파이에 연결하거나, 둘 다 LTE로 바꿔서 다시 해 보세요.';
+  const BLOCK_MSG = '방은 찾았는데 두 폰이 서로 연결되지 않았어요. 와이파이가 막고 있을 수 있어요. 한 대(또는 둘 다)를 와이파이를 끄고 5G·LTE로 바꿔서 다시 해 보세요.'; // 12-05 하코 실기기: 같은 와이파이끼리 막힘, 와이파이+5G·5G끼리는 됨
   const blockedNow = r => { try { const e = r && r.tr && r.tr.errs ? r.tr.errs() : {}; return (e['peer-connect-failed'] || 0) > 0; } catch (x) { return false; } };
   function diagText() { try { if (!R || !R.tr || !R.tr.relays) return ''; const e = R.tr.errs(), k = Object.keys(e); return ` (중계소 ${R.tr.relays()}${k.length ? ' · ' + k.map(x => x.replace('peer-connect-failed', '직접연결 실패').replace('decrypt-failed', '암호 불일치') + ' ' + e[x]).join(', ') : ''} · ${Math.round((now() - R.t0) / 1000)}초)`; } catch (x) { return ''; } }
   function stText() {
@@ -232,7 +232,7 @@
     if (s === 'fail') return '연결 도우미에 닿지 않아요. 인터넷을 확인해 주세요.';
     if (view === 'wait') return (blockedNow(R) ? '방장 폰을 찾았어요. 연결을 다시 시도하는 중…' : s === 'ok' ? '방을 찾는 중…' : '연결하는 중…') + diagText();
     if (s !== 'ok') return '연결하는 중… 잠깐만요';
-    if (R.players.length < (O.min || 2)) return (blockedNow(R) ? '친구 폰이 들어오려 했지만 연결이 막혔어요. 같은 와이파이에 연결해 보세요.' : '친구가 번호를 누르면 여기에 이름이 떠요') + (Object.keys(R.tr && R.tr.errs ? R.tr.errs() : {}).length ? diagText() : '');
+    if (R.players.length < (O.min || 2)) return (blockedNow(R) ? '친구 폰이 들어오려 했지만 와이파이가 막았어요. 한 대를 5G·LTE로 바꿔 보세요.' : '친구가 번호를 누르면 여기에 이름이 떠요') + (Object.keys(R.tr && R.tr.errs ? R.tr.errs() : {}).length ? diagText() : '');
     return '모두 모였으면 시작해요!';
   }
   async function drawQr() {
