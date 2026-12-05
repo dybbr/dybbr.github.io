@@ -41,7 +41,8 @@
   let L = null;                 // 화면 배치 (기기 픽셀)
   let drag = null, press = null;
   const anims = [];             // 화면 효과 (지워지는 칸 · 알갱이 · 점수 글자 …)
-  let tut = LS.get('tut', 0);   // 0 처음 → 1 놓아 봄 → 2 돌려 봄(끝)
+  let tut = LS.get('tut', 0);   // 0·1 연습 안 함 → 2 연습 마침(또는 건너뜀)
+  let prac = 0, pracT = null, pracRot = false, pracT0 = 0;   // 처음 하는 사람 연습 단계 (0 = 연습 아님)
   let grayT = 0;
 
   // ---------- 화면 배치 ----------
@@ -126,7 +127,7 @@
   }
   function rotateSlot(i) {
     const p = S.tray[i]; if (!p || p.hidden) return;
-    if (rotatePiece(p)) { Sfx.play('rot'); Sfx.vib(8); checkFits(); if (tut === 1) { tut = 2; LS.set('tut', 2); coach(); } save(); }
+    if (rotatePiece(p)) { Sfx.play('rot'); Sfx.vib(8); checkFits(); if (prac) { pracRot = true; pracT0 = now(); coach(); } save(); }
     else { Sfx.play('tap'); p.rotT = now() - 60; }
   }
 
@@ -220,12 +221,25 @@
     if (drag && drag.fake && drag.touch) {   // 캡처용 손가락 표시
       const rr = s * (N / 10) * .5; X.save(); X.fillStyle = 'rgba(255,255,255,.55)'; X.strokeStyle = 'rgba(0,0,0,.5)'; X.lineWidth = Math.max(2, s * .06); X.beginPath(); X.arc(drag.px, drag.py + rr * .2, rr, 0, 7); X.fill(); X.stroke(); X.restore();
     }
-    // 처음 하는 사람: 손가락이 끌어 놓는 시범
-    if (S.started && !S.over && !S.paused && tut === 0 && !drag && S.tray[1] && t > S.tray[1].born + 400) {
-      const r = slotRect(1), q = (t % 2400) / 2400, e = ease(clamp((q - .18) / .5, 0, 1)), fx = r.x + r.w / 2 + (L.bx + L.S / 2 - r.x - r.w / 2) * e, fy = r.y + r.h / 2 + (L.by + L.S * .62 - r.y - r.h / 2) * e;
-      const a = q < .1 ? q / .1 : q > .82 ? Math.max(0, (1 - q) / .18) : 1, rr = s * (N / 10) * .34 * (q < .18 ? 1.25 - q : 1);
-      X.save(); X.globalAlpha = a * .9; X.fillStyle = 'rgba(255,255,255,.92)'; X.strokeStyle = 'rgba(0,0,0,.45)'; X.lineWidth = Math.max(2, s * .05); X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = s * .3;
-      X.beginPath(); X.arc(fx, fy + s * .5, rr, 0, 7); X.fill(); X.stroke(); X.restore();
+    // 연습: 놓을 빈칸 반짝임 + 손가락 시범 (톡 치기 → 끌어 놓기)
+    if (prac && pracT && S.started && !S.paused && S.tray[1] && !S.tray[1].hidden) {
+      const pt2 = pracT, pulse = .5 + .5 * Math.sin(t / 170), needRot = pt2.rot && !pracRot;
+      if (!(drag && drag.snap)) {
+        X.save(); X.lineWidth = Math.max(2, s * .08); X.strokeStyle = 'rgba(255,255,255,' + (.55 + .45 * pulse) + ')'; X.fillStyle = 'rgba(' + T.ui.glow + ',' + (.16 + .2 * pulse) + ')';
+        pt2.cells.forEach(c => { A.rr(X, L.bx + c[0] * s + s * .08, L.by + c[1] * s + s * .08, s * .84, s * .84, s * .16); X.fill(); X.stroke(); }); X.restore();
+      }
+      if (!drag && t > S.tray[1].born + 400) {
+        const r = slotRect(1), sx = r.x + r.w / 2, sy = r.y + r.h / 2, qd = s * (N / 10), rr0 = qd * .34;
+        let fx = sx, fy = sy, a = 1, rr = rr0;
+        if (needRot) { const q = ((t - pracT0) % 1100) / 1100; rr = rr0 * (q < .25 ? 1.35 - q * 1.4 : q < .4 ? 1 + (q - .25) * 2.3 : 1.35); a = q < .1 ? q / .1 : 1; }   // 톡 톡
+        else {
+          const q = ((t - pracT0) % 2400) / 2400, e = ease(clamp((q - .18) / .5, 0, 1)), xs = pt2.cells.map(c => c[0]), ys = pt2.cells.map(c => c[1]);
+          const tx = L.bx + (Math.min.apply(0, xs) + Math.max.apply(0, xs) + 1) / 2 * s, ty = L.by + (Math.min.apply(0, ys) + Math.max.apply(0, ys) + 1) / 2 * s;
+          fx = sx + (tx - sx) * e; fy = sy + (ty - sy) * e; a = q < .1 ? q / .1 : q > .82 ? Math.max(0, (1 - q) / .18) : 1; rr = rr0 * (q < .18 ? 1.25 - q : 1);
+        }
+        X.save(); X.globalAlpha = a * .9; X.fillStyle = 'rgba(255,255,255,.92)'; X.strokeStyle = 'rgba(0,0,0,.45)'; X.lineWidth = Math.max(2, s * .05); X.shadowColor = 'rgba(0,0,0,.4)'; X.shadowBlur = s * .3;
+        X.beginPath(); X.arc(fx, fy + qd * .42, rr, 0, 7); X.fill(); X.stroke(); X.restore();
+      }
     }
   }
 
@@ -291,7 +305,7 @@
   const chips = $('pChips');
   chips.innerHTML = C.LETTERS.split('').map(ch => '<i data-c="' + ch + '">' + ch + '</i>').join('');
   function hudAll() {
-    $('pBestV').textContent = fmt(Math.max(S.best, S.score));
+    $('pBestV').textContent = fmt(prac ? S.best : Math.max(S.best, S.score));
     $('pRuns').textContent = S.runs;
     ['pB1', 'pB2', 'pB3'].forEach((id, i) => $(id).classList.toggle('on', !!S.bases[i]));
     $('pSetNo').textContent = S.setNo + '세트';
@@ -345,6 +359,7 @@
       if (S.streak && --S.left <= 0) S.streak = 0;
       if (!quiet) { Sfx.play('place'); Sfx.vib(12); }
     }
+    if (prac) { drawMid(); hudAll(); pracAfter(n); return; }   // 연습: 세트 · 다음 조각 · 끝 판정 없이 다음 단계로
     // 12조각 한 세트 완주
     if (S.used.length >= 12) {
       S.sets++; S.setNo++; S.score += CFG.setPts || 500; S.used = [];
@@ -353,7 +368,6 @@
     if (S.tray.every(q => !q)) refill(); else checkFits();
     if (S.score > S.best && !S.newBest && S.best > 0 && !quiet) { S.newBest = true; toast('🎉 내 최고 기록을 넘었어요!'); Sfx.play('record'); }
     drawMid(); hudAll();
-    if (tut === 0 && !quiet) { tut = 1; LS.set('tut', 1); coach(); }
     if (!S.tray.some(q => q && q.fitAny)) { S.over = true; if (!quiet) setTimeout(gameOver, n ? 900 : 450); }
     save();
   }
@@ -393,7 +407,7 @@
     if (tap) rotateSlot(d.slot); else if (!cancel) { const over = d.tx > L.bx - L.cell && d.tx < L.bx + L.S + L.cell && d.ty > L.by - L.cell && d.ty < L.by + L.S + L.cell; Sfx.play(over ? 'bad' : 'back'); }
   }
   function rotateDrag() {
-    if (!drag) return; if (rotatePiece(drag.p)) { Sfx.play('rot'); Sfx.vib(8); checkFits(); drag.snap = null; moveDrag(drag.px, drag.py); if (tut === 1) { tut = 2; LS.set('tut', 2); coach(); } }
+    if (!drag) return; if (rotatePiece(drag.p)) { Sfx.play('rot'); Sfx.vib(8); checkFits(); drag.snap = null; moveDrag(drag.px, drag.py); if (prac) { pracRot = true; pracT0 = now(); coach(); } }
   }
   const playable = () => S.started && !S.over && !S.paused && ov.hidden;
   top.addEventListener('pointerdown', e => {
@@ -428,7 +442,7 @@
 
   // ---------- 저장 (이어서 하기) ----------
   function save() {
-    if (TEST) return; if (S.over || !S.started) { LS.del('save'); return; }
+    if (TEST || prac) return; if (S.over || !S.started) { LS.del('save'); return; }
     LS.set('save', { v: 1, n: N, b: S.board.map(c => c ? [c.id, c.ci, c.k] : 0), t: S.tray.map(p => p ? { ch: p.ch, c: p.cells.map(c => [c.x, c.y, c.k]) } : 0), bag: S.bag, setNo: S.setNo, used: S.used,
       score: S.score, placed: S.placed, lines: S.lines, streak: S.streak, left: S.left, maxStreak: S.maxStreak, runs: S.runs, bases: S.bases, uid: S.uid, sets: S.sets, hr: S.hr, perfect: S.perfect });
   }
@@ -454,7 +468,7 @@
     S.over = false; S.paused = false; S.newBest = false; grayT = 0; anims.length = 0; drag = press = null;
   }
   function start(cont) {
-    Sfx.unlock(); closeOv();
+    Sfx.unlock(); closeOv(); prac = 0; pracT = null;
     if (!(cont && loadSave())) { reset(); refill(); }
     S.over = false; S.started = true; hud.hidden = false; $('pScoreV').textContent = fmt(S.shown);
     S.tray.forEach((p, i) => { if (p) p.born = now() + i * 80; });
@@ -462,11 +476,61 @@
     try { if (!history.state || !history.state.pg) history.pushState({ pg: 1 }, ''); } catch (e) {}
   }
   function coach() {
-    if (!S.started || S.over || tut >= 2 || CFG.rotate === false && tut >= 1) { coachEl.hidden = true; return; }
-    coachEl.textContent = tut === 0 ? '조각을 끌어서 판에 놓아요' : '조각을 톡 치면 돌아가요';
+    if (!prac || !S.started || !pracT) { coachEl.hidden = true; return; }
+    const st = PRAC[prac - 1];
+    coachEl.innerHTML = '<b>' + prac + ' / ' + PRAC.length + '</b><span>' + (st.rot && pracRot ? st.say2 : st.say) + '</span><button type="button" id="pSkip">건너뛰기</button>';
     coachEl.hidden = false;
   }
-  function grade(sc) { const g = CFG.grades || {}; return sc >= (g.S || 30000) ? 'S' : sc >= (g.A || 15000) ? 'A' : sc >= (g.B || 7000) ? 'B' : sc >= (g.C || 3000) ? 'C' : 'D'; }
+
+  // ---------- 처음 하는 사람 연습 (3단계 · 점수와 팀 순위에 안 들어감 · 하던 판 저장은 건드리지 않음) ----------
+  const PRAC = [
+    { say: '조각을 끌어서 빈칸에 놓아요', ch: 'I', cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]] },
+    { say: '조각을 톡 쳐서 돌려요', say2: '이제 빈칸으로 끌어요', rot: true, ch: 'I', cells: [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]] },
+    { say: '두 줄을 한 번에 지워 봐요', ch: 'P', cells: [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]] }
+  ];
+  function pracSetup(step) {
+    reset(); prac = step; pracRot = false; pracT0 = now(); S.started = true; hud.hidden = false;
+    const st = PRAC[step - 1], gap = {}, tg = [];
+    const hole = (x, y) => { gap[y * N + x] = 1; tg.push([x, y]); };
+    let lines;   // 채워 둘 줄: ['r', 줄] 또는 ['c', 칸]
+    if (step === 1) { const r = N - 4, c0 = (N - 5) >> 1; for (let i = 0; i < 5; i++) hole(c0 + i, r); lines = [['r', r]]; }
+    else if (step === 2) { const c = N >> 1, r0 = (N - 5) >> 1; for (let i = 0; i < 5; i++) hole(c, r0 + i); lines = [['c', c]]; }
+    else { const r = N - 5, c1 = (N >> 1) - 1; hole(c1, r); hole(c1 + 1, r); hole(c1, r + 1); hole(c1 + 1, r + 1); hole(c1, r + 2); lines = [['r', r], ['r', r + 1]]; }
+    lines.forEach((ln, li) => { let run = 0, id = 0, ci = 0;
+      for (let i = 0; i < N; i++) { const x = ln[0] === 'r' ? i : ln[1], y = ln[0] === 'r' ? ln[1] : i, j = y * N + x;
+        if (gap[j]) { run = 0; continue; }
+        if (!run || run >= 3 + ((i + li) & 1)) { run = 0; id = ++S.uid; ci = (id * 5 + step * 3 + li * 2) % 12; }
+        S.board[j] = { id, ci, k: 5 }; run++; } });
+    pracT = { cells: tg, rot: !!st.rot };
+    S.tray = [null, mkPiece(st.ch, st.cells.map((q, i) => ({ x: q[0], y: q[1], k: i })), now() + 120), null];
+    checkFits(); $('pScoreV').textContent = '0'; drawMid(); hudAll(); coach();
+  }
+  function pracStart() {
+    Sfx.unlock(); closeOv(); pracSetup(1);
+    try { if (!history.state || !history.state.pg) history.pushState({ pg: 1 }, ''); } catch (e) {}
+  }
+  function pracAfter(n) {
+    const step = prac; pracT = null; coachEl.hidden = true;
+    setTimeout(() => {
+      if (prac !== step || pracT) return;                 // 그 사이 건너뛰었거나 나감
+      if (!n) { toast('반짝이는 빈칸에 딱 맞게 놓아 봐요'); pracSetup(step); }
+      else if (step < PRAC.length) pracSetup(step + 1);
+      else pracDone();
+    }, n ? 1250 : 550);
+  }
+  function pracEnd() { prac = 0; pracT = null; coachEl.hidden = true; if (tut < 2) { tut = 2; LS.set('tut', 2); } }
+  function pracDone() {
+    pracEnd(); reset(); S.started = false; hud.hidden = true; drawMid(); Sfx.play('set');
+    const sv = hasSave();
+    openOv('<span class="pTag">NICE PLAY</span><h2>연습 끝! 잘했어요</h2>' +
+      '<p>이제 조각이 3개씩 나와요.<br>놓을 곳이 없어지면 경기가 끝나요.</p>' +
+      '<div class="pPts"><div>안타<small>1줄</small></div><div>2루타<small>2줄</small></div><div>3루타<small>3줄</small></div><div>홈런<small>4줄 이상</small></div></div>' +
+      '<div class="pBtns">' + (sv ? '<button class="pB pMain" data-a="cont">하던 판 이어서 하기</button>' : '<button class="pB pMain" data-a="new">경기 시작</button>') + '</div>' +
+      '<div class="pBtns two"><button class="pB pSubB" data-a="prac">한 번 더 연습</button><button class="pB pSubB" data-a="title">처음 화면</button></div>');
+  }
+  function pracSkip() { const sv = hasSave(); pracEnd(); if (sv) { reset(); S.started = false; hud.hidden = true; drawMid(); showTitle(); } else start(false); }
+  coachEl.addEventListener('click', e => { if (e.target.closest('#pSkip')) { Sfx.play('tap'); pracSkip(); } });
+  function grade(sc) { const g = (CFG.gradesBySize && CFG.gradesBySize[N]) || CFG.grades || {}; return sc >= (g.S || 30000) ? 'S' : sc >= (g.A || 15000) ? 'A' : sc >= (g.B || 7000) ? 'B' : sc >= (g.C || 3000) ? 'C' : 'D'; }
   function gameOver() {
     S.over = true; coachEl.hidden = true; drag = press = null; Sfx.play('over'); Sfx.vib([40, 60, 40]);
     grayT = 1; drawMid();
@@ -508,10 +572,11 @@
       '<div><i>3</i><p style="margin:0"><b>줄을 채우면 싹쓸이</b><span>가로나 세로 한 줄이 꽉 차면 사라져요. 놓을 곳이 없으면 끝나요.</span></p></div></div>' +
       '<div class="pPts"><div>안타<small>1줄</small></div><div>2루타<small>2줄</small></div><div>3루타<small>3줄</small></div><div>홈런<small>4줄 이상</small></div></div>' +
       '<p>한 번에 여러 줄, 연속으로 지우면 점수가 커져요.<br>주자가 홈에 들어오면 득점 보너스!</p>' +
-      '<div class="pBtns"><button class="pB" data-a="' + (backTo || 'title') + '">알겠어요</button></div>');
+      '<div class="pBtns' + (backTo === 'pause' ? '' : ' two') + '">' + (backTo === 'pause' ? '' : '<button class="pB pSubB" data-a="prac">연습해 보기</button>') + '<button class="pB" data-a="' + (backTo || 'title') + '">알겠어요</button></div>');
   }
   function pause() {
     if (!S.started || S.over) return; if (drag) endDrag(true); press = null; S.paused = true;
+    if (prac) { openOv('<h2>연습 중이에요</h2><p>연습은 점수와 순위에 들어가지 않아요</p><div class="pBtns"><button class="pB pMain" data-a="resume">계속 연습하기</button><button class="pB pSubB" data-a="skip">연습 건너뛰기</button></div><a class="pLink" data-a="hub">게임 모음으로 나가기</a>'); return; }
     openOv('<h2>잠깐 멈춤</h2><p>지금 ' + fmt(S.score) + '점 · 판은 그대로 저장돼요</p>' +
       '<div class="pBtns"><button class="pB pMain" data-a="resume">계속하기</button><button class="pB pSubB" data-a="how2">놀이 방법</button><button class="pB pSubB" data-a="restart">처음부터 다시</button></div>' +
       '<div class="pTgl"><button data-a="snd" class="' + (Sfx.isOn() ? 'on' : '') + '">효과음 ' + (Sfx.isOn() ? '켜짐' : '꺼짐') + '</button><button data-a="vib" class="' + (Sfx.isVib() ? 'on' : '') + '">진동 ' + (Sfx.isVib() ? '켜짐' : '꺼짐') + '</button></div>' +
@@ -528,12 +593,14 @@
   }
   ov.addEventListener('click', e => {
     const el = e.target.closest('[data-a]'); if (!el) return; const a = el.dataset.a; Sfx.unlock(); Sfx.play('tap');
-    if (a === 'new') { LS.del('save'); start(false); }
+    if (a === 'new') { if (tut < 2 && !DEMO && !SEED && !hasSave()) pracStart(); else { LS.del('save'); start(false); } }
+    else if (a === 'prac') pracStart();
     else if (a === 'cont') start(true);
     else if (a === 'how') showHow('title'); else if (a === 'how2') showHow('pause');
-    else if (a === 'title') { S.started = false; hud.hidden = true; showTitle(); }
+    else if (a === 'title') { if (prac) { pracEnd(); reset(); drawMid(); } S.started = false; hud.hidden = true; showTitle(); }
     else if (a === 'pause') pause();
     else if (a === 'resume') resume();
+    else if (a === 'skip') { S.paused = false; closeOv(); pracSkip(); }
     else if (a === 'restart') { LS.del('save'); start(false); }
     else if (a === 'snd') { Sfx.setOn(!Sfx.isOn()); LS.set('snd', Sfx.isOn()); pause(); }
     else if (a === 'vib') { Sfx.setVib(!Sfx.isVib()); LS.set('vib', Sfx.isVib()); Sfx.vib(20); pause(); }
@@ -597,7 +664,7 @@
     S.shown = S.score; $('pScoreV').textContent = fmt(S.score); drawMid(); hudAll();
   }
   function dropFake() { if (drag && drag.snap) { const d = drag; drag = null; commit(d.slot, d.snap.gx, d.snap.gy); } }
-  window.__p = { S, fakeDrag, dropFake, get L() { return L; }, start, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N }) };
+  window.__p = { S, fakeDrag, dropFake, get L() { return L; }, start, pracStart, pracSetup, get prac() { return prac; }, get pracT() { return pracT; }, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N }) };
 
   // ---------- 준비 ----------
   (function init() {
@@ -613,7 +680,7 @@
       layout(); requestAnimationFrame(frame);
       $('pLoad').classList.add('off'); setTimeout(() => { $('pLoad').hidden = true; }, 400);
       if (DEMO) {
-        start(false); tut = 2; coach();
+        start(false);
         if (DEMO === 'over') { bot(9999); S.over = true; gameOver(); }
         else if (DEMO === 'drag' || DEMO === 'touch') fakeDrag(DEMO === 'touch');
         else bot(+QS.get('k') || Math.round(16 * N * N / 100));
