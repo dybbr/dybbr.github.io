@@ -147,3 +147,47 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 /* [D7-06] 투수 종류 */
 #pitchInfo small { display:block; margin-top:2px; font-size:11px; color:#aab4d6; }
 #hOuts i.b { border-color:#2ee07a; } #hOuts i.b.on { background:#2ee07a; box-shadow:0 0 6px #2ee07a; } #hOuts .sep { flex-basis:100%; height:0; }
+
+/* ===== [D32-02] 친구랑 대결 ===== */
+.tMenu .sub.vs { width:100%; border-color:#36e6ffaa; background:linear-gradient(180deg,#123a66e6,#0d2447e6); color:#eaffff; box-shadow:0 0 14px #36e6ff33; }
+#vsBar { position:fixed; z-index:4; margin:0; padding:0; list-style:none; display:flex; gap:6px; pointer-events:none; font-variant-numeric:tabular-nums; }
+#vsBar[hidden] { display:none; }
+#vsBar li { display:flex; align-items:center; gap:6px; min-width:0; padding:4px 8px; border-radius:10px; background:#0a0f2cd9; border:1px solid #ffffff26; color:#dfe6ff; font-size:13px; line-height:1.2; }
+#vsBar li.me { border-color:var(--ye); background:#3a2e00d9; color:#fff; }
+#vsBar li.left { opacity:.45; }
+#vsBar i { flex:none; width:18px; height:18px; border-radius:50%; background:#ffffff22; font:400 11px/18px "HRGame",sans-serif; font-style:normal; text-align:center; color:#fff; }
+#vsBar li:first-child i { background:var(--ye); color:#1a1300; }
+#vsBar span { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:700; }
+#vsBar b { font:400 14px "HRGame",sans-serif; color:var(--cy); }
+#vsBar li.me b { color:var(--ye); }
+#vsBar small { font-size:11px; color:#aab4d6; }
+/* a: 위 띠 (점수 상자 바로 아래, 가로로) */
+.vb-a #vsBar { left:8px; right:8px; top:calc(66px + var(--safeT)); flex-wrap:wrap; justify-content:center; }
+.vb-a #vsBar li { flex:0 1 auto; max-width:48%; }
+.vb-a #vsBar small { display:none; }
+.vb-a #pitchInfo { top:calc(132px + var(--safeT)); }
+/* b: 옆 목록 (왼쪽 세로) */
+.vb-b #vsBar { left:8px; top:calc(72px + var(--safeT)); flex-direction:column; width:min(46vw,190px); }
+.vb-b #vsBar li { display:grid; grid-template-columns:18px 1fr auto; }
+.vb-b #vsBar small { grid-column:2 / span 2; }
+/* c: 아래 띠 (화면 아래, 가로로 밀어 보기 없이 균등) */
+.vb-c #vsBar { left:8px; right:8px; bottom:calc(10px + var(--safeB)); justify-content:center; }
+.vb-c #vsBar li { flex:1 1 0; max-width:170px; flex-direction:column; gap:1px; padding:5px 4px; text-align:center; }
+.vb-c #vsBar span { max-width:100%; }
+.vb-c #hint { bottom:calc(84px + var(--safeB)); }
+@media (min-width:700px) { #vsBar li { font-size:15px; padding:6px 12px; } #vsBar b { font-size:17px; } .vb-a #vsBar { top:calc(78px + var(--safeT)); } .vb-a #vsBar small { display:inline; } .vb-b #vsBar { width:240px; top:calc(86px + var(--safeT)); } }
+#vsRes { align-items:safe center; justify-content:center; overflow:auto; padding:calc(16px + var(--safeT)) 14px calc(16px + var(--safeB)); background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_t.webp) center/cover; touch-action:pan-y; }
+@media (min-aspect-ratio:1/1) { #vsRes { background:radial-gradient(ellipse at 50% 30%, #1a0b3a99, #070b22e6 75%), url(assets/result_w.webp) center/cover; } }
+.vIn { width:min(100%,480px); display:flex; flex-direction:column; align-items:center; gap:10px; }
+.vMsg { margin:0; font-size:17px; font-weight:700; color:#fff; text-align:center; text-shadow:0 2px 6px #000; }
+.vNote { margin:0; font-size:14px; color:#c9d3f7; text-align:center; }
+.vList { width:100%; margin:0; padding:0; list-style:none; display:flex; flex-direction:column; gap:6px; }
+.vList li { display:grid; grid-template-columns:34px 1fr auto; align-items:center; column-gap:8px; padding:8px 12px; border-radius:12px; background:var(--card); border:1px solid #36e6ff33; }
+.vList li.me { border-color:var(--ye); background:#3a2e0099; }
+.vList li.left { opacity:.5; }
+.vList i { grid-row:1 / span 2; font:400 22px "HRGame",sans-serif; font-style:normal; text-align:center; color:var(--sub); }
+.vList span { font-size:18px; font-weight:800; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.vList b { font:400 22px "HRGame",sans-serif; color:var(--ye); font-variant-numeric:tabular-nums; }
+.vList small { grid-column:2 / span 2; font-size:13px; color:#aab4d6; }
+#vsAsk { align-items:center; justify-content:center; background:#05081ccc; z-index:11; }
+#vsAgain:disabled { filter:grayscale(1); opacity:.5; }

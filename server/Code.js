@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.59.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.60.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -129,6 +129,29 @@ function getGamesOn() {
 }
 function setGamesOn(active) {
   PropertiesService.getScriptProperties().setProperty("GAMES_ON", active ? "true" : "false");
+}
+
+// 🤝 v2.60.0 (D32-02): 게임 「친구랑 대결」(여러 폰이 방 번호로 만나 함께 하기) 설정 — 속성 VS_CFG(JSON) 없으면 기본값, 대표님 · 개발자만 변경
+//   on 켜기 · max 한 방 최대 인원 2~6 · who 방 만들 수 있는 사람(all 모두 / member 로그인한 회원 / admin 운영진) · guest 로그인 안 한 손님 입장 · quiet [시작 시, 끝 시] 쉬는 시간(없으면 null) · emo 응원 이모티콘
+//   앱이 getSettings 로 받아 기기에 저장 → 게임은 그 값만 읽음 (게임에서 서버를 따로 부르지 않음). 폰끼리 연결은 서버를 거치지 않음
+function getVsCfg() {
+  var d = { on: true, max: 6, who: "member", guest: true, quiet: null, emo: true };
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty("VS_CFG") || "null"); if (v) {
+    if (typeof v.on === "boolean") d.on = v.on;
+    var m = parseInt(v.max, 10); if (m >= 2 && m <= 6) d.max = m;
+    if (["all", "member", "admin"].indexOf(v.who) !== -1) d.who = v.who;
+    if (typeof v.guest === "boolean") d.guest = v.guest;
+    if (typeof v.emo === "boolean") d.emo = v.emo;
+    if (v.quiet && v.quiet.length === 2) { var a = parseInt(v.quiet[0], 10), b = parseInt(v.quiet[1], 10); if (a >= 0 && a <= 23 && b >= 0 && b <= 23 && a !== b) d.quiet = [a, b]; }
+  } } catch (e) {}
+  return d;
+}
+function setVsCfg(v) {
+  v = v || {}; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = {}; } }
+  var b = function (x) { return x === true || x === "true"; };
+  var o = { on: b(v.on), max: parseInt(v.max, 10), who: String(v.who || ""), guest: b(v.guest), emo: b(v.emo), quiet: (v.quiet && v.quiet.length === 2) ? [parseInt(v.quiet[0], 10), parseInt(v.quiet[1], 10)] : null };
+  PropertiesService.getScriptProperties().setProperty("VS_CFG", JSON.stringify(o));
+  return getVsCfg();
 }
 
 // 🏅 v2.56.0 (D20-02): 학부모 · 선수 화면 「이번 시즌 1위」 띠 · 순위판 — 속성 RANK_PUB(JSON) 없으면 켜짐 · TOP 3 · 8부문 모두, 대표님 · 개발자만 변경
@@ -1223,7 +1246,7 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "경기 기록은 대표님만 저장할 수 있습니다." });
-    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setJerseyColors") {
+    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setVsCfg" || a === "setJerseyColors") {
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "권한이 없습니다." });
     } else if (a === "setHiddenSongs" && (role === "sub" || role === "general")) {
       // 🔒 v2.43.0: 코치진 · 총무님은 모든 선수 곡을 숨기고 되돌릴 수 있음 (대표 · 개발자는 아래 scopeHasPlayer 가 허용)
@@ -1269,6 +1292,8 @@ function doPost(e) {
         return json({ result: "success", rankPub: setRankPub(data.cfg) });
       case "setPopCfg":    // 🔥 v2.58.0 (D28-01)
         return json({ result: "success", popCfg: setPopCfg(data.cfg) });
+      case "setVsCfg":     // 🤝 v2.60.0 (D32-02)
+        return json({ result: "success", vsCfg: setVsCfg(data.cfg) });
       case "setJerseyColors":
         return json({ result: "success", jerseyColors: setJerseyColors(data.colors) });
       case "verifyAdminPw":       return handleVerifyAdminPw(ss, data);
@@ -1879,7 +1904,7 @@ function doGet(e) {
     // [0] 공용 설정 (유니폼 접수 ON/OFF) — 로그인한 사람만
     if (p.action === "getSettings") {
       if (!session) return json({ error: "auth", uniformActive: false });
-      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg() });
+      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg() });
     }
 
     // [0-0] 👕 v2.41.0: 유니폼 내 신청 조회 · 신청/수정 · 취소 — 앱이 답을 읽도록 GET 으로 받음 (쓰기는 잠금)
@@ -1937,7 +1962,7 @@ function doGet(e) {
       if (!session) return json({ result: "error", message: "인증이 필요합니다." });
       prefetchData(DATA_KEYS);   // ⚡ v2.16.0: 보관본 6칸을 한 번에
       waitForWarm(DATA_KEYS);    // ⏳ v2.17.0: 미리 데우기가 읽는 중이면 기다렸다 씀
-      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg() }, ver: {}, same: [] };
+      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg() }, ver: {}, same: [] };
       // 🔢 v2.23.0: 사이트 저장본과 번호가 같은 묶음은 빼고 보냄 (same)
       verGroup(bo, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), season: seasonCurrent() });
       if (canSeeBoard(role)) {   // 🔒 v2.24.0: 일반 열람자에게는 일정 · 공지를 보내지 않음
