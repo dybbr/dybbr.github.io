@@ -8,7 +8,7 @@
 <meta name="description" content="같은 색 야구공 3개를 맞혀 터뜨리는 대연초 야구부 퍼즐 게임">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="bg" id="bg"></div>
@@ -37,11 +37,11 @@
     </div>
   </main>
   <footer class="dock" id="dock">
-    <button class="swap" id="btnSwap" aria-label="지금 공과 다음 공 바꾸기"><canvas id="cvNext" width="120" height="120"></canvas><span><small>NEXT</small>공 바꾸기</span></button>
+    <div class="swap" id="btnSwap" aria-label="다음에 나올 공"><canvas id="cvNext" width="120" height="120"></canvas><span><small>NEXT</small>다음 공</span></div>
     <div class="tip" id="tip"></div>
     <div class="pad" id="pad">
       <div class="stick" id="stick"><i class="base"></i><i class="shaft"></i><i class="knob"></i><em>◀ 레버 ▶</em></div>
-      <button class="pbtn sw" id="padSwap" aria-label="공 바꾸기"><span>바꾸기</span></button>
+      <button class="pbtn sw" id="padSwap" aria-label="공 바꾸기" hidden><span>바꾸기</span></button>
       <button class="pbtn shootb" id="padFire" aria-label="발사"><span>발사</span></button>
     </div>
     <div class="keys" id="keys"></div>
@@ -49,8 +49,8 @@
 </div>
 <aside class="info l" id="infoL"></aside>
 <aside class="info r" id="infoR"></aside>
-<script src="config.js?v=5"></script>
+<script src="config.js?v=6"></script>
 <script src="../rank.js?v=2"></script>
-<script src="game.js?v=5"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>
