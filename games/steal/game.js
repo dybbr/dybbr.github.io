@@ -98,8 +98,9 @@ async function boot() {
   const heroNew = o => new Runner(Object.assign({ who: 'bk', name: C.team.mascot, human: true }, o));
   const rivalNew = (i, o) => new Runner(Object.assign({ who: C.rivals[i].id, name: C.rivals[i].name, color: C.rivals[i].color }, o));
 
-  function drawRunner(r, sx, sy, sc, mark) {
+  function drawRunner(r, sx, sy, sc, mark, tag, ring) {
     g.fillStyle = 'rgba(20,10,0,.28)'; g.beginPath(); g.ellipse(sx, sy + 2 * sc, 150 * sc, 34 * sc, 0, 0, 7); g.fill();
+    if (ring) { g.strokeStyle = ring; g.lineWidth = Math.max(2.5, 16 * sc); g.beginPath(); g.ellipse(sx, sy + 2 * sc, 150 * sc, 34 * sc, 0, 0, 7); g.stroke(); }   // [D32-03] 친구 자리 색
     const bob = r.pose === 'run' && r.v > 0.3 ? 0 : Math.sin(clock * 5 + r.wob) * 3 * sc;
     if (r.who === 'bk') {
       if (r.pose === 'run') spr('bk', 'run' + (Math.floor(r.phase) % 6), sx, sy, sc);
@@ -114,6 +115,12 @@ async function boot() {
       g.fillStyle = C.colors.gold; g.strokeStyle = C.colors.ink; g.lineWidth = 2.5 * U; g.lineJoin = 'round';
       g.beginPath(); g.moveTo(sx - 9 * U, my - 12 * U); g.lineTo(sx + 9 * U, my - 12 * U); g.lineTo(sx, my); g.closePath(); g.stroke(); g.fill();
       txt(mark, sx, my - 24 * U, 15 * U, FK, '#fff', C.colors.ink, 4 * U);
+    }
+    if (tag) {   // [D32-03] 친구 이름표 (이름은 어떤 글자든 올 수 있어 기본 글꼴로)
+      const fs = clamp(46 * sc, 10.5 * U, 15 * U), ty = sy - 455 * sc - fs * 0.9;
+      g.font = `900 ${fs}px ${FB}`; const tw = g.measureText(tag.t).width + fs * 1.1;
+      rr(sx - tw / 2, ty - fs * 0.8, tw, fs * 1.6, fs * 0.8); g.fillStyle = tag.c; g.fill(); g.lineWidth = 1.5 * U; g.strokeStyle = '#fff'; g.stroke();
+      txt(tag.t, sx, ty + 1, fs, FB, '#fff');
     }
   }
 
@@ -214,7 +221,7 @@ async function boot() {
     for (const e of es) {
       const sx = X(e.r.x); if (sx < -ch * 1.5 || sx > vw + ch * 1.5) continue;
       for (const p of parts) if (p.ly === e.ly) { const k = p.life / p.max; g.fillStyle = `rgba(214,168,128,${0.55 * (1 - k)})`; g.beginPath(); g.arc(X(p.x), Y(p.ly) + p.oy * ch, p.r * ch * (0.6 + k * 1.3), 0, 7); g.fill(); }
-      drawRunner(e.r, sx, Y(e.ly), sc * e.ds, e.mark);
+      drawRunner(e.r, sx, Y(e.ly), sc * e.ds, e.mark, e.tag, e.ring);
     }
     // 공 (A 방식)
     if (o.ball) { const b = o.ball, bx = X(b.x), by = Y(b.ly) - b.h * ch; for (let i = 1; i <= 4; i++) { g.fillStyle = `rgba(255,255,255,${0.16 * (5 - i) / 4})`; g.beginPath(); g.arc(bx - i * ch * 0.14, by + i * ch * 0.004, ch * 0.07 * (1 - i * 0.12), 0, 7); g.fill(); } spr('pr', 'ball', bx, by + ch * 0.085, sc * 0.5); }
@@ -565,6 +572,209 @@ async function boot() {
         : [['최고 연타', S.tps[0] + '번/초'], ['최고 속도', Math.round(S.topV[0] * 3.6) + 'km/h'], ['다음 상대', win ? (S.lv + 1 < C.c.cpu.length ? '더 빨라져요' : '끝판왕') : '같은 단계']] });
   }
 
+  // =====================================================================
+  // [D32-03] 친구랑 달리기 (폰 여러 대로 2~4명 · 연결과 대기실은 ../net.js 의 DYNet)
+  //   방장이 정한 씨앗으로 「땅!」 순간과 빈 레인 컴퓨터가 모든 폰에서 똑같음. 달리기는 각자 폰이 계산하고 위치·기록만 주고받음
+  //   기록은 각자 폰이 잰 시간이라 연결이 느려도 공평 · 1초에 인정하는 연타 수 한도(net.tapCap) · 팀 순위와 기기 최고 기록에는 넣지 않음
+  //   친구 모습 시안: ?vc=a 나만 부캉이 / b 사람은 모두 부캉이 · 컴퓨터는 동물 / c 자리마다 캐릭터 (기본 config.js net.look)
+  // =====================================================================
+  const NC = Object.assign({ on: false, look: 'b', dist: 40, max: 4, cpu: [4.4, 5.6], tapCap: 13, penalty: 0.7 }, C.net || {});
+  const NET_ON = !!window.DYNet && VS.includes('b') && (NC.on === true || QS.has('vs') || QS.has('room'));
+  const LOOK = ['a', 'b', 'c'].includes(QS.get('vc')) ? QS.get('vc') : (['a', 'b', 'c'].includes(NC.look) ? NC.look : 'b');
+  const LCOL = [C.colors.team, '#2f5bff', '#1c9c4a', '#8a3ffc'];   // 들어온 순서마다 이름표 색 (모든 폰에서 같음)
+  const netShown = () => NET_ON && window.DYNet.enabled();
+  let NET = null;   // 친구랑 달리기 중이면 { ses, seed, dist }
+  const mul32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  // 한도만큼 가장 빨리 눌렀을 때 걸리는 시간 — 이보다 훨씬 빠른 기록이 오면 「기록 이상」
+  function netMinT(d) { let x = 0, v = 0, t = 0, acc = 1; const h = 1 / 240; while (x < d && t < 60) { acc += h * NC.tapCap; while (acc >= 1) { acc -= 1; v = Math.min(T.vmax, v + T.acc); } v *= Math.exp(-T.drag * h); x += v * h; t += h; } return t; }
+  const coast = (r, dt) => { r.v = Math.max(0, r.v - dt * 6); r.x += r.v * dt; r.phase += r.v * dt * 2.3; };
+  const netClosed = s => s.r.fin != null || s.dq || s.left || s.dnf || s.sus;
+  const MN = {
+    key: 'n',
+    start() {
+      const R = mul32(NET.seed), ps = NET.ses.players.slice(0, 4), d = NET.dist;
+      const wait = 1.0 + R() * 1.3;
+      const slots = ps.map((p, i) => ({ i, id: p.id, name: p.name, me: !!p.me, cpu: false, left: !!p.left, col: LCOL[i] }));
+      for (let i = slots.length; i < 4; i++) slots.push({ i, id: 'cpu' + i, cpu: true, me: false, left: false, col: '#5b6b86' });
+      let ai = 0; const rv = C.rivals;
+      for (const s of slots) {
+        const who = LOOK === 'c' ? (s.i === 0 ? 'bk' : rv[(s.i - 1) % rv.length].id) : LOOK === 'a' ? (s.me ? 'bk' : rv[ai++ % rv.length].id) : (s.cpu ? rv[ai++ % rv.length].id : 'bk');
+        const o = { who, human: s.me, x: 0, pose: who === 'bk' ? 'ready' : 'idle', rx: 0, rv: 0, rt: 0, simT: 0 };
+        if (s.cpu) { s.name = (rv.find(r => r.id === who) || rv[0]).name; Object.assign(o, { vmax: lerp(NC.cpu[0], NC.cpu[1], R()), delay: 0.12 + R() * 0.26, wob: R() * 9 }); }
+        o.name = s.name; s.r = new Runner(o);
+      }
+      const me = slots.find(s => s.me) || slots[0];
+      S = { st: 'onmark', slots, me, hero: me.r, lane: [...slots.filter(s => s !== me), me], humans: ps.length, t0: performance.now(), gunT: 1.2 + wait, gunAt: 0, ct: 0,
+        foul: 0, foulAt: 0, dq: false, meDone: false, ft: 0, cam: 0, sendAt: 0, minT: netMinT(d), capped: 0, endAt: 0, tt: [] };
+      S.ban = mkBan('제자리에', `${d}m · 「땅!」 하면 다다다닥`, 'wait'); snd.duck(0.1);
+    },
+    tap() {
+      const h = S.hero; if (S.dq || S.meDone) return;
+      if (S.st === 'set') {   // 「준비…」 때 먼저 누름 = 부정 출발 (한 번은 늦게 출발하는 벌칙, 두 번이면 이번 판 실격)
+        const el = (performance.now() - S.t0) / 1000;
+        if (!S.foul) { S.foul = 1; S.foulAt = el; S.me.foul = 1; snd.play('foul'); vib(60); S.ban = mkBan('부정 출발!', `${NC.penalty}초 늦게 출발해요`, 'bad'); NET.ses.send('x', { k: 'foul' }); }
+        else if (el - S.foulAt > 0.8) { S.foul = 2; S.dq = S.me.dq = true; S.meDone = true; h.pose = 'out'; snd.play('out'); vib(120); S.ban = mkBan('실격!', '부정 출발 두 번', 'bad'); NET.ses.send('x', { k: 'dq' }); }
+      } else if (S.st === 'run') {
+        if (h.freeze > 0) return;
+        S.tt.push(performance.now());
+        if (h.taps.length >= NC.tapCap) { S.capped++; return; }   // 1초에 인정하는 연타 수 한도 (자동 연타 막기)
+        h.tap(0, false); snd.play('tapL', { v: h.v }); padFx();
+      }
+    },
+    update(dt) {
+      const now = performance.now(), el = (now - S.t0) / 1000, d = NET.dist, h = S.hero, ses = NET.ses;
+      if (S.st === 'onmark' && el >= 1.2) { S.st = 'set'; S.ban = mkBan('준비…', '', 'wait'); snd.play('count'); }
+      if (S.st === 'set' && el >= S.gunT) {
+        S.st = 'run'; S.gunAt = S.t0 + S.gunT * 1000;
+        for (const s of S.slots) if (!s.dq && !s.left) s.r.pose = 'run';
+        if (S.foul && !S.dq) h.freeze = NC.penalty;
+        if (!S.dq) S.ban = S.foul ? mkBan('벌칙!', '잠깐 기다려요', 'bad', NC.penalty) : mkBan('땅!', '', 'go', 0.7);
+        snd.play('go'); vib(30); snd.duck(0.5);
+      }
+      if (S.st === 'run') {
+        const ct = (now - S.gunAt) / 1000; S.ct = ct;
+        if (!S.meDone) {   // 나: 실제 시간으로 계산 (화면이 느린 폰도 같은 속도)
+          let rem = Math.min(dt, ct);
+          while (rem > 1e-6) {
+            const st = Math.min(rem, 1 / 60), px = h.x; h.step(st); rem -= st;
+            if (h.v > 2 && Math.floor(h.x * 1.4) !== Math.floor(px * 1.4)) dust(h.x - 0.2, LB[3], 1);
+            if (h.x >= d) { h.fin = Math.max(0.01, ct - rem - (h.x - d) / Math.max(0.1, h.v)); break; }
+          }
+          if (h.fin != null) this.meDone();
+          else if (ct > 30) { S.me.dnf = true; ses.send('x', { k: 'dnf' }); this.meDone(); }
+          else if (now - S.sendAt > 100) { S.sendAt = now; ses.send('p', [Math.round(h.x * 100) / 100, Math.round(h.v * 100) / 100]); }
+        } else { if (!S.dq) coast(h, dt); S.ft += dt; }
+        S.lane.forEach((s, li) => {
+          const r = s.r; if (s.me || s.dq) return;
+          if (r.fin != null || s.left || s.dnf) return coast(r, dt);
+          if (s.cpu) {   // 컴퓨터: 정해진 간격으로만 계산 → 모든 폰에서 같은 기록
+            const H = 1 / 120; while (r.simT + H <= ct) { r.step(H); r.simT += H; if (r.x >= d) { r.fin = r.simT - (r.x - d) / Math.max(0.1, r.v); break; } }
+          } else {       // 친구: 받은 위치를 부드럽게 따라감
+            const fresh = now - r.rt < 700, age = Math.min(0.35, (now - r.rt) / 1000), pred = Math.min(d + 0.4, r.rx + (fresh ? r.rv * age : 0));
+            const mv = Math.max(0, (pred - r.x) * Math.min(1, dt * 10)); r.x += mv; r.phase += mv * 2.3; r.v += ((fresh ? r.rv : 0) - r.v) * Math.min(1, dt * 8); r.top = Math.max(r.top, r.v);
+          }
+          if (r.v > 2 && Math.random() < dt * 6) dust(r.x - 0.2, LB[li], 1);
+        });
+        const open = S.slots.filter(s => !netClosed(s));
+        if (!S.endAt && (!open.length || ct > 33 || (S.meDone && S.ft > 15))) S.endAt = now;
+        if (S.endAt && now - S.endAt > 1700) return netResult();
+      }
+      let tgt = h.x + (S.st === 'run' && !S.meDone ? 0.8 : 0);
+      if (S.dq) tgt = Math.min(d, Math.max(...S.slots.filter(s => s !== S.me).map(s => s.r.x)));   // 실격이면 앞선 친구를 따라가며 구경
+      S.cam += (tgt - S.cam) * Math.min(1, dt * 8);
+    },
+    meDone() {
+      const h = S.hero; S.meDone = true; S.ft = 0;
+      if (h.fin != null) {
+        const rank = 1 + S.slots.filter(s => s !== S.me && s.r.fin != null && s.r.fin < h.fin).length;
+        // 연타 간격이 기계처럼 똑같으면(자동 연타 앱) 기록으로 치지 않음 — 사람 손은 간격이 수십 ms 씩 들쭉날쭉함
+        const tt = S.tt; if (tt.length >= 30) { let m = 0, q = 0; const n = tt.length - 1; for (let i = 1; i <= n; i++) m += tt[i] - tt[i - 1]; m /= n; for (let i = 1; i <= n; i++) q += (tt[i] - tt[i - 1] - m) ** 2; if (Math.sqrt(q / n) < 4) S.me.sus = true; }
+        h.pose = 'safe'; NET.ses.send('f', { t: Math.round(h.fin * 1000) / 1000, n: h.tapCount, tps: h.topTps, a: S.me.sus ? 1 : 0 });
+        S.ban = mkBan('골인!', h.fin.toFixed(2) + '초', 'good'); snd.play(rank === 1 ? 'home' : 'safe'); vib(40); confetti(rank === 1 ? 70 : 36, 0, 0, VR.w, VR.h);
+      } else { h.pose = 'out'; S.ban = mkBan('시간 끝!', '끝까지 못 달렸어요', 'bad'); snd.play('out'); }
+    },
+    draw() {
+      const d = NET.dist, h = S.hero, vw = VR.w, vh = VR.h;
+      const ch = Math.min(vh * 0.27, vw * (wide ? 0.17 : 0.27));
+      const running = S.st === 'run' && !S.meDone;
+      const vv = drawView(vw, vh, {
+        gf: 0.42, ch, anchor: 0.3, cam: S.cam, band: [0.17, 0.79], lines: [0.34, 0.49, 0.64],
+        marks: { from: 10, to: d - 10, every: 10 }, start: 0, finish: d,
+        ents: S.lane.map((s, i) => ({ r: s.r, ly: LB[i], ds: DB[i], mark: s.me ? '나' : null, ring: s.cpu ? null : s.col,
+          tag: s.me ? null : { t: s.left ? '나감' : s.dq ? '실격' : s.cpu ? '컴퓨터' : s.name, c: s.left || s.dq ? '#8a93a6' : s.col } })), speed: running ? h.v / T.vmax : 0,
+      });
+      // 화면 밖에 있는 친구: 그 줄 가장자리에 「이름 · 몇 m 앞/뒤」
+      if (S.st === 'run') S.lane.forEach((s, i) => {
+        if (s.me || s.left) return; const sx = vv.X(s.r.x), gap = Math.round(Math.abs(Math.min(s.r.x, d) - Math.min(h.x, d)));
+        if ((sx > -ch * 0.25 && sx < vw + ch * 0.25) || gap < 1) return;
+        const left = sx < 0, fs = 11.5 * U, label = (s.cpu ? '컴퓨터' : s.name) + ' ' + gap + 'm', y = vv.Y(LB[i]) - ch * 0.3 * DB[i];
+        g.font = `900 ${fs}px ${FB}`; const tw = g.measureText(label).width + fs * 2.1, x0 = left ? 5 * U : vw - 5 * U - tw;
+        rr(x0, y - fs * 0.85, tw, fs * 1.7, fs * 0.85); g.fillStyle = s.col; g.fill(); g.lineWidth = 1.5 * U; g.strokeStyle = '#fff'; g.stroke();
+        txt(label, x0 + (left ? fs * 1.45 : fs * 0.6), y + 1, fs, FB, '#fff', null, 0, 'left');
+        const ax = left ? x0 + fs * 0.55 : x0 + tw - fs * 0.55, k = left ? 1 : -1; g.fillStyle = '#fff'; g.beginPath(); g.moveTo(ax - k * fs * 0.3, y); g.lineTo(ax + k * fs * 0.3, y - fs * 0.38); g.lineTo(ax + k * fs * 0.3, y + fs * 0.38); g.closePath(); g.fill();
+      });
+      const top = SAT + 6 * U; topShade(vw, top + 84 * U);
+      pill(`${S.humans}명 달리기`, 16 * U + 44 * U, top + 20 * U, 13.5 * U, C.colors.team, '#fff');
+      const tm = h.fin != null ? h.fin : (S.st === 'run' ? Math.min(S.ct, 99) : 0);
+      txt(tm.toFixed(2), vw / 2 + 4 * U, top + 24 * U, 34 * U, FE, '#fff', '#0b2240', 5 * U);
+      txt('초', vw / 2 + 4 * U + 58 * U, top + 30 * U, 14 * U, FK, '#fff', '#0b2240', 3 * U);
+      if (S.foul === 1 && !S.meDone) txt(`부정 출발 · ${NC.penalty}초 벌칙`, 16 * U, top + 46 * U, 12 * U, FB, '#ffd23f', '#0b2240', 3 * U, 'left');
+      // 순위 막대: 네 명이 어디쯤인지 (색 = 이름표 색)
+      const rx0 = 18 * U, rx1 = vw - 18 * U, ry = top + 66 * U, rw = rx1 - rx0;
+      rr(rx0 - 6 * U, ry - 9 * U, rw + 12 * U, 18 * U, 9 * U); g.fillStyle = 'rgba(11,34,64,.82)'; g.fill(); g.lineWidth = 2 * U; g.strokeStyle = '#fff'; g.stroke();
+      for (const s of S.slots) if (!s.me) { g.beginPath(); g.arc(rx0 + rw * clamp(s.r.x / d, 0, 1), ry, 6 * U, 0, 7); g.fillStyle = s.col; g.fill(); g.lineWidth = 1.5 * U; g.strokeStyle = '#fff'; g.stroke(); }
+      const mx = rx0 + rw * clamp(h.x / d, 0, 1); g.beginPath(); g.arc(mx, ry, 9 * U, 0, 7); g.fillStyle = S.me.col; g.fill(); g.lineWidth = 2.5 * U; g.strokeStyle = '#fff'; g.stroke(); txt('나', mx, ry + 1, 10 * U, FB, '#fff');
+      if (running) { const rank = 1 + S.slots.filter(s => s !== S.me && s.r.x > h.x).length; txt(rank + '등', vw - 62 - 10 * U, top + 22 * U, 24 * U, FK, rank === 1 ? '#ffd23f' : '#fff', '#0b2240', 5 * U, 'right'); }
+      const gw = Math.min(vw - 28 * U, 330 * U), gh = 26 * U;
+      gauge((vw - gw) / 2, vh - gh - 10 * U, gw, gh, h, `연타 ${h.tps}번/초`);
+      // 내가 끝난 뒤: 친구들이 들어오는 대로 바뀌는 순위판
+      if (S.meDone && S.ft > 0.9) {
+        const rows = netRows(false), pw = Math.min(vw - 40 * U, 310 * U), rh = 30 * U, ph = rh * 4 + 20 * U, px = (vw - pw) / 2, py = vh * 0.37;
+        g.globalAlpha = clamp((S.ft - 0.9) / 0.25, 0, 1);
+        rr(px, py, pw, ph, 16 * U); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 3 * U; g.strokeStyle = '#0b2240'; g.stroke();
+        rows.forEach((x, i) => {
+          const y = py + 10 * U + rh * (i + 0.5);
+          if (x.s.me) { rr(px + 6 * U, y - rh / 2 + 2, pw - 12 * U, rh - 4, 8 * U); g.fillStyle = '#ffe9a8'; g.fill(); }
+          txt(x.k === 0 ? (i + 1) + '' : '-', px + 22 * U, y + 1, 18 * U, FE, i === 0 && x.k === 0 ? '#e8232e' : '#0b2240');
+          g.beginPath(); g.arc(px + 42 * U, y, 5 * U, 0, 7); g.fillStyle = x.s.col; g.fill();
+          txt(x.s.name, px + 54 * U, y + 1, 15 * U, FB, '#0b2240', null, 0, 'left');
+          txt(x.k === 0 ? x.t.toFixed(2) + '초' : NST[x.k], px + pw - 16 * U, y + 1, x.k === 0 ? 15 * U : 13 * U, x.k === 0 ? FE : FB, x.k === 0 ? '#0b2240' : '#5b6b86', null, 0, 'right');
+        });
+        g.globalAlpha = 1;
+      }
+      drawBan(S.ban, vw / 2, vh * (S.meDone && S.st === 'run' ? 0.23 : 0.34), U);
+      if (wide && !touchDev && (S.st === 'onmark' || S.st === 'set')) txt('키보드: 스페이스(또는 아무 글자)를 다다다닥', vw / 2, vh * 0.34 + 80 * U, 13 * U, FB, '#fff', '#0b2240', 4 * U);
+      if (wide && touchDev && running && h.x < 6) txt('화면 아무 데나 다다다닥!', vw / 2, vh * 0.34 + 70 * U, 15 * U, FK, '#fff', '#0b2240', 4 * U);
+    },
+  };
+  // 순위: 들어온 사람(시간 빠른 순) → 달리는 중 → 완주 못함 → 기록 이상 → 실격 → 나감
+  const NST = ['', '달리는 중', '완주 못함', '기록 이상', '실격', '나감'];
+  function netRows(final) {
+    const rows = S.slots.map(s => { const r = s.r; const k = s.dq ? 4 : s.sus ? 3 : r.fin != null ? 0 : s.left ? 5 : (s.dnf || final) ? 2 : 1; return { s, k, t: r.fin, x: r.x }; });
+    return rows.sort((a, b) => a.k - b.k || (a.k === 0 ? a.t - b.t : b.x - a.x) || a.s.i - b.s.i);
+  }
+  const escH = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  function netResult() {   // 모두 끝남 → 시상대 (늦게 온 기록이 있으면 다시 그림)
+    if (!NET || !S || !S.slots) return;
+    const first = !S.over; S.over = true; paused = true; $('netAsk').classList.remove('on');
+    const rows = netRows(true), me = S.me, rank = rows.findIndex(x => x.s === me) + 1, ok = rows[rank - 1].k === 0, medal = ['🥇', '🥈', '🥉'];
+    $('nHead').textContent = ok && rank === 1 ? 'YOU WIN!' : 'FINISH';
+    $('nMsg').textContent = S.dq ? '부정 출발 두 번으로 이번 판은 실격이에요. 「땅!」을 기다렸다가 눌러요' : me.sus ? '연타 간격이 기계처럼 똑같아서 이번 기록은 빼요. 손으로 다다다닥!' : !ok ? '끝까지 못 달렸어요. 한 판 더 해 볼까요?' : rank === 1 ? `1등! ${me.r.fin.toFixed(2)}초로 가장 빨랐어요` : `${rank}등 · ${me.r.fin.toFixed(2)}초. 한 판 더 해 볼까요?`;
+    $('nList').innerHTML = rows.map((x, i) => `<li class="${x.s.me ? 'me' : ''}${x.k ? ' off' : ''}"><i>${x.k === 0 ? (i < 3 ? medal[i] : i + 1) : '-'}</i><u style="background:${x.s.col}"></u><span>${escH(x.s.name)}${x.s.me ? '<em>나</em>' : ''}</span><b>${x.k === 0 ? x.t.toFixed(2) + '초' : NST[x.k]}</b><small>${x.s.cpu ? '컴퓨터' : (x.s.me ? S.hero.topTps : x.s.tps) ? '연타 ' + (x.s.me ? S.hero.topTps : x.s.tps) + '번/초' : ''}</small></li>`).join('');
+    const host = NET.ses.isHost, gone = NET.ses.hostGone;
+    $('nAgain').hidden = gone; $('nAgain').firstChild.nodeValue = host ? '한 판 더' : '대기실로';
+    $('nNote').textContent = gone ? '방장이 나갔어요. 다시 하려면 방을 새로 만들어요.' : host ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요';
+    if (first) { NET.ses.record(ok && rank === 1 && S.humans > 1); show('netRes'); snd.duck(0.5); snd.play(ok && rank <= 3 ? 'rank' : 'over'); if (ok && rank === 1) confetti(70, 0, 0, W, H); }
+  }
+  function netOpen(code) {
+    snd.unlock();
+    window.DYNet.lobby({
+      game: 'steal', title: '도루왕 친구랑 달리기', icon: '🏃', min: 2, max: clamp(NC.max | 0 || 4, 2, 4), join: code, countText: '「땅!」 하면 다다다닥!',
+      rules: `<b>${NC.dist}m 달리기</b>를 폰 여러 대로 같이 해요. 「땅!」 소리가 나면 화면 아무 데나 다다다닥! 빈 자리는 컴퓨터가 달려요. 「준비…」 때 먼저 누르면 부정 출발이에요.`,
+      setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e6), dist: NC.dist }),
+      onCount: n => { try { snd.play('click'); } catch (e) { /* 소리 없이도 계속 */ } },
+      onStart: netStart,
+      onLobby: () => { NET = null; toTitle(); },
+      onExit: () => { NET = null; toTitle(); },
+    });
+  }
+  function netStart(ses) {
+    if (V !== 'b') setVariant('b');
+    NET = { ses, seed: (ses.setup.seed >>> 0) || 1, dist: clamp(+ses.setup.dist || NC.dist, 20, 100) };
+    snd.unlock(); snd.startMusic(); parts = []; conf = []; clock = 0; paused = false; tutStop();
+    mode = MN; stage.classList.remove('duo'); show(null); $('netAsk').classList.remove('on'); setPlaying(true); MN.start(); layout();
+    const slot = id => (NET && S && S.slots ? S.slots.find(s => s.id === id && !s.cpu && !s.me) : null);
+    ses.on('p', (m, id) => { const s = slot(id); if (!s || !Array.isArray(m) || s.r.fin != null || s.dq) return; const x = +m[0], v = +m[1]; if (!(x >= 0) || !(v >= 0)) return;
+      const r = s.r; r.rx = Math.max(r.rx, Math.min(x, NET.dist + 1, T.vmax * (S.ct + 0.5))); r.rv = Math.min(v, T.vmax); r.rt = performance.now(); });
+    ses.on('f', (m, id) => { const s = slot(id); if (!s || !m || s.r.fin != null || s.dq || s.sus) return; const t = +m.t; if (!(t > 0) || t > 60) return;
+      s.tps = clamp(m.tps | 0, 0, 99); if (t < S.minT * 0.93 || m.a) s.sus = true; else s.r.fin = t;   // 한도로도 못 낼 만큼 빠르면 「기록 이상」
+      s.r.rx = NET.dist + 0.6; s.r.x = Math.max(s.r.x, NET.dist); s.r.v = Math.max(s.r.v, 3); if (s.r.who === 'bk') s.r.pose = 'safe'; if (S.over) netResult(); });
+    ses.on('x', (m, id) => { const s = slot(id); if (!s || !m) return; if (m.k === 'foul') s.foul = 1; else if (m.k === 'dq') { s.dq = true; if (s.r.who === 'bk') s.r.pose = 'out'; } else if (m.k === 'dnf') s.dnf = true; if (S.over) netResult(); });
+    ses.on('left', id => { const s = slot(id); if (s) { s.left = true; if (S.over) netResult(); } });
+  }
+  function netQuit() { const s = NET && NET.ses; $('netAsk').classList.remove('on'); if (s) s.leave(); else { NET = null; toTitle(); } }
+  const startsOf = v => (v === 'b' && netShown() ? [...INFO.b.starts, ['친구랑 달리기', '폰 여러 대로 2~4명', 'net']] : INFO[v].starts);
+
   const MODES = { a: MA, b: MB, c: MC };
 
   // ---------- 화면 겹침 (첫 화면 · 결과 · 방법) ----------
@@ -576,7 +786,7 @@ async function boot() {
     c: { name: '둘이서 대결', tag: '2P VS', desc: '휴대폰 하나를 가운데 두고 마주 앉아 연타 대결! 3판 2선승. 혼자면 컴퓨터와 연습.', starts: [['둘이서 대결', '한 화면을 반씩', { duo: true }], ['혼자 연습', '컴퓨터와', { duo: false }]],
       how: ['휴대폰을 가운데 놓고 마주 앉아요. 아래쪽이 1P, 위쪽이 2P.', '「땅!」이 뜨면 자기 쪽 화면을 빠르게 눌러요.', '먼저 누르면 부정 출발, 0.7초 늦게 출발하는 벌칙!', '먼저 두 판을 이기면 승리.', '혼자 할 때는 이길 때마다 컴퓨터가 빨라져요.', '처음 하면 연습 판부터 해요. 「연습 다시 하기」는 혼자 연습으로 해요.'] },
   };
-  const ovs = ['title', 'pause', 'result', 'howto'];
+  const ovs = ['title', 'pause', 'result', 'howto', 'netRes'];
   const show = id => ovs.forEach(o => $(o).classList.toggle('on', o === id));
   function setPlaying(v) { playing = v; stage.classList.toggle('playing', v); layout(); }
   function setVariant(v) {
@@ -587,7 +797,7 @@ async function boot() {
     $('tModes').hidden = $('tMhead').hidden = VS.length < 2;
     store.set('mode', v);
     $('tDesc').textContent = inf.desc;
-    $('tStarts').innerHTML = inf.starts.map((s, i) => `<button class="start${i ? ' alt' : ''}" data-i="${i}">${s[0]}${s[1] ? `<small>${s[1]}</small>` : ''}</button>`).join('');
+    $('tStarts').innerHTML = startsOf(v).map((s, i) => `<button class="start${i ? ' alt' : ''}${s[2] === 'net' ? ' net' : ''}" data-i="${i}">${s[0]}${s[1] ? `<small>${s[1]}</small>` : ''}</button>`).join('');   // [D32-03] 달리기 대회에 「친구랑 달리기」
     const ba = store.get('best.a', 0), bb = store.get('best.b', null), lv = store.get('c.lv', 0);
     $('tBest').textContent = v === 'a' ? (ba ? `BEST ${ba.toLocaleString()}` : '') : v === 'b' ? (bb != null ? `BEST ${bb.toFixed(2)}초` : '') : `컴퓨터 ${lv + 1}단계`;
     $('howList').innerHTML = inf.how.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('');
@@ -653,7 +863,7 @@ async function boot() {
     if (V === v) startGame(opt, 'real');
   }
   function tutStop() { TUT = null; tutDraw(); }
-  function toTitle() { tutStop(); S = null; setPlaying(false); stage.classList.remove('duo'); setVariant(V); show('title'); snd.duck(0.5); demoInit(); }
+  function toTitle() { tutStop(); $('netAsk').classList.remove('on'); S = null; setPlaying(false); stage.classList.remove('duo'); setVariant(V); show('title'); snd.duck(0.5); demoInit(); }
   function showResult(r) {
     setPlaying(true); paused = true; S.over = true;
     $('rHead').textContent = r.head; $('rRank').textContent = r.rank; $('rRankSub').textContent = r.rankSub || '';
@@ -664,7 +874,8 @@ async function boot() {
   }
   const soundLabel = () => { const t = snd.on ? '소리 켬' : '소리 끔'; $('btnSound').textContent = t; $('btnSound2').textContent = t; };
   const toggleSound = () => { snd.unlock(); snd.setOn(!snd.on); store.set('sound', snd.on); soundLabel(); if (snd.on) snd.startMusic(); };
-  function pause(v) { if (!playing || (S && S.over)) return; paused = v; show(v ? 'pause' : null); if (v) snd.duck(0.15); else snd.duck(S && (S.st === 'run' || S.st === 'slide') ? 0.5 : 0.1); }
+  function pause(v) { if (NET) { if (playing && S && !S.over) $('netAsk').classList.toggle('on'); return; }   // [D32-03] 친구랑 달리기는 멈출 수 없어 「나갈까요?」만 물음
+    if (!playing || (S && S.over)) return; paused = v; show(v ? 'pause' : null); if (v) snd.duck(0.15); else snd.duck(S && (S.st === 'run' || S.st === 'slide') ? 0.5 : 0.1); }
 
   // 첫 화면 뒤에서 혼자 달리는 장면
   let demo = null;
@@ -676,7 +887,7 @@ async function boot() {
   cv.addEventListener('pointerdown', e => {
     e.preventDefault(); snd.unlock(); if (!playing || paused || !S || S.over) return;
     const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-    if (V === 'a') MA.tap(x < W / 2 ? 'L' : 'R'); else if (V === 'b') MB.tap(); else MC.tap(S.duo ? (wide ? (x < W / 2 ? 0 : 1) : (y < H / 2 ? 1 : 0)) : 0);
+    if (V === 'a') MA.tap(x < W / 2 ? 'L' : 'R'); else if (V === 'b') (NET ? MN : MB).tap(); else MC.tap(S.duo ? (wide ? (x < W / 2 ? 0 : 1) : (y < H / 2 ? 1 : 0)) : 0);
   });
   $('pad').addEventListener('pointerdown', e => e.preventDefault());
   stage.addEventListener('contextmenu', e => e.preventDefault());
@@ -689,11 +900,11 @@ async function boot() {
     if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
     snd.unlock();
     if (V === 'a') { if (KL.includes(e.code)) MA.tap('L'); else if (KR.includes(e.code)) MA.tap('R'); else if (KS.includes(e.code)) MA.slide(); }
-    else if (V === 'b') MB.tap();
+    else if (V === 'b') (NET ? MN : MB).tap();
     else MC.tap(S.duo && K2.includes(e.code) ? 1 : 0);
   });
   $('tModes').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { snd.unlock(); snd.play('click'); setVariant(b.dataset.v); } });
-  $('tStarts').addEventListener('click', e => { const b = e.target.closest('button'); if (b) startGame(INFO[V].starts[+b.dataset.i][2]); });
+  $('tStarts').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const o = startsOf(V)[+b.dataset.i][2]; if (o === 'net') netOpen(''); else startGame(o); });
   $('btnHow').onclick = () => { snd.unlock(); snd.play('click'); show('howto'); };
   $('btnHowOk').onclick = () => { snd.play('click'); show(playing ? (paused ? 'pause' : null) : 'title'); };
   // 연습 다시 하기: 둘이서 대결은 혼자 연습으로 (게임 중이면 지금 하던 방식 그대로)
@@ -706,13 +917,14 @@ async function boot() {
   $('btnQuit').onclick = toTitle; $('btnTitle').onclick = toTitle;
   if (window.DYRank) { window.DYRank.setup({ game: 'steal', modes: { a: '도루 대결' }, unit: '점' }); $('btnRank').onclick = $('btnRank2').onclick = () => window.DYRank.open({ mode: 'a' }); } else { $('btnRank').hidden = true; $('btnRank2').hidden = true; }   // [D16-01]
   $('btnRetry').onclick = () => startGame(lastOpt);
+  $('nAgain').onclick = () => NET && NET.ses.toLobby(); $('nExit').onclick = $('nLeave').onclick = netQuit; $('nStay').onclick = () => $('netAsk').classList.remove('on');   // [D32-03]
   $('btnExit').href = C.links.exit; $('btnExit2').href = C.links.exit;
-  document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused) pause(true); });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && playing && !paused && !NET) pause(true); });
 
   // ---------- 매 장면 ----------
   let lastT = performance.now();
   function frame(now) {
-    const dt = Math.min(0.05, (now - lastT) / 1000); lastT = now;
+    const dt = Math.min(NET ? 0.25 : 0.05, (now - lastT) / 1000); lastT = now;   // 친구랑 달리기는 실제 시간 그대로 (느린 폰이 느린 화면으로 이득 보지 않게)
     g.setTransform(DPR, 0, 0, DPR, 0, 0);
     if (playing && S) {
       if (!paused) {
@@ -740,19 +952,20 @@ async function boot() {
   soundLabel(); setVariant(V); demoInit(); show('title'); layout();
   $('loading').remove();
   requestAnimationFrame(frame);
+  if (netShown()) { const c = window.DYNet.roomFromUrl(); if (c) { if (V !== 'b') setVariant('b'); setTimeout(() => netOpen(c), 300); } }   // [D32-03] QR(?room=1234)로 들어옴
 
   if (QS.has('debug')) {
     let auto = null;
     window.__steal = {
-      get S() { return S; }, get V() { return V; }, get TUT() { return TUT; }, C, start: (o, how) => startGame(o, how || 'real'), tutEnd, setVariant, toTitle, pause, MA, MB, MC,
+      get S() { return S; }, get V() { return V; }, get TUT() { return TUT; }, C, start: (o, how) => startGame(o, how || 'real'), tutEnd, setVariant, toTitle, pause, MA, MB, MC, MN, get NET() { return NET; }, netOpen, LOOK,
       // 자동 연타 (시험·캡처용): rate = 초당 횟수, opt.slide = 슬라이딩 거리, opt.p2 = 2P 속도
       auto(rate, opt = {}) {
-        clearInterval(auto); let k = 0, acc = 0, acc2 = 0, last = performance.now();
+        clearInterval(auto); let k = 0, acc = 0, acc2 = 0, last = performance.now(), thr = 1;
         auto = setInterval(() => {
           const now = performance.now(), dt = (now - last) / 1000; last = now; if (!S || S.over || paused) return;
           acc += dt * rate; acc2 += dt * (opt.p2 || 0);
           const run = S.st === 'run';
-          while (acc >= 1) { acc -= 1; if (!run) continue; if (V === 'a') MA.tap(k++ & 1 ? 'L' : 'R'); else if (V === 'b') MB.tap(); else MC.tap(0); }
+          while (acc >= thr) { acc -= thr; thr = opt.robot ? 1 : 0.6 + Math.random() * 0.8; if (!run) continue; if (V === 'a') MA.tap(k++ & 1 ? 'L' : 'R'); else if (V === 'b') (NET ? MN : MB).tap(); else MC.tap(0); }
           while (acc2 >= 1) { acc2 -= 1; if (run && V === 'c') MC.tap(1); }
           if (V === 'a' && run && !S.slid && C.a.dist - S.hero.x <= (opt.slide || 2.8)) MA.slide();
         }, 8);
