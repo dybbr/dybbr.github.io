@@ -18,7 +18,7 @@ window.BUBBLE_CONFIG = {
   allowSwap: false,
   // 불꽃 강속구(스트라이크 3개) 조건: streak true = 못 터뜨리거나 파울이면 스트라이크 0으로. minPop = 이 개수 이상 터뜨리거나 공을 떨어뜨려야 스트라이크
   fireRule: { streak: true, minPop: 3 },
-  assist: { ringInnings: 2, ringShots: 3, endlessShots: 5 },
+  assist: { ringInnings: 2, ringShots: 3, endlessShots: 5, fireGuide: 220 }, // fireGuide: 불꽃 강속구 조준선 길이(화면 점 단위, 짧을수록 어려움)
   // 팀 색 (화면 강조색)
   colors: { main: '#ff2e88', sub: '#36e6ff', point: '#ffd23f', team: '#e0263c' },
   // 팀 캐릭터 그림 (투명 배경, 세로 400px 안팎)

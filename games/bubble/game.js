@@ -855,19 +855,19 @@ function drawGrid() {
   for (const p of G.pops) { const w = 1 + Math.sin(G.t * 40 + p.i) * .05; ball(p.c, p.x, p.y, w); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = .45; ball(p.c, p.x, p.y, w); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
 }
 // [D10-03] 착지 예상 위치(점선 원)는 초반에만: 모두 같은 조건(개인 설정 없음). 값은 팀 설정 config.js assist 에서만 바꿈
-const AS = Object.assign({ ringInnings: 2, ringShots: 3, endlessShots: 5 }, CFG.assist || {});
+const AS = Object.assign({ ringInnings: 2, ringShots: 3, endlessShots: 5, fireGuide: 220 }, CFG.assist || {});
 function ringLimit() { if (G.mode === 'tutorial') return Infinity; if (G.mode === 'endless') return AS.endlessShots; return G.inning <= AS.ringInnings ? Infinity : AS.ringShots; }
 function ringK() { const lim = ringLimit(), n = G.st.shots; if (n < lim) return 1; if (!G.shot && n === lim && G.ringOffT < 1) return 1 - G.ringOffT; return 0; }
 function drawGuide() {
   if (G.state !== 'play' || G.shot || G.cur < 0) return;
   const tr = trace(G.ang), strong = G.aiming || CTRL === 'pad' || G.keyDir || root.dataset.layout === 'wide';
   const col = G.fire ? '#ffb01a' : (BALLS[G.cur] || {}).glow || '#fff', light = V === 'c';
-  let acc = (G.t * 60) % 16, total = 0; const a0 = strong ? 1 : .42;
+  let acc = (G.t * 60) % 16, total = 0; const a0 = strong ? 1 : .42, lim = G.fire ? AS.fireGuide : Infinity; // [D10-06] 불꽃 강속구는 조준선을 짧게만
   for (let i = 0; i < tr.pts.length - 1; i++) {
     const [x1, y1] = tr.pts[i], [x2, y2] = tr.pts[i + 1], seg = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / seg, uy = (y2 - y1) / seg;
     for (let d = acc; d < seg; d += 16) {
-      const x = x1 + ux * d, y = y1 + uy * d, t = total + d; if (t < 26) continue;
-      const al = a0 * clamp(1.1 - t / 900, .25, 1);
+      const x = x1 + ux * d, y = y1 + uy * d, t = total + d; if (t < 26) continue; if (t > lim) break;
+      const al = a0 * clamp(1.1 - t / 900, .25, 1) * (lim < Infinity ? clamp((lim - t) / 80, 0, 1) : 1);
       if (V === 'b') { ctx.fillStyle = `rgba(255,225,77,${al})`; ctx.fillRect(Math.round(x) - 2, Math.round(y) - 2, 4, 4); }
       else { if (light) { ctx.fillStyle = `rgba(10,30,90,${al * .55})`; ctx.beginPath(); ctx.arc(x, y, 4.4, 0, TAU); ctx.fill(); } ctx.fillStyle = `rgba(255,255,255,${al})`; ctx.beginPath(); ctx.arc(x, y, light ? 3 : 2.6, 0, TAU); ctx.fill(); }
     }
