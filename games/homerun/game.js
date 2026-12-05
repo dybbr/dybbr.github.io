@@ -193,7 +193,7 @@ const LOC = MODE === 'a' && TZ !== 'off';
 const BALLS = 4;
 // 오늘의 투구: 같은 날(한국 날짜)엔 누구나 n번째 공이 똑같음 → 팀 순위 공정. 자정에 바뀜. 연습·자동 플레이는 제외
 const DAY = (() => { const d = new Date(Date.now() + 9 * 3600e3); return d.getUTCFullYear() * 1e4 + (d.getUTCMonth() + 1) * 100 + d.getUTCDate(); })();
-function seeded(n) { let a = (VS ? VS.seed : DAY) * 1000 + n; a = Math.imul(a ^ a >>> 16, 0x85ebca6b); a = Math.imul(a ^ a >>> 13, 0xc2b2ae35); a ^= a >>> 16; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function seeded(n) { let a = (VS ? VS.seed : DU ? DU.seed : DAY) * 1000 + n; a = Math.imul(a ^ a >>> 16, 0x85ebca6b); a = Math.imul(a ^ a >>> 13, 0xc2b2ae35); a ^= a >>> 16; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const ZW = 3.1, ZH = 3.8; // 스트라이크 존 반 너비·반 높이 (공 반지름 단위, drawZone 과 같음)
 function pickLoc(R, first) { // 공이 들어올 자리 (존 가운데 기준, 공 반지름 단위)
   const r = R(), u = (a, b) => a + R() * (b - a), i3 = () => Math.min(2, Math.floor(R() * 3)) - 1;
@@ -214,6 +214,7 @@ function pickPitch(pt, lv, R) {
 
 // ---------- 게임 상태 ----------
 const S = { on: false, paused: false };
+let DU = null; // [D32-04] 투수 vs 타자 중이면 { ses, seed, half, n, role: 'bat'|'pit', h: 볼카운트, P: [두 사람] } — 아니면 null
 let VS = null; // [D32-02] 친구랑 대결 중이면 { ses, seed, n, P: { id: { name, score, hr, n, done, left, me } } } — 아니면 null
 const FX = []; // 글자·불꽃·파편
 const fireworks = [];
@@ -226,14 +227,16 @@ function newGame() {
   FX.length = 0; fireworks.length = 0; cam = { z: 1, x: 0, y: 0, tz: 1, tx: 0, ty: 0 };
   $('hud').hidden = false; $('hComboBox').hidden = MODE !== 'b' && false; hudOuts(); hud();
   $('pitchInfo').hidden = true; $('gauge').hidden = MODE !== 'c'; $('lyric').hidden = MODE !== 'b'; $('prog').hidden = MODE !== 'b';
-  $('hOutL').textContent = VS ? 'PITCH' : MODE === 'b' ? 'LIFE' : 'STRIKE';
+  $('hOutL').textContent = DU ? 'COUNT' : VS ? 'PITCH' : MODE === 'b' ? 'LIFE' : 'STRIKE';
   hint(MODE === 'a' ? (LOC ? '공이 들어오는 동그라미 안을 딱 맞게 톡! 볼은 참기' : '공이 동그라미에 딱 맞을 때 화면을 톡!') : MODE === 'c' ? '꾹 눌러 힘을 모으고, 공이 오면 손을 떼세요' : '공이 동그라미에 닿을 때 화면을 톡!');
   text('PLAY BALL!', W / 2, H * .42, { size: 1.1, c1: '#fff', c2: COL.cy, dur: 1300 });
   SFX.tick(); setTimeout(() => SFX.tick(true), 500);
 }
 function hint(s) { const h = $('hint'); if (!s) { h.hidden = true; return; } h.textContent = s; h.hidden = false; }
 function hudOuts() {
-  const o = $('hOuts'); if (VS) { o.innerHTML = `<b style="font-size:16px">${Math.min(S.pitches, VS.n)}/${VS.n}</b>`; return; }
+  const o = $('hOuts');
+  if (DU) { const h = DU.h, dots = (n, v, c) => Array.from({ length: n }, (_, i) => `<i class="${c}${i < v ? ' on' : ''}"></i>`).join(''); o.innerHTML = `<u>B</u>${dots(BALLS - 1, h.b, 'b')}<u>S</u>${dots(2, h.s, '')}<span class="sep"></span><em>타석 ${Math.min(h.ab + 1, DU_AB)}/${DU_AB}</em>`; return; }
+  if (VS) { o.innerHTML = `<b style="font-size:16px">${Math.min(S.pitches, VS.n)}/${VS.n}</b>`; return; }
   if (MODE === 'b') { o.innerHTML = `<b style="font-size:16px">${Math.round(S.life ?? 100)}</b>`; return; }
   o.innerHTML = Array.from({ length: OUTS }, (_, i) => `<i class="${i < S.outs ? 'on' : ''}"></i>`).join('') + (LOC && !S.tut ? '<span class="sep"></span>' + Array.from({ length: BALLS - 1 }, (_, i) => `<i class="b${i < (S.balls || 0) ? ' on' : ''}"></i>`).join('') : '');
 }
@@ -262,6 +265,7 @@ let downAt = 0;
 function onDown(e) {
   if (!S.on || S.paused || S.ended) return;
   if (e.target.closest && e.target.closest('button,a,input,label')) return;
+  if (DU && DU.role === 'pit') return; // 투수는 방망이를 휘두르지 않음
   e.preventDefault && e.preventDefault(); audio();
   const t = e.timeStamp && e.timeStamp > 1e3 ? e.timeStamp : now();
   if (S.phase === 'hit' && S.hit?.cine && !S.hit.landed) return cineSkip(S.hit, t); // [D7-08] 홈런 장면 톡 → 건너뛰기
@@ -314,8 +318,8 @@ function nextPitch() {
 }
 function releaseBall() {
   const b = S.ball; b.rel = now(); b.arrive = b.rel + b.T; S.phase = 'flight'; S.phaseT = now();
-  const pi = $('pitchInfo'); pi.innerHTML = `<b>${b.kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}<small>${PITCHERS[b.pt].ko}</small>`; pi.hidden = !!S.tut; if (b.gold) SFX.tick(true);
-  if (AUTO) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700));
+  const pi = $('pitchInfo'); pi.innerHTML = `<b>${b.kmh}km/h</b>${b.gold ? '★ 골든볼 · ' : ''}${PITCH[b.k].ko}<small>${PITCHERS[b.pt].ko}</small>`; pi.hidden = !!S.tut || !!(DU && DU.role === 'bat'); if (b.gold) SFX.tick(true); // 대결의 타자에게는 구종을 미리 알려 주지 않음
+  if (AUTO && !(DU && DU.role === 'pit')) { const err = rnd(-25, 25); if (MODE === 'c') setTimeout(() => chargeStart(b.arrive - 700 + err), Math.max(0, b.T - 700));
     if (!(LOC && b.loc === 'ball' && Math.random() < .75)) setTimeout(() => { const e = ballPosA(LOC && TZ === 'b' ? clamp((b.arrive + err - b.rel) / b.T, 0, 1.02) : 1), q = Math.max(V.rNear * 1.25, 24) * rnd(0, .8), a = rnd(0, 6.28); swing(b.arrive + err, { x: e.x + Math.cos(a) * q, y: e.y + Math.sin(a) * q, world: true }); }, b.T + err); }
 }
 function tapTarget(t) { // [D7-10] 맞혀야 할 동그라미: a·c = 공이 도착할 자리, b = 지금 공 자리
@@ -336,24 +340,27 @@ function swing(t, pos) {
   if (LOC && j !== 'M') { // [D7-10] 동그라미 안을 눌렀나
     const wp = pos ? toWorld(pos) : null, e = tapTarget(t), Rr = ringR() * 1.35, dd = wp ? Math.hypot(wp.x - e.x, wp.y - e.y) / Rr : 9;
     if (wp) FX.push({ k: 'ring', x: wp.x, y: wp.y, t0: now(), dur: 280, c: dd <= 1 ? COL.ye : '#ff5c7a' });
-    if (dd > 1.7) { S.swing.miss = true; S.swing.d = d; S.swing.off = true; return; } // 동그라미 밖 → 헛스윙
+    if (dd > 1.7) { S.swing.miss = true; S.swing.d = d; S.swing.off = true; if (DU) duSw(0); return; } // 동그라미 밖 → 헛스윙
     if (dd > 1) j = 'F'; // 동그라미 가장자리 밖 → 빗맞아 파울
     else if (TZ === 'c') q = dd < .45 ? { m: 1.04, tag: '정타!' } : { m: lerp(1, .74, (dd - .45) / .55), tag: dd > .8 ? '빗맞음' : '' }; // 가운데일수록 멀리
   }
-  if (j === 'M') { S.swing.miss = true; S.swing.d = d; if (LOC && pos) { const wp = toWorld(pos); FX.push({ k: 'ring', x: wp.x, y: wp.y, t0: now(), dur: 280, c: '#ff5c7a' }); } return; } // 헛스윙 → 공이 지나가면 스트라이크
+  if (j === 'M') { S.swing.miss = true; S.swing.d = d; if (LOC && pos) { const wp = toWorld(pos); FX.push({ k: 'ring', x: wp.x, y: wp.y, t0: now(), dur: 280, c: '#ff5c7a' }); } if (DU) duSw(0); return; } // 헛스윙 → 공이 지나가면 스트라이크
   b.hitAt = t; contact(j, d, w, pow, q);
 }
-function contact(j, d, w, pow, q) {
+function contact(j, d, w, pow, q, fix) { // fix = 대결에서 투수 폰이 타자 폰의 결과(거리·방향)를 그대로 따라 그릴 때
   const b = S.ball; S.phase = 'hit'; S.phaseT = now();
-  const dir = clamp(d / w.O, -1.3, 1.3); // 빠르면 왼쪽(당겨치기), 늦으면 오른쪽
+  const dir = fix ? 0 : clamp(d / w.O, -1.3, 1.3); // 빠르면 왼쪽(당겨치기), 늦으면 오른쪽
   let dist, ang;
-  if (j === 'F') { ang = Math.sign(d || 1) * rnd(50, 62); dist = rnd(45, 80); }
+  if (fix) { dist = fix.dist; ang = fix.ang; }
+  else if (j === 'F') { ang = Math.sign(d || 1) * rnd(50, 62); dist = rnd(45, 80); }
   else { ang = clamp(dir * 38 + rnd(-5, 5), -44, 44); dist = j === 'P' ? rnd(128, 142) : j === 'G' ? rnd(110, 126) : rnd(70, 96); }
+  if (!fix) {
   if (MODE === 'c') dist *= lerp(.62, 1.12, pow);
   if (S.fever && j !== 'F') dist *= 1.06;
   if (j !== 'F' && q) dist *= q.m;
-  if (j !== 'F' && b.loc === 'ball') dist *= .9; // 나쁜 공을 치면 덜 날아감
+  if (j !== 'F' && b.loc === 'ball') dist *= DU ? .7 : .9; // 나쁜 공을 치면 덜 날아감 (대결에서는 더 — 투수의 유인구가 통하게)
   if (j !== 'F' && b.loc === 'mis') dist += 6; // 실투는 놓치지 말 것
+  }
   const fenceD = 98 + 24 * Math.cos(ang * Math.PI / 90); // 파울라인 98m, 가운데 122m
   const res = j === 'F' ? 'foul' : dist > fenceD ? 'hr' : 'hitOK';
   // 손맛: 톡 → (배트가 돌아 나오는 56ms) → 맞는 순간 멈칫(hit-stop) → 공이 튀어 나감
@@ -373,7 +380,7 @@ function contact(j, d, w, pow, q) {
   if (res === 'foul' && S.tut) { tutCoach('파울! ' + (d < 0 ? '조금 빨랐어요. 공을 조금 더 기다려요' : '조금 늦었어요. 동그라미가 작아지면 바로 톡'), 'warn'); text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff' }); }
   else if (res === 'foul') { text('FOUL', V.zone.x, V.zone.y - V.md * .12, { c1: '#fff', c2: '#8aa0ff', sub: `파울 · ${sub}` }); S.combo = 0; }
   // 결과 글자·점수는 공이 떨어질 때(landHit)
-  hud();
+  hud(); if (DU && !fix) duSw(1);
 }
 function impactFX() { // 배트 그림이 공에 닿는 바로 그 순간: 번쩍·흔들림·진동·파편
   const h = S.hit; h.fx = true; const x = h.from.x, y = h.from.y;
@@ -405,9 +412,10 @@ function landHit() {
   }
   if (h.res !== 'foul') S.spray.push({ x: h.landU, y: h.landV, r: h.res, d: h.dist, ang: h.ang });
   if (h.res === 'hr' && (h.j !== 'P' || h.mis)) text(h.mis ? '실투를 놓치지 않았어요!' : earlyLate(h.d), W / 2, H * .36 + V.md * .2, { size: .42, c1: '#fff', c2: '#0000', dur: 1400, rise: 0 });
-  hud(); vsSend();
+  hud(); vsSend(); if (DU) duLanded(h);
 }
 function callBall() { // [D7-10] 볼을 잘 골라냄
+  if (DU) return duBall();
   S.balls = (S.balls || 0) + 1; SFX.mitt(); hudOuts();
   if (S.balls >= BALLS) { S.balls = 0; const had = S.outs > 0; if (had) S.outs--; else S.score += 200; hudOuts(); hud(); SFX.tick(true);
     text('볼넷!', W / 2, H * .4, { c1: '#fff', c2: '#2ee07a', sub: had ? '잘 골라냈어요 · 스트라이크 1개 지움' : '잘 골라냈어요 · +200', size: .9 }); vsSend(); return; }
@@ -417,6 +425,7 @@ function callBall() { // [D7-10] 볼을 잘 골라냄
 function strikeOut(kind) {
   if (S.tut) return tutMiss(kind);
   if (VS) return vsStrike(kind);
+  if (DU) return duStrike(kind);
   S.outs++; S.combo = 0; S.fever = false; S.judge.M++; hudOuts(); hud(); SFX.mitt(); setTimeout(SFX.out, 120); vib(60);
   text(S.outs >= OUTS ? 'STRIKE OUT!' : kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', sub: (kind === 'look' ? (LOC && S.ball?.loc !== 'ball' ? '스트라이크 존에 들어왔어요' : '안 쳤어요') : S.swing?.off ? '동그라미 밖을 눌렀어요' : LOC && S.ball?.loc === 'ball' && S.swing ? '볼에 방망이가 나갔어요' : S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요') + ` · ${S.outs} 스트라이크`, size: kind === 'look' ? 1 : .8 });
   shake = 4;
@@ -424,18 +433,21 @@ function strikeOut(kind) {
 }
 function stepPitch(t) {
   const el = t - S.phaseT;
-  if (S.phase === 'intro' && el > 1400) { nextPitch(); bgmStart(); }
+  if (DU) duStep(t);
+  if (S.phase === 'intro' && el > 1400) { if (DU) { duReady(); if (!bgmEl) bgmStart(); } else { nextPitch(); bgmStart(); } }
   else if (S.phase === 'wait' && el > S.waitMs) { S.phase = 'windup'; S.phaseT = t; }
   else if (S.phase === 'windup' && el > (MODE === 'a' ? PV_WIND : 700)) releaseBall();
   else if (S.phase === 'flight') {
     const b = S.ball;
-    if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { if (LOC && b.loc === 'ball' && (!S.swing || S.swing.dry)) callBall(); else strikeOut(S.swing && !S.swing.dry ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
+    if (DU && DU.role === 'pit') { if (t > b.arrive + 220) duPitEnd(t); } // 투수 폰: 타자 폰의 판정을 기다렸다가 그대로 보여 줌
+    else if (t > b.arrive + (MODE === 'c' ? 260 : 220)) { if (LOC && b.loc === 'ball' && (!S.swing || S.swing.dry)) callBall(); else strikeOut(S.swing && !S.swing.dry ? 'miss' : 'look'); S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; }
   } else if (S.phase === 'hit') {
     const h = S.hit, dur = h.res === 'hr' ? (h.cine ? h.cine.len - h.stop : 1900) : h.res === 'foul' ? 1000 : 1300;
     if (!h.fx && t >= h.impact) impactFX();
     if (el > dur && !h.landed) { if (h.cine) cineEnd(h); landHit(); }
     if (el > dur + (h.res === 'hr' ? 1300 : 700)) { S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true; cam.tz = 1; cam.tx = 0; cam.ty = 0; bgmDuck(.32); }
   } else if (S.phase === 'after' && el > 650) {
+    if (DU) return duAfter();
     if (S.pitches >= 3) hint('');
     if (S.tut && S.tut.ok >= TUT_GOAL) return tutDone();
     if (VS ? S.pitches >= VS.n : S.outs >= OUTS) return endGame();
@@ -642,7 +654,7 @@ function hitLand(h) { // 공이 떨어질 자리 (A 화면 기준) — 처음 �
   if (h.res === 'hr') { cam.tz = 1.14; cam.tx = (W / 2 - h.land.x) * .4; cam.ty = (H * .45 - h.land.y) * .35; }
 }
 function cineNew(h) {
-  if (MODE !== 'a' || S.tut || RM || HC === 'off' || VS) return null;
+  if (MODE !== 'a' || S.tut || RM || HC === 'off' || VS || DU) return null;
   if (HC_CUTS[HC].some(([k]) => k !== 'game' && !IMG[`hc_${k}_${HSET}`])) return null; // 그림이 아직 없으면 예전 화면으로
   let len = 0;
   const cuts = HC_CUTS[HC].map(([k, d, label]) => { const c = { k, s: len, d, label }; len += d; return c; });
@@ -985,6 +997,7 @@ function drawSpray(c) { // 타구 지도: 홈 아래 가운데, 펜스(122m)는 
   for (const s of S.spray) { const a = (s.ang - 90) * Math.PI / 180, d = Math.min(R - 4, s.d / 122 * F); x.fillStyle = s.r === 'hr' ? COL.ye : COL.cy; x.shadowColor = x.fillStyle; x.shadowBlur = 6; x.beginPath(); x.arc(P.x + Math.cos(a) * d, P.y + Math.sin(a) * d, 4.5, 0, 7); x.fill(); x.shadowBlur = 0; }
 }
 function pause(on) {
+  if (DU) return; // 대결은 멈출 수 없음
   if (!S.on || S.ended) return; S.paused = on; $('pause').classList.toggle('on', on);
   if (MODE === 'b' && ac) on ? ac.suspend() : ac.resume();
   if (bgmEl) on ? bgmEl.pause() : bgmEl.play().catch(() => {});
@@ -998,7 +1011,7 @@ function pause(on) {
 let wake = null;
 async function keepAwake(on) { try { if (on && navigator.wakeLock) wake = await navigator.wakeLock.request('screen'); else if (!on && wake) { await wake.release(); wake = null; } } catch {} }
 addEventListener('popstate', () => {
-  if (VS) { try { history.pushState({ hr: 1 }, ''); } catch {} vsAsk(!$('vsAsk').classList.contains('on')); }
+  if (VS || DU) { try { history.pushState({ hr: 1 }, ''); } catch {} vsAsk(!$('vsAsk').classList.contains('on')); }
   else if (S.on && !S.ended) { try { history.pushState({ hr: 1 }, ''); } catch {} S.paused ? $('pQuit').click() : pause(true); }
   else if ($('result').classList.contains('on')) $('rTitle').click();
   else if ($('tut').classList.contains('on')) { $('tut').classList.remove('on'); $('title').classList.add('on'); }
@@ -1028,10 +1041,10 @@ function titleInit() {
     DYRank.setup({ game: 'homerun', modes: { [MODE + '-hard']: '' }, unit: '점' });
   }
   if (MODE === 'a') { $('tPractice').hidden = false; $('tPractice').onclick = practice; }
-  vsInit();
+  vsInit(); duInit();
   $('rAgain').onclick = () => { $('result').classList.remove('on'); start(); };
   $('rTitle').onclick = () => { $('result').classList.remove('on'); $('title').classList.add('on'); showBest(); };
-  $('hBack').onclick = () => VS ? vsAsk(true) : pause(true);
+  $('hBack').onclick = () => VS || DU ? vsAsk(true) : pause(true);
   $('pResume').onclick = () => pause(false);
   $('pQuit').onclick = () => { if (S.tut) { S.tut = null; tutCoach(''); $('hud').classList.remove('tut'); } $('pause').classList.remove('on'); S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); if (RB.src) try { RB.src.onended = null; RB.src.stop(); } catch {} $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint'].forEach(i => $(i).hidden = true); FX.length = 0; $('title').classList.add('on'); showBest(); };
 }
@@ -1108,8 +1121,8 @@ function vsInit() {
   document.body.classList.add('vb-' + VB);
   const b = $('tVs'); b.hidden = false; b.onclick = () => vsOpen('');
   $('vsLeave').onclick = () => vsQuit(); $('vsStay').onclick = () => vsAsk(false);
-  $('vsAgain').onclick = () => VS && VS.ses.toLobby(); $('vsExit').onclick = () => vsQuit();
-  const c = DYNet.roomFromUrl(); if (c) setTimeout(() => vsOpen(c), 300); // QR 로 들어옴
+  $('vsAgain').onclick = () => { const s = (VS || DU || {}).ses; if (s) s.toLobby(); }; $('vsExit').onclick = () => vsQuit();
+  const c = QS.get('vg') === 'duel' ? '' : DYNet.roomFromUrl(); if (c) setTimeout(() => vsOpen(c), 300); // QR 로 들어옴 (투수 vs 타자 방은 duInit 이 엶)
 }
 function vsOpen(code) {
   audio();
@@ -1120,7 +1133,7 @@ function vsOpen(code) {
     onCount: n => { try { SFX.tick(n === 1); } catch {} },
     onStart: vsStart,
     onLobby: () => { vsClean(); $('title').classList.remove('on'); },
-    onExit: () => { vsClean(); VS = null; $('title').classList.add('on'); showBest(); },
+    onExit: () => { vsClean(); VS = null; DU = null; $('title').classList.add('on'); showBest(); },
   });
 }
 function vsStart(ses) {
@@ -1154,13 +1167,13 @@ function vsBar() { // 경기 중 점수판 (모두의 점수·몇 번째 공)
   if (!VS) return; const el = $('vsBar');
   el.innerHTML = vsOrder().map((p, i) => `<li class="${p.me ? 'me' : ''}${p.left ? ' left' : ''}${p.done ? ' done' : ''}"><i>${i + 1}</i><span>${esc(p.name)}</span><b>${fmt(p.score)}</b><small>${p.left ? '나감' : p.done ? '끝' : p.n + '/' + VS.n}</small></li>`).join('');
 }
-function vsAsk(on) { if (!VS) return; $('vsAsk').classList.toggle('on', !!on); } // 대결은 멈출 수 없어서 「나갈까요?」만 물음 (경기는 계속 흐름)
+function vsAsk(on) { if (!VS && !DU) return; $('vsAsk').classList.toggle('on', !!on); } // 대결은 멈출 수 없어서 「나갈까요?」만 물음 (경기는 계속 흐름)
 function vsClean() { // 화면만 정리 (연결은 그대로)
   S.on = false; S.ended = true; S.paused = false; keepAwake(false); bgmStop(); FX.length = 0;
   $('hud').hidden = true; ['pitchInfo', 'gauge', 'lyric', 'prog', 'hint', 'vsBar'].forEach(i => $(i).hidden = true);
-  ['vsRes', 'vsAsk', 'pause'].forEach(i => $(i).classList.remove('on'));
+  ['vsRes', 'vsAsk', 'pause'].forEach(i => $(i).classList.remove('on')); $('duPick').hidden = true; $('vsBar').className = '';
 }
-function vsQuit() { const s = VS && VS.ses; vsClean(); VS = null; if (s) s.leave(); else { $('title').classList.add('on'); showBest(); } }
+function vsQuit() { const s = (VS && VS.ses) || (DU && DU.ses); vsClean(); VS = null; DU = null; if (s) s.leave(); else { $('title').classList.add('on'); showBest(); } }
 function vsFinish() { // 내 공을 다 침 → 시상대 (다른 친구가 끝날 때까지 기다리며 실시간으로 바뀜)
   if (!VS) return; VS.over = true; VS.t1 = now(); S.on = false; keepAwake(false);
   $('hud').hidden = true; $('pitchInfo').hidden = true; $('vsBar').hidden = true; $('vsAsk').classList.remove('on');
@@ -1179,6 +1192,191 @@ function vsResult() {
   $('vsNote').textContent = gone ? '방장이 나갔어요. 다시 하려면 방을 새로 만들어요.' : host ? (fin ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '모두 끝나면 다시 할 수 있어요') : '방장이 「한 판 더」를 누르면 다시 시작해요';
   if (fin && !VS.saved) { VS.saved = true; VS.ses.record(rank === 1 && L.length > 1);
     if (rank === 1) { SFX.fanfare(true); SFX.crowd(.8); for (let i = 0; i < 4; i++) setTimeout(() => firework(rnd(.2, .8) * W, rnd(.15, .4) * H, true), i * 300); } }
+}
+
+// ================= [D32-04] 투수 vs 타자 (1:1) =================
+//   둘이서 투수와 타자를 번갈아 함. 투수는 구종과 자리를 골라 던지고, 타자는 홈런 한 방 그대로 침. 한 사람이 DU_AB 타석(삼진·볼넷·안타·홈런이면 한 타석 끝)을 치면 공수 교대, 점수가 높은 쪽이 승리
+//   공 개수로 끊지 않는 까닭: 투수가 볼만 던져 시간을 보내는 꼼수를 막으려고 (볼넷은 타자 +DU_WALK 점, 볼을 건드리면 멀리 안 나감)
+//   타자 폰이 판정과 점수를 맡음(타격은 손맛이 중요해서 타자 폰에서 바로 판정). 투수 폰은 같은 공을 0.25초 늦게 따라 그리며 타자의 스윙·결과를 받아 보여 줌
+//   주고받는 것: pitch(구종·자리) → sw(스윙) → res(결과·볼카운트·점수). 팀 순위·기기 최고 기록에는 넣지 않음. 투수 화면 시안: ?vp=a 한 화면+던지기 버튼 / b 큰 표적판 바로 던지기 / c 두 단계 큰 카드
+const DU_ON = MODE === 'a' && LOC && !!window.DYNet && (CFG.duel === true || QS.has('vs') || QS.get('vg') === 'duel');
+const DUP = ['a', 'b', 'c'].includes(QS.get('vp')) ? QS.get('vp') : (['a', 'b', 'c'].includes(CFG.vp) ? CFG.vp : 'a');
+const DU_KINDS = { four: ['직구', '곧고 가장 빠른 공'], slider: ['슬라이더', '옆으로 휘는 공'], curve: ['커브', '크게 떨어지는 공'], change: ['체인지업', '느리게 가라앉는 공'], fork: ['포크', '끝에서 뚝 떨어지는 공'], eephus: ['아리랑볼', '아주 느린 높은 공'] };
+const DU_AB = clamp(CFG.duelAB | 0 || 5, 2, 9), DU_WALK = 800, DU_MAXP = 45, DU_CLOCK = 12; // 타석 수 · 볼넷 점수 · 공 개수 안전 한도(파울이 끝없이 이어질 때) · 고르는 시간(초)
+const duBat = () => (DU.first + DU.half) % 2; // 지금 타자 (DU.P 의 번호)
+function duInit() {
+  if (!DU_ON || !DYNet.enabled()) return;
+  document.body.classList.add('vp-' + DUP, 'vb-' + VB);
+  $('vsLeave').onclick = () => vsQuit(); $('vsStay').onclick = () => vsAsk(false); $('vsAgain').onclick = () => { const s = (VS || DU || {}).ses; if (s) s.toLobby(); }; $('vsExit').onclick = () => vsQuit();
+  const b = $('tDuel'); b.hidden = false; b.onclick = () => duOpen('');
+  $('dpKinds').innerHTML = Object.keys(DU_KINDS).map(k => `<button type="button" data-k="${k}"><b>${DU_KINDS[k][0]}</b><i>${PITCH[k].v}km/h</i><small>${DU_KINDS[k][1]}</small></button>`).join('');
+  let pad = ''; const nm = ['맨 왼쪽', '왼쪽', '가운데', '오른쪽', '맨 오른쪽'], ny = ['맨 위', '위', '가운데', '아래', '맨 아래'];
+  for (let y = -2; y <= 2; y++) for (let x = -2; x <= 2; x++) { const inn = Math.abs(x) <= 1 && Math.abs(y) <= 1; pad += `<button type="button" data-x="${x}" data-y="${y}" class="${inn ? 'in' : 'out'}" aria-label="${ny[y + 2]} ${nm[x + 2]} ${inn ? '스트라이크' : '볼'}"></button>`; }
+  $('dpPad').innerHTML = pad;
+  $('dpKinds').onclick = e => { const k = e.target.closest('button'); if (!k || !DU) return; DU.sel.k = k.dataset.k; if (DUP === 'c') DU.sel.step = 2; SFX.tick(); duPanelDraw(); };
+  $('dpPad').onclick = e => { const c = e.target.closest('button'); if (!c || !DU) return; DU.sel.cell = [+c.dataset.x, +c.dataset.y]; if (DUP === 'a') { SFX.tick(); duPanelDraw(); } else duThrow(); };
+  $('dpGo').onclick = () => duThrow(); $('dpBack').onclick = () => { if (DU) { DU.sel.step = 1; duPanelDraw(); } };
+  if (QS.get('vg') === 'duel') { const c = DYNet.roomFromUrl(); if (c) setTimeout(() => duOpen(c), 300); } // QR 로 들어옴
+}
+function duOpen(code) {
+  audio();
+  DYNet.lobby({
+    game: 'homerun-duel', title: '투수 vs 타자', icon: '⚾', min: 2, max: 2, join: code, query: 'vg=duel', countText: '한 명은 투수, 한 명은 타자!',
+    rules: `둘이서 <b>투수와 타자</b>를 번갈아 해요. 투수는 구종과 자리를 골라 던지고, 타자는 홈런 한 방처럼 쳐요. <b>${DU_AB}타석</b>씩 치고 점수가 높은 사람이 이겨요. 볼 4개면 볼넷 +${DU_WALK}점!`,
+    setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e6), first: Math.random() < .5 ? 0 : 1 }),
+    onCount: n => { try { SFX.tick(n === 1); } catch {} },
+    onStart: duStart,
+    onLobby: () => { duPanel(false); vsClean(); DU = null; $('title').classList.remove('on'); },
+    onExit: () => { duPanel(false); vsClean(); DU = null; $('title').classList.add('on'); showBest(); },
+  });
+}
+function duStart(ses) {
+  vsClean(); duPanel(false);
+  const ps = ses.players.slice(0, 2); if (ps.length < 2) return ses.leave();
+  DU = { ses, seed: (ses.setup.seed >>> 0) || 1, first: ses.setup.first ? 1 : 0, half: 0, n: 0, st: 'intro', role: 'bat', h: { s: 0, b: 0, o: 0, ab: 0 }, res: null, swq: null, early: null, over: false, pickT: 0,
+    sel: { k: 'four', cell: [0, 0], step: 1 }, P: ps.map(p => ({ id: p.id, name: p.name, me: p.me, score: 0, hr: 0, k: 0, done: false, left: p.left })) };
+  DU.mi = Math.max(0, DU.P.findIndex(p => p.me));
+  ses.on('pitch', m => duOnPitch(m));
+  ses.on('sw', m => { if (DU && DU.role === 'pit' && m && m.h === DU.half && m.n === DU.n) DU.swq = m; });
+  ses.on('res', m => { if (DU && DU.role === 'pit' && m && m.h === DU.half && m.n === DU.n) DU.res = m; });
+  ses.on('left', id => { const p = DU && DU.P.find(x => x.id === id); if (!p || p.left) return; p.left = true; duFinish(true); });
+  S.tut = null; tutCoach(''); $('hud').classList.remove('tut'); $('title').classList.remove('on'); $('result').classList.remove('on');
+  if (document.documentElement.requestFullscreen && matchMedia('(pointer:coarse)').matches) document.documentElement.requestFullscreen().catch(() => {});
+  try { if (!history.state || !history.state.hr) history.pushState({ hr: 1 }, ''); } catch {}
+  keepAwake(true); window.HR_EVT = 'duel'; duHalfStart(0);
+}
+function duHalfStart(h) { // 한 사람의 공격 시작 (0 = 먼저 공격, 1 = 공수 교대 뒤)
+  if (!DU || DU.over) return;
+  DU.half = h; DU.role = duBat() === DU.mi ? 'bat' : 'pit'; DU.n = 0; DU.h = { s: 0, b: 0, o: 0, ab: 0 }; DU.res = null; DU.swq = null; DU.st = 'intro'; DU.sel = { k: 'four', cell: [0, 0], step: 1 };
+  newGame(); S.phaseT = now(); $('vsBar').hidden = false; $('vsBar').className = 'du'; duBar();
+  text(DU.role === 'bat' ? '내가 타자!' : '내가 투수!', W / 2, H * .28, { size: .8, c1: COL.ye, c2: COL.pk, dur: 1900, rise: 0, sub: DU.role === 'bat' ? '투수가 고른 공을 쳐요' : '구종과 자리를 골라 던져요' });
+  hint(DU.role === 'bat' ? '투수가 고른 공이 와요. 동그라미 안을 딱 맞게 톡!' : '');
+}
+function duReady() { // 다음 공: 투수는 고르고, 타자는 기다림
+  if (S.swing) { const p = batPose(now()), k = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = k === SWF.idle ? null : { k, t: now() }; }
+  S.phase = 'idle'; S.phaseT = now(); S.ball = null; S.swing = null; S.hit = null; S.charge = null;
+  DU.st = 'pick'; DU.pickT = now(); DU.res = null; DU.swq = null;
+  const e = DU.early; if (e && DU.role === 'bat' && e.h === DU.half && e.n === DU.n + 1) { DU.early = null; return duPitch(e); }
+  if (DU.role === 'pit') { duPanel(true); if (AUTO) setTimeout(() => duThrow(true), 700); } else hint('투수가 공을 고르는 중…');
+}
+function duPanel(on) {
+  const el = $('duPick'); el.hidden = !on; if (!on || !DU) return;
+  DU.sel.step = 1; duPanelDraw();
+}
+function duPanelDraw() {
+  const s = DU.sel, el = $('duPick'); el.dataset.step = s.step;
+  $('dpTitle').textContent = DUP === 'c' ? (s.step === 1 ? '① 어떤 공을 던질까요?' : `② ${DU_KINDS[s.k][0]} · 어디로 던질까요?`) : DUP === 'b' ? '구종을 고르고, 자리를 누르면 바로 던져요' : '구종과 자리를 고르고 「던지기!」';
+  for (const b of $('dpKinds').children) b.classList.toggle('on', b.dataset.k === s.k);
+  for (const b of $('dpPad').children) b.classList.toggle('on', DUP === 'a' && +b.dataset.x === s.cell[0] && +b.dataset.y === s.cell[1]);
+}
+function duMake(k, cell) { // 던질 공 정하기 — 고른 칸 안에서 조금 흔들리고, 스트라이크는 가끔(8%) 한가운데로 몰리는 실투
+  const n = DU.n + 1, R = seeded(DU.half * 100 + n), u = (a, b) => a + R() * (b - a), [cx, cy] = cell, inn = Math.abs(cx) <= 1 && Math.abs(cy) <= 1, r2 = v => Math.round(v * 100) / 100;
+  let loc = inn ? 'str' : 'ball', aim;
+  if (inn && R() < .08) { loc = 'mis'; aim = [u(-.6, .6), u(-.7, .7)]; }
+  else aim = [Math.abs(cx) === 2 ? Math.sign(cx) * (ZW + u(1.6, 2.6)) : cx * ZW * .66 + u(-.6, .6), Math.abs(cy) === 2 ? Math.sign(cy) * (ZH + u(1.6, 2.6)) : cy * ZH * .66 + u(-.7, .7)];
+  return { h: DU.half, n, k: DU_KINDS[k] ? k : 'four', loc, aim: [r2(aim[0]), r2(aim[1])], jit: r2(1 + (R() * 2 - 1) * dzv().jit), sd: r2(u(0, 6.28)), kv: r2(u(-1.5, 1.5)) };
+}
+function duThrow(auto) {
+  if (!DU || DU.role !== 'pit' || DU.st !== 'pick' || DU.over) return;
+  const ks = Object.keys(DU_KINDS), m = auto === true ? duMake(pick(ks), [Math.floor(rnd(-2, 3)), Math.floor(rnd(-2, 3))]) : duMake(DU.sel.k, DU.sel.cell);
+  DU.st = 'sent'; duPanel(false); SFX.tick(true); DU.ses.send('pitch', m);
+  setTimeout(() => { if (DU && !DU.over && DU.half === m.h) duPitch(m); }, 250); // 타자 폰이 받는 시간만큼 늦게 따라 그림
+}
+function duOnPitch(m) {
+  if (!DU || !m || DU.over) return;
+  if (m.h === DU.half + 1 || (m.h === DU.half && DU.role === 'bat' && DU.st !== 'pick' && m.n === DU.n + 1)) { DU.early = m; return; } // 내 폰이 아직 정리 중 → 준비되면 씀
+  if (m.h !== DU.half || m.n !== DU.n + 1) return;
+  if (DU.role === 'pit') { if (!m.auto || DU.st !== 'pick') return; duPanel(false); DU.st = 'sent'; } // 타자 폰이 대신 던져 줌 (내가 너무 오래 조용했음)
+  duPitch(m);
+}
+function duPitch(m) { // 두 폰 모두: 정해진 공을 던지기 시작
+  if (!DU || DU.over || !S.on || m.n !== DU.n + 1) return;
+  DU.n = m.n; DU.st = 'fly'; DU.res = null; DU.swq = null; hint(''); S.pitches = m.n; S.pt = 'rOver';
+  const P = PITCHERS[S.pt], k = DU_KINDS[m.k] ? m.k : 'four', z = dzv(), loc = ['str', 'ball', 'mis'].includes(m.loc) ? m.loc : 'str', a = Array.isArray(m.aim) ? m.aim : [0, 0];
+  const rel = PITCH.four.v / (PITCH[k].v * P.velo), jit = clamp(+m.jit || 1, .9, 1.1);
+  const T = .95 * (1 + (rel - 1) * (PITCH[k].lob ? 1 : z.spread)) * jit * SPEED[opt.diff] * 1000 * (loc === 'mis' ? 1.06 : 1);
+  const kmh = Math.round(PITCH[k].v * P.velo * (2 - jit) * (loc === 'mis' ? .96 : 1) + clamp(+m.kv || 0, -2, 2));
+  if (S.swing) { const p = batPose(now()), f = p[2] >= .5 && p[1] != null ? p[1] : p[0]; S.rec = f === SWF.idle ? null : { k: f, t: now() }; }
+  S.ball = { k, pt: S.pt, T, kmh, rel: 0, arrive: 0, spin: 0, seed: +m.sd || 0, aim: [clamp(+a[0] || 0, -7, 7), clamp(+a[1] || 0, -8, 8)], loc, gold: false };
+  S.phase = 'wait'; S.phaseT = now(); S.waitMs = 350; S.swing = null; S.hit = null; S.charge = null; hudOuts(); duBar();
+  if (DU.role === 'pit' && loc === 'mis') setTimeout(() => DU && text('앗, 실투!', W / 2, H * .3, { size: .6, c1: '#fff', c2: '#ff3b5c', dur: 1300, rise: 0, sub: '공이 한가운데로 몰렸어요' }), 1400);
+}
+function duSw(hit) { // 타자 폰: 스윙을 투수 폰에 알림 (공 도착 시각 기준 몇 ms 에 휘둘렀나)
+  if (!DU || DU.role !== 'bat' || !S.ball || !S.swing) return; const sw = S.swing, h = S.hit, off = Math.round(sw.t - S.ball.arrive);
+  DU.ses.send('sw', hit && h ? { h: DU.half, n: DU.n, off, hit: 1, j: h.j, d: Math.round(h.d), dist: Math.round(h.dist * 10) / 10, ang: Math.round(h.ang * 10) / 10 } : { h: DU.half, n: DU.n, off, hit: 0, d: Math.round(sw.d || 0), o: sw.off ? 1 : 0 });
+}
+function duPlaySw(q, t) { // 투수 폰: 타자의 스윙을 그대로 따라 함
+  const b = S.ball, p = batPose(t); S.swing = { t, pow: 1, from: p[2] >= .5 && p[1] != null ? p[1] : p[0] }; S.rec = null; SFX.whoosh();
+  if (q.hit) { b.hitAt = t; contact(['P', 'G', 'O', 'F'].includes(q.j) ? q.j : 'O', clamp(+q.d || 0, -400, 400), null, 1, null, { dist: clamp(+q.dist || 60, 20, 170), ang: clamp(+q.ang || 0, -65, 65) }); }
+  else { S.swing.miss = true; S.swing.d = +q.d || 0; S.swing.off = !!q.o; }
+}
+function duStep(t) { // 매 장면: 투구 시계 · 투수 폰에서 스윙 따라 하기
+  if (DU.over) return;
+  if (DU.st === 'pick') {
+    const left = DU_CLOCK - (t - DU.pickT) / 1000;
+    if (DU.role === 'pit') { $('dpClock').textContent = Math.max(0, Math.ceil(left)); if (left <= 0) duThrow(true); }
+    else if (left < -6) { const m = duMake(pick(Object.keys(DU_KINDS)), [Math.floor(rnd(-1, 2)), Math.floor(rnd(-1, 2))]); m.auto = 1; DU.ses.send('pitch', m); duPitch(m); } // 투수 폰이 조용함 → 타자 폰이 대신 던져 줌
+  }
+  const q = DU.swq, b = S.ball;
+  if (q && DU.role === 'pit' && S.phase === 'flight' && b && t >= b.arrive + q.off) { DU.swq = null; duPlaySw(q, t); }
+}
+function duPitEnd(t) { // 투수 폰: 공이 지나감 → 타자 폰의 판정을 받아 그대로 보여 줌
+  const b = S.ball, r = DU.res;
+  if (DU.swq) { const q = DU.swq; DU.swq = null; return duPlaySw(q, t); } // 조금 늦게 도착한 스윙
+  if (!r && t < b.arrive + 5000) return; // 판정을 기다림
+  if (r && r.r === 'b') callBall(); else if (!r || r.r === 'k') strikeOut(r && r.kind === 'look' ? 'look' : S.swing ? 'miss' : 'look');
+  S.phase = 'after'; S.phaseT = t; $('pitchInfo').hidden = true;
+}
+function duStrike(kind) {
+  const h = DU.h, pit = DU.role === 'pit'; h.s++; S.combo = 0; S.fever = false; S.judge.M++; SFX.mitt(); vib(40); shake = 3;
+  const so = h.s >= 3; if (so) { h.o++; h.ab++; h.s = 0; h.b = 0; DU.P[1 - duBat()].k++; setTimeout(SFX.out, 120); }
+  const why = kind === 'look' ? '스트라이크 존에 들어왔어요' : S.swing?.off ? '동그라미 밖을 눌렀어요' : S.ball?.loc === 'ball' ? '볼에 방망이가 나갔어요' : S.swing && S.swing.d < 0 ? '너무 빨랐어요' : '너무 늦었어요';
+  text(so ? 'STRIKE OUT!' : kind === 'look' ? 'STRIKE!' : 'SWING & MISS', W / 2, H * .4, { c1: '#fff', c2: '#ff3b5c', size: so ? 1 : .85, sub: so ? (pit ? '삼진을 잡았어요!' : `삼진 · ${PITCH[S.ball?.k]?.ko || ''}에 당했어요`) : pit ? `${h.s} 스트라이크` : `${why} · ${h.s} 스트라이크` });
+  hudOuts(); hud(); duRes('k', kind);
+}
+function duBall() {
+  const h = DU.h, pit = DU.role === 'pit'; h.b++; SFX.mitt();
+  if (h.b >= BALLS) { h.b = 0; h.s = 0; h.ab++; S.score += DU_WALK; SFX.tick(true); text('볼넷!', W / 2, H * .4, { c1: '#fff', c2: '#2ee07a', size: .9, sub: pit ? `볼 네 개 · 타자 +${DU_WALK}` : `잘 골라냈어요 · +${DU_WALK}` }); }
+  else text('BALL', W / 2, H * .4, { c1: '#fff', c2: '#2ee07a', size: .8, sub: pit ? `${h.b}볼` : `잘 참았어요 · ${h.b}볼` });
+  hudOuts(); hud(); duRes('b');
+}
+function duLanded(hh) { const h = DU.h; if (hh.res === 'foul') { if (h.s < 2) h.s++; } else { h.s = 0; h.b = 0; h.ab++; } hudOuts(); duRes('h'); } // 파울은 2스트라이크 전까지만 스트라이크 · 안타·홈런이면 타석 끝
+function duRes(r, kind) { // 타자 폰이 결과와 지금 점수·볼카운트를 보냄 (투수 폰은 이 값으로 맞춤)
+  const bi = duBat(), p = DU.P[bi]; p.score = Math.round(S.score); p.hr = S.hr; duBar();
+  if (DU.role === 'bat') DU.ses.send('res', { h: DU.half, n: DU.n, r, kind, st: { s: DU.h.s, b: DU.h.b, o: DU.h.o, ab: DU.h.ab, score: p.score, hr: p.hr, k: DU.P[1 - bi].k } });
+}
+function duAfter() { // 공 하나가 끝남 → 다음 공 또는 공수 교대
+  if (DU.role === 'pit') {
+    const r = DU.res; if (!r && now() - S.phaseT < 6000) return; // 타자 폰의 결과를 기다림
+    if (r && r.st) { const st = r.st, bi = duBat(); DU.h = { s: clamp(st.s | 0, 0, 2), b: clamp(st.b | 0, 0, 3), o: clamp(st.o | 0, 0, DU_AB), ab: clamp(st.ab | 0, 0, DU_AB) }; S.score = clamp(+st.score || 0, 0, 9e6); S.hr = clamp(st.hr | 0, 0, 99); DU.P[bi].score = Math.round(S.score); DU.P[bi].hr = S.hr; DU.P[1 - bi].k = clamp(st.k | 0, 0, 99); hudOuts(); hud(); }
+  }
+  duBar();
+  if (DU.h.ab >= DU_AB || DU.n >= DU_MAXP) return duHalfEnd();
+  duReady();
+}
+function duHalfEnd() {
+  const bi = duBat(), p = DU.P[bi]; p.score = Math.round(S.score); p.hr = S.hr; p.done = true; duBar();
+  S.phase = 'swap'; S.phaseT = now(); DU.st = 'swap'; hint(''); duPanel(false); bgmDuck(.32);
+  if (DU.half === 0) { text('공수 교대!', W / 2, H * .4, { size: 1, c1: '#fff', c2: COL.cy, dur: 2600, rise: 0, sub: `${DU.P[1 - bi].name} 타석 · ${fmt(p.score)}점을 넘어라` }); SFX.fanfare(false); setTimeout(() => DU && duHalfStart(1), 2900); }
+  else { S.ended = true; text('GAME SET', W / 2, H * .42, { size: 1.1, c1: '#fff', c2: COL.cy, dur: 1600, rise: 0 }); SFX.fanfare(false); setTimeout(() => DU && duFinish(false), 1700); }
+}
+function duBar() { // 두 사람 점수판 (누가 타자·투수인지, 아웃·몇 번째 공)
+  if (!DU) return; const bi = duBat();
+  $('vsBar').innerHTML = DU.P.map((p, i) => `<li class="${p.me ? 'me' : ''}${p.left ? ' left' : ''}${i === bi ? ' bat' : ''}"><i>${i === bi ? '타' : '투'}</i><span>${esc(p.name)}</span><b>${fmt(i === bi && !p.done ? S.score : p.score)}</b><small>${p.left ? '나감' : i === bi ? (p.done ? '공격 끝' : `공격 중 · 타석 ${Math.min(DU.h.ab + 1, DU_AB)}/${DU_AB}`) : p.done ? '공격 끝 · 지금 투수' : '투수 · 다음에 공격'}</small></li>`).join('');
+}
+function duFinish(left) { // 시상대 (친구가 나가면 거기서 끝)
+  if (!DU) return; const first = !DU.over; if (first) DU.endLeft = !!left; const any = !!left; left = DU.endLeft; DU.over = true; S.on = false; S.ended = true; keepAwake(false); bgmStop(); duPanel(false);
+  $('hud').hidden = true; ['pitchInfo', 'hint', 'vsBar'].forEach(i => $(i).hidden = true); $('vsAsk').classList.remove('on');
+  if (!left && DU.half === 1) { const p = DU.P[duBat()]; p.score = Math.round(S.score); p.hr = S.hr; }
+  const me = DU.P[DU.mi], ot = DU.P[1 - DU.mi], draw = me.score === ot.score, win = me.score > ot.score, L = [me, ot].sort((a, b) => b.score - a.score);
+  $('vsHead').textContent = left ? 'GAME SET' : draw ? 'DRAW' : win ? 'YOU WIN!' : 'YOU LOSE';
+  $('vsMsg').textContent = left ? '친구가 나가서 여기까지예요.' : draw ? '비겼어요! 한 판 더 해 볼까요?' : win ? '이겼어요! 오늘의 에이스예요' : '아쉽게 졌어요. 한 판 더 해 볼까요?';
+  $('vsList').innerHTML = L.map((p, i) => `<li class="${p.me ? 'me' : ''}${p.left ? ' left' : ''}"><i>${left || draw ? '-' : i ? 2 : '🥇'}</i><span>${esc(p.name)}</span><b>${fmt(p.score)}</b><small>홈런 ${p.hr} · 잡은 삼진 ${p.k}${p.left ? ' · 나감' : ''}</small></li>`).join('');
+  const host = DU.ses.isHost, gone = DU.ses.hostGone || left || any || DU.P.some(p => p.left);
+  $('vsAgain').hidden = !!gone; $('vsAgain').disabled = false; $('vsAgain').textContent = host ? '한 판 더' : '대기실로';
+  $('vsNote').textContent = gone ? '다시 하려면 방을 새로 만들어요.' : host ? '「한 판 더」를 누르면 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요';
+  $('vsRes').classList.add('on'); window.HR_EVT = 'duelresult';
+  if (first && !left) { DU.ses.record(win); if (win) { SFX.fanfare(true); SFX.crowd(.8); for (let i = 0; i < 4; i++) setTimeout(() => firework(rnd(.2, .8) * W, rnd(.15, .4) * H, true), i * 300); } }
 }
 
 let credit = store.get('credit', 0);
@@ -1206,5 +1404,5 @@ $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
 // 확인용 훅 (캡처)
-window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: (t, pos) => swing(t ?? now(), pos), target: t => tapTarget(t), ringR: () => ringR(), TZ, DAY, get VS() { return VS; }, freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
+window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: (t, pos) => swing(t ?? now(), pos), target: t => tapTarget(t), ringR: () => ringR(), TZ, DAY, get VS() { return VS; }, get DU() { return DU; }, duThrow: (k, x, y) => { if (!DU) return; if (k) { DU.sel.k = k; DU.sel.cell = [x | 0, y | 0]; } duThrow(k ? undefined : true); }, freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();

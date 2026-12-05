@@ -191,3 +191,42 @@ body.mb #tMascot { width:min(22vw,100px); } body.mb .tPress { display:none; } bo
 .vList small { grid-column:2 / span 2; font-size:13px; color:#aab4d6; }
 #vsAsk { align-items:center; justify-content:center; background:#05081ccc; z-index:11; }
 #vsAgain:disabled { filter:grayscale(1); opacity:.5; }
+
+/* ===== [D32-04] 투수 vs 타자 ===== */
+.tVsRow { display:flex; gap:8px; width:100%; } .tVsRow:not(:has(button:not([hidden]))) { display:none; }
+.tMenu .tVsRow .sub.vs { flex:1 1 0; width:auto; min-width:0; padding:0 6px; font-size:16px; white-space:nowrap; }
+#hOuts u { font:400 10px/9px "HRGame",sans-serif; text-decoration:none; color:var(--sub); margin-left:3px; }
+#hOuts em { font-style:normal; font-size:11px; font-weight:700; color:#dfe6ff; letter-spacing:0; }
+#vsBar.du li i { background:var(--cy); color:#021a22; font:800 11px/18px sans-serif; font-style:normal; } #vsBar.du li.bat i { background:var(--pk); color:#fff; }
+#duPick { position:fixed; left:50%; bottom:0; transform:translateX(-50%); z-index:6; box-sizing:border-box; width:min(100vw,560px); padding:10px 12px calc(12px + var(--safeB)); border-radius:18px 18px 0 0; background:#0b1230f5; border:1px solid #36e6ff66; border-bottom:0; box-shadow:0 -8px 30px #000a; display:flex; flex-direction:column; gap:8px; touch-action:manipulation; user-select:none; -webkit-user-select:none; }
+#duPick[hidden] { display:none; }
+.dpHead { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:14px; color:#eaf0ff; } .dpHead b { font-weight:800; min-width:0; }
+.dpClk { flex:none; padding:2px 10px; border-radius:99px; background:#ffffff14; font:400 15px "HRGame",sans-serif; color:var(--ye); font-variant-numeric:tabular-nums; } .dpClk i { font-style:normal; }
+.dpBody { display:flex; gap:10px; align-items:center; justify-content:center; }
+.dpKinds { display:grid; grid-template-columns:repeat(2,1fr); gap:6px; flex:1; min-width:0; }
+.dpKinds button { min-height:48px; padding:3px 2px; border-radius:12px; border:1.5px solid #3b4a96; background:#141d4d; color:#e8edff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+.dpKinds button * { pointer-events:none; } .dpKinds b { font-size:15px; font-weight:800; } .dpKinds i { font:400 11px "HRGame",sans-serif; font-style:normal; color:var(--cy); } .dpKinds small { display:none; font-size:12px; color:#aab4d6; }
+.dpKinds button.on { border-color:var(--ye); background:#3a2e00; color:#fff; box-shadow:0 0 10px #ffd23f55; }
+.dpAim { flex:none; display:flex; flex-direction:column; align-items:center; gap:5px; }
+.dpPad { --c:clamp(26px, min(8.6vw, 4.6vh), 40px); display:grid; grid-template-columns:repeat(5,var(--c)); grid-template-rows:repeat(5,var(--c)); gap:3px; }
+.dpPad button { padding:0; border-radius:8px; border:1.5px dashed #2ee07a99; background:#0f3a2a66; display:flex; align-items:center; justify-content:center; line-height:1; }
+.dpPad button.in { border:1.5px solid #ffffffcc; background:#ffffff24; }
+.dpPad button.on { background:var(--ye); border:1.5px solid var(--ye); box-shadow:0 0 12px #ffd23f; } .dpPad button.on::after { content:'⚾'; font-size:calc(var(--c) * .56); }
+.dpPad button:active { background:#ffd23f99; }
+.dpLegend { margin:0; font-size:11px; color:#aab4d6; display:flex; gap:4px; align-items:center; }
+.dpLegend i { width:10px; height:10px; border-radius:3px; box-sizing:border-box; } .dpLegend i.in { border:1.5px solid #fff; background:#ffffff33; } .dpLegend i.out { border:1.5px dashed #2ee07a; margin-left:6px; }
+.dpBtns { display:flex; gap:8px; } .dpBtns .go { flex:1; min-height:52px; font-size:20px; } .dpBtns .sub { flex:none; min-height:44px; font-size:15px; padding:0 14px; }
+#dpBack { display:none; }
+/* 시안 a: 한 화면에서 구종 + 자리 → 「던지기!」 */
+/* 시안 b: 큰 표적판 — 구종은 위 한 줄, 자리를 누르면 바로 던짐 */
+.vp-b .dpBody, .vp-c .dpBody { flex-direction:column; align-items:stretch; }
+.vp-b .dpKinds { grid-template-columns:repeat(3,1fr); flex:none; } .vp-b .dpKinds button { min-height:40px; flex-direction:row; gap:5px; }
+.vp-b .dpPad { --c:clamp(30px, min(13vw, 6.2vh), 58px); gap:4px; } .vp-b .dpBtns, .vp-c #dpGo { display:none; }
+/* 시안 c: 두 단계 — ① 큰 구종 카드 ② 큰 표적판 */
+.vp-c .dpKinds { flex:none; } .vp-c .dpKinds button { min-height:62px; } .vp-c .dpKinds b { font-size:18px; } .vp-c .dpKinds small { display:block; }
+.vp-c .dpPad { --c:clamp(30px, min(12.4vw, 6vh), 56px); gap:4px; }
+.vp-c #duPick[data-step="1"] .dpAim, .vp-c #duPick[data-step="2"] .dpKinds, .vp-c #duPick[data-step="1"] .dpBtns { display:none; }
+.vp-c #duPick[data-step="2"] #dpBack { display:block; }
+@media (min-aspect-ratio:1/1) { .vp-b .dpKinds { grid-template-columns:repeat(6,1fr); } .vp-c .dpKinds { grid-template-columns:repeat(3,1fr); } }
+@media (min-aspect-ratio:1/1) and (max-height:520px) { #duPick { gap:5px; padding-top:6px; } .dpKinds button { min-height:38px; } .vp-c .dpKinds button { min-height:48px; } .dpBtns .go { min-height:42px; font-size:17px; } .dpLegend { display:none; } }
+@media (min-width:900px) and (min-aspect-ratio:4/3) { #duPick { left:auto; right:18px; bottom:18px; transform:none; width:440px; border-radius:18px; border-bottom:1px solid #36e6ff66; } .vp-b .dpKinds { grid-template-columns:repeat(3,1fr); } .vp-c .dpKinds { grid-template-columns:repeat(2,1fr); } }

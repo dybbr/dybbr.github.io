@@ -230,7 +230,7 @@
   }
   async function drawQr() {
     const box = root.querySelector('#dnQr'); if (!box) return;
-    try { if (!window.DYQR) await loadScript(VENDOR + 'qr.min.js?v=' + VER); const u = new URL(location.href); u.search = '?room=' + R.code; u.hash = ''; const b2 = root.querySelector('#dnQr'); if (b2) b2.innerHTML = window.DYQR(u.toString()); } catch (e) { box.style.display = 'none'; }
+    try { if (!window.DYQR) await loadScript(VENDOR + 'qr.min.js?v=' + VER); const u = new URL(location.href); u.search = '?room=' + R.code + (O.query ? '&' + O.query : ''); u.hash = ''; const b2 = root.querySelector('#dnQr'); if (b2) b2.innerHTML = window.DYQR(u.toString()); } catch (e) { box.style.display = 'none'; }
   }
 
   // ---------- 누르기 ----------
