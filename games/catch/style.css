@@ -1,6 +1,6 @@
 /* [D14-01] 나이스 캐치! — 화면 꾸밈 (va 낮 구장 · vb 밤 포수 · vc 오락실) */
 @font-face { font-family:"BRGame"; src:url(assets/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF, U+2000-206F; }
-@font-face { font-family:"CatchKo"; src:url(assets/jua-subset.woff2) format("woff2"); font-display:swap; }
+@font-face { font-family:"CatchKo"; src:url(assets/jua-subset.woff2?v=2) format("woff2"); font-display:swap; }
 :root { --bg:#070b22; --ink:#eef2ff; --sub:#a9b3d9; --cy:#36e6ff; --pk:#ff2e88; --ye:#ffd23f; --ac:#36e6ff; --ac2:#ff2e88;
   --st:env(safe-area-inset-top, 0px); --sb:env(safe-area-inset-bottom, 0px);
   --ko:"CatchKo","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
@@ -216,3 +216,30 @@ body.vc #tut { top:calc(64px + var(--st)); }
   #tut { top:calc(60px + var(--st)); width:min(calc(100vw - 24px), 520px); padding:5px 6px 5px 8px; gap:8px; background:#050817d9; } #tut img { width:36px; height:36px; } #tut p { font-size:15px; } #tut small { font-size:12px; } #tut button { min-height:40px; }
   body.vc #tut { top:auto; bottom:calc(8px + var(--sb)); }
 }
+
+/* ---------- [D36-01] 친구랑 60초 대결 ---------- */
+.btn-vs { width:100%; min-height:56px; padding:8px 12px; border-radius:18px; background:linear-gradient(180deg,#2bd4f0,#0e7fb5); border:2px solid #b9f6ff; color:#fff; font:800 19px/1.15 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; box-shadow:0 5px 0 #064a6b, 0 0 20px #36e6ff55; }
+.btn-vs small { display:block; margin-top:3px; font:700 12px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; color:#e6fbff; }
+.btn-vs:active { transform:translateY(4px); box-shadow:0 1px 0 #064a6b; }
+#nbBar { position:fixed; left:0; right:0; top:calc(var(--st) + 64px); z-index:5; display:flex; flex-wrap:wrap; justify-content:center; gap:5px; padding:0 10px; pointer-events:none; font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+#nbBar span { display:inline-flex; align-items:center; gap:5px; max-width:48%; padding:4px 10px 4px 4px; border-radius:99px; background:#050817d9; border:1px solid #ffffff2e; font-weight:800; font-size:13px; color:#fff; white-space:nowrap; overflow:hidden; backdrop-filter:blur(6px); }
+#nbBar span i { font-style:normal; width:19px; height:19px; border-radius:50%; display:grid; place-items:center; background:#ffffff1f; font-size:11px; flex:none; }
+#nbBar span.top i { background:#ffd23f; color:#1a1300; }
+#nbBar span b { font:400 15px/1 "BRGame",sans-serif; color:#ffd23f; }
+#nbBar span.me { border-color:#ffd23f; background:#3a2a06e6; }
+#nbBar span.off { opacity:.45; }
+.nres { display:flex; flex-direction:column; gap:10px; font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; }
+.nres .nsm { text-align:center; font:400 12px "BRGame",sans-serif; letter-spacing:3px; color:#36e6ff; }
+.nres h2 { font:900 30px/1.2 "Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; color:#ffd23f; }
+.nlist { list-style:none; margin:0; padding:0; display:grid; gap:6px; }
+.nlist li { display:flex; align-items:center; gap:9px; padding:9px 12px; border-radius:13px; background:#ffffff10; border:1px solid #ffffff22; }
+.nlist li.me { border-color:#ffd23f; background:#ffd23f1f; }
+.nlist li.off { opacity:.5; }
+.nlist li i { font-style:normal; width:28px; text-align:center; font-weight:800; font-size:20px; }
+.nlist li span { flex:1; min-width:0; font-weight:800; font-size:17px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nlist li span em { margin-left:6px; font-size:11px; font-style:normal; padding:2px 7px; border-radius:99px; background:#ffd23f; color:#1a1300; vertical-align:middle; }
+.nlist li span em.o { background:#ffffff33; color:#fff; }
+.nlist li small { font-size:12px; font-weight:700; color:#a9b7d0; }
+.nlist li b { font:400 22px/1 "BRGame",sans-serif; color:#ffd23f; min-width:56px; text-align:right; }
+.nres .nme, .nres .nnote { text-align:center; font-size:13px; color:#a9b7d0; }
+.nres #nAgain, .nres #nExit { width:100%; font-family:"Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif; font-weight:800; }

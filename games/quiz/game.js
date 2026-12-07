@@ -125,7 +125,8 @@ const inGame = () => !['title', 'over'].includes(S.phase);
 
 // ---------- 위쪽 점수판 ----------
 function hud() {
-  $('hInn').textContent = (S.inn + 1) + '회'; $('hFmt').textContent = INNINGS + '회까지';
+  if (NB) { $('hInn').textContent = Math.max(1, NB.r + 1) + '번'; $('hFmt').textContent = NB.list.length + '문제'; }   // [D36-01]
+  else { $('hInn').textContent = (S.inn + 1) + '회'; $('hFmt').textContent = INNINGS + '회까지'; }
   ['b1', 'b2', 'b3'].forEach((id, i) => $(id).classList.toggle('on', !!S.bases[i]));
   document.querySelectorAll('.cnt .row.o i').forEach((el, i) => el.classList.toggle('on', i < S.outs));
   $('hRun').textContent = S.runs; $('hScore').textContent = fmtN(S.score);
@@ -147,7 +148,7 @@ function showQ(q) {
 
 // ---------- 한 타석 ----------
 function nextPitch() {
-  if (S.phase === 'over' || S.phase === 'title') return;
+  if (NB || S.phase === 'over' || S.phase === 'title') return;   // [D36-01] 대결 중에는 nbRound 가 다음 문제를 냄
   if (S.outs >= 3 || S.bat >= MAXBAT) return endInning();
   const cat = CATS[S.bat % CATS.length]; S.bat++; S.nQ++;
   const q = S.q = QD.make('pick', cat, Math.min(3, S.inn + 1));
@@ -162,6 +163,7 @@ function ballU() { const b = S.ball; if (!b) return 0; if (DEMO === 'play') retu
 function answer(val, el) {
   if (S.paused || S.lock || !S.q || (S.phase !== 'windup' && S.phase !== 'flight')) return;
   const q = S.q; AU.unlock();
+  if (NB) return nbAnswer(val, el, q);   // [D36-01] 친구랑 퀴즈 배틀
   const ok = val === q.ans;
   [...$('ans').children].forEach(b => { if (b.dataset.v === q.ans) b.classList.add('right'); else if (b === el) b.classList.add('wrong'); else b.classList.add('dim'); });
   if (!ok) S.miss.push({ cat: q.cat, text: q.text, ans: q.ans, mine: val });
@@ -191,17 +193,18 @@ function impact() {
   if (R.kind === 'hit') {
     const tr = TIER[R.tier], stop = R.tier === 4 ? 130 : 70, runs = advance(R.tier);
     S.combo++; S.best = Math.max(S.best, S.combo); S.nOK++; S.hits[R.tier]++;
-    const pts = tr.pts + runs * 300 + S.combo * 20; S.score += pts;
+    const pts = tr.pts + runs * 300 + (NB ? 0 : S.combo * 20); if (!NB) S.score += pts;   // [D36-01] 대결 점수는 방장이 계산해 보내 줌 (같은 식)
     const dir = Math.random() < .5 ? -1 : 1, z = V.zone, t4 = R.tier === 4;
     const to = t4 ? { x: W * .5 + dir * W * rnd(.08, .26), y: Math.max(VH * .1, V.wallY - VH * .2) } : R.tier === 3 ? { x: W * .5 + dir * W * .36, y: V.wallY + (V.mound.y - V.wallY) * .12 } : R.tier === 2 ? { x: W * .5 + dir * W * .22, y: V.wallY + (V.mound.y - V.wallY) * .45 } : { x: V.mound.x + dir * W * .2, y: V.mound.y - (V.mound.y - V.wallY) * .1 };
     S.hit = { t0: T + stop, tier: R.tier, from: { x: z.x, y: z.y }, to, dur: [0, 850, 1050, 1250, 1750][R.tier], arc: [0, .05, .16, .22, .3][R.tier] * VH, at: T };
     S.phase = 'hit'; trail.length = 0; sparks(z.x, z.y, t4 ? 26 : 14, t4); cam.shake = t4 ? 14 : 7; flash(t4 ? .55 : .22); AU.crack(t4); vib(t4 ? [30, 40, 60] : 25);
     if (S.ball) S.ball.dead = true;
-    later(stop, () => { say(tr.ko, tr.cls, (runs ? runs + '점 득점!  ' : '') + '+' + fmtN(pts)); hud(); AU.good(R.tier); if (t4) { cam.tz = 1.07; cam.ty = VH * .05; AU.cheer(); } else if (runs) AU.cheer(.35); });
+    later(stop, () => { say(tr.ko, tr.cls, NB ? `${(R.ms / 1000).toFixed(2)}초 · 제일 빨랐어요!  +${fmtN(pts)}` : (runs ? runs + '점 득점!  ' : '') + '+' + fmtN(pts)); hud(); AU.good(R.tier); if (t4) { cam.tz = 1.07; cam.ty = VH * .05; AU.cheer(); } else if (runs) AU.cheer(.35); });
     if (t4) { later(stop + 1150, () => fireworks(to.x, to.y)); later(stop + 1400, () => fireworks(to.x - W * .2, to.y + VH * .05)); later(stop + 1600, () => fireworks(to.x + W * .2, to.y + VH * .03)); }
     later(stop + S.hit.dur + (t4 ? 550 : 150), () => { cam.tz = 1; cam.ty = 0; nextPitch(); });
   } else {
-    S.combo = 0; S.outs++; if (S.ball) S.ball.gone = T; S.phase = 'after'; cam.shake = 4; AU.out(); AU.mitt(); vib([60, 50, 60]);
+    S.combo = 0; if (!NB) S.outs++; if (S.ball) S.ball.gone = T; S.phase = 'after'; cam.shake = 4; AU.out(); AU.mitt(); vib([60, 50, 60]);
+    if (NB) { say(R.big, 'out', R.why); hud(); return; }   // [D36-01] 대결: 아웃 없음, 누가 쳤는지 보여 줌
     say('아웃!', 'out', R.why + '  정답 ' + S.q.ans); hud(); later(S.outs >= 3 ? 1400 : 1350, nextPitch);
   }
 }
@@ -216,6 +219,7 @@ function startInning(i) {
   band((i + 1) + '회 공격', i === INNINGS - 1 ? '마지막 이닝!' : i ? '공이 더 빨라져요' : '플레이 볼!', CATS.map(c => CAT_KO[c]).join(' · '), 1700, nextPitch);
 }
 function startGame() {
+  if (NB) return;
   AU.unlock(); wakeOn(); queue = []; S.paused = false;
   Object.assign(S, { outs: 0, bases: [0, 0, 0], runs: 0, score: 0, combo: 0, best: 0, nQ: 0, nOK: 0, bat: 0, hits: [0, 0, 0, 0, 0], miss: [], innRuns: [] });
   showScr(null); $('ui').hidden = false; $('qb').classList.add('out'); $('say').innerHTML = ''; startInning(0);
@@ -225,7 +229,7 @@ function startGame() {
 function showScr(html, cls) { const o = $('ov'); if (html == null) { o.hidden = true; o.innerHTML = ''; return; } o.className = cls || ''; o.innerHTML = html; o.hidden = false; o.scrollTop = 0; }
 const hiScore = () => +LS.get('hi.' + MODE, 0) || 0;
 function showTitle() {
-  S.phase = 'title'; S.paused = false; queue = []; $('ui').hidden = true; $('band').hidden = true; S.ball = null; S.hit = null; S.swing = null; S.q = null; S.inn = 0; layout(); wakeOff();
+  S.phase = 'title'; S.paused = false; queue = []; $('ui').hidden = true; $('nbBar').hidden = true; $('band').hidden = true; S.ball = null; S.hit = null; S.swing = null; S.q = null; S.inn = 0; layout(); wakeOff();
   const hi = hiScore();
   showScr(`<div class="qcard title">
     <div class="t-top"><a class="pill" href="../">‹ 게임 모음</a><button class="pill ic" data-act="set" aria-label="설정">⚙</button></div>
@@ -233,6 +237,7 @@ function showTitle() {
     <ul class="how"><li><i>1</i><span>투수가 던지면 <b>전광판에 문제</b>가 떠요</span></li><li><i>2</i><span>아래 공 3개 중 <b>정답</b>을 톡</span></li><li><i>3</i><span><b>빨리</b> 맞힐수록 안타 → 2루타 → 홈런</span></li></ul>
     <button class="qgo" data-act="start">▶ 경기 시작</button>
     <div class="t-row"><button class="qsec" data-act="rank">🏆 순위</button><button class="qsec" data-act="help">❓ 자세한 규칙</button></div>
+    ${netShown() ? '<button class="qvs" data-act="vs">🤝 친구랑 퀴즈 배틀<small>폰 여러 대로 2~' + NC.max + '명 · 먼저 맞힌 사람이 안타</small></button>' : ''}
     <p class="qnote">${CATS.map(c => CAT_KO[c]).join(' · ')}이 차례로 나와요 · ${INNINGS}회까지<br>틀리거나 늦으면 아웃 · 쓰리 아웃이면 체인지${hi ? `<br>이 기기 최고 <b>${fmtN(hi)}점</b>` : ''}</p></div>`, 'title');
 }
 function showHelp() {
@@ -252,6 +257,7 @@ function showSet() {
     <p class="qnote">점수에 영향을 주는 설정은 없어요 · 모두 같은 조건</p><button class="qgo" data-act="title">닫기</button></div>`);
 }
 function pause(auto) {
+  if (NB) { if (!auto) nbAsk(); return; }   // [D36-01] 대결 중에는 멈추지 않음 (친구들이 기다림) → 나갈지 물어봄
   if (!inGame() || S.paused) return; S.paused = true; wakeOff();
   showScr(`<div class="qcard pause"><h2>잠깐 멈춤</h2><p class="qsub">${S.inn + 1}회 · ${S.outs}아웃 · ${fmtN(S.score)}점</p>
     <button class="qgo" data-act="resume">▶ 계속하기</button><button class="qsec" data-act="quit">그만하고 처음 화면으로</button>${auto ? '<p class="qnote">화면을 벗어나서 멈췄어요</p>' : ''}</div>`);
@@ -279,6 +285,7 @@ $('ov').addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act;
   if (a === 'start') startGame(); else if (a === 'title') showTitle(); else if (a === 'help') showHelp(); else if (a === 'set') showSet(); else if (a === 'rank') openRank();
   else if (a === 'resume') resume(); else if (a === 'quit') showTitle();
+  else if (a === 'vs') netOpen(); else if (a === 'nbagain') { if (NB) NB.ses.toLobby(); } else if (a === 'nbquit') nbQuit(); else if (a === 'nbstay') { if (NB && !NB.over) showScr(null); }
 });
 $('bBack').addEventListener('click', () => pause(false));
 document.addEventListener('visibilitychange', () => { if (document.hidden && inGame()) pause(true); });
@@ -289,6 +296,142 @@ addEventListener('keydown', e => {
   const q = S.q; if (!q || S.lock || !inGame()) { if ((e.key === 'Enter' || e.key === ' ') && !$('ov').hidden && $('ov').querySelector('[data-act="start"]') && !document.querySelector('.dyr:not([hidden])')) { e.preventDefault(); startGame(); } return; }
   if ('123'.includes(e.key)) { const b = $('ans').children[+e.key - 1]; if (b) answer(b.dataset.v, b); }
 });
+
+// =====================================================================
+// [D36-01] 친구랑 퀴즈 배틀 (폰 여러 대로 2~6명 · 연결과 대기실은 ../net.js 의 DYNet)
+//   방장이 정한 씨앗으로 모든 폰에 같은 문제가 같은 순서로 · 같은 순간에 뜸
+//   각자 폰이 「문제가 뜬 뒤 몇 초 만에 눌렀나」를 재서 방장에게 보냄 → 정답 중 가장 빠른 사람이 안타 (연결이 느려도 공평)
+//   방장 폰이 판정하고 점수표를 모두에게 보냄 · 한 사람당 한 번만 고를 수 있음 · 팀 순위와 기기 최고 기록에는 넣지 않음
+// =====================================================================
+const NC = Object.assign({ on: true, rounds: 10, max: 6 }, CFG.net || {});
+const NET_ON = !!window.DYNet && (NC.on === true || QS.has('vs') || QS.has('room'));
+const netShown = () => NET_ON && window.DYNet.enabled();
+let NB = null;   // 배틀 중이면 { ses, list, r, sc, hits, base, got, mine, res, over }
+const tierOf = k => k < .3 ? 4 : k < .5 ? 3 : k < .7 ? 2 : 1;
+const nbName = id => { const p = NB && NB.ses.players.find(x => x.id === id); return p ? p.name : '친구'; };
+function netOpen(code) {
+  AU.unlock();
+  window.DYNet.lobby({
+    game: 'quiz', title: '친구랑 퀴즈 배틀', icon: '🧠', min: 2, max: clamp(NC.max | 0 || 6, 2, 8), join: code, countText: '전광판을 잘 봐요!',
+    rules: `<b>같은 문제</b>가 모든 폰에 동시에 떠요. 정답을 <b>가장 먼저</b> 누른 사람만 안타! 빠를수록 홈런이에요. 한 문제에 한 번만 고를 수 있어요. ${NC.rounds}문제 뒤 점수가 가장 높은 사람이 우승.`,
+    setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e9), n: NC.rounds }),
+    onCount: () => AU.tick(),
+    onStart: netStart,
+    onLobby: () => { NB = null; showTitle(); },
+    onExit: () => { NB = null; showTitle(); }
+  });
+}
+function netStart(ses) {
+  const N = clamp(ses.setup.n | 0 || NC.rounds, 5, 20);
+  QD.setSeed((ses.setup.seed >>> 0) || 1);
+  const list = []; for (let i = 0; i < N; i++) list.push(QD.make('pick', CATS[i % CATS.length], Math.min(3, 1 + Math.floor(i * 3 / N))));
+  QD.setSeed(0);
+  NB = { ses, list, myOk: 0, r: -1, sc: {}, hits: {}, base: {}, got: {}, mine: null, res: null, over: false, deadline: 0 };
+  ses.players.forEach(p => { NB.sc[p.id] = 0; NB.hits[p.id] = 0; NB.base[p.id] = [0, 0, 0]; });
+  const mine = () => NB && NB.ses === ses;
+  ses.on('a', (m, id) => { if (mine() && ses.isHost && m) nbGot(id, m); });
+  ses.on('res', (m, id) => { if (mine() && !ses.isHost && m) nbRes(m); });
+  ses.on('left', id => { if (!mine()) return; nbBar(); if (ses.isHost) nbCheck(); else if (ses.hostGone && !NB.over) nbEnd(true); });
+  AU.unlock(); wakeOn(); queue = []; S.paused = false;
+  Object.assign(S, { inn: 0, outs: 0, bases: [0, 0, 0], runs: 0, score: 0, combo: 0, best: 0, nQ: 0, nOK: 0, bat: 0, hits: [0, 0, 0, 0, 0], miss: [], innRuns: [0], swing: null, ball: null, hit: null, res: null });
+  showScr(null); $('ui').hidden = false; $('qb').classList.add('out'); $('say').innerHTML = ''; $('nbBar').hidden = false; hud(); nbBar(); S.phase = 'intro';
+  band('친구랑 퀴즈 배틀', '플레이 볼!', `${N}문제 · 먼저 맞힌 사람이 안타`, 1700, () => nbRound(0));
+}
+function nbRound(i) {
+  if (!NB || NB.over || i <= NB.r) return;
+  NB.r = i; NB.got = {}; NB.mine = null; NB.res = null;
+  const q = S.q = NB.list[i];
+  q.flight = Math.round((Math.max(PITCH.min, PITCH.base - 500 - 170 * i) + EXTRA[q.cat]) * TSCALE); q.limit = WIND + q.flight; q.t0 = T;
+  S.bat = i + 1; S.nQ = i + 1;
+  S.pitPrev = { tile: pitTile(), t: T }; S.phase = 'windup'; S.phaseT = T; S.ball = null; S.hit = null; S.res = null; S.lock = false; S.quick = false;
+  if (S.swing && T - S.swing.t > 900) S.swing = null;
+  showQ(q); $('qNo').textContent = `${i + 1} / ${NB.list.length}번 문제`; $('qCombo').hidden = true; hud(); AU.tick();
+  if (NB.ses.isHost) NB.deadline = T + q.limit + 1500;   // 못 고른 친구는 이만큼 기다린 뒤 판정
+}
+function nbAnswer(val, el, q) {
+  const ok = val === q.ans, ms = Math.max(1, Math.round(T - q.t0));
+  S.lock = true; $('ans').classList.add('lock');
+  [...$('ans').children].forEach(b => b.classList.add(b === el ? (ok ? 'right' : 'wrong') : 'dim'));
+  if (!ok) S.miss.push({ cat: q.cat, text: q.text, ans: q.ans, mine: val }); else NB.myOk++;
+  NB.mine = { r: NB.r, ok, ms };
+  say(ok ? '정답!' : '땡!', ok ? 'h1' : 'out', ok ? `${(ms / 1000).toFixed(2)}초 · 친구들을 기다려요` : '이번 공은 놓쳤어요');
+  vib(ok ? 25 : [40, 40, 40]); if (ok) AU.good(1); else AU.out();
+  nbSend(NB.mine);
+}
+function nbSend(m) { if (NB.ses.isHost) nbGot(NB.ses.me, m); else NB.ses.send('a', m); }
+function nbUpdate() {
+  if (!NB || NB.over) return;
+  const b = S.ball;
+  if (b && NB.mine && b.u0 == null && !S.res) { b.u0 = Math.min(.97, ballU()); b.ffT = T; b.ffD = 9000; }   // 다 고르고 판정 기다리는 동안 공이 아주 천천히
+  if (S.phase === 'flight' && !S.res && !NB.mine && ballU() >= 1) {   // 못 고름
+    S.lock = true; $('ans').classList.add('lock'); [...$('ans').children].forEach(x => x.classList.add('dim'));
+    S.miss.push({ cat: S.q.cat, text: S.q.text, ans: S.q.ans, mine: '' });
+    NB.mine = { r: NB.r, ok: false, ms: null }; if (b) b.gone = T; S.phase = 'after'; AU.mitt(); say('시간 초과!', 'out', '판정을 기다려요'); nbSend(NB.mine);
+  }
+  if (NB.ses.isHost && !NB.res && NB.deadline && T > NB.deadline) nbDecide();
+}
+function nbGot(id, m) {   // 방장만
+  if (!NB || NB.res || m.r !== NB.r || NB.got[id]) return;
+  NB.got[id] = { ok: !!m.ok, ms: m.ok && m.ms > 0 && m.ms < 60000 ? m.ms | 0 : null };
+  nbCheck();
+}
+function nbCheck() {
+  if (!NB || !NB.ses.isHost || NB.res || NB.r < 0) return;
+  if (NB.ses.players.every(p => p.left || NB.got[p.id])) nbDecide();
+}
+function nbAdv(b, n) { let r = 0; for (let i = 2; i >= 0; i--) if (b[i]) { b[i] = 0; if (i + n >= 3) r++; else b[i + n] = 1; } if (n >= 4) r++; else b[n - 1] = 1; return r; }
+function nbDecide() {   // 방장만: 정답 중 가장 빠른 사람이 안타
+  const q = S.q; let win = null, best = 1e9;
+  for (const id in NB.got) { const a = NB.got[id]; if (a.ok && a.ms != null && a.ms < best) { best = a.ms; win = id; } }
+  const tier = win ? tierOf(best / q.limit) : 0;
+  if (win) { if (!NB.base[win]) NB.base[win] = [0, 0, 0]; const runs = nbAdv(NB.base[win], tier); NB.sc[win] = (NB.sc[win] || 0) + TIER[tier].pts + runs * 300; NB.hits[win] = (NB.hits[win] || 0) + 1; }
+  const res = { r: NB.r, win, tier, ms: win ? best : 0, got: NB.got, sc: NB.sc, hits: NB.hits };
+  NB.ses.send('res', res); nbRes(res);
+}
+function nbRes(m) {
+  if (!NB || NB.over) return;
+  if (m.r > NB.r) nbRound(m.r);          // 이 폰이 뒤처졌으면 그 문제로 건너뜀
+  if (m.r !== NB.r || NB.res) return;
+  NB.res = m; NB.sc = m.sc || NB.sc; NB.hits = m.hits || NB.hits;
+  const me = NB.ses.me, q = S.q, my = (m.got || {})[me], t4 = TIER[m.tier];
+  [...$('ans').children].forEach(b => { if (b.dataset.v === q.ans) { b.classList.remove('dim'); b.classList.add('right'); } });
+  S.lock = true; $('ans').classList.add('lock');
+  if (m.win === me) { S.score = NB.sc[me] || 0; resolve({ kind: 'hit', tier: m.tier, ms: m.ms }); }
+  else {
+    const late = my && my.ok && my.ms != null && m.win ? `  나는 ${(my.ms / 1000).toFixed(2)}초 · ${((my.ms - m.ms) / 1000).toFixed(2)}초 늦었어요` : '';
+    const R = m.win ? { kind: 'out', big: `${nbName(m.win)} ${t4.ko}`, why: `정답 ${q.ans} · ${(m.ms / 1000).toFixed(2)}초${late}` } : { kind: 'out', big: '아무도 못 쳤어요', why: '정답 ' + q.ans };
+    if (my && my.ok) R.swing = false;      // 맞혔지만 늦음 → 방망이를 내지 않고 지켜봄
+    if (S.phase === 'after' || !S.ball && S.phase !== 'windup') { S.res = R; impact(); } else resolve(R);
+    if (m.win && my && my.ok) AU.tick();
+  }
+  nbBar(m.win);
+  const last = m.r >= NB.list.length - 1;
+  later(m.tier === 4 && m.win === me ? 3000 : 2700, () => { if (!NB || NB.over) return; if (last) nbEnd(false); else nbRound(m.r + 1); });
+}
+function nbRows() {   // 점수 → 안타 수 순. 둘 다 같으면 같은 등수
+  const rows = NB.ses.players.map(p => ({ id: p.id, name: p.name, me: !!p.me, left: !!p.left, sc: NB.sc[p.id] || 0, hits: NB.hits[p.id] || 0 }))
+    .sort((a, b) => b.sc - a.sc || b.hits - a.hits || (a.left - b.left));
+  rows.forEach(x => { x.rank = 1 + rows.filter(y => y.sc > x.sc || (y.sc === x.sc && y.hits > x.hits)).length; });
+  return rows;
+}
+function nbBar(hot) {
+  if (!NB) return; const rows = nbRows();
+  $('nbBar').innerHTML = rows.map(x => `<span class="${x.me ? 'me' : ''}${x.left ? ' off' : ''}${x.id === hot ? ' hot' : ''}${x.rank === 1 ? ' top' : ''}"><i>${x.rank}</i>${esc(x.name)}<b>${fmtN(x.sc)}</b></span>`).join('');
+}
+function nbEnd(hostGone) {
+  if (!NB || NB.over) return; NB.over = true; queue = []; S.phase = 'over'; S.ball = null; S.hit = null; wakeOff(); $('ui').hidden = true; $('nbBar').hidden = true;
+  const rows = nbRows(), meRow = rows.find(x => x.me) || { rank: rows.length }, me = meRow.rank, ties = rows.filter(x => x.rank === 1).length, won = !hostGone && me === 1 && ties === 1 && rows[0].sc > 0;
+  NB.ses.record(won); AU.fanfare(); if (won) AU.cheer(.6);
+  const medal = ['🥇', '🥈', '🥉'], host = NB.ses.isHost, gone = hostGone || NB.ses.hostGone;
+  showScr(`<div class="qcard result nbres"><small class="en">QUIZ BATTLE</small><h2>${hostGone ? '방장이 나갔어요' : won ? '🏆 우승!' : me === 1 ? '공동 1등!' : me + '등'}</h2>
+    <ol class="nbl">${rows.map(x => `<li class="${x.me ? 'me' : ''}${x.left ? ' off' : ''}"><i>${x.rank <= 3 ? medal[x.rank - 1] : x.rank}</i><span>${esc(x.name)}${x.me ? '<em>나</em>' : ''}${x.left ? '<em class="o">나감</em>' : ''}</span><small>안타 ${x.hits}</small><b>${fmtN(x.sc)}</b></li>`).join('')}</ol>
+    <p class="qnote">내 정답 ${NB.myOk} / ${NB.list.length} · 이 기기 대결 전적 ${(window.DYNet.record('quiz') || {}).g || 0}전 ${(window.DYNet.record('quiz') || {}).w || 0}승</p>
+    ${gone ? '' : `<button class="qgo" data-act="nbagain">${host ? '한 판 더 (모두 대기실로)' : '대기실로'}</button>`}
+    <button class="qsec" data-act="nbquit">대결 나가기</button>
+    <p class="qnote">${gone ? '다시 하려면 방을 새로 만들어요' : host ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요'}</p></div>`, 'result');
+}
+function nbAsk() { if (!NB || NB.over) return; showScr(`<div class="qcard pause"><h2>대결에서 나갈까요?</h2><p class="qsub">나가도 친구들은 계속해요</p><button class="qgo" data-act="nbstay">▶ 계속하기</button><button class="qsec" data-act="nbquit">나가기</button></div>`); }
+function nbQuit() { const s = NB && NB.ses; $('nbBar').hidden = true; if (s) s.leave(); else showTitle(); }
 
 // ---------- 그리기 ----------
 function pitTile() { const n = PV.M.length; if (S.phase === 'windup') return Math.round(lerp(1, PV.ri, Math.pow(clamp((T - S.phaseT) / WIND, 0, 1), 1.25))); if (S.ball && (S.phase === 'flight' || S.phase === 'hit' || S.phase === 'after')) return Math.min(n - 1, PV.ri + Math.floor((DEMO === 'play' ? 700 : T - S.ball.rel) / 49)); return 0; }
@@ -385,7 +528,8 @@ function update() {
   for (let i = 0; i < queue.length; i++) if (queue[i].t <= T) { const f = queue[i].fn; queue.splice(i--, 1); f(); }
   if (DEMO === 'play') return;
   if (S.phase === 'windup' && T - S.phaseT >= WIND) release();
-  if (S.phase === 'flight' && !S.res && ballU() >= 1) timeout();
+  if (NB) nbUpdate();   // [D36-01]
+  else if (S.phase === 'flight' && !S.res && ballU() >= 1) timeout();
   if ((S.phase === 'windup' || S.phase === 'flight') && S.q && !S.res) $('qb').style.setProperty('--p', (clamp((T - S.q.t0) / S.q.limit, 0, 1) * 100).toFixed(1) + '%');
 }
 function frame(now) {
@@ -406,9 +550,9 @@ ready.then(() => {
       miss: [{ cat: 'gugu', text: '7 × 8 = ?', ans: '56', mine: '54' }, { cat: 'base', text: '야구공의 빨간 실밥은 몇 땀일까요?', ans: '108땀', mine: '' }, { cat: 'calc', text: '72 ÷ 8 = ?', ans: '9', mine: '8' }] }); hud();
     if (DEMO === 'result') return endGame();
     nextPitch(); S.phase = 'flight'; S.ball = { rel: T - 700, T: 2000, u0: null }; $('qb').style.setProperty('--p', '38%');
-  }
+  }  if (netShown() && !DEMO) { const c = window.DYNet.roomFromUrl(); if (c) setTimeout(() => netOpen(c), 300); }   // [D36-01] QR(?room=1234)로 들어옴
 });
 // 자동 플레이 · 점검용
-window.__q = { S, start: startGame, pause, resume, state: () => ({ phase: S.phase, inn: S.inn, outs: S.outs, score: S.score, runs: S.runs, nQ: S.nQ, nOK: S.nOK, paused: S.paused, q: S.q && { text: S.q.text, ans: S.q.ans, cat: S.q.cat, choices: S.q.choices }, lock: S.lock }),
+window.__q = { S, get NB() { return NB; }, netOpen, start: startGame, pause, resume, state: () => ({ phase: S.phase, inn: S.inn, outs: S.outs, score: S.score, runs: S.runs, nQ: S.nQ, nOK: S.nOK, paused: S.paused, q: S.q && { text: S.q.text, ans: S.q.ans, cat: S.q.cat, choices: S.q.choices }, lock: S.lock }),
   solve(ok = true) { const q = S.q; if (!q || S.lock) return false; const v = ok ? q.ans : q.choices.find(c => c !== q.ans); answer(v, [...$('ans').children].find(b => b.dataset.v === v)); return true; } };
 })();
