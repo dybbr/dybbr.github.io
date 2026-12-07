@@ -1,5 +1,5 @@
 /* [D13-01] 벽돌 홈런 — 화면 꾸밈 */
-@font-face { font-family: 'BHS'; src: url('assets/bhs-sub.woff2') format('woff2'); font-display: swap; }
+@font-face { font-family: 'BHS'; src: url('assets/bhs-sub.woff2?v=2') format('woff2'); font-display: swap; }
 @font-face { font-family: 'Russo One'; src: url('assets/russo-one-latin.woff2') format('woff2'); font-display: swap; }
 :root { --u: 1px; --main: #36e6ff; --sub: #ff2e88; --point: #ffd23f; --ink: #060a20; --kfont: 'BHS', 'Black Han Sans', 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', sans-serif; --nfont: 'Russo One', 'BHS', sans-serif; }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -78,6 +78,37 @@ body.vc { --main: #7dff9a; --sub: #ffd23f; }
 .res .score { margin: 2px 0 6px; } .res .score small { display: block; font: 11px var(--nfont); letter-spacing: .2em; color: var(--main); } .res .score b { font: 32px var(--nfont); color: #fff; text-shadow: 0 3px 0 #b3122b; }
 .res .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 12px; font-size: 12.5px; color: #c9d1f5; margin: 6px 0 10px; }
 
+/* [D36-03] 친구랑 같은 판 대결 */
+.gorow { display: flex; gap: 8px; align-items: stretch; }
+.gorow .go { flex: 1.35 1 0; min-width: 0; }
+.vsb { flex: 1 1 0; min-width: 0; border: 0; border-radius: 14px; padding: 8px 6px 7px; font: 400 17px/1.1 var(--kfont); color: #fff; background: linear-gradient(#2bd4f0, #0e7fb5); box-shadow: 0 5px 0 #064a6b, 0 9px 18px rgba(0, 0, 0, .45); cursor: pointer; }
+.vsb small { display: block; margin-top: 3px; font: 700 11px/1.15 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif; color: #e6fbff; opacity: .92; }
+.vsb:active { transform: translateY(4px); box-shadow: 0 1px 0 #064a6b; }
+.nbbar { display: grid; grid-template-columns: repeat(var(--c, 2), minmax(0, 1fr)); gap: 4px; padding: 4px 5px 5px; background: #070b24; border-bottom: 1px solid rgba(255, 255, 255, .08); font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', 'Malgun Gothic', system-ui, sans-serif; }
+.nbbar[hidden] { display: none; }
+.nbbar span { position: relative; display: flex; align-items: center; gap: 4px; min-width: 0; height: 26px; padding: 0 6px 1px 3px; border-radius: 8px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); overflow: hidden; font-weight: 800; font-size: 12px; color: #fff; white-space: nowrap; }
+.nbbar i { flex: none; width: 18px; height: 18px; border-radius: 50%; display: grid; place-items: center; font: 11px var(--nfont); font-style: normal; background: rgba(255, 255, 255, .14); }
+.nbbar em { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-style: normal; }
+.nbbar b { flex: none; font: 12.5px var(--nfont); color: var(--point); font-variant-numeric: tabular-nums; }
+.nbbar small { flex: none; font: 400 11px var(--kfont); color: #b9c2ea; }
+.nbbar u { position: absolute; left: 0; bottom: 0; height: 2.5px; background: var(--main); border-radius: 0 2px 2px 0; transition: width .3s; }
+.nbbar .me { border-color: var(--point); background: rgba(255, 210, 63, .16); }
+.nbbar .top i { background: var(--point); color: #2b1600; }
+.nbbar .off { opacity: .45; }
+.stat.hi.warn b { color: #ff5a6e; animation: nbwarn 1s steps(2) infinite; } .stat.hi.warn small { color: #ff8fa5; }
+@keyframes nbwarn { 50% { opacity: .55; } }
+.nres .nsm { display: block; font: 11px var(--nfont); letter-spacing: .2em; color: var(--main); margin-top: 2px; }
+.nres h2 { margin: 4px 0 8px; font-size: 28px; }
+.nres .nl li { grid-template-columns: 26px 1fr auto auto; }
+.nres .nl i { font-size: 15px; text-align: center; }
+.nres .nl b small { margin-left: 5px; font: 700 10.5px system-ui, sans-serif; color: #2b1600; background: var(--point); border-radius: 99px; padding: 1px 6px; vertical-align: 2px; }
+.nres .nl li.off { opacity: .5; }
+.nres .nl b { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-family: 'Apple SD Gothic Neo', 'Noto Sans KR', system-ui, sans-serif; font-weight: 800; font-size: 14px; }
+.nwait { margin: -2px 0 10px; font-size: 12.5px; color: #ffd8a8; }
+.nme { margin: 0 0 12px; font-size: 12.5px; color: #c9d1f5; }
+.nnote { margin: 10px 0 0; font-size: 12px; color: #9fb0e6; }
+.ask .card h2 { font-size: 24px; } .ask .nnote { margin: 0 0 14px; font-size: 13px; color: #dfe5ff; }
+
 /* PC 양옆 안내 */
 .info { display: none; position: relative; z-index: 1; flex: 1 1 0; min-width: 0; max-width: 360px; padding: 26px 22px; flex-direction: column; gap: 14px; justify-content: center; }
 body.wide .info { display: flex; }
@@ -90,4 +121,4 @@ body.wide .info { display: flex; }
 .pcard h3 { margin: 0 0 10px; font: 400 18px var(--kfont); color: var(--point); }
 .pcard .how { margin: 0; } .kb { margin: 10px 0 0; font-size: 12px; color: #9fb0e6; }
 .il { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; } .il div { display: flex; align-items: center; gap: 8px; font-size: 13px; } .il img { width: 30px; height: 30px; }
-@media (max-height: 620px) { .how li { font-size: 12px; } .how i { width: 22px; height: 22px; } .go { padding: 10px; font-size: 19px; } .hero { height: 28%; top: 30%; } }
+@media (max-height: 620px) { .how li { font-size: 12px; } .how i { width: 22px; height: 22px; } .go { padding: 10px; font-size: 19px; } .vsb { font-size: 15px; } .hero { height: 28%; top: 30%; } }

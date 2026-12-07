@@ -45,6 +45,9 @@ window.BRICK_CONFIG = {
   music: { bgm: '', volume: 0.5 },
   // 규칙: 한 이닝에 아웃 몇 개면 끝나는지
   rules: { outs: 3 },
+  // [D36-03] 🤝 친구랑 같은 판 대결 (../net.js): on = 첫 화면에 버튼, max = 한 방 최대 인원, time = 대결 시간(초, 30~600)
+  //   모든 폰에 같은 벽돌판 · 같은 아이템 · 같은 출발 각도. 쓰리 아웃이면 공수 교대, 시간이 끝나면 점수 순위
+  net: { on: true, max: 6, time: 180 },
   // 게임이 끝났을 때 점수를 받아 갈 곳 (베이스톡에 넣을 때 점수 저장용). 예: function (r) { ... }  r = { variant, score, stage, won, grade }
   onResult: null,
 };
