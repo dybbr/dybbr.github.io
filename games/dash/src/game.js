@@ -64,13 +64,14 @@ export class Game {
   buildTutLeg() {
     const start = this.legEnd, first = this.legIndex === 0;
     const sp = this.target = 360, D = sp * 0.754;
-    const len = first ? 3300 : 2600, end = start + len;
+    const len = first ? (this.canSlide ? 3900 : 3300) : 2600, end = start + len;
     this.legStart = start; this.legEnd = end;
     if (first) {
       for (let i = 0; i < 5; i++) this.addBall(start + 520 + i * 78, 42);
       this.addObs('glove', start + 1350); this.arc(start + 1350 - D * 0.5, D, 5);
       const p = this.addObs('batrack', start + 2350);
       this.addBall(start + 2350, p.h + 70, true);
+      if (this.canSlide) this.liner(start + 3150, 112, sp);   // [D36-02] 날아오는 공 → 아래로 쓸어 슬라이딩 연습
     } else {
       for (let x = start + 300; x < end - 300; x += 78) this.addBall(x, 42 + Math.sin(x / 120) * 18);
     }
@@ -210,6 +211,13 @@ export class Game {
     this.startSlide();
   }
   releaseSlide() { this.holdSlide = false; }
+  // [D36-02] A안: 톡(=점프) 하자마자 아래로 쓸면 막 뜬 점프를 취소하고 슬라이딩 (공중에서 쓸면 빨리 내려와 착지하며 슬라이딩)
+  swipeSlide() {
+    if (this.state !== 'play' || !this.canSlide) return;
+    this.holdJump = false; this.bufT = 0;
+    if (this.jumps === 1 && !this.onGround && this.airT < 0.18 && this.y < 80 && this.diveT === 0 && this.hitT === 0) { this.y = 0; this.vy = 0; this.onGround = true; this.jumps = 0; this.airT = 0; }
+    this.pressSlide(true);
+  }
   startSlide() {
     if (this.sliding) return;
     this.sliding = true; this.slideT = 0; this.wantSlide = false;
