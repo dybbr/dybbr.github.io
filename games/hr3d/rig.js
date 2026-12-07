@@ -59,8 +59,8 @@
     }
     mpos(obj, out) { out = out || V(0, 0, 0); obj.getWorldPosition(out); return this.model.worldToLocal(out); }
     setMirror(m) { this.mirrored = !!m; this.mirror.scale.x = m ? -1 : 1; for (const d of this.decals) if (d.material.map) { d.material.map.dispose(); d.material.map = numberTexture(this.no, this.C, this.flipNum()); } }
-    // 실사 데칼(피부 뼈로 움직임)은 거울에서도 글자가 바로 읽힘(화면으로 확인) → 카툰 판(평면)만 뒤집음
-    flipNum() { return this.mirrored && this.look === 'toon'; }
+    // 실사 데칼은 만든 그대로면 글자가 거울로 나옴(화면으로 확인: 오른손 30번 → 0Ɛ) → 오른손일 때 뒤집고, 왼손은 몸이 거울이라 그대로. 카툰 판(평면)은 반대
+    flipNum() { return this.look === 'toon' ? this.mirrored : !this.mirrored; }
     resetPose() { for (const k in this.bones) { const b = this.bones[k]; b.quaternion.copy(this.rest[k].q); b.position.copy(this.rest[k].p); } this.model.updateMatrixWorld(true); }
 
     // ----- 등번호 -----
@@ -203,6 +203,19 @@
     const bat = new T.Mesh(g, m); bat.castShadow = true;
     const grp = new T.Group(); grp.add(bat); return grp;
   }
+  // 배트 잡은 주먹 (타자 장갑). 배트에 붙임: 배트 축 = y, 손목 쪽 = +z (자세마다 y 축으로 돌려 맞춤)
+  function makeFist(look) {
+    const g = new T.Group();
+    const toon = look === 'toon';
+    const m = toon ? new T.MeshToonMaterial({ color: '#1b1b1b' }) : new T.MeshStandardMaterial({ color: '#17181b', roughness: 0.62 });
+    const w = toon ? new T.MeshToonMaterial({ color: '#ffffff' }) : new T.MeshStandardMaterial({ color: '#e9ecf1', roughness: 0.5 });
+    const body = new T.Mesh(new T.SphereGeometry(0.04, 16, 12), m); body.scale.set(0.95, 0.98, 1.08); body.position.z = -0.004; body.castShadow = true; g.add(body);
+    const thumb = new T.Mesh(new T.CapsuleGeometry(0.012, 0.03, 4, 8), m); thumb.position.set(0.03, 0.012, -0.006); thumb.rotation.set(0.2, 0, 0.5); g.add(thumb);
+    const cuff = new T.Mesh(new T.CylinderGeometry(0.03, 0.033, 0.05, 14), m); cuff.rotation.x = Math.PI / 2; cuff.position.z = 0.045; cuff.castShadow = true; g.add(cuff);
+    const strap = new T.Mesh(new T.CylinderGeometry(0.0345, 0.0345, 0.012, 14), w); strap.rotation.x = Math.PI / 2; strap.position.z = 0.05; g.add(strap);
+    if (toon) { const om = new T.MeshBasicMaterial({ color: '#111', side: T.BackSide }); const o = new T.Mesh(body.geometry, om); o.scale.setScalar(1.12); body.add(o); }
+    return g;
+  }
   // 글러브 (투수 왼손)
   function makeGlove(look) {
     const g = new T.Group();
@@ -219,9 +232,19 @@
       super(gltf, Object.assign({ kind: 'batter' }, o));
       this.bat = makeBat(this.look); this.mirror.add(this.bat);
       this.batLen = 0.76; this.sweet = 0.6;
+      // 손가락 뼈가 없어서 쫙 편 손 그대로는 배트를 못 쥠 → 타격 중엔 손을 접어 숨기고 배트에 붙은 주먹 장갑을 보여 줌
+      this.gTop = 0.13; this.gBot = 0.052;   // 손잡이 끝에서 윗손 · 아랫손 주먹 가운데까지 (m)
+      this.fistT = makeFist(this.look); this.fistT.position.y = this.gTop; this.bat.add(this.fistT);
+      this.fistB = makeFist(this.look); this.fistB.position.y = this.gBot; this.bat.add(this.fistB);
+      this.gripOn(true);
       this.state = 'stance'; this.t = 0; this.idleT = 0;
       this.look3 = null;   // 바라볼 점 (모델 공간)
       this.place();
+    }
+    gripOn(on) {
+      if (this.grip === on) return; this.grip = on;
+      const k = on ? 0.02 : 1; for (const n of ['RightHand', 'LeftHand']) this.bones[n].scale.setScalar(k);
+      this.fistT.visible = this.fistB.visible = on;
     }
     place() { this.root.position.set(-0.80, 0, 0.02); this.root.rotation.set(0, Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
     toModel(w) { return this.model.worldToLocal(w.clone()); }
@@ -295,24 +318,35 @@
       this.rotM(B.LeftFoot, up, -0.2 + p.hip * 0.25);
       this.rotM(B.RightFoot, up, p.hip * 0.6);
       this.model.updateMatrixWorld(true);
-      // 팔: 두 손이 배트 손잡이를 잡게
-      const top = p.K.clone().addScaledVector(p.D, 0.115), bot = p.K.clone().addScaledVector(p.D, 0.035);
-      this.ik('RightArm', 'RightForeArm', 'RightHand', top, top.clone().add(V(-0.25, -0.55, -0.25)), this.len.ua, this.len.la);
-      this.ik('LeftArm', 'LeftForeArm', 'LeftHand', bot, bot.clone().add(V(0.3, -0.5, 0.15)), this.len.ua, this.len.la);
+      // 팔: 두 주먹이 배트 손잡이를 감싸고, 손목은 주먹 뒤(어깨 쪽)에 오게
+      this.gripOn(true);
+      const top = p.K.clone().addScaledVector(p.D, this.gTop), bot = p.K.clone().addScaledVector(p.D, this.gBot);
+      const perp = v => { v.addScaledVector(p.D, -v.dot(p.D)); return v.lengthSq() > 1e-8 ? v.normalize() : V(0, -1, 0); };
+      const uR = perp(this.mpos(B.RightArm).sub(top).add(V(0, -0.25, 0))), uL = perp(this.mpos(B.LeftArm).sub(bot).add(V(0, -0.25, 0)));
+      const WO = 0.062, wR = top.clone().addScaledVector(uR, WO), wL = bot.clone().addScaledVector(uL, WO);
+      this.ik('RightArm', 'RightForeArm', 'RightHand', wR, wR.clone().add(V(-0.25, -0.55, -0.25)), this.len.ua, this.len.la);
+      this.ik('LeftArm', 'LeftForeArm', 'LeftHand', wL, wL.clone().add(V(0.3, -0.5, 0.15)), this.len.ua, this.len.la);
       this.model.updateMatrixWorld(true);
       // 손이 못 닿았으면 배트를 손 쪽으로 당겨 붙임
       const rh = this.mpos(B.RightHand), lh = this.mpos(B.LeftHand);
-      const Kfix = p.K.clone().add(rh.clone().sub(top).add(lh.clone().sub(bot)).multiplyScalar(0.5));
+      const Kfix = p.K.clone().add(rh.clone().sub(wR).add(lh.clone().sub(wL)).multiplyScalar(0.5));
       // 배트 놓기 (모델 공간 → 거울 공간)
       const kw = this.model.localToWorld(Kfix.clone()), tipw = this.model.localToWorld(Kfix.clone().add(p.D));
       this.mirror.worldToLocal(kw); this.mirror.worldToLocal(tipw);
       this.bat.position.copy(kw); this.bat.quaternion.setFromUnitVectors(V(0, 1, 0), tipw.sub(kw).normalize());
+      this.bat.updateMatrixWorld(true);
+      // 주먹을 배트 축으로 돌려 손목(실제 손 뼈 위치) 쪽을 보게
+      for (const [f, hb] of [[this.fistT, B.RightHand], [this.fistB, B.LeftHand]]) {
+        const c = f.getWorldPosition(V(0, 0, 0)), h = hb.getWorldPosition(V(0, 0, 0));
+        this.bat.worldToLocal(c); this.bat.worldToLocal(h); const d = h.sub(c);
+        f.rotation.set(0, Math.atan2(d.x, d.z), 0);
+      }
       this.cur = p;
     }
     // 스윗 스폿의 세계 좌표
     sweetWorld() { if (!this.cur) return null; return this.model.localToWorld(this.cur.K.clone().addScaledVector(this.cur.D, this.sweet)); }
     // 홈런 뒤: 배트 던지기 + 1루로 달리기
-    startTrot() { this.state = 'trot'; this.resetPose(); this.play('Run', { loop: true, speed: 1.0 }); }
+    startTrot() { this.state = 'trot'; this.gripOn(false); this.resetPose(); this.play('Run', { loop: true, speed: 1.0 }); }
   }
 
   // ======================================================================

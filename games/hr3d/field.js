@@ -285,6 +285,10 @@
     const ctex = crowdTexture(P, 4);
     const crowdMat = new T.MeshStandardMaterial({ map: ctex, roughness: .9, emissive: new T.Color(opt.look === 'night' ? 0x2a2a2a : 0x000000), emissiveMap: ctex });
     const eyeMat = new T.MeshStandardMaterial({ color: 0x0b1a12, roughness: 1 });
+    // 실사 사진 질감 (힉스필드로 만든 관중 · 생울타리 사진을 이음매 없이 이어 붙인 것). 못 받으면 그림 질감 그대로
+    const TL = new T.TextureLoader(), photo = (u, fn) => TL.load(u, t => { t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; fn(t); }, undefined, () => {});
+    photo((opt.base || '') + 'assets/crowd.jpg?v=1', t => { crowdMat.map = t; crowdMat.emissiveMap = t; crowdMat.color.set(opt.look === 'dusk' ? 0xe6c8bc : 0xd6dae6); crowdMat.emissive.set(opt.look === 'night' ? 0x262626 : 0x141010); crowdMat.needsUpdate = true; });
+    photo((opt.base || '') + 'assets/eye.jpg?v=1', t => { t.repeat.set(3, 5); eyeMat.map = t; eyeMat.color.set(0xb8c4b8); eyeMat.needsUpdate = true; });
     const DEPTH = 42, ROWS = 14;
     const standGeo = (phiA, phiB, step, h0) => {
       const pos = [], uv = [], idx = []; let col = 0, arc = 0;
@@ -325,7 +329,7 @@
     }
     // 홈 뒤 그물
     { const c = canvas(64, 64), g = c.getContext('2d'); g.strokeStyle = 'rgba(30,30,30,.55)'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(220, 60);
-      const net = new T.Mesh(new T.CylinderGeometry(17, 17, 9, 40, 1, true, Math.PI * 0.62, Math.PI * 0.76), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: T.DoubleSide }));
+      const net = new T.Mesh(new T.CylinderGeometry(17, 17, 9, 40, 1, true, -Math.PI * 0.38, Math.PI * 0.76), new T.MeshBasicMaterial({ map: t, transparent: true, depthWrite: false, side: T.DoubleSide }));
       net.position.y = 5.9; root.add(net); }
 
     // 조명탑
@@ -370,6 +374,12 @@
       tAcc += dt;
       if (flashes) { const c = flashes.geometry.attributes.color; for (let i = 0; i < c.count; i++) { const on = Math.random() < (0.004 + excite * 0.06) ? 1 : c.getX(i) * 0.82; c.setXYZ(i, on, on, on); } c.needsUpdate = true; }
       for (const g of glows) g.material.opacity = 0.85 + Math.sin(tAcc * 7 + g.id) * 0.04;
+    }
+    { // 가운데 외야 대형 전광판 (실제 구장처럼 타자 눈 보호벽 위·뒤). 왼쪽 전광판과 같은 화면을 보여 줌
+      const d = bowlDist(F, 0) + 0.6 + 17, [x, z] = polar(d, 0), y0 = F.wall + 7.5;
+      const scr = new T.Mesh(new T.PlaneGeometry(26, 14.6), board.mesh.material); scr.position.set(x, y0 + 7.4, z); scr.lookAt(0, y0 + 2, 0); root.add(scr);
+      const fr = new T.Mesh(new T.BoxGeometry(28.2, 16.8, 1.5), new T.MeshStandardMaterial({ color: 0x14161c, roughness: .6, metalness: .3 })); fr.position.set(0, 0, -0.85); scr.add(fr);
+      const base = new T.Mesh(new T.BoxGeometry(40, y0 + 0.4, 6), new T.MeshStandardMaterial({ color: opt.look === 'dusk' ? 0x2a2026 : 0x101319, roughness: .9 })); base.position.set(x, (y0 + 0.4) / 2, z + 3); root.add(base);
     }
     return { root, key, hemi, fill, board, update, look: opt.look, P, bowlDist: phi => bowlDist(F, phi), glowTex };
   }

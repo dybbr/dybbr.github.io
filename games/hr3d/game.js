@@ -1,5 +1,5 @@
 // [D37-01] 홈런 더비 3D — 게임 진행 (투구 → 스윙 판정 → 타구 카메라 → 홈런 연출 → 교체)
-//   시안: ?v=a 실사 야간 중계 · b 카툰 3D 낮경기 · c 심판 시점(투구 추적)
+//   시안: ?v=a 실사 야간 중계 · c 심판 시점(투구 추적)  (b 카툰은 12-08 뺌, 코드는 남겨 둠)
 //   확인용: ?auto 자동 타격 · ?seed=123 같은 공 · 콘솔 HR3 (상태 · 시간 멈춤 · 장면 만들기)
 (function () {
   'use strict';
@@ -8,9 +8,10 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, ease = t => t * t * (3 - 2 * t);
   const $ = id => document.getElementById(id);
   const HV = (location.hash.match(/^#v?([abc])$/) || [])[1];   // 주소 뒤 #a · #b · #c 도 받음 (쿼리가 안 넘어가는 곳용)
-  const VER = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : (HV || CFG.v || 'a');
+  // 12-08 하코: 카툰(B)은 뺌 → A(중계 시점) · C(심판 시점)만. 예전 ?v=b 주소는 A 로
+  const VER = ['a', 'c'].includes(QS.get('v')) ? QS.get('v') : (HV === 'c' ? 'c' : (CFG.v || 'a'));
   const STY = {
-    a: { ko: 'A 실사 야간 중계', look: 'night', skin: 'real', cam: 'catcher', halo: true, trail: false, track: false },
+    a: { ko: 'A 실사 야간 중계', look: 'night', skin: 'real', cam: 'catcher', halo: true, trail: true, track: false },
     b: { ko: 'B 카툰 3D 낮경기', look: 'day', skin: 'toon', cam: 'third', halo: true, trail: true, track: false },
     c: { ko: 'C 심판 시점 · 투구 추적', look: 'dusk', skin: 'real', cam: 'eye', halo: false, trail: true, track: true },
   }[VER];
@@ -76,8 +77,8 @@
 
   // 공 꼬리 (카메라를 보는 띠)
   class Trail {
-    constructor(color, n, opacity) {
-      this.n = n; this.pts = []; this.geo = new T.BufferGeometry();
+    constructor(color, n, opacity, fine) {
+      this.n = n; this.fine = !!fine; this.pts = []; this.geo = new T.BufferGeometry();
       this.pos = new Float32Array(n * 2 * 3); this.alp = new Float32Array(n * 2);
       this.geo.setAttribute('position', new T.BufferAttribute(this.pos, 3)); this.geo.setAttribute('a', new T.BufferAttribute(this.alp, 1));
       const idx = []; for (let i = 0; i < n - 1; i++) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2); } this.geo.setIndex(idx);
@@ -88,11 +89,13 @@
     }
     set(points, widthPx) { // points: [Vector3] 오래된 → 새 것
       const n = Math.min(this.n, points.length); this.mesh.visible = n >= 2; if (n < 2) return;
+      const fineK = Math.tan(cam.fov * Math.PI / 360) / H;
       const start = points.length - n, camPos = cam.position, tmp = V(0, 0, 0), dir = V(0, 0, 0), sideV = V(0, 0, 0);
       for (let i = 0; i < this.n; i++) {
         const k = Math.min(i, n - 1), p = points[start + k], q = points[start + Math.min(k + 1, n - 1)], o = points[start + Math.max(k - 1, 0)];
         dir.copy(q).sub(o); tmp.copy(p).sub(camPos); sideV.crossVectors(dir, tmp).normalize();
-        const dist = tmp.length(), w = Math.max(0.03, dist * widthPx * 0.0011) * (0.25 + 0.75 * k / (n - 1));
+        // fine: 화면에서 정말 widthPx 굵기 (가는 실선) · 아니면 예전처럼 굵은 띠
+        const dist = tmp.length(), w = (this.fine ? Math.max(0.002, dist * widthPx * fineK) : Math.max(0.03, dist * widthPx * 0.0011)) * (0.25 + 0.75 * k / (n - 1));
         this.pos.set([p.x + sideV.x * w, p.y + sideV.y * w, p.z + sideV.z * w, p.x - sideV.x * w, p.y - sideV.y * w, p.z - sideV.z * w], i * 6);
         const a = i < n ? Math.pow(k / (n - 1), 1.4) : 0; this.alp[i * 2] = a; this.alp[i * 2 + 1] = a;
       }
@@ -100,8 +103,8 @@
     }
     hide() { this.mesh.visible = false; }
   }
-  const trail = new Trail(STY.look === 'day' ? 0xffffff : 0xcfe8ff, 28, STY.look === 'day' ? 0.75 : 0.65);
-  const track = new Trail(0xffb020, 90, 0.9);   // C: 지나간 투구 길 (중계 「투구 추적」)
+  const trail = new Trail(STY.look === 'day' ? 0xffffff : 0xcfe8ff, 28, 0.55, true);   // 공 뒤 가는 꼬리
+  const track = new Trail(0xffb020, 90, 0.7, true);   // C: 지나간 투구 길 (중계 「투구 추적」)   // C: 지나간 투구 길 (중계 「투구 추적」)
   const tracer = new Trail(VER === 'b' ? 0xffe14a : 0xff3b5c, 120, 0.95);   // 타구 추적선 (방송 트레이서)
 
   // ---------- 불꽃 · 색종이 ----------
@@ -179,10 +182,11 @@
   function batCamDef() {
     const port = W / H < 1, a = W / H;
     const L = batter && batter.mirrored ? -1 : 1;   // 왼손 타자면 반대쪽에서
-    if (STY.cam === 'catcher') return port ? { pos: V(-1.05 * L, 2.65, 8.8), look: V(0.15 * L, 0.72, -14), fov: clamp(31 / Math.pow(a / 0.46, 0.45), 24, 40) } : { pos: V(-0.9 * L, 2.3, 7.6), look: V(0.1 * L, 1.0, -16), fov: 20 };
-    if (STY.cam === 'third') return port ? { pos: V(-0.95 * L, 2.25, 6.9), look: V(0.15 * L, 0.7, -14), fov: clamp(33 / Math.pow(a / 0.46, 0.45), 26, 42) } : { pos: V(-0.85 * L, 2.0, 6.0), look: V(0.1 * L, 1.0, -16), fov: 22 };
-    // C: 심판 눈높이 (공이 나를 향해 와서 휘는 게 가장 잘 보임)
-    return port ? { pos: V(0.05 * L, 1.12, 3.7), look: V(-0.08 * L, 0.86, -18.4), fov: clamp(42 / Math.pow(a / 0.46, 0.45), 30, 50) } : { pos: V(0.05 * L, 1.15, 3.4), look: V(-0.05 * L, 1.0, -18.4), fov: 24 };
+    // 12-08 하코 피드백: A · B 는 붐다운(카메라 낮게), C 는 뒤로
+    if (STY.cam === 'catcher') return port ? { pos: V(-0.3 * L, 1.7, 8.6), look: V(0.1 * L, 1.05, -18.4), fov: clamp(30 / Math.pow(a / 0.46, 0.45), 23, 38) } : { pos: V(-0.25 * L, 1.55, 6.6), look: V(0.12 * L, 1.2, -18.4), fov: 19 };
+    if (STY.cam === 'third') return port ? { pos: V(-0.12 * L, 1.55, 7.0), look: V(0.18 * L, 1.0, -18.4), fov: clamp(34 / Math.pow(a / 0.46, 0.45), 26, 42) } : { pos: V(-0.12 * L, 1.4, 5.2), look: V(0.15 * L, 1.2, -18.4), fov: 23 };
+    // C: 심판 자리(포수 뒤)에서 공이 나를 향해 와서 휘는 걸 봄
+    return port ? { pos: V(0.05 * L, 1.4, 7.6), look: V(-0.08 * L, 0.95, -18.4), fov: clamp(36 / Math.pow(a / 0.46, 0.45), 26, 44) } : { pos: V(0.1 * L, 1.42, 6.2), look: V(-0.02 * L, 1.05, -18.4), fov: 21 };
   }
   function setBatCam(now) { const d = batCamDef(); CAMS.cur = 'bat'; CAMS.tPos = d.pos; CAMS.tLook = d.look; CAMS.tFov = d.fov; if (now) { CAMS.pos.copy(d.pos); CAMS.look.copy(d.look); CAMS.fov = d.fov; } }
   function camTo(pos, look, fov, now) { CAMS.tPos = pos.clone(); CAMS.tLook = look.clone(); CAMS.tFov = fov; if (now) { CAMS.pos.copy(pos); CAMS.look.copy(look); CAMS.fov = fov; } }
@@ -353,7 +357,7 @@
   function afterPlay() {
     if (G.outs >= CFG.outs) return endGame();
     if (G.pendingKO) { G.pendingKO = false; G.streak = 0; const others = PIT.filter(x => x.no !== curP); const next = others[(G.rnd() * others.length) | 0]; toast(`🔥 ${CFG.ko3 || 3}연속 홈런! 투수 강판 → No.${next.no}`); changePitcher(next.no); return; }
-    batter.resetPose(); batter.stopClip(); batter.place(); batter.state = 'stance'; batter.bat.visible = true; batter.pose('stance', 0);
+    endFlip(); batter.resetPose(); batter.stopClip(); batter.place(); batter.state = 'stance'; batter.bat.visible = true; batter.pose('stance', 0);
     setBatCam(false); CAMS.lookK = 0; setState('ready');
   }
   function endGame() {
@@ -465,6 +469,9 @@
     if (VER !== 'a') { og.globalAlpha = .35; for (const f of [1 / 3, 2 / 3]) { const a = corners[0], b = corners[1], c2 = corners[2], d = corners[3]; og.beginPath(); og.moveTo(lerp(a.x, b.x, f), lerp(a.y, b.y, f)); og.lineTo(lerp(d.x, c2.x, f), lerp(d.y, c2.y, f)); og.moveTo(lerp(a.x, d.x, f), lerp(a.y, d.y, f)); og.lineTo(lerp(b.x, c2.x, f), lerp(b.y, c2.y, f)); og.stroke(); } og.globalAlpha = 1; }
     // 조준 원 (PCI) — 맞는 면 크기 그대로
     if (G.pci && (G.st === 'flight' || G.st === 'windup' || G.st === 'ready')) {
+      if (G.pci.touch) { const s2 = worldToScreen(G.aimW); G.pci.x = s2.x; G.pci.y = s2.y;
+        if (G.pci.down) { og.save(); og.setLineDash([4, 6]); og.lineWidth = 1.5; og.strokeStyle = 'rgba(255,255,255,.45)'; og.beginPath(); og.moveTo(G.pci.fx, G.pci.fy); og.lineTo(s2.x, s2.y); og.stroke(); og.setLineDash([]);
+          og.fillStyle = 'rgba(255,255,255,.18)'; og.beginPath(); og.arc(G.pci.fx, G.pci.fy, 26, 0, 7); og.fill(); og.restore(); } }
       const A = screenToPlane(G.pci.x, G.pci.y, Z_IDEAL);
       const s0 = worldToScreen(A), sx = worldToScreen(A.clone().add(V(0.17, 0, 0))), sy = worldToScreen(A.clone().add(V(0, 0.078, 0)));
       const rx = Math.abs(sx.x - s0.x), ry = Math.abs(sy.y - s0.y);
@@ -473,6 +480,8 @@
       og.fillStyle = G.pci.down ? 'rgba(255,210,63,.18)' : 'rgba(255,255,255,.08)'; og.fill();
       og.beginPath(); og.moveTo(s0.x - 6, s0.y); og.lineTo(s0.x + 6, s0.y); og.moveTo(s0.x, s0.y - 6); og.lineTo(s0.x, s0.y + 6); og.stroke();
     }
+    // 예상 지점 + 타이밍 링: 공이 맞기 좋은 자리(맞는 면)에 점, 링이 줄어들어 점에 닿는 순간 = 누를 때
+    if (G.pitch && G.pitch.released && (G.st === 'flight' || G.st === 'miss') && G.pitch.tIdeal) drawPredict();
     // 공 둘레 표시 (작은 공이 잘 보이게)
     if (STY.halo && ball.visible && G.st === 'flight') {
       const s = worldToScreen(ball.position), d = cam.position.distanceTo(ball.position), r = clamp(220 / d, 5, 14);
@@ -483,6 +492,29 @@
       const s = worldToScreen(V(G.pitch.cross.x, G.pitch.cross.y, 0));
       og.fillStyle = G.pitch.inZone ? '#ff4d4d' : '#4dd2ff'; og.beginPath(); og.arc(s.x, s.y, 7, 0, 7); og.fill(); og.strokeStyle = '#fff'; og.lineWidth = 2; og.stroke();
     }
+  }
+
+  function drawPredict() {
+    const p = G.pitch, B = V(...P.at(p.path, p.tIdeal)), s = worldToScreen(B);
+    const br = Math.max(3, Math.abs(worldToScreen(B.clone().add(V(0.0366, 0, 0))).x - s.x));   // 공 크기 (화면)
+    const tap = p.tIdeal - LAG, ft = G.gt - p.t0, u = clamp(ft / tap, 0, 1.6);
+    const done = G.st === 'miss' || (G.swing && G.swing.judged);
+    const fade = done ? Math.max(0, 1 - G.t / 0.5) : 1; if (fade <= 0) return;
+    const col = VER === 'c' ? '255,176,32' : '120,230,255';
+    og.save(); og.globalAlpha = fade;
+    // 점 (예상 지점): 공 크기 원 + 가는 십자
+    og.lineWidth = 1; og.strokeStyle = `rgba(${col},.95)`; og.fillStyle = `rgba(${col},.22)`;
+    og.beginPath(); og.arc(s.x, s.y, br, 0, 7); og.fill(); og.stroke();
+    og.beginPath(); for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { og.moveTo(s.x + dx * (br + 3), s.y + dy * (br + 3)); og.lineTo(s.x + dx * (br + 9), s.y + dy * (br + 9)); } og.stroke();
+    // 타이밍 링: 크게 시작해 tap 순간 점 크기가 됨
+    if (!G.swing && u < 1.25) {
+      const R0 = Math.max(60, br * 9), r = u <= 1 ? br + (R0 - br) * (1 - u) : br;
+      const near = Math.abs(1 - u) < 0.12;
+      og.lineWidth = near ? 2.5 : 1.5; og.strokeStyle = near ? 'rgba(90,255,140,.95)' : `rgba(255,255,255,${0.35 + 0.5 * u})`;
+      og.beginPath(); og.arc(s.x, s.y, r, 0, 7); og.stroke();
+      if (near) { og.font = '700 13px system-ui, sans-serif'; og.textAlign = 'center'; og.fillStyle = 'rgba(90,255,140,.95)'; og.fillText('지금!', s.x, s.y - br - 14); }
+    }
+    og.restore();
   }
 
   // ---------- 매 프레임 ----------
@@ -535,7 +567,7 @@
         const pos = P.at(p.path, ft); ball.position.set(pos[0], pos[1], pos[2]);
         spinBall(gdt, p.rpm, p.pt);
         G.trailPts.push(ball.position.clone()); if (G.trailPts.length > 60) G.trailPts.shift();
-        if (STY.trail) trail.set(G.trailPts.slice(-14), 3); if (STY.track) track.set(G.trailPts, 2.2);
+        if (STY.trail) trail.set(G.trailPts.slice(-16), 1.6); if (STY.track) track.set(G.trailPts, 1.3);
         if (batter.state === 'swing') batter.pose('swing', G.gt - batter.sw0); else { batter.loadT = (batter.loadT || 0) + gdt; batter.pose('load', batter.loadT); }
         batter.look3 = batter.toModel(ball.position);
         if (AUTO && G.autoT != null && !G.swing && G.gt >= G.autoT) { const s = worldToScreen(G.autoAim); swing(s.x, s.y); }
@@ -556,7 +588,7 @@
         const pos = P.at(h.path, ht); ball.position.set(pos[0], pos[1], pos[2]);
         spinBall(gdt, 2400, null);
         G.trailPts.push(ball.position.clone()); if (G.trailPts.length > 60) G.trailPts.shift();
-        trail.set(G.trailPts.slice(-(STY.trail ? 22 : 12)), STY.trail ? 4 : 2.5);
+        trail.set(G.trailPts.slice(-(STY.trail ? 22 : 12)), STY.trail ? 1.8 : 1.4);
         if (h.kind !== 'foul' && (h.apex > 6 || h.kind === 'hr')) { const pts = []; for (let i = 0; i < h.path.length && h.path[i].t <= ht; i += 2) pts.push(V(...h.path[i].p)); pts.push(ball.position.clone()); tracer.set(pts.slice(-120), 3.2); }
         const sw = G.gt - batter.sw0;
         if (batter.state === 'swing') { batter.pose('swing', sw); if (h.kind === 'hr' && sw > 0.75) { batter.state = 'flip'; flipBat(); batter.startTrot(); } }
@@ -613,15 +645,32 @@
   }
 
   // ---------- 입력 ----------
+  // 휴대폰: 손가락이 공을 가리지 않게 「터치패드」 방식. 화면 아무 데나 누르고 끌면 조준 원(배트 맞는 자리)이 따로 움직이고,
+  // 손을 떼면 스윙. 조준 원은 그 자리에 남아서 다음 공엔 톡 치기만 해도 됨. 마우스는 커서 = 조준, 누르면 바로 스윙
+  const AIM_GAIN = 1.25;
+  G.aimW = V(0, 0.72, Z_IDEAL);
+  function aimClamp(w) { w.x = clamp(w.x, -0.62, 0.62); w.y = clamp(w.y, 0.18, 1.45); w.z = Z_IDEAL; return w; }
   function onDown(e) {
     if (e.target.closest('button, .scr.on, a')) return;
     AU.init();
     const touch = e.pointerType !== 'mouse';
-    G.pci = { x: e.clientX, y: e.clientY, down: true, touch };
-    if (!touch) swing(e.clientX, e.clientY);
+    if (!touch) { G.pci = { x: e.clientX, y: e.clientY, down: true, touch }; swing(e.clientX, e.clientY); return; }
+    const a0 = worldToScreen(G.aimW);
+    G.pci = { x: a0.x, y: a0.y, down: true, touch, fx: e.clientX, fy: e.clientY, sx: e.clientX, sy: e.clientY, ax: a0.x, ay: a0.y, id: e.pointerId };
   }
-  function onMove(e) { if (!G.pci) G.pci = { x: e.clientX, y: e.clientY }; G.pci.x = e.clientX; G.pci.y = e.clientY; }
-  function onUp(e) { if (!G.pci || !G.pci.down) return; G.pci.down = false; G.pci.x = e.clientX; G.pci.y = e.clientY; if (G.pci.touch) swing(e.clientX, e.clientY); }
+  function onMove(e) {
+    if (e.pointerType === 'mouse') { if (!G.pci || G.pci.touch) G.pci = { x: e.clientX, y: e.clientY }; G.pci.x = e.clientX; G.pci.y = e.clientY; return; }
+    const c = G.pci; if (!c || !c.down || !c.touch || e.pointerId !== c.id) return;
+    c.fx = e.clientX; c.fy = e.clientY;
+    const w = aimClamp(screenToPlane(c.ax + (c.fx - c.sx) * AIM_GAIN, c.ay + (c.fy - c.sy) * AIM_GAIN, Z_IDEAL));
+    G.aimW.copy(w); const s2 = worldToScreen(w); c.x = s2.x; c.y = s2.y;
+  }
+  function onUp(e) {
+    const c = G.pci; if (!c || !c.down) return; if (c.touch && e.pointerId !== c.id) return;
+    c.down = false;
+    if (c.touch) { const s2 = worldToScreen(G.aimW); c.x = s2.x; c.y = s2.y; swing(s2.x, s2.y); }
+    else { c.x = e.clientX; c.y = e.clientY; }
+  }
   cv.addEventListener('pointerdown', onDown); addEventListener('pointermove', onMove); addEventListener('pointerup', onUp); addEventListener('pointercancel', onUp);
   addEventListener('keydown', e => { if (e.code === 'Space' && G.pci) { e.preventDefault(); swing(G.pci.x, G.pci.y); } });
   addEventListener('resize', resize);
