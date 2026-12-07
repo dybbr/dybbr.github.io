@@ -10,8 +10,8 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="preload" href="assets/jua-quiz.woff2?v=2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css?v=1">
+<link rel="preload" href="assets/jua-quiz.woff2?v=3" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <!-- [D25-02] 스피드 계산 타석 완성판 (하코 선택: 시안 A 세 개 중 고르기) — 시안 4가지는 proto.html?v=a|b|c|d -->
@@ -35,6 +35,8 @@
     </div>
     <div class="qsc"><small>득점 <b id="hRun">0</b></small><b id="hScore">0</b></div>
   </header>
+  <!-- [D36-01] 친구랑 퀴즈 배틀: 친구들 점수 -->
+  <div id="nbBar" hidden></div>
 
   <!-- 전광판 (문제) -->
   <section id="qb" aria-live="polite">
@@ -59,9 +61,10 @@
 <div id="ov" hidden></div>
 <div id="load">불러오는 중…</div>
 
-<script src="config.js?v=1"></script>
+<script src="config.js?v=2"></script>
 <script src="quiz-data.js?v=2"></script>
 <script src="../rank.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="../net.js?v=20261205f"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

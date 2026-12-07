@@ -254,7 +254,7 @@ function addScore(base, x, y, label, color) {
 function comboUp(x, y) {
   G.combo++; G.best = Math.max(G.best, G.combo);
   if (G.combo === 5 || G.combo === 10 || G.combo % 20 === 0) G.pops.push({ x, y, t0: G.t + 0.05, text: G.combo + '연속!', color: '#ffd23f', size: 1.25, up: 1.9 });
-  if (VIEW === 'a' && G.fever <= 0 && G.combo - G.feverFrom >= RULE.a.feverAt) { G.fever = RULE.a.feverSec; big('FEVER!', '점수 2배 · 공이 쏟아져요', '#ff8a00'); sfx('fever'); vib([30, 40, 30]); G.next = G.t; }
+  if (VIEW === 'a' && G.fever <= 0 && G.combo - G.feverFrom >= RULE.a.feverAt) { G.fever = RULE.a.feverSec; big('FEVER!', G.net ? '점수 2배!' : '점수 2배 · 공이 쏟아져요', '#ff8a00'); sfx('fever'); vib([30, 40, 30]); G.next = G.t; }
   bump('#hRt');
 }
 function comboBreak() { G.combo = 0; G.feverFrom = 0; }
@@ -267,7 +267,8 @@ function tapHole(hi, x, y) {
   if (e.type === 'bk') {
     e.st = 'ouch'; e.ouchT = G.t; G.bkHit++; comboBreak(); G.shake = 0.3; G.flash = 0.25; G.flashC = '#ff2e55'; sfx('wrong'); vib(70);
     G.gloves.push({ x: gx, y: gy, s: gs, t0: G.t, kind: 'bonk' });
-    if (VIEW === 'a') { G.left = Math.max(0, G.left - 3); G.pops.push({ x: gx, y: gy - gs * 0.5, t0: G.t, text: '-3초', color: '#ff6b85', size: 1.2 }); }
+    if (VIEW === 'a' && !G.net) { G.left = Math.max(0, G.left - 3); G.pops.push({ x: gx, y: gy - gs * 0.5, t0: G.t, text: '-3초', color: '#ff6b85', size: 1.2 }); }
+    else if (G.net) { G.score = Math.max(0, G.score - NC.bkPenalty); G.pops.push({ x: gx, y: gy - gs * 0.5, t0: G.t, text: '-' + NC.bkPenalty, color: '#ff6b85', size: 1.2 }); }   // [D36-01] 대결은 시간이 모두 같아야 해서 점수로
     else { G.score = Math.max(0, G.score - 20); G.pops.push({ x: gx, y: gy - gs * 0.5, t0: G.t, text: '-20', color: '#ff6b85', size: 1.2 }); }
     if (!G.tipBk) { G.tipBk = true; toast('앗! ' + CFG.team.mascot + '는 우리 편이에요. 잡지 마요!'); }
     return;
@@ -396,7 +397,8 @@ function update(dt) {
         G.inn++; G.innT = RULE.c.innSec; G.innCaught = 0; G.reached = false; G.rest = 2.3;
       }
     }
-    if (!G.tut && !(VIEW === 'c' && G.rest > 0) && G.t >= G.next) { spawn(); const d = diff(); G.next = G.t + d.gap * rr(0.7, 1.25); }
+    if (G.net) netSpawn();   // [D36-01] 친구랑 60초 대결: 미리 정한 같은 판대로
+    else if (!G.tut && !(VIEW === 'c' && G.rest > 0) && G.t >= G.next) { spawn(); const d = diff(); G.next = G.t + d.gap * rr(0.7, 1.25); }
     for (const e of G.ents) {
       if (e.st === 'live' && G.t - e.t0 > e.up + e.stay + e.down) {
         e.st = 'gone'; if (e.type === 'ball' || e.type === 'iron') comboBreak();
@@ -417,8 +419,116 @@ function end(why) {
   else if (why === 'time') { big('경기 끝!', '', '#ffd23f'); sfx('clear'); }
   else if (why === 'outs') { big('쓰리 아웃!', '', '#ff2e88'); sfx('over'); }
   else { big('아쉬워요!', '목표까지 ' + (RULE.c.targets[G.inn - 1] - G.innCaught) + '개 모자랐어요', '#ff2e88'); sfx('over'); }
+  if (G.net) return netFinish();   // [D36-01]
   setTimeout(showResult, SHOT ? 0 : 1300);
 }
+
+
+/* =====================================================================
+   [D36-01] 친구랑 60초 대결 (폰 여러 대로 2~6명 · 연결과 대기실은 ../net.js 의 DYNet)
+   방장이 정한 씨앗으로 「언제 · 어느 구멍에서 · 무엇이」 나올지 60초 치를 미리 정함 → 모든 폰에 똑같은 공이 똑같이 튀어나옴
+   (누가 잡든 안 잡든 판이 바뀌지 않게: 시계 공 없음 · 피버는 점수 2배만 · 부캉이를 치면 -3초 대신 점수가 깎임)
+   점수는 0.4초마다 주고받아 화면 위에 친구 점수 · 끝나면 모두 같은 순위표. 팀 순위와 기기 최고 기록에는 넣지 않음
+   ===================================================================== */
+const NC = Object.assign({ on: true, max: 6, bkPenalty: 30 }, CFG.net || {});
+const NET_ON = !!window.DYNet && MODES.includes('a') && (NC.on === true || QS.has('vs') || QS.has('room'));
+const netShown = () => NET_ON && window.DYNet.enabled();
+function mul32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+// 60초 치 판 만들기 — 혼자 할 때의 난이도 곡선(diff)과 같은 모양, 공이 잡혀도 안 잡혀도 같은 판
+function netSched(sd) {
+  const R = mul32(sd), Tm = RULE.a.time, out = [], busy = Array(9).fill(-1);
+  let t = 1.0, last = -1, n = 0, bkN = 0;
+  while (t < Tm - 0.3) {
+    const u = clamp(t / Tm, 0, 1), d = { gap: lerp(0.92, 0.4, u), stay: lerp(1.5, 0.82, u), maxOn: u < 0.22 ? 2 : u < 0.6 ? 3 : 4, bk: t > RULE.a.trapFrom ? RULE.a.trap : 0, gold: 0.06, fire: t > 20 ? 0.1 : 0 };
+    const on = out.filter(e => e.t + e.life > t);
+    if (on.length < d.maxOn) {
+      const free = []; for (let i = 0; i < 9; i++) if (i !== last && busy[i] <= t) free.push(i);
+      if (free.length) {
+        const h = free[Math.floor(R() * free.length)], r = R(); let type = 'ball', acc = 0;
+        for (const k of ['bk', 'gold', 'fire']) { acc += d[k]; if (r < acc) { type = k; break; } }
+        n++; if (d.bk > 0 && !bkN && n >= 4) type = 'bk';
+        if (type === 'bk' && on.some(e => e.type === 'bk')) type = 'ball';
+        if (type === 'bk') bkN++;
+        const stay = d.stay * ({ fire: 0.6, gold: 0.82, bk: 1.1 }[type] || 1), life = 0.17 + stay + 0.18;
+        out.push({ t: Math.round(t * 1000) / 1000, h, type, stay, life }); busy[h] = t + life + 1.0; last = h;
+      }
+    }
+    t += d.gap * (0.7 + R() * 0.55);
+  }
+  return out;
+}
+function netSpawn() {
+  const N = G.net; if (!N || !N.sched) return;
+  while (N.i < N.sched.length && N.sched[N.i].t <= G.t) {
+    const s = N.sched[N.i++], h = L.holes[s.h]; if (!h) continue;
+    if (G.ents.some(e => e.h === s.h && e.st !== 'gone')) G.ents = G.ents.filter(e => e.h !== s.h);   // 드물게 같은 구멍이 겹치면 새 공을 보여 줌 (판은 모두 같게)
+    G.ents.push({ h: s.h, type: s.type, t0: G.t, up: 0.17, stay: s.stay, down: 0.18, st: 'live', hp: 1, hitT: -9, ouchT: 0 });
+    puff(h.x, h.y, '#a9794a', 6, h.s * CFG.holeMeta[h.kind].rx);
+    if (s.type === 'bk' && ++G.bkN <= 2) { G.pops.push({ x: h.x, y: h.y - h.s * CFG.holeMeta[h.kind].rx * 2.3, t0: G.t + 0.16, text: '잡지 마요!', color: '#ff8fa5', size: 1.05 }); if (G.bkN === 1) toast(CFG.team.mascot + '는 우리 편! 톡 하면 -' + NC.bkPenalty + '점'); }
+    sfx(s.type === 'fire' ? 'fire' : 'pop');
+  }
+}
+function netOpen(code) {
+  auInit();
+  window.DYNet.lobby({
+    game: 'catch', title: '나이스 캐치 60초 대결', icon: '🧤', min: 2, max: clamp(NC.max | 0 || 6, 2, 8), join: code, countText: '공이 나오면 톡!',
+    rules: `모든 폰에 <b>똑같은 공</b>이 똑같은 구멍에서 튀어나와요. <b>60초</b> 동안 많이 잡은 사람이 우승! 황금공은 5배, 10연속이면 피버(점수 2배). ${esc(CFG.team.mascot)}를 치면 -${NC.bkPenalty}점이에요.`,
+    setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e9) }),
+    onCount: () => { try { sfx('tick'); } catch (e) {} },
+    onStart: netStart,
+    onLobby: () => { G.net = null; toTitle(); },
+    onExit: () => { G.net = null; toTitle(); },
+  });
+}
+function netStart(ses) {
+  if (VIEW !== 'a') setView('a');
+  G.net = { ses, sched: netSched((ses.setup.seed >>> 0) || 1), i: 0, opp: {}, fin: {}, sendAt: 0, barAt: 0, done: false, shown: false, waitT: 0 };
+  ses.players.forEach(p => { G.net.opp[p.id] = { s: 0, c: 0 }; });
+  const mine = () => G.net && G.net.ses === ses;
+  ses.on('s', (m, id) => { if (!mine() || !Array.isArray(m)) return; const o = G.net.opp[id] || (G.net.opp[id] = {}); o.s = Math.max(0, m[0] | 0); o.c = Math.max(0, m[1] | 0); });
+  ses.on('f', (m, id) => { if (!mine() || !m) return; G.net.fin[id] = { s: Math.max(0, m.s | 0), c: m.c | 0, b: m.b | 0, g: m.g | 0 }; G.net.opp[id] = { s: G.net.fin[id].s, c: G.net.fin[id].c }; if (G.net.shown) netResult(); });
+  ses.on('left', () => { if (mine() && G.net.shown) netResult(); });
+  $('#netRes').hidden = true; $('#netAsk').hidden = true; $('#result').hidden = true;
+  start('skip');
+  $('#nbBar').hidden = false; netBar();
+}
+function netTick() {
+  const N = G.net; if (!N) return; const now = performance.now();
+  if (!N.done && G.on && !G.over && now - N.sendAt > 400) { N.sendAt = now; N.ses.send('s', [G.score, G.caught]); }
+  if (now - N.barAt > 250) { N.barAt = now; netBar(); }
+  if (N.shown && !N.final && now - N.waitT > 8000) { N.final = true; netResult(); }   // 끝났는데 소식이 없는 친구는 마지막 점수로
+}
+function netRows() {
+  const N = G.net, me = N.ses.me;
+  const rows = N.ses.players.map(p => { const f = p.id === me ? (N.done ? { s: G.score, c: G.caught } : null) : N.fin[p.id], o = p.id === me ? { s: G.score, c: G.caught } : (N.opp[p.id] || { s: 0, c: 0 });
+    return { id: p.id, name: p.name, me: p.id === me, left: !!p.left, done: !!f, s: (f || o).s, c: (f || o).c }; });
+  rows.sort((a, b) => b.s - a.s || b.c - a.c);
+  rows.forEach(x => { x.rank = 1 + rows.filter(y => y.s > x.s || (y.s === x.s && y.c > x.c)).length; });
+  return rows;
+}
+function netBar() {
+  if (!G.net) return;
+  $('#nbBar').innerHTML = netRows().map(x => `<span class="${x.me ? 'me' : ''}${x.left ? ' off' : ''}${x.rank === 1 ? ' top' : ''}"><i>${x.rank}</i>${esc(x.name)}<b>${x.s}</b></span>`).join('');
+}
+function netFinish() {
+  const N = G.net; N.done = true; N.waitT = performance.now();
+  N.ses.send('f', { s: G.score, c: G.caught, b: G.best, g: G.gold });
+  setTimeout(() => { if (G.net === N) { N.shown = true; netResult(); } }, 1300);
+}
+function netResult() {
+  const N = G.net; if (!N) return;
+  const rows = netRows(), meRow = rows.find(x => x.me) || { rank: rows.length }, wait = rows.filter(x => !x.done && !x.left).length, final = !wait || N.final;
+  const ties = rows.filter(x => x.rank === 1).length, won = final && meRow.rank === 1 && ties === 1 && rows.length > 1;
+  if (final && !N.recorded) { N.recorded = true; N.ses.record(won); sfx(won ? 'clear' : 'over'); if (won) big('우승!', '', '#ffd23f'); }
+  const medal = ['🥇', '🥈', '🥉'], host = N.ses.isHost, gone = N.ses.hostGone, rec = window.DYNet.record('catch') || { g: 0, w: 0 };
+  $('#nHead').textContent = !final ? '친구 점수를 기다려요' : won ? '🏆 우승!' : meRow.rank === 1 ? '공동 1등!' : meRow.rank + '등';
+  $('#nList').innerHTML = rows.map(x => `<li class="${x.me ? 'me' : ''}${x.left ? ' off' : ''}"><i>${!final ? '·' : x.rank <= 3 ? medal[x.rank - 1] : x.rank}</i><span>${esc(x.name)}${x.me ? '<em>나</em>' : ''}${x.left ? '<em class="o">나감</em>' : ''}</span><small>${x.done ? '잡은 공 ' + x.c : x.left ? '' : '아직 하는 중…'}</small><b>${x.s}</b></li>`).join('');
+  $('#nMe').textContent = `잡은 공 ${G.caught} · 최고 연속 ${G.best} · 황금공 ${G.gold} · 대결 전적 ${rec.g}전 ${rec.w}승`;
+  $('#nAgain').hidden = gone || !final; $('#nAgain').textContent = host ? '↻ 한 판 더' : '대기실로';
+  $('#nNote').textContent = gone ? '방장이 나갔어요. 다시 하려면 방을 새로 만들어요.' : host ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요';
+  $('#netRes').hidden = false; $('#nbBar').hidden = true; $('#netAsk').hidden = true;
+}
+function netQuit() { const s = G.net && G.net.ses; $('#netAsk').hidden = true; if (s) s.leave(); else toTitle(); }
 
 /* ---------- 반짝이·먼지 ---------- */
 function puff(x, y, color, n, spread) { for (let i = 0; i < n; i++) { const side = Math.random() < 0.5 ? -1 : 1; G.fx.push({ x: x + side * spread * (0.7 + Math.random() * 0.5), y: y + (Math.random() - 0.3) * spread * 0.3, vx: side * (40 + Math.random() * 110), vy: -70 - Math.random() * 90, g: 480, t0: G.t, life: 0.35 + Math.random() * 0.2, size: Math.max(2, spread * (0.05 + Math.random() * 0.06)), color, kind: 'dot', a: 0.75 }); } }
@@ -673,12 +783,13 @@ function showResult() {
   $('#result').hidden = false; $('#tHi').textContent = LS.get(key, 0);
 }
 function toTitle() {
-  tutHide(); G.tut = null;
+  tutHide(); G.tut = null; G.net = null; $('#nbBar').hidden = true; $('#netRes').hidden = true; $('#netAsk').hidden = true;
   G.on = false; G.over = true; bgmStop(); wakeOff(); document.body.classList.remove('playing');
   $('#result').hidden = true; $('#pause').hidden = true; $('#hud').hidden = true; $('#big').innerHTML = ''; $('#title').hidden = false;
   $('#tHi').textContent = LS.get('hi.' + VIEW, 0);
 }
 function pause(on) {
+  if (G.net) { if (on && !G.over) $('#netAsk').hidden = false; return; }   // [D36-01] 대결 중에는 멈추지 않음 → 나갈지 물어봄
   if (!G.on || G.over) return;
   G.paused = on; $('#pause').hidden = !on;
   if (on) { bgmStop(); wakeOff(); } else { auInit(); bgmStart(); wakeOn(); last = performance.now(); }
@@ -788,6 +899,7 @@ function guard() { if (guarded) return; try { history.pushState({ catch: 1 }, ''
 addEventListener('popstate', () => {
   guarded = false;
   if (closeTop()) { if (G.on || !$('#result').hidden) guard(); return; }
+  if (G.net) { if (!G.over) $('#netAsk').hidden = false; guard(); return; }   // [D36-01]
   if (G.on && !G.over && !G.paused) { pause(true); guard(); return; }
   if (G.on && (G.paused || !$('#result').hidden)) toTitle();
 });
@@ -868,6 +980,8 @@ addEventListener('keydown', e => {
   if (VIEW === 'b') { const c = cellXY(i); tapAt(c.x, c.y); } else if (G.on && !G.over && !G.paused && G.rest <= 0) { G.taps++; tapHole(i); }
 });
 $('#bStart').onclick = () => { if (!$('#bStart').classList.contains('wait')) start(); };
+$('#bVs').onclick = () => { if (!$('#bStart').classList.contains('wait')) netOpen(); };   // [D36-01]
+$('#nAgain').onclick = () => { if (G.net) G.net.ses.toLobby(); }; $('#nExit').onclick = $('#nLeave').onclick = netQuit; $('#nStay').onclick = () => { $('#netAsk').hidden = true; };
 $('#bPause').onclick = () => pause(true);
 $('#bResume').onclick = () => pause(false);
 $('#bRetry').onclick = start; $('#bAgain').onclick = start;
@@ -898,7 +1012,7 @@ $('#rsName').addEventListener('input', e => {
 });
 $('#rsName').addEventListener('compositionend', e => { const n = Array.from(e.target.value.replace(/\s/g, '')).slice(0, 4).join(''); e.target.value = n; saveName(n); });
 function saveName(n) { LS.set('name', n); if (CUR.entry) { CUR.entry.n = n; LS.set('rank.' + CUR.view, CUR.list); } }
-document.addEventListener('visibilitychange', () => { if (document.hidden && G.on && !G.over && !G.paused) pause(true); });
+document.addEventListener('visibilitychange', () => { if (document.hidden && G.on && !G.over && !G.paused && !G.net) pause(true); });
 addEventListener('pageshow', e => { if (e.persisted) guarded = false; });
 addEventListener('resize', () => { resize(); titleBg(); }); addEventListener('orientationchange', () => setTimeout(resize, 200));
 
@@ -925,6 +1039,7 @@ function setupTitle() {
   $('#tModeBtns').innerHTML = MODES.map(v => '<button data-v="' + v + '" class="' + (v === VIEW ? 'on' : '') + '"><b>' + esc(VIEW_INFO[v].name) + '</b><small>' + esc(VIEW_INFO[v].tag) + '</small></button>').join('');
   $('#tModeBtns').querySelectorAll('button').forEach(b => { b.onclick = () => { auInit(); if (b.dataset.v !== VIEW) { setView(b.dataset.v); sfx('pop'); } }; });
   $('#tHi').textContent = LS.get('hi.' + VIEW, 0);
+  $('#bVs').hidden = !netShown();
   drawOpts();
 }
 
@@ -933,6 +1048,7 @@ let last = 0;
 function frame(ts) {
   const dt = Math.min(0.05, (ts - last) / 1000); last = ts;
   if (G.on && !G.over && !G.paused && !G.frozen) update(dt);
+  if (G.net) netTick();
   hud(); draw();
   requestAnimationFrame(frame);
 }
@@ -957,8 +1073,9 @@ loadAll().then(() => {
     }
   }
   requestAnimationFrame(ts => { last = ts; frame(ts); });
+  if (netShown() && !SHOT) { const c = window.DYNet.roomFromUrl(); if (c) setTimeout(() => netOpen(c), 300); }   // [D36-01] QR(?room=1234)로 들어옴
 });
 // 다른 모드 배경은 뒤에서 미리 받아 둠
 addEventListener('load', () => setTimeout(() => MODES.filter(v => v !== VIEW).forEach(v => loadBg(v)), 600));
-window.__catch = { G, L, sim, start: how => start(how || 'skip'), tut: () => start('tut'), tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
+window.__catch = { G, L, sim, netOpen, netSched, start: how => start(how || 'skip'), tut: () => start('tut'), tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
 })();
