@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="cv" aria-label="게임 화면"></canvas>
@@ -24,6 +24,8 @@
   <div class="h-rt"><small id="hRtL">연속</small><b id="hRt">0</b></div>
   <button id="bPause" class="h-btn" aria-label="일시정지">II</button>
 </div>
+<!-- [D36-01] 친구랑 60초 대결: 친구들 점수 -->
+<div id="nbBar" hidden></div>
 <div id="big" aria-live="polite"></div>
 <div id="toast" hidden></div>
 <!-- 튜토리얼 안내 -->
@@ -51,6 +53,7 @@
       <button class="t-mini" id="tHelp">❓ 하는 법</button>
     </div>
     <button class="btn-start" id="bStart"><span>▶ 게임 시작</span><small id="tStartHint">TOUCH START</small></button>
+    <button class="btn-vs" id="bVs" hidden>🤝 친구랑 60초 대결<small>폰 여러 대로 2~6명 · 똑같은 공으로 점수 대결</small></button>
   </div>
 </section>
 
@@ -85,6 +88,27 @@
   </div>
 </section>
 
+<!-- [D36-01] 친구랑 60초 대결: 순위표 · 나갈까요? -->
+<section id="netRes" class="ov" hidden>
+  <div class="box rs nres">
+    <small class="nsm">NICE CATCH BATTLE</small>
+    <h2 id="nHead">경기 끝!</h2>
+    <ol class="nlist" id="nList"></ol>
+    <p class="nme" id="nMe"></p>
+    <button class="btn-main" id="nAgain">↻ 한 판 더</button>
+    <button class="btn-sub" id="nExit">대결 나가기</button>
+    <p class="nnote" id="nNote"></p>
+  </div>
+</section>
+<section id="netAsk" class="ov top" hidden>
+  <div class="box">
+    <h2>대결에서 나갈까요?</h2>
+    <p style="text-align:center">나가도 친구들은 계속해요.</p>
+    <button class="btn-main" id="nStay">▶ 계속하기</button>
+    <button class="btn-sub" id="nLeave">나가기</button>
+  </div>
+</section>
+
 <!-- 순위 · 하는 법 · 설정 (다른 창 위에 뜸) -->
 <section id="rank" class="ov top" hidden>
   <div class="box">
@@ -115,8 +139,9 @@
   </div>
 </section>
 
-<script src="config.js?v=4"></script>
+<script src="config.js?v=5"></script>
 <script src="../rank.js?v=2"></script>
-<script src="game.js?v=5"></script>
+<script src="../net.js?v=20261205f"></script>
+<script src="game.js?v=6"></script>
 </body>
 </html>

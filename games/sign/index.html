@@ -103,6 +103,28 @@ html, body { margin:0; height:100%; background:#060a1c; color:var(--ink); overfl
 .side p, .side li { margin:0; font-size:14px; line-height:1.65; color:#d7dcf5; }
 .side ul { margin:0; padding-left:18px; }
 @media (min-aspect-ratio:5/4) and (min-width:900px) { .side { display:flex; } }
+/* [D36-01] 친구랑 서바이벌 */
+.vsb { width:100%; padding:1.4cqh 3cqw; border-radius:4cqw; border:1px solid #9ff3ff88; background:linear-gradient(180deg,#2bd4f0,#0e7fb5); color:#fff; font:900 4.8cqw/1.15 "Noto Sans KR",sans-serif; box-shadow:0 .6cqh 0 #064a6b, 0 1.6cqh 3cqh #0008; cursor:pointer; }
+.vsb small { display:block; margin-top:.5cqh; font:700 3.1cqw/1.2 "Noto Sans KR",sans-serif; color:#e6fbff; }
+.nbbar { position:absolute; left:3cqw; right:3cqw; bottom:calc(31.5cqh + env(safe-area-inset-bottom)); z-index:6; display:flex; flex-wrap:wrap; justify-content:center; gap:1.4cqw; pointer-events:none; }
+.nbbar span { display:inline-flex; align-items:center; gap:1.2cqw; max-width:48%; padding:.6cqh 2.4cqw .6cqh 1.2cqw; border-radius:99px; background:#0b1030d9; border:1px solid #ffffff2e; font:800 3.2cqw/1 "Noto Sans KR",sans-serif; white-space:nowrap; overflow:hidden; transition:opacity .3s, transform .3s; }
+.nbbar span i { font-style:normal; font-size:3.4cqw; }
+.nbbar span b { font:400 3.4cqw "BRGame",sans-serif; color:var(--ye); }
+.nbbar span.me { border-color:var(--ye); background:#3a2a06e6; }
+.nbbar span.wait { border-color:var(--cy); }
+.nbbar span.out { opacity:.45; text-decoration:line-through; }
+.nbx { position:absolute; left:3cqw; top:calc(11.4cqh + env(safe-area-inset-top)); z-index:7; padding:.8cqh 3cqw; border-radius:99px; border:1px solid #ffffff40; background:#0008; color:var(--sub); font:700 3.2cqw "Noto Sans KR",sans-serif; cursor:pointer; }
+.nbov { justify-content:center; background:#000c; z-index:30; }
+.nbov h2 { margin:0; font:900 9cqw/1.1 "Noto Sans KR",sans-serif; color:var(--ye); text-shadow:0 .6cqh 2cqh #000; }
+.nbov ol { list-style:none; margin:0; padding:0; width:100%; display:grid; gap:1.2cqh; }
+.nbov li { display:flex; align-items:center; gap:2.4cqw; padding:1.4cqh 3cqw; border-radius:3cqw; background:#ffffff12; border:1px solid #ffffff26; font:800 4.2cqw "Noto Sans KR",sans-serif; }
+.nbov li.me { border-color:var(--ye); background:#ffd23f1f; }
+.nbov li i { font-style:normal; width:8cqw; text-align:center; font-size:5cqw; }
+.nbov li span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.nbov li span em { margin-left:1.4cqw; font:800 2.8cqw "Noto Sans KR",sans-serif; font-style:normal; padding:.2cqh 1.6cqw; border-radius:99px; background:var(--ye); color:#1a1300; vertical-align:middle; }
+.nbov li small { font:700 3cqw "Noto Sans KR",sans-serif; color:var(--sub); }
+.nbov li b { font:400 4.6cqw "BRGame",sans-serif; color:var(--ye); min-width:16cqw; text-align:right; }
+.nbov .start { animation:none; }
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation-duration:.01ms !important; transition-duration:.01ms !important; } }
 </style>
 </head>
@@ -128,12 +150,18 @@ html, body { margin:0; height:100%; background:#060a1c; color:var(--ink); overfl
       <h1><small>SIGN MASTER</small>사인<br>기억왕</h1>
       <p id="ovTxt">감독님이 보내는 사인 순서를 기억했다가<br>똑같은 순서로 눌러요</p>
       <button class="start" id="start" type="button">▶ 게임 시작</button>
+      <button class="vsb" id="vsBtn" type="button" hidden>🤝 친구랑 서바이벌<small>폰 여러 대로 2~6명 · 틀리면 탈락</small></button>
       <div class="obtn"><button type="button" id="rankBtn">🏆 순위 보기</button><a href="../">‹ 게임 모음</a></div>
     </div>
+    <!-- [D36-01] 친구랑 서바이벌: 친구들 상태 · 나가기 · 결과 -->
+    <div class="nbbar" id="nbBar" hidden></div>
+    <button class="nbx" id="nbX" type="button" hidden>나가기</button>
+    <div class="ov hide nbov" id="nbOv"></div>
   </div>
   <aside class="side" id="sideR"></aside>
 </div>
 <script src="../rank.js?v=2"></script>
+<script src="../net.js?v=20261205f"></script>
 <script>
 'use strict';
 {
@@ -201,16 +229,20 @@ function lower(on, t) { const l = document.querySelector('.lower'); if (!l) retu
 
 async function showSeq() {
   S.busy = true; S.pos = 0; $('pad').classList.add('lock'); $('tbar').classList.remove('on');
-  S.list.push(Math.floor(rnd() * 6)); dots(); $('round').textContent = S.round;
+  if (NB) S.list = NB.seq.slice(0, S.round); else S.list.push(Math.floor(rnd() * 6));   // [D36-01] 서바이벌: 모두 같은 사인 순서
+  dots(); $('round').textContent = S.round;
   say('사인 잘 봐!'); lower(true, `${S.round}회 · 감독님 사인 ${S.list.length}개`); pose('idle'); $('coach').classList.remove('breath');
   await wait(800);
   const on = Math.max(340, 760 - S.round * 32), off = Math.max(150, 300 - S.round * 10);
   for (let n = 0; n < S.list.length; n++) { const i = S.list[n];
     pose(SIGNS[i].k); say(SIGNS[i].ko + '!'); BTN[i].classList.add('lit'); tone(NOTE[i], .22, 'triangle', .07); $('bg').classList.add('zoom');
     await wait(on); BTN[i].classList.remove('lit'); pose('idle'); $('bg').classList.remove('zoom'); await wait(off); }
-  say('이제 따라 해 봐!', 'go'); lower(false); $('coach').classList.add('breath');
+  lower(false); $('coach').classList.add('breath');
+  S.lim = 2500 + S.list.length * 800;
+  if (NB) { if (NB.r !== S.round) return; NB.deadline = performance.now() + S.lim + 3000; if (!NB.alive[NB.ses.me]) { say(`관전 중 · ${nbAliveN()}명이 따라 하는 중`, ''); return; } }
+  say('이제 따라 해 봐!', 'go');
   S.busy = false; $('pad').classList.remove('lock'); dots();
-  S.lim = 2500 + S.list.length * 800; S.t0 = performance.now(); $('tbar').classList.add('on'); tick();
+  S.t0 = performance.now(); $('tbar').classList.add('on'); tick();
 }
 function tick() { if (S.busy) return; const k = Math.max(0, 1 - (performance.now() - S.t0) / S.lim); $('tfill').style.transform = `scaleX(${k})`; if (k <= 0) return over('시간 끝!'); requestAnimationFrame(tick); }
 function press(i) {
@@ -224,16 +256,18 @@ function press(i) {
     ptsAt(r.left - g.left + r.width / 2, r.top - g.top, '+' + pts); sparks(g.width / 2, g.height * .42);
     say(S.list.length % 5 === 0 ? '대단해! 사인 ' + S.list.length + '개!' : '나이스 사인!', 'go'); bigText(left > .6 ? 'PERFECT!' : 'GOOD!');
     [784, 988, 1175].forEach((f, n) => setTimeout(() => tone(f, .16, 'square', .035), n * 90));
+    if (NB) return nbDone(true, pts);   // [D36-01]
     S.round++; setTimeout(showSeq, 1300);
   }
 }
 function over(t) {
   S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on'); say(t, 'bad'); tone(220, .5, 'sawtooth', .05, -120); G.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-1.2%)' }, { transform: 'translateX(1.2%)' }, { transform: 'translateX(0)' }], { duration: 300 });
+  if (NB) return nbDone(false, 0);   // [D36-01] 서바이벌: 탈락 (점수 · 기록은 팀 순위에 안 올림)
   if (S.score > S.best) { S.best = S.score; try { localStorage.setItem('dysign.best', S.best); } catch (e) {} }
   if (!DEMO && window.DYRank) setTimeout(() => DYRank.submit({ score: S.score, mode: 'a' }), 1500);   // 팀 순위 · 기기 순위 (rank.js)
   setTimeout(() => { $('best').textContent = S.best.toLocaleString('ko-KR'); $('ovTxt').innerHTML = `사인 <b>${S.list.length - 1}개</b>까지 기억했어요<br>점수 <b>${S.score.toLocaleString('ko-KR')}</b>`; $('start').textContent = '▶ 다시 하기'; $('ov').classList.remove('hide'); }, 1400);
 }
-function start() { $('ov').classList.add('hide'); Object.assign(S, { score: 0, shown: 0, round: 1, list: [], pos: 0 }); $('score').textContent = '0'; tone(660, .1); setTimeout(showSeq, 500); }
+function start() { if (NB) return; $('ov').classList.add('hide'); Object.assign(S, { score: 0, shown: 0, round: 1, list: [], pos: 0 }); $('score').textContent = '0'; tone(660, .1); setTimeout(showSeq, 500); }
 $('start').onclick = start;
 
 if (V === 'c') { G.insertAdjacentHTML('beforeend', '<div class="lower"><b>3루 코치</b><span>감독님 사인</span></div><div class="live">LIVE</div>'); }
@@ -249,7 +283,117 @@ pose('idle'); $('coach').classList.add('breath');
 if (DEMO) { $('ov').classList.add('hide'); S.list = [0, 3, 1, 4, 5]; S.pos = 2; S.busy = false; S.round = 5; S.score = S.shown = 7350; S.best = 12400;
   $('score').textContent = '7,350'; $('round').textContent = '5'; $('best').textContent = '12,400'; $('pad').classList.remove('lock'); dots(); say('이제 따라 해 봐!', 'go');
   $('tbar').classList.add('on'); $('tfill').style.transform = 'scaleX(.62)'; BTN[1].classList.add('lit'); lower(true, '5회 · 감독님 사인 5개'); setTimeout(() => pose('nose'), 300); }
-window.__sign = { S, pose, start };
+
+// =====================================================================
+// [D36-01] 친구랑 서바이벌 (폰 여러 대로 2~6명 · 연결과 대기실은 ../net.js 의 DYNet)
+//   방장이 정한 씨앗으로 모든 폰에 같은 사인 순서가 같은 빠르기로 나옴. 틀리거나 시간이 끝나면 탈락(관전)
+//   한 회가 끝날 때마다 방장 폰이 누가 남았는지 정해 모두에게 알림 → 한 명만 남으면 우승 (같은 회에 다 틀리면 공동 · 점수로 순서)
+//   팀 순위와 기기 최고 기록에는 넣지 않음
+// =====================================================================
+const NC = Object.assign({ on: true, max: 6 }, window.SIGN_NET || {});
+const NET_ON = !!window.DYNet && (NC.on === true || Q.has('vs') || Q.has('room'));
+const netShown = () => NET_ON && window.DYNet.enabled();
+let NB = null, nbIv = 0;   // { ses, seq, r, alive{id}, outAt{id: 회}, sc{id}, got{id}, res, over, deadline }
+const nbAliveN = () => NB ? NB.ses.players.filter(p => !p.left && NB.alive[p.id]).length : 0;
+const escH = t => String(t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+function netOpen(code) {
+  tone(660, .06);
+  window.DYNet.lobby({
+    game: 'sign', title: '사인 기억왕 서바이벌', icon: '🧢', min: 2, max: Math.max(2, Math.min(8, NC.max | 0 || 6)), join: code, countText: '감독님 사인을 잘 봐요!',
+    rules: '모든 폰에 <b>같은 사인</b>이 같은 빠르기로 나와요. 똑같이 따라 하면 다음 회로, <b>틀리거나 시간이 끝나면 탈락</b>! 마지막까지 남은 한 명이 우승이에요. 탈락해도 끝까지 볼 수 있어요.',
+    setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e9) }),
+    onCount: () => tone(880, .08),
+    onStart: netStart,
+    onLobby: nbReset, onExit: nbReset
+  });
+}
+function nbReset() {
+  NB = null; clearInterval(nbIv); $('bub').style.opacity = ''; $('seq').style.opacity = ''; S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on'); $('nbBar').hidden = true; $('nbX').hidden = true; $('nbOv').classList.add('hide');
+  Object.assign(S, { score: 0, shown: 0, round: 1, list: [], pos: 0 }); $('score').textContent = '0'; $('round').textContent = '1'; dots(); pose('idle');
+  $('ovTxt').innerHTML = '감독님이 보내는 사인 순서를 기억했다가<br>똑같은 순서로 눌러요'; $('start').textContent = '▶ 게임 시작'; $('ov').classList.remove('hide'); say('사인 잘 봐!');
+}
+function netStart(ses) {
+  let sd = (ses.setup.seed >>> 0) || 1; const r2 = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296);
+  const seq = []; for (let i = 0; i < 60; i++) seq.push(Math.floor(r2() * 6));
+  NB = { ses, seq, r: 0, alive: {}, outAt: {}, sc: {}, got: {}, res: null, over: false, deadline: 0 };
+  ses.players.forEach(p => { NB.alive[p.id] = true; NB.sc[p.id] = 0; });
+  const mine = () => NB && NB.ses === ses;
+  ses.on('d', (m, id) => { if (mine() && ses.isHost && m) nbGot(id, m); });
+  ses.on('res', m => { if (mine() && !ses.isHost && m) nbRes(m); });
+  ses.on('left', () => { if (!mine()) return; nbBar(); if (ses.isHost) nbCheck(); else if (ses.hostGone && !NB.over) nbEnd(true); });
+  $('ov').classList.add('hide'); $('nbOv').classList.add('hide'); $('nbX').hidden = false; $('bub').style.opacity = ''; $('seq').style.opacity = ''; $('nbBar').hidden = false;
+  Object.assign(S, { score: 0, shown: 0, round: 1, list: [], pos: 0, busy: true }); $('score').textContent = '0';
+  clearInterval(nbIv); nbIv = setInterval(() => { if (NB && NB.ses === ses && ses.isHost && !NB.res && !NB.over && NB.deadline && performance.now() > NB.deadline) nbDecide(); }, 300);   // 못 누른 친구는 시간이 지나면 탈락
+  nbBar(); nbRound(1);
+}
+function nbRound(r) {
+  if (!NB || NB.over || r <= NB.r) return;
+  NB.r = r; NB.got = {}; NB.res = null; NB.deadline = 0; S.round = r; nbBar();
+  setTimeout(showSeq, 400);
+}
+function nbDone(ok, pts) {
+  const m = { r: NB.r, ok, pts };
+  if (ok) say(nbAliveN() > 1 ? '나이스! 친구들을 기다려요' : '나이스 사인!', 'go');
+  else { NB.meOut = true; setTimeout(() => { if (NB && !NB.res) say('탈락… 친구들을 기다려요', 'bad'); }, 900); }
+  if (NB.ses.isHost) nbGot(NB.ses.me, m); else NB.ses.send('d', m);
+}
+function nbGot(id, m) {   // 방장만
+  if (!NB || NB.res || m.r !== NB.r || NB.got[id] || !NB.alive[id]) return;
+  NB.got[id] = { ok: !!m.ok, pts: Math.max(0, Math.min(99999, m.pts | 0)) }; nbBar(); nbCheck();
+}
+function nbCheck() {
+  if (!NB || !NB.ses.isHost || NB.res) return;
+  if (NB.ses.players.every(p => p.left || !NB.alive[p.id] || NB.got[p.id])) nbDecide();
+}
+function nbDecide() {   // 방장만: 이번 회에 살아남은 사람 정하기
+  const ids = NB.ses.players.filter(p => !p.left && NB.alive[p.id]).map(p => p.id), out = [];
+  ids.forEach(id => { const g = NB.got[id]; if (g && g.ok) NB.sc[id] = (NB.sc[id] || 0) + g.pts; else out.push(id); });
+  const left = ids.filter(id => !out.includes(id));
+  let over = false;
+  if (!left.length) over = true;                                  // 남은 사람이 다 틀림 → 이번 회까지 버틴 사람들이 공동
+  else { out.forEach(id => { NB.alive[id] = false; NB.outAt[id] = NB.r; }); if (left.length === 1 || NB.r >= NB.seq.length) over = true; }
+  NB.ses.players.forEach(p => { if (p.left && NB.alive[p.id]) { NB.alive[p.id] = false; NB.outAt[p.id] = -1; } });
+  const res = { r: NB.r, out, over, alive: NB.alive, outAt: NB.outAt, sc: NB.sc, got: NB.got };
+  NB.ses.send('res', res); nbRes(res);
+}
+function nbRes(m) {
+  if (!NB || NB.over) return;
+  if (m.r > NB.r) { NB.r = m.r; S.round = m.r; }
+  if (m.r !== NB.r || NB.res) return;
+  NB.res = m; NB.alive = m.alive || NB.alive; NB.outAt = m.outAt || NB.outAt; NB.sc = m.sc || NB.sc;
+  const me = NB.ses.me, names = (m.out || []).map(id => (NB.ses.players.find(p => p.id === id) || {}).name || '친구');
+  if (m.sc && m.sc[me] != null && m.sc[me] !== S.score) { S.score = m.sc[me]; countTo(S.score); }
+  S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on');
+  if (!m.over) { if (names.length) { say(names.length > 2 ? `${names.length}명 탈락!` : names.join(' · ') + ' 탈락!', 'bad'); tone(300, .25, 'sawtooth', .04, -100); } else say('모두 통과! 다음 회', 'go'); }
+  nbBar();
+  if (m.over) setTimeout(() => nbEnd(false), 1300); else setTimeout(() => nbRound(m.r + 1), 1700);
+}
+function nbRows() {   // 오래 버틴 순 → 점수 순. 둘 다 같으면 같은 등수
+  const rows = NB.ses.players.map(p => ({ id: p.id, name: p.name, me: !!p.me, left: !!p.left, alive: !!NB.alive[p.id], at: NB.alive[p.id] ? 999 : (NB.outAt[p.id] == null ? -1 : NB.outAt[p.id]), sc: NB.sc[p.id] || 0 }));
+  rows.sort((a, b) => b.at - a.at || b.sc - a.sc);
+  rows.forEach(x => { x.rank = 1 + rows.filter(y => y.at > x.at || (y.at === x.at && y.sc > x.sc)).length; });
+  return rows;
+}
+function nbBar() {
+  if (!NB) return;
+  $('nbBar').innerHTML = nbRows().map(x => `<span class="${x.me ? 'me' : ''}${x.alive ? (NB.got[x.id] && !NB.res ? '' : NB.res ? '' : ' wait') : ' out'}"><i>${x.alive ? (NB.got[x.id] && !NB.res ? (NB.got[x.id].ok ? '✅' : '❌') : '❤️') : '💤'}</i>${escH(x.name)}<b>${x.sc.toLocaleString('ko-KR')}</b></span>`).join('');
+}
+function nbEnd(hostGone) {
+  if (!NB || NB.over) return; NB.over = true; S.busy = true; $('pad').classList.add('lock'); $('tbar').classList.remove('on'); $('nbX').hidden = true;
+  const rows = nbRows(), meRow = rows.find(x => x.me) || { rank: rows.length }, ties = rows.filter(x => x.rank === 1).length, won = !hostGone && meRow.rank === 1 && ties === 1;
+  NB.ses.record(won); if (won) { bigText('WINNER!'); [784, 988, 1175, 1568].forEach((f, n) => setTimeout(() => tone(f, .2, 'square', .04), n * 110)); }
+  const medal = ['🥇', '🥈', '🥉'], host = NB.ses.isHost, gone = hostGone || NB.ses.hostGone, rec = window.DYNet.record('sign') || { g: 0, w: 0 };
+  $('nbOv').innerHTML = `<h2>${hostGone ? '방장이 나갔어요' : won ? '🏆 우승!' : meRow.rank === 1 ? '공동 1등!' : meRow.rank + '등'}</h2>
+    <ol>${rows.map(x => `<li class="${x.me ? 'me' : ''}"><i>${x.rank <= 3 ? medal[x.rank - 1] : x.rank}</i><span>${escH(x.name)}${x.me ? '<em>나</em>' : ''}</span><small>${x.alive ? '끝까지' : x.at > 0 ? '사인 ' + x.at + '개에서' : '나감'}</small><b>${x.sc.toLocaleString('ko-KR')}</b></li>`).join('')}</ol>
+    <p>${gone ? '다시 하려면 방을 새로 만들어요' : host ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요'}<br><small style="color:var(--sub)">이 기기 대결 전적 ${rec.g}전 ${rec.w}승</small></p>
+    ${gone ? '' : `<button class="start" type="button" data-nb="again">${host ? '한 판 더' : '대기실로'}</button>`}
+    <div class="obtn"><button type="button" data-nb="quit">대결 나가기</button></div>`;
+  setTimeout(() => { $('nbOv').classList.remove('hide'); $('bub').style.opacity = 0; $('seq').style.opacity = 0; }, won ? 1200 : 300);
+}
+$('nbOv').addEventListener('click', e => { const b = e.target.closest('[data-nb]'); if (!b || !NB) return; if (b.dataset.nb === 'again') NB.ses.toLobby(); else NB.ses.leave(); });
+$('nbX').onclick = () => { if (NB) NB.ses.leave(); };
+if (netShown()) { $('vsBtn').hidden = false; $('vsBtn').onclick = () => netOpen(); const c = window.DYNet.roomFromUrl(); if (c && !DEMO) setTimeout(() => netOpen(c), 300); }
+window.__sign = { S, pose, start, get NB() { return NB; }, press, netOpen };
 }
 </script>
 </body>

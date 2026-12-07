@@ -1,7 +1,7 @@
 /* [D25-02] 스피드 계산 타석 완성판 (시안 A 세 개 중 고르기) — 중계 화면 느낌 (실사 구장 사진 + 전광판 + 야구공 가죽 버튼) */
 @font-face { font-family: "QZ Sym"; src: url("assets/sym-quiz.woff2?v=2") format("woff2"); font-display: swap; unicode-range: U+002B, U+003D, U+00B7, U+00D7, U+00F7, U+2190, U+2192, U+2212, U+25A1, U+25B6, U+300C-300D; }
-@font-face { font-family: "QZ Round"; src: url("assets/jua-quiz.woff2?v=2") format("woff2"); font-display: swap; }
-@font-face { font-family: "QZ Title"; src: url("assets/bhs-quiz.woff2?v=2") format("woff2"); font-display: swap; }
+@font-face { font-family: "QZ Round"; src: url("assets/jua-quiz.woff2?v=3") format("woff2"); font-display: swap; }
+@font-face { font-family: "QZ Title"; src: url("assets/bhs-quiz.woff2?v=3") format("woff2"); font-display: swap; }
 :root {
   --s: 1;                       /* 화면 크기에 따른 배율 (game.js 가 정함) */
   --ph: 200px;                  /* 아래 답 칸 높이 (game.js 가 정함) */
@@ -219,3 +219,28 @@ button { font: inherit; color: inherit; border: 0; background: none; padding: 0;
 #ans.pick.w .ab em { top: 50%; margin-top: -.5em; }
 /* 낮은 화면 (가로로 든 휴대폰) */
 @media (max-height: 540px) and (min-aspect-ratio: 21/20) { .how, .qsub { display: none; } .logo { font-size: calc(var(--s) * 32px); } }
+
+/* ---------- [D36-01] 친구랑 퀴즈 배틀 ---------- */
+.qvs { width: 100%; margin-top: calc(var(--s) * 10px); padding: calc(var(--s) * 11px) calc(var(--s) * 12px); border-radius: calc(var(--s) * 16px); font: 400 calc(var(--s) * 21px)/1.1 var(--round); color: #fff; background: linear-gradient(180deg, #2bd4f0, #0e7fb5); border: 1px solid #9ff3ff88; box-shadow: 0 calc(var(--s) * 5px) 0 #064a6b, 0 12px 24px #0008; }
+.qvs small { display: block; margin-top: calc(var(--s) * 4px); font: 700 calc(var(--s) * 12px)/1.2 var(--sans); color: #e6fbff; opacity: .92; }
+.qvs:active { transform: translateY(calc(var(--s) * 4px)); box-shadow: 0 calc(var(--s) * 1px) 0 #064a6b; }
+#nbBar { display: flex; flex-wrap: wrap; justify-content: center; gap: calc(var(--s) * 5px); width: min(calc(100% - var(--s) * 20px), calc(var(--s) * 560px)); margin-top: calc(var(--s) * 7px); pointer-events: none; }
+#nbBar span { display: inline-flex; align-items: center; gap: calc(var(--s) * 5px); padding: calc(var(--s) * 4px) calc(var(--s) * 9px) calc(var(--s) * 4px) calc(var(--s) * 4px); border-radius: 99px; background: #0a1326d9; border: 1px solid #ffffff26; font: 800 calc(var(--s) * 13px)/1 var(--sans); max-width: 48%; white-space: nowrap; overflow: hidden; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: transform .3s, background .3s; }
+#nbBar span i { font-style: normal; width: calc(var(--s) * 19px); height: calc(var(--s) * 19px); border-radius: 50%; display: grid; place-items: center; background: #ffffff1f; font-size: calc(var(--s) * 11px); flex: none; }
+#nbBar span.top i { background: var(--gold); color: #2b1600; }
+#nbBar span b { font: 400 calc(var(--s) * 15px)/1 var(--round); color: var(--gold); font-variant-numeric: tabular-nums; }
+#nbBar span.me { border-color: var(--gold); background: #3a2a06e6; }
+#nbBar span.hot { animation: nbhot .9s; }
+#nbBar span.off { opacity: .45; }
+@keyframes nbhot { 30% { transform: scale(1.14); background: #ffb52e; } }
+.nbres h2 { margin: calc(var(--s) * 4px) 0 calc(var(--s) * 12px); font: 400 calc(var(--s) * 38px)/1.1 var(--title); color: var(--gold); }
+.nbl { list-style: none; margin: 0 0 calc(var(--s) * 6px); padding: 0; display: grid; gap: calc(var(--s) * 6px); }
+.nbl li { display: flex; align-items: center; gap: calc(var(--s) * 9px); padding: calc(var(--s) * 9px) calc(var(--s) * 12px); border-radius: calc(var(--s) * 13px); background: #ffffff10; border: 1px solid #ffffff22; text-align: left; }
+.nbl li.me { border-color: var(--gold); background: #ffd15c1f; }
+.nbl li.off { opacity: .5; }
+.nbl li i { font-style: normal; width: calc(var(--s) * 28px); text-align: center; font: 800 calc(var(--s) * 20px)/1 var(--sans); }
+.nbl li span { flex: 1; min-width: 0; font: 800 calc(var(--s) * 17px)/1.2 var(--sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nbl li span em { margin-left: calc(var(--s) * 6px); font: 800 calc(var(--s) * 11px)/1 var(--sans); font-style: normal; padding: 2px 7px; border-radius: 99px; background: var(--gold); color: #2b1600; vertical-align: middle; }
+.nbl li span em.o { background: #ffffff33; color: #fff; }
+.nbl li small { font: 700 calc(var(--s) * 12px)/1 var(--sans); color: #a9b7d0; }
+.nbl li b { font: 400 calc(var(--s) * 22px)/1 var(--round); color: var(--gold); min-width: calc(var(--s) * 64px); text-align: right; font-variant-numeric: tabular-nums; }
