@@ -7,7 +7,7 @@ const QS = new URLSearchParams(location.search);
 const BUILD = window.DASH_BUILD || 'dev';
 const $ = id => document.getElementById(id);
 
-// 조작 방식: a = 원터치(점프만) · b = 2버튼(점프+슬라이딩) · c = 가로 화면 + 쓸어 넘기기
+// 조작 방식: a = 원터치(톡 점프 · [D36-02] 아래로 쓸면 슬라이딩) · b = 2버튼(점프+슬라이딩) · c = 가로 화면 + 쓸어 넘기기
 const DEFAULT_VARIANT = 'a';
 const V = ['a', 'b', 'c'].includes(QS.get('v')) ? QS.get('v') : DEFAULT_VARIANT;
 const TOUCH = matchMedia('(pointer:coarse)').matches || 'ontouchstart' in window;
@@ -49,7 +49,7 @@ async function boot() {
   stage.classList.add('v-' + V); if (TOUCH) stage.classList.add('touch');
   R.hint = TOUCH ? hintText() : '';
   R.diveHint = TOUCH ? '지금 터치!' : '지금 눌러!';
-  $('keys').innerHTML = (V === 'a' ? [['SPACE', '점프 (공중에서 한 번 더)']] : V === 'c' ? [['↑', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']] : [['SPACE', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']]).map(k => `<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join('');
+  $('keys').innerHTML = (V === 'a' ? [['SPACE', '점프 (공중에서 한 번 더)'], ['↓', '슬라이딩']] : V === 'c' ? [['↑', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']] : [['SPACE', '점프'], ['↓', '슬라이딩'], ['ESC', '멈춤']]).map(k => `<span><kbd>${k[0]}</kbd>${k[1]}</span>`).join('');
   buildHow();
   bind();
   layout();
@@ -63,17 +63,18 @@ async function boot() {
   if (QS.has('debug')) window.__dash = { get game() { return game; }, get demo() { return demo; }, R, snd, start, layout, cfg, K, showResult, set ui(v) { ui = v; }, get ui() { return ui; } };
 }
 
+const SWIPE_PX = () => Math.max(18, Math.min(34, innerHeight * 0.028));   // [D36-02] 이만큼 아래로 움직이면 쓸기
 function hintText() {
-  if (V === 'a') return TOUCH ? '화면을 터치하면 점프! 공중에서 한 번 더!' : '스페이스 = 점프 · 공중에서 한 번 더!';
+  if (V === 'a') return TOUCH ? '톡 = 점프 (공중에서 한 번 더) · 아래로 쓸면 슬라이딩' : '스페이스 = 점프 · ↓ = 슬라이딩';
   if (V === 'c') return TOUCH ? '위로 쓸면 점프 · 아래로 쓸면 슬라이딩' : '↑ 점프 · ↓ 슬라이딩';
   return TOUCH ? '점프 버튼 · 슬라이딩 버튼' : '스페이스 = 점프 · ↓ = 슬라이딩';
 }
 function buildHow() {
   const J = V === 'a' ? (TOUCH ? '화면 아무 곳이나 터치' : '스페이스 또는 마우스 누르기') : V === 'c' ? (TOUCH ? '화면을 위로 쓸기 (톡 눌러도 점프)' : '↑ 또는 스페이스') : (TOUCH ? '빨간 점프 버튼 (화면을 눌러도 점프)' : '스페이스 또는 ↑');
-  const S = V === 'c' ? (TOUCH ? '화면을 아래로 쓸기' : '↓') : (TOUCH ? '파란 슬라이딩 버튼' : '↓');
+  const S = V === 'c' || V === 'a' ? (TOUCH ? '화면을 아래로 쓱 쓸기' : '↓') : (TOUCH ? '파란 슬라이딩 버튼' : '↓');
   const rows = [
     ['점프', `${J}. 공중에서 한 번 더 누르면 2단 점프!`],
-    V !== 'a' ? ['슬라이딩', `${S}. 머리 높이로 날아오는 공은 슬라이딩으로 피해요.`] : ['날아오는 공', '머리 높이로 오는 공은 점프로 넘어요.'],
+    ['슬라이딩', `${S}. 머리 높이로 날아오는 공은 슬라이딩으로 피해요.${V === 'a' ? ' 점프로 넘어도 돼요. 위아래 두 줄로 오면 슬라이딩만!' : ''}`],
     ['베이스', '베이스 바로 앞 「지금 터치!」 때 누르면 몸을 던져서 PERFECT!'],
     ['아웃', '장애물에 부딪히면 1아웃. 3아웃이면 게임 끝!'],
     ['득점', '1루·2루·3루를 돌아 홈에 들어오면 1득점. 점점 빨라져요.'],
@@ -119,7 +120,7 @@ function toTitle() {
   ui = 'title'; show('title');
   tut = null; tutUI(null); R.hint = TOUCH ? hintText() : '';
   $('stage').classList.remove('playing', 'tutoring');
-  demo = new Game({ canSlide: V !== 'a' }); demo.state = 'play'; demo.speed = 380; demo.demo = demo.god = true;
+  demo = new Game({ canSlide: true }); demo.state = 'play'; demo.speed = 380; demo.demo = demo.god = true;
   R.showHud = false; R.banner = null;
   $('tBest').textContent = fmt(store.get('best', 0));
   layout();
@@ -130,7 +131,7 @@ function start(e, force) {
   snd.unlock(); snd.setOn(snd.on);
   if (!force && !store.get('tut', 0)) return startTut();
   tut = null; tutUI(null);
-  game = new Game({ canSlide: V !== 'a' });
+  game = new Game({ canSlide: true });
   ui = 'play'; show(null); overShown = false; readyBeeps = 0; slowT = 0;
   layout();
   $('stage').classList.add('playing'); $('stage').classList.remove('tutoring'); R.hint = TOUCH ? hintText() : '';
@@ -143,9 +144,10 @@ function start(e, force) {
 }
 // ---------- [D11-02] 튜토리얼: 멈춘 화면에서 직접 따라 하기 ----------
 const TAPW = () => TOUCH ? '화면을 톡!' : '스페이스!';
+const SLIDEW = () => V === 'b' ? (TOUCH ? '파란 버튼!' : '↓ 키!') : (TOUCH ? '아래로 쓱 쓸기!' : '↓ 키!');
 function startTut() {
   snd.unlock(); snd.setOn(snd.on);
-  game = new Game({ canSlide: V !== 'a', tutorial: true });
+  game = new Game({ canSlide: true, tutorial: true });
   game.god = true; game.state = 'play';
   tut = { step: 0, frozen: false, t: 0, hold: 0, done: 0, msgT: 0 };
   ui = 'play'; show(null); overShown = false; slowT = 0;
@@ -158,10 +160,11 @@ function tutUI(text, frozen, dur) {
   const box = $('tut');
   if (!text) { box.classList.remove('on', 'frozen'); return; }
   box.classList.add('on'); box.classList.toggle('frozen', !!frozen);
+  box.classList.toggle('swipe', !!frozen && !!tut && tut.next === 8 && V !== 'b' && TOUCH);   // [D36-02] 아래로 쓸기 손가락 그림
   $('tutMsg').innerHTML = text;
   if (tut) tut.msgT = dur || 0;
-  const n = tut ? [1, 1, 2, 2, 3, 3, 4][Math.min(6, tut.step)] : 1;
-  $('tutStep').textContent = `연습 ${n} / 4`;
+  const n = tut ? [1, 1, 2, 2, 4, 4, 5, 3, 3][Math.min(8, tut.step)] : 1;   // [D36-02] 7·8 = 날아오는 공 슬라이딩 (3번째)
+  $('tutStep').textContent = `연습 ${n} / 5`;
 }
 // 다음 장애물·베이스를 보고 멈출 때를 고른다
 function tutTick(g, dt) {
@@ -180,12 +183,19 @@ function tutTick(g, dt) {
   } else if (tut.step === 2) {
     const o = obs('batrack'); if (!o) return;
     const d = o.x - g.px;
-    if (o.x + o.hw < g.px - 30) { tut.step = 4; return; }
+    if (o.x + o.hw < g.px - 30) { tut.step = 7; return; }
     if (g.onGround && d < g.speed * 0.36 + o.hw) freeze(`높은 장애물! 먼저 <b>${TAPW()}</b>`, 3);
   } else if (tut.step === 3) {
     const o = obs('batrack');
-    if (!o || o.x + o.hw < g.px - 30) { tut.step = 4; tutUI('2단 점프 성공!', false, 1.6); return; }
+    if (!o || o.x + o.hw < g.px - 30) { tut.step = 7; tutUI('2단 점프 성공!', false, 1.6); return; }
     if (!g.onGround && g.jumps === 1 && g.vy < 250) freeze(`공중에서 <b>한 번 더 ${TAPW()}</b><br><small>2단 점프</small>`, 31);
+  } else if (tut.step === 7) {   // [D36-02] 날아오는 공: 아래로 쓸어 슬라이딩
+    const l = g.ents.find(e => e.type === 'liner' && !e.gone); if (!l) { tut.step = 4; return; }
+    if (l.live && l.x < g.px - 40) { tut.step = 4; return; }
+    if (l.live && g.onGround && !g.sliding && (l.x - g.px) / (g.speed - l.vx) < 0.42) freeze(`공이 날아와요! <b>${SLIDEW()}</b><br><small>슬라이딩으로 피해요</small>`, 8);
+  } else if (tut.step === 8) {
+    const l = g.ents.find(e => e.type === 'liner');
+    if (!l || l.gone || l.x < g.px - 40) { tut.step = 4; tutUI(g.sliding ? '나이스 슬라이딩!' : '좋아요! 점프로 넘어도 돼요', false, 1.4); }
   } else if (tut.step === 4) {
     const b = g.baseEnt; if (!b || b.done) return;
     const d = b.x - g.px;
@@ -202,15 +212,14 @@ function tutInput() {
   if (!tut || !tut.frozen) return;
   tut.frozen = false; tut.hold = 0.22;
   const nx = tut.next;
-  if (nx === 31) tut.step = 4; else tut.step = nx;
+  if (nx === 31) tut.step = 7; else tut.step = nx;
   if (nx === 1) tutUI('좋아요!', false, 0.9); else if (nx === 3) tutUI(null); else tutUI(null);
   last = performance.now();
 }
 function tutBase(e) {
   if (!tut || tut.step >= 6) return;
   tut.step = 6; tut.t = 0; tut.done = 0;
-  const slideTip = V === 'b' ? '<br><small>날아오는 공은 파란 버튼으로 슬라이딩</small>' : V === 'c' ? '<br><small>날아오는 공은 아래로 쓸어 슬라이딩</small>' : '';
-  tutUI(`${e.perfect ? 'PERFECT! ' : ''}공을 많이 모으면 <b>FEVER</b>, 점수 2배!${slideTip}`, false, 3);
+  tutUI(`${e.perfect ? 'PERFECT! ' : ''}공을 많이 모으면 <b>FEVER</b>, 점수 2배!`, false, 3);
 }
 function skipTut() { store.set('tut', 1); start(null, true); }
 
@@ -285,7 +294,7 @@ function frame(now) {
     let gdt = dt;
     if (slowT > 0) { slowT -= dt; gdt *= slowV; }
     const g = game;
-    if (tut) { tutTick(g, dt); if (tut && tut.frozen) { if (g.bufT > 0 || g.diveT > 0) tutInput(); else { R.draw(g, dt * 0.15, 'play'); return; } } }
+    if (tut) { tutTick(g, dt); if (tut && tut.frozen) { if (g.bufT > 0 || g.diveT > 0 || (tut.next === 8 && g.sliding)) tutInput(); else { R.draw(g, dt * 0.15, 'play'); return; } } }
     if (g.state === 'ready') { const n = g.readyT < 0.3 ? 0 : g.readyT < 1.0 ? 1 : g.readyT < 1.7 ? 2 : 3; if (n > readyBeeps) { readyBeeps = n; snd.play('count'); } }
     g.update(gdt); onEvents(g, true);
     R.draw(g, gdt, 'play');
@@ -336,12 +345,13 @@ function bind() {
     if (ui !== 'play') return;
     try { view.setPointerCapture(e.pointerId); } catch (err) {}
     if (V === 'c') pts.set(e.pointerId, { x: e.clientX, y: e.clientY, t: performance.now(), fired: false });
-    else { pts.set(e.pointerId, { jump: true }); game.pressJump(); }
+    else { pts.set(e.pointerId, { jump: true, x: e.clientX, y: e.clientY, t: performance.now(), fired: false }); game.pressJump(); }
   });
   view.addEventListener('pointermove', e => {
-    const p = pts.get(e.pointerId); if (!p || V !== 'c' || p.fired || ui !== 'play') return;
+    const p = pts.get(e.pointerId); if (!p || p.fired || ui !== 'play' || V === 'b') return;
     // 눕힌 화면에서는 손가락 방향도 돌려서 읽는다
     const dy = rot ? -(e.clientX - p.x) : (e.clientY - p.y);
+    if (V === 'a') { if (dy > SWIPE_PX() && performance.now() - p.t < 450) { p.fired = true; p.jump = false; game.swipeSlide(); } return; }   // [D36-02] 톡 = 점프, 아래로 쓱 = 슬라이딩
     if (dy < -22) { p.fired = true; game.pressJump(); }
     else if (dy > 22) { p.fired = true; game.pressSlide(true); }
   });
