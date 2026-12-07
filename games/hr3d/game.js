@@ -54,6 +54,9 @@
   renderer.toneMapping = T.ACESFilmicToneMapping; renderer.outputColorSpace = T.SRGBColorSpace;
   const scene = new T.Scene();
   const cam = new T.PerspectiveCamera(36, 1, 0.05, 2200);
+  // 타자 눈 시점 작은 화면 (12-08 하코 제안): 우타자면 오른쪽, 좌타자면 왼쪽 빈 곳
+  const eyeCam = new T.PerspectiveCamera(30, 4 / 3, 0.08, 2200);
+  const EYE = { on: (() => { try { return localStorage.getItem('hr3d.eye') !== '0'; } catch (e) { return true; } })(), look: V(0, 1.4, -18), last: 0 };
   const field = HR3F.build(scene, renderer, { F, look: STY.look, team: CFG.team, shadowSize: innerWidth < 700 ? 1024 : 2048 });
 
   let W = 1, H = 1;
@@ -614,7 +617,56 @@
   function flipBat() { const b = batter.bat; const wp = b.getWorldPosition(V(0, 0, 0)), wq = b.getWorldQuaternion(new T.Quaternion()); scene.attach(b); b.position.copy(wp); b.quaternion.copy(wq); flip = { b, v: V(0.8, 3.2, -0.4), w: V(6, 2, 9), t: 0 }; }
   function updateFlip(dt) { if (!flip) return; const f = flip; f.t += dt; if (f.b.position.y > 0.04 || f.v.y > 0) { f.v.y -= 9.8 * dt; f.b.position.addScaledVector(f.v, dt); f.b.rotation.x += f.w.x * dt; f.b.rotation.z += f.w.z * dt; if (f.b.position.y < 0.04) { f.b.position.y = 0.04; f.v.set(f.v.x * .3, Math.abs(f.v.y) * .25, f.v.z * .3); f.w.multiplyScalar(.3); if (f.v.y < .3) { f.v.set(0, 0, 0); } } } if (f.t > 6) endFlip(); }
   function endFlip() { if (!flip) return; batter.mirror.add(flip.b); flip = null; }
-  function render() { renderer.render(scene, cam); drawOverlay(); }
+  function eyeRect() {
+    if (!EYE.on || !batter || !batter.bones || !batter.bones.Head) return null;
+    const show = ['ready', 'windup', 'flight', 'miss'].includes(G.st) || (G.st === 'hit' && G.t < 0.5);
+    if (!show || G.backShot) return null;
+    const land = W > H, right = !batter.mirrored;
+    const w = Math.round(land ? Math.min(W * 0.28, 420) : W * 0.5), h = Math.round(w * 0.75);
+    const x = right ? W - w - 10 : 10, y = H - h - (land ? 12 : 24);
+    return { x, y, w, h };
+  }
+  function updateEye() {
+    const now = performance.now(), dt = EYE.last ? Math.min(0.1, (now - EYE.last) / 1000) : 0; EYE.last = now;
+    const e = batter.bones.Head.getWorldPosition(V(0, 0, 0)); e.y += 0.07;
+    const tgt = ball.visible && (G.st === 'flight' || G.st === 'windup' || G.st === 'miss') ? ball.position : V(0, 1.5, -18.4);
+    EYE.look.lerp(tgt, G.freeze || !dt ? 1 : 1 - Math.exp(-dt * 12));   // 눈이 공을 따라감 (마지막 순간은 못 따라가는 게 진짜)
+    const d = EYE.look.clone().sub(e).normalize(); e.addScaledVector(d, 0.16);   // 헬멧 앞으로
+    eyeCam.position.copy(e); eyeCam.lookAt(EYE.look);
+  }
+  function render() {
+    renderer.setViewport(0, 0, W, H); renderer.render(scene, cam);
+    const r = eyeRect();
+    if (r) {
+      updateEye();
+      if (Math.abs(eyeCam.aspect - r.w / r.h) > 1e-3) { eyeCam.aspect = r.w / r.h; eyeCam.updateProjectionMatrix(); }
+      const vis = batter.mirror.visible, au = renderer.shadowMap.autoUpdate, ac = renderer.autoClear;
+      batter.mirror.visible = false; renderer.shadowMap.autoUpdate = false;
+      const gy = H - r.y - r.h; renderer.setScissorTest(true); renderer.setScissor(r.x, gy, r.w, r.h); renderer.setViewport(r.x, gy, r.w, r.h);
+      renderer.render(scene, eyeCam);
+      renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+      batter.mirror.visible = vis; renderer.shadowMap.autoUpdate = au; renderer.autoClear = ac;
+    }
+    drawOverlay(); if (r) drawEye(r);
+  }
+  function drawEye(r) {
+    og.save();
+    og.lineWidth = 2; og.strokeStyle = VER === 'c' ? 'rgba(255,176,32,.9)' : 'rgba(255,255,255,.75)'; og.strokeRect(r.x + 1, r.y + 1, r.w - 2, r.h - 2);
+    og.fillStyle = 'rgba(0,0,0,.55)'; og.fillRect(r.x + 1, r.y + 1, 86, 20);
+    og.font = '800 11px system-ui, sans-serif'; og.fillStyle = '#fff'; og.textBaseline = 'middle'; og.fillText('👁 타자 눈 시점', r.x + 7, r.y + 11);
+    // 작은 화면 속 예상 지점 (큰 화면과 같은 점)
+    const toR = (w) => { const q = w.clone().project(eyeCam); return q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1 ? [r.x + (q.x + 1) / 2 * r.w, r.y + (1 - q.y) / 2 * r.h] : null; };
+    if (G.pitch && G.pitch.released && G.pitch.tIdeal && (G.st === 'flight' || G.st === 'windup') && !G.swing) { const m = toR(V(...P.at(G.pitch.path, G.pitch.tIdeal)));
+      if (m) { og.strokeStyle = VER === 'c' ? 'rgba(255,176,32,.95)' : 'rgba(120,230,255,.95)'; og.lineWidth = 1.2; og.beginPath(); og.arc(m[0], m[1], 4, 0, 7); og.moveTo(m[0] - 9, m[1]); og.lineTo(m[0] - 5, m[1]); og.moveTo(m[0] + 5, m[1]); og.lineTo(m[0] + 9, m[1]); og.stroke(); } }
+    // 작은 화면 속 공 둘레 (작아서 잘 안 보이니)
+    if (ball.visible && (G.st === 'flight' || G.st === 'windup')) {
+      const q = ball.position.clone().project(eyeCam);
+      if (q.z < 1 && Math.abs(q.x) < 1 && Math.abs(q.y) < 1) { const sx = r.x + (q.x + 1) / 2 * r.w, sy = r.y + (1 - q.y) / 2 * r.h;
+        og.strokeStyle = 'rgba(255,255,255,.8)'; og.lineWidth = 1.2; og.beginPath(); og.arc(sx, sy, 7, 0, 7); og.stroke(); }
+    }
+    og.restore();
+  }
+  function setEye(on) { EYE.on = on; try { localStorage.setItem('hr3d.eye', on ? '1' : '0'); } catch (e) {} const b = $('hEye'); if (b) b.classList.toggle('off', !on); }
 
   // ---------- 교체 ----------
   function changePitcher(no) { curP = no; LS.set('pit', no); makePitcher(); hud(); boardBat(); introCut('pit'); }
@@ -687,6 +739,7 @@
     $('tStart').onclick = () => { AU.init(); newGame(); };
     $('tBat').onclick = () => openSubs('bat'); $('tPit').onclick = () => openSubs('pit');
     $('hSub').onclick = () => openSubs('bat');
+    if ($('hEye')) { setEye(EYE.on); $('hEye').onclick = (e) => { e.stopPropagation(); setEye(!EYE.on); }; }
     $('sTabB').onclick = () => renderSubs('bat'); $('sTabP').onclick = () => renderSubs('pit');
     $('sClose').onclick = () => { hide('subs'); G.freeze = false; G.paused = null; };
     $('sList').onclick = e => { const b = e.target.closest('.jsy'); if (b) pickSub(b.dataset.tab, +b.dataset.no); };

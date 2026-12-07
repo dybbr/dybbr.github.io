@@ -167,3 +167,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
   #hud .mu { grid-column:2; grid-row:1; } .bug .hr b { font-size:30px; } .mu { font-size:13px; } .mu b { font-size:17px; }
   #pInfo { top:calc(20px + var(--safeT)); right:50%; transform:translateX(50%); text-align:center; }
 }
+
+/* 타자 눈 시점 버튼 */
+.btns button.off { opacity:.45; text-decoration:line-through; }
+@media (max-width:600px) { .btns .wide { display:none; } }
