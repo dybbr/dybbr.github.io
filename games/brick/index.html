@@ -8,7 +8,7 @@
 <meta name="description" content="딱! 스윙으로 벽돌을 깨는 9이닝 승부, 대연초 야구부 벽돌 깨기 게임">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <div class="bg" id="bg"></div>
@@ -18,23 +18,27 @@
     <a class="ib" id="btnHome" href="../" aria-label="게임 모음으로 나가기"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5M6.5 10v9.5h4v-5.5h3v5.5h4V10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
     <div class="stat st"><small id="lbStage">INNING</small><b id="uiStage">1회</b></div>
     <div class="stat sc"><small>SCORE</small><b id="uiScore">0</b></div>
-    <div class="stat hi"><small>BEST</small><b id="uiBest">0</b></div>
+    <div class="stat hi"><small id="lbBest">BEST</small><b id="uiBest">0</b></div>
     <div class="stat outs" id="outs"><small id="lbOuts">OUT</small><span id="uiOuts"><i></i><i></i><i></i></span></div>
     <button class="ib" id="btnSnd" aria-label="소리 켜기·끄기"><svg viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path class="wave" d="M15.5 8.5a5 5 0 0 1 0 7M18 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="mute" d="m16 9 5 6m0-6-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
     <button class="ib" id="btnPause" aria-label="잠깐 멈추기"><svg viewBox="0 0 24 24"><path d="M8 5.5v13M16 5.5v13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round"/></svg></button>
   </header>
+  <!-- [D36-03] 친구랑 같은 판 대결: 친구 점수 · 이닝 · 남은 벽돌(아래 막대) -->
+  <div class="nbbar" id="nbBar" hidden></div>
   <main class="field" id="field">
     <div class="screen" id="screen">
       <canvas id="cv"></canvas>
       <button class="recall" id="btnRecall" hidden>공 불러오기</button>
       <button class="skip" id="btnSkip" hidden>연습 건너뛰기 ›</button>
       <div class="ov" id="ov"></div>
+      <div class="ov" id="netAsk"></div>
     </div>
   </main>
 </div>
 <aside class="info r" id="infoR"></aside>
-<script src="config.js?v=3"></script>
+<script src="config.js?v=4"></script>
 <script src="../rank.js?v=2"></script>
-<script src="game.js?v=4"></script>
+<script src="../net.js?v=20261205f"></script>
+<script src="game.js?v=5"></script>
 </body>
 </html>

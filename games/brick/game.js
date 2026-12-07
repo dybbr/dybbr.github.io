@@ -2,6 +2,7 @@
 // 하코 선택(12-03): B 풀스윙 = 끌어서 이동 + 손을 떼면 스윙. 9이닝, 아이템 6종, 기기 순위, 등급.
 // 고르지 않은 방식도 남겨 둠: ?v=a 나이트 게임(스윙 없음) · ?v=c 연속 투구(밀어서 조준)
 // 시험용: ?auto (자동 플레이) · ?seed=숫자 · window.__brick
+// [D36-03] 🤝 친구랑 같은 판 대결: 폰 여러 대(2~6명)가 똑같은 벽돌판 · 아이템 · 출발 각도로 3분 점수 대결 (../net.js)
 (function () {
 'use strict';
 const CFG = window.BRICK_CONFIG || {};
@@ -140,7 +141,7 @@ const cv = $('cv'), ctx = cv.getContext('2d'), scr = $('screen'), app = $('app')
 function resize() {
   const vw = innerWidth, vh = innerHeight, side = vw >= 900 && vw / vh > 1.15;
   document.body.classList.toggle('wide', side);
-  const top = $('top').offsetHeight || 52, availH = vh - top;
+  const nb = $('nbBar'), top = ($('top').offsetHeight || 52) + (nb && !nb.hidden ? nb.offsetHeight : 0), availH = vh - top;
   let w = Math.min(vw, availH * (360 / 548), 760); const h = Math.min(availH, w * (800 / 360));
   w = Math.floor(w);
   app.style.width = w + 'px'; scr.style.width = w + 'px'; scr.style.height = Math.floor(h) + 'px';
@@ -192,7 +193,8 @@ function loadStage(n) {
     if (k.type !== 'steel') G.left++;
     G.bricks.push(k);
   }));
-  G.speed = baseSpeed(n);
+  G.speed = baseSpeed(n); G.total = G.left;
+  if (G.net) netItems(n);   // [D36-03] 대결: 어느 벽돌에서 무슨 아이템이 나올지 모든 폰이 같게
 }
 function newBall(x, y, ang) { return { x, y, r: 6.5, vx: Math.sin(ang), vy: -Math.cos(ang), boost: 1, pierce: 0, power: null, batT: -9, trail: [], rot: 0, stuck: 0 }; }
 function toReady() {
@@ -229,7 +231,7 @@ function endTut(done) {
   else { G.tut = null; startGame(); }
 }
 function startGame(tutor) {
-  if (tutor !== true && tutNeeded()) return startTut();
+  if (tutor !== true && !G.net && tutNeeded()) return startTut();
   G.tut = null; $('btnSkip').hidden = true;
   AU.unlock(); AU.bgmStart();
   Object.assign(G, { score: 0, stage: 1, outs: 0, parts: [], pops: [], items: [], fever: 0, feverT: 0, newBest: false, shake: 0, hitstop: 0, won: false, totalOuts: 0, homers: 0, rankAt: -1 });
@@ -240,7 +242,7 @@ function startGame(tutor) {
   else { loadStage(1); toReady(); }
   hud();
 }
-function addScore(n) { if (G.tut) return; G.score += n; if (G.score > G.best) { G.best = G.score; G.newBest = true; } hudDirty = true; }
+function addScore(n) { if (G.tut || (G.net && G.net.done)) return; G.score += n; if (G.score > G.best && !G.net) { G.best = G.score; G.newBest = true; } hudDirty = true; }
 function pop(x, y, txt, col, size, life) { const hw = String(txt).length * (size || 15) * .56 + 6; G.pops.push({ x: clamp(x, hw, W - hw), y: Math.max(16, y), txt, col: col || '#fff', size: size || 15, t: 0, life: life || .9 }); }
 function burst(x, y, col, n, sp) {
   for (let i = 0; i < n; i++) { const a = rnd() * TAU, s = (sp || 120) * (.4 + rnd()); G.parts.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 40, g: 320, t: 0, life: .45 + rnd() * .4, col, sz: 2 + rnd() * 3.5, rot: rnd() * TAU, vr: (rnd() - .5) * 14, sq: true }); }
@@ -271,15 +273,15 @@ function breakBrick(k, b, chain) {
   else pop(cx, cy, '+' + pts, col, 11, .6);
   if (G.rally >= 4) G.shake = Math.max(G.shake, 3);
   if (k.type === 'bomb') { SFX.boom(); G.shake = 9; G.flash = .5; ring(cx, cy, '#ffd23f', 70); setTimeoutG(() => G.bricks.forEach(o => { if (!o.dead && o.type !== 'steel' && Math.abs(o.r - k.r) <= 1 && Math.abs(o.c - k.c) <= 1) breakBrick(o, b, true); }), 70); }
-  if (k.type === 'gold' || (!chain && rnd() < (V === 'a' ? .17 : .11) && G.items.length < 3)) dropItem(cx, cy, k.type === 'gold');
+  if (G.net ? (k.item && (k.type === 'gold' || (!chain && G.items.length < 3))) : (k.type === 'gold' || (!chain && rnd() < ITEM_P && G.items.length < 3))) dropItem(cx, cy, k.type === 'gold', G.net && k.item);
   if (V === 'b' && k.type === 'gold') addFever(.2);
 }
 const timers = [];
 function setTimeoutG(fn, ms) { timers.push({ t: G.t + ms / 1000, fn }); }   // 게임 시간으로 도는 타이머 (멈춤·빨리 감기에도 맞음)
 const ITEM_NAME = { glove: '글러브 받침!', multi: '공 3개!', fire: '불꽃 강속구!', big: '빅 배트!', slow: '체인지업!', life: '아웃 하나 지움!' };
-function dropItem(x, y, gold) {
-  const bag = ['multi', 'multi', 'multi', 'big', 'big', 'big', 'fire', 'fire', 'glove', 'glove', 'slow', 'slow', 'life'];
-  let type = pick(bag); if (type === 'life' && G.outs === 0) type = 'multi'; if (type === 'glove' && G.eff.glove) type = 'multi';
+const ITEM_BAG = ['multi', 'multi', 'multi', 'big', 'big', 'big', 'fire', 'fire', 'glove', 'glove', 'slow', 'slow', 'life'], ITEM_P = V === 'a' ? .17 : .11;
+function dropItem(x, y, gold, fixed) {
+  let type = fixed || pick(ITEM_BAG); if (type === 'life' && G.outs === 0) type = 'multi'; if (type === 'glove' && G.eff.glove) type = 'multi';
   G.items.push({ x, y, type, t: 0 });
 }
 function takeItem(it) {
@@ -344,13 +346,14 @@ function swing() {
 function launch() {
   if (G.state !== 'ready') return; const b = G.balls[0]; if (!b) return;
   if (G.tut) { const k = tutStep(); if (k === 'drag' || (k === 'launch' && G.tut.t < .5)) return; if (k === 'launch') tutNext(); }
-  setDir(b, (rnd() < .5 ? -1 : 1) * (12 + rnd() * 16) * DEG); G.breakT = G.t; G.state = 'play'; G.banner = null; SFX.bat(); G.bat.bump = 1;
+  const R = G.net ? mul32((G.net.seed + G.stage * 7919 + (G.net.ln++) * 104729) >>> 0) : rnd;   // [D36-03] 대결: n회 m번째 출발은 모든 폰이 같은 각도
+  setDir(b, (R() < .5 ? -1 : 1) * (12 + R() * 16) * DEG); G.breakT = G.t; G.state = 'play'; G.banner = null; SFX.bat(); G.bat.bump = 1;
   if (V === 'b') { G.bat.sw = 0; G.bat.lift = 12; }
 }
 function out() {
   if (G.tut) return;
   G.outs++; G.totalOuts++; G.items = []; G.eff.big = G.eff.fire = G.eff.slow = 0; G.eff.glove = 0; SFX.out(); G.shake = 8; hudDirty = true;
-  if (G.outs >= OUTS) return gameOver();
+  if (G.outs >= OUTS) return G.net ? netSide() : gameOver();   // [D36-03] 대결은 쓰리 아웃이면 공수 교대
   pop(W / 2, batY() - 60, ['', '원 아웃!', '투 아웃!'][G.outs] || 'OUT!', '#ff5a6e', 26, 1.3); toReady();
 }
 function stageClear() {
@@ -363,6 +366,7 @@ function stageClear() {
 function grade() { const sc = G.score; if (V === 'c') return G.stage >= 40 ? 'S' : G.stage >= 25 ? 'A' : G.stage >= 12 ? 'B' : 'C'; return (G.won && sc >= GRADE.S) ? 'S' : sc >= GRADE.A ? 'A' : sc >= GRADE.B ? 'B' : 'C'; }
 const GRADE = { S: 38000, A: 22000, B: 8000 };   // S 는 9회 완주 + 38,000점 (자동 플레이 점검 기준: 완주하면 3만 3천~4만 1천점)
 function gameOver() {
+  if (G.net) return netFinish(G.won ? 'win' : 'out');   // [D36-03] 대결은 순위표로 (팀 순위 · 기기 기록에 안 넣음)
   if (G.state === 'over') return;
   G.state = 'over'; G.balls = []; G.banner = null; if (G.won) SFX.clear(); else SFX.over(); AU.bgmStop(); store.set('best.' + V, G.best); $('btnRecall').hidden = true; keepAwake(false);
   // 기기 순위 (5위까지)
@@ -414,7 +418,7 @@ function stepAB(dt) {
   if (G.left <= 0 && G.tut) { G.bricks.forEach(k => { k.hp = 1; k.dead = false; k.born = G.t; }); G.left = G.bricks.length; }
   if (G.left <= 0) return stageClear();
   if (!G.balls.length) return out();
-  if (!G.tut && G.t - (G.breakT || 0) > 8 && !G.items.length) { G.breakT = G.t - 2; G.items.push({ x: 40 + rnd() * (W - 80), y: abTop() - 20, type: G.eff.fire > 0 || rnd() < .5 ? 'multi' : 'fire', t: 0 }); }
+  if (!G.tut && G.t - (G.breakT || 0) > 8 && !G.items.length) { const R = G.net ? mul32((G.net.seed + G.stage * 31337 + (G.net.fb++) * 7777) >>> 0) : rnd; G.breakT = G.t - 2; G.items.push({ x: 40 + R() * (W - 80), y: abTop() - 20, type: G.eff.fire > 0 || R() < .5 ? 'multi' : 'fire', t: 0 }); }
 }
 let botOn = false, botOff = 0, botNext = 0, swingsDone = store.get('sw', 0);
 const botCfg = { err: 0, swing: 1, tb: null };   // 시험용: err = 배트 위치 오차(표준편차), swing = 스윙할 확률
@@ -673,7 +677,9 @@ let hudDirty = true;
 function hud() {
   hudDirty = false;
   $('uiStage').textContent = V === 'c' ? G.stage : G.stage + '회';
-  $('uiScore').textContent = G.score.toLocaleString(); $('uiBest').textContent = G.best.toLocaleString();
+  $('uiScore').textContent = G.score.toLocaleString();
+  if (G.net) { const s = G.net.sec; $('lbBest').textContent = 'TIME'; $('uiBest').textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); $('uiBest').parentNode.classList.toggle('warn', s <= 10); }
+  else { $('lbBest').textContent = 'BEST'; $('uiBest').textContent = G.best.toLocaleString(); $('uiBest').parentNode.classList.remove('warn'); }
   if (V === 'c') $('uiOuts').innerHTML = '<b>×' + G.c.n + '</b>';
   else $('uiOuts').innerHTML = Array.from({ length: OUTS }, (_, i) => '<i class="' + (i < G.outs ? 'on' : '') + '"></i>').join('');
 }
@@ -686,7 +692,7 @@ function showTitle() {
   G.state = 'title'; ov.className = 'ov show title';
   ov.innerHTML = '<div class="tt"><span class="chipv">' + esc(CHIP) + '</span><h1><small>' + esc(TITLE.en) + '</small>' + esc(TITLE.ko) + '</h1><p class="subt">' + esc(MAIN ? (CFG.subtitle || VAR.sub) : VAR.sub) + '</p></div>'
     + '<img class="hero" src="' + esc(CH.swing || '') + '" alt="">'
-    + '<div class="card">' + howHtml() + '<button class="go" data-act="start">▶ 게임 시작</button><div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (window.DYRank || store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + (V !== 'c' ? '<button class="lnk" data-act="tut">조작 연습</button>' : '') + '</div></div>';
+    + '<div class="card">' + howHtml() + (netShown() ? '<div class="gorow"><button class="go" data-act="start">▶ 게임 시작</button><button class="vsb" data-act="vs">🤝 친구랑 대결<small>2~6명 · 같은 판</small></button></div>' : '<button class="go" data-act="start">▶ 게임 시작</button>') + '<div class="bestl">최고 점수 <b>' + G.best.toLocaleString() + '</b>' + (window.DYRank || store.get('rank.' + V, []).length ? '<button class="lnk" data-act="rank">순위 보기</button>' : '') + (V !== 'c' ? '<button class="lnk" data-act="tut">조작 연습</button>' : '') + '</div></div>';
 }
 function rankHtml(hi) {
   const list = store.get('rank.' + V, []);
@@ -695,6 +701,7 @@ function rankHtml(hi) {
 }
 function showRank() { ov.className = 'ov show dim'; ov.innerHTML = '<div class="card mid"><h2>이 기기 순위</h2>' + rankHtml(-1) + '<button class="sec" data-act="title">돌아가기</button></div>'; }
 function showPause() {
+  if (G.net) return netAsk(true);   // [D36-03] 대결 중에는 멈추지 않음 → 나갈지 물어봄
   if (['title', 'over', 'pause'].includes(G.state)) return; G.prev = G.state; G.state = 'pause'; keepAwake(false); pauseHtml();
 }
 function pauseHtml() {
@@ -713,7 +720,118 @@ function showResult() {
   const inp = $('nmIn');
   if (inp) inp.addEventListener('input', () => { const v = [...inp.value.trim()].slice(0, 3).join('') || (TEAM.mascot || '부캉이').slice(0, 3), list = store.get('rank.' + V, []); if (list[at]) { list[at].n = v; store.set('rank.' + V, list); store.set('name', v); $('rankBox').innerHTML = rankHtml(at); } });
 }
-ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') { if (window.DYRank) DYRank.open({ mode: V }); else showRank(); } else if (a === 'title') showTitle(); else if (a === 'tut') startTut(); });
+ov.addEventListener('click', e => { const b = e.target.closest('[data-act]'); if (!b) return; const a = b.dataset.act; if (a === 'start' || a === 'restart') startGame(); else if (a === 'resume') resume(); else if (a === 'sfx' || a === 'bgm') { AU.unlock(); AU.flip(a); pauseHtml(); } else if (a === 'rank') { if (window.DYRank) DYRank.open({ mode: V }); else showRank(); } else if (a === 'title') showTitle(); else if (a === 'tut') startTut();
+  else if (a === 'vs') netOpen(); else if (a === 'nagain') { if (G.net) G.net.ses.toLobby(); } else if (a === 'nquit') netQuit(); });
+
+/* ─────────────────────────────────────────────────────────────────────
+   [D36-03] 🤝 친구랑 같은 판 대결 (폰 여러 대로 2~6명 · 연결과 대기실은 ../net.js 의 DYNet)
+   방장이 정한 씨앗(seed)으로 「어느 벽돌에서 무슨 아이템이 나올지 · n회 m번째 출발 각도 · 공이 오래 안 맞을 때 주는 아이템」을 정함
+   → 벽돌 배치(STAGES)는 원래 같으므로 모든 폰이 똑같은 판. 각자 자기 폰에서 치고, 정해진 시간(기본 3분)이 끝나면 모두 같은 순간에 끝
+   쓰리 아웃이면 공수 교대(보너스 없이 다음 이닝) · 9회를 다 끝내면 먼저 끝 · 점수는 0.4초마다 주고받아 위에 친구 점수·이닝·남은 벽돌
+   팀 순위(DYRank)와 기기 최고 기록에는 넣지 않음 · 대결 중에는 멈춤 없음(나갈지만 물어봄)
+   ───────────────────────────────────────────────────────────────────── */
+const NC = Object.assign({ on: true, max: 6, time: 180 }, CFG.net || {});
+const NET_ON = !!window.DYNet && MAIN && V !== 'c' && (NC.on === true || QS.has('vs') || QS.has('room'));
+function netShown() { return NET_ON && window.DYNet.enabled(); }
+function mul32(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+function netItems(n) {   // 벽돌마다 숫자 두 개씩: 아이템이 나올지 · 무엇이 나올지 (깨는 순서와 상관없이 같은 벽돌은 같은 아이템)
+  const R = mul32((G.net.seed ^ Math.imul(n, 0x9E3779B1)) >>> 0); G.net.ln = 0; G.net.fb = 0;
+  G.bricks.forEach(k => { const a = R(), b = R(); k.item = k.type === 'steel' ? null : (k.type === 'gold' || a < ITEM_P) ? ITEM_BAG[Math.floor(b * ITEM_BAG.length)] : null; });
+}
+function netOpen(code) {
+  AU.unlock();
+  window.DYNet.lobby({
+    game: 'brick', title: '벽돌 홈런 같은 판 대결', icon: '🧱', min: 2, max: clamp(NC.max | 0 || 6, 2, 8), join: code, countText: '손을 떼면 출발!',
+    rules: '모든 폰에 <b>똑같은 벽돌판</b>과 <b>똑같은 아이템</b>이 나와요. <b>' + Math.round(NC.time / 60 * 10) / 10 + '분</b> 동안 점수가 가장 높은 사람이 우승! 쓰리 아웃이면 공수 교대(보너스 없이 다음 이닝), 9회를 다 깨면 완주 보너스를 받아요.',
+    setup: () => ({ seed: 1 + Math.floor(Math.random() * 2e9), time: clamp(NC.time | 0 || 180, 30, 600) }),
+    onCount: () => { try { SFX.tick(0); } catch (e) {} },
+    onStart: netStart,
+    onLobby: netReset,
+    onExit: netReset,
+  });
+}
+function netStart(ses) {
+  const time = clamp((ses.setup.time | 0) || 180, 30, 600);
+  G.net = { ses, seed: (ses.setup.seed >>> 0) || 1, time, endAt: performance.now() + time * 1000, sec: time, ln: 0, fb: 0, opp: {}, fin: {}, sendAt: 0, barAt: 0, done: false, shown: false, waitT: 0, html: '' };
+  ses.players.forEach(p => { G.net.opp[p.id] = { s: 0, st: 1, o: 0, p: 0, h: 0 }; });
+  const mine = () => G.net && G.net.ses === ses;
+  ses.on('s', (m, id) => { if (!mine() || !Array.isArray(m)) return; G.net.opp[id] = { s: Math.max(0, m[0] | 0), st: clamp(m[1] | 0, 1, LAST), o: clamp(m[2] | 0, 0, OUTS), p: clamp(m[3] | 0, 0, 100), h: Math.max(0, m[4] | 0) }; });
+  ses.on('f', (m, id) => { if (!mine() || !m) return; const f = G.net.fin[id] = { s: Math.max(0, m.s | 0), st: clamp(m.st | 0, 1, LAST), h: Math.max(0, m.h | 0), w: m.w ? 1 : 0 }; G.net.opp[id] = Object.assign({}, G.net.opp[id], f); if (G.net.shown) netResult(); });
+  ses.on('left', () => { if (mine()) { netBar(); if (G.net.shown) netResult(); } });
+  netAsk(false); $('nbBar').hidden = false; netBar(); resize();
+  startGame(true);   // 튜토리얼 없이 바로 1회
+  G.banner = { txt: '손을 떼면 출발!', sub: Math.round(time / 60 * 10) / 10 + '분 대결 · 1회 플레이 볼!', t: 0, hold: true };
+  hud();
+}
+const netProg = () => G.total ? Math.round(100 * (1 - G.left / G.total)) : 0;
+function netTick() {
+  const N = G.net; if (!N) return; const now = performance.now();
+  if (!N.done && now >= N.endAt) netFinish('time');
+  const sec = Math.max(0, Math.ceil((N.endAt - now) / 1000));
+  if (sec !== N.sec) { N.sec = sec; hudDirty = true; if (!N.done && sec <= 10 && sec > 0) { AU.tone(sec <= 3 ? 1046 : 784, .08, 'square', .07); if (sec === 10) pop(W / 2, batY() - 190, '10초 남았어요!', '#ff8fa5', 20, 1.4); } }
+  if (!N.done && now - N.sendAt > 400) { N.sendAt = now; N.ses.send('s', [G.score, G.stage, G.outs, netProg(), G.homers]); }
+  if (now - N.barAt > 250) { N.barAt = now; netBar(); if (N.shown && !N.final) netResult(); }
+  if (N.shown && !N.final && now > Math.max(N.endAt, N.waitT) + 8000) { N.final = true; netResult(); }   // 끝났는데 소식이 없는 친구는 마지막 점수로
+}
+function netRows() {
+  const N = G.net, me = N.ses.me;
+  const rows = N.ses.players.map(p => {
+    const isMe = p.id === me, live = isMe ? { s: G.score, st: G.stage, o: G.outs, p: netProg(), h: G.homers } : (N.opp[p.id] || { s: 0, st: 1, o: 0, p: 0, h: 0 });
+    const f = isMe ? (N.done ? { s: G.score, st: G.stage, h: G.homers, w: G.won ? 1 : 0 } : null) : N.fin[p.id], v = f || live;
+    return { id: p.id, name: p.name, me: isMe, left: !!p.left, done: !!f, s: v.s, st: v.st, o: live.o, p: live.p, h: v.h, w: f ? f.w : 0 };
+  });
+  rows.sort((a, b) => b.s - a.s || b.st - a.st);
+  rows.forEach(x => { x.rank = 1 + rows.filter(y => y.s > x.s || (y.s === x.s && y.st > x.st)).length; });
+  return rows;
+}
+function netBar() {
+  const N = G.net, el = $('nbBar'); if (!N || !el) return;
+  const rows = netRows(); el.style.setProperty('--c', Math.min(3, rows.length));
+  el.innerHTML = rows.map(x => '<span class="' + (x.me ? 'me' : '') + (x.left ? ' off' : '') + (x.rank === 1 && rows.length > 1 ? ' top' : '') + '"><i>' + x.rank + '</i><em>' + esc(x.name) + '</em><b>' + x.s.toLocaleString() + '</b><small>' + (x.left ? '나감' : x.done ? (x.w ? '완주' : '끝') : x.st + '회') + '</small><u style="width:' + (x.done ? 100 : x.p) + '%"></u></span>').join('');
+}
+function netSide() {   // 쓰리 아웃 → 공수 교대 (보너스 없이 다음 이닝, 9회면 끝)
+  if (G.stage >= LAST) return netFinish('out');
+  G.state = 'clear'; G.clearT = 0; G.balls = []; G.items = []; hudDirty = true;
+  G.banner = { txt: '쓰리 아웃!', sub: '공수 교대 · ' + (G.stage + 1) + '회로', t: 0, hold: true };
+}
+function netFinish(why) {
+  const N = G.net; if (!N || N.done) return;
+  N.done = true; N.why = why; N.waitT = performance.now();
+  G.state = 'over'; G.balls = []; G.items = []; $('btnRecall').hidden = true; AU.bgmStop();
+  if (why === 'time') { SFX.over(); G.banner = { txt: '경기 끝!', sub: '시간 종료', t: 0, hold: true }; }
+  else if (why === 'out') { SFX.over(); G.banner = { txt: '9회 끝!', sub: '친구들을 기다려요', t: 0, hold: true }; }
+  N.ses.send('f', { s: G.score, st: G.stage, h: G.homers, w: G.won ? 1 : 0 }); netBar();
+  setTimeout(() => { if (G.net === N) { N.shown = true; netResult(); } }, why === 'time' ? 1400 : 1000);
+}
+function netResult() {
+  const N = G.net; if (!N) return;
+  const rows = netRows(), meRow = rows.find(x => x.me) || { rank: rows.length }, wait = rows.filter(x => !x.done && !x.left).length, final = !wait || !!N.final;
+  const ties = rows.filter(x => x.rank === 1).length, won = final && meRow.rank === 1 && ties === 1 && rows.length > 1;
+  if (final && !N.recorded) { N.recorded = true; N.ses.record(won); keepAwake(false); if (won) { SFX.clear(); G.flash = .4; } }
+  const medal = ['🥇', '🥈', '🥉'], host = N.ses.isHost, gone = N.ses.hostGone, rec = window.DYNet.record('brick') || { g: 0, w: 0 }, left = Math.max(0, Math.ceil((N.endAt - performance.now()) / 1000));
+  const head = !final ? '친구들을 기다려요' : won ? '🏆 우승!' : meRow.rank === 1 ? '공동 1등!' : meRow.rank + '등';
+  const html = '<div class="card mid nres"><small class="nsm">BRICK HOMERUN BATTLE</small><h2>' + head + '</h2>'
+    + (!final ? '<p class="nwait">남은 시간 ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + ' · 친구 점수가 계속 바뀌어요</p>' : '')
+    + '<ol class="rank nl">' + rows.map(x => '<li class="' + (x.me ? 'me' : '') + (x.left ? ' off' : '') + '"><i>' + (!final ? x.rank : x.rank <= 3 ? medal[x.rank - 1] : x.rank) + '</i><b>' + esc(x.name) + (x.me ? '<small>나</small>' : '') + '</b><em>' + (x.left ? '나감' : !x.done ? x.st + '회 하는 중…' : (x.w ? '9회 완주' : x.st + '회까지') + ' · 홈런 ' + x.h) + '</em><span>' + x.s.toLocaleString() + '</span></li>').join('') + '</ol>'
+    + '<p class="nme">홈런 타구 ' + G.homers + '개 · ' + (G.won ? '9회 완주' : G.stage + '회까지') + ' · 대결 전적 ' + rec.g + '전 ' + rec.w + '승</p>'
+    + (final && !gone ? '<button class="go" data-act="nagain">' + (host ? '↻ 한 판 더' : '대기실로') + '</button>' : '')
+    + '<button class="sec" data-act="nquit">대결 나가기</button>'
+    + '<p class="nnote">' + (gone ? '방장이 나갔어요. 다시 하려면 방을 새로 만들어요.' : !final ? '모두 끝나면 순위가 정해져요' : host ? '「한 판 더」를 누르면 모두 대기실로 모여요' : '방장이 「한 판 더」를 누르면 다시 시작해요') + '</p></div>';
+  if (html === N.html && ov.classList.contains('show')) return;   // 같으면 그대로 (버튼을 누르는 중에 다시 그리지 않게)
+  N.html = html; ov.className = 'ov show dim'; ov.innerHTML = html; netAsk(false); G.banner = null;
+}
+function netAsk(on) {
+  const el = $('netAsk'); if (!el) return;
+  if (on && G.net && !G.net.shown) { el.className = 'ov show dim ask'; el.innerHTML = '<div class="card mid"><h2>대결에서 나갈까요?</h2><p class="nnote">나가도 친구들은 계속해요. 대결 중에는 멈출 수 없어요.</p><button class="go" data-a="stay">▶ 계속하기</button><button class="sec" data-a="leave">나가기</button></div>'; }
+  else { el.className = 'ov'; el.innerHTML = ''; }
+}
+function netQuit() { const s = G.net && G.net.ses; netAsk(false); if (s) s.leave(); else netReset(); }
+function netReset() {   // 대기실로 돌아오거나 나갔을 때 게임 화면 정리
+  G.net = null; netAsk(false); $('nbBar').hidden = true; $('nbBar').innerHTML = ''; resize();
+  G.balls = []; G.items = []; G.bricks = []; G.banner = null; timers.length = 0; AU.bgmStop(); keepAwake(false); $('btnRecall').hidden = true;
+  showTitle(); hud();
+}
+$('netAsk').addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; if (b.dataset.a === 'stay') netAsk(false); else netQuit(); });
 
 // ───────── 조작 ─────────
 const keys = { dir: 0, l: false, r: false };
@@ -764,7 +882,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) showP
 let wl = null, wantAwake = false, trapped = false;
 function keepAwake(on) { wantAwake = on; try { if (on) { if (!wl && navigator.wakeLock) navigator.wakeLock.request('screen').then(l => { wl = l; l.addEventListener('release', () => { if (wl === l) wl = null; }); }).catch(() => {}); } else if (wl) { wl.release().catch(() => {}); wl = null; } } catch (e) {} }
 function trap() { if (trapped) return; try { history.pushState({ brick: 1 }, ''); trapped = true; } catch (e) {} }
-addEventListener('popstate', () => { const was = trapped; trapped = false; if (!['title', 'over', 'pause'].includes(G.state)) { showPause(); trap(); } else if (G.state === 'pause') { resume(); } else if (was) history.back(); });
+addEventListener('popstate', () => { const was = trapped; trapped = false; if (G.net) { netAsk(true); trap(); return; } if (!['title', 'over', 'pause'].includes(G.state)) { showPause(); trap(); } else if (G.state === 'pause') { resume(); } else if (was) history.back(); });
 addEventListener('resize', () => { resize(); render(); });
 
 // ───────── PC 양옆 안내 ─────────
@@ -781,6 +899,7 @@ function frame(ts) {
   requestAnimationFrame(frame); if (frozen) return;
   let dt = last ? (ts - last) / 1000 : 0; last = ts; if (dt > .05) dt = .05;
   if (G.state !== 'pause' && dt > 0) { if (G.hitstop > 0) G.hitstop -= dt; else step(dt); }
+  if (G.net) netTick();
   if (hudDirty) hud();
   render();
 }
@@ -792,8 +911,9 @@ resize(); sideInfo(); showTitle(); hud();
 if (document.fonts && document.fonts.load) { document.fonts.load('20px BHS').catch(() => {}); document.fonts.load('20px "Russo One"').catch(() => {}); }
 requestAnimationFrame(frame);
 if (AUTO) setTimeout(startGame, 400);
+if (netShown() && !AUTO) { const c = window.DYNet.roomFromUrl(); if (c) setTimeout(() => netOpen(c), 300); }   // [D36-03] QR(?room=1234)로 들어옴
 // 시험용 손잡이
-window.__brick = { G, V, start: startGame, step, render, hud, sim(sec, bot) { botOn = bot !== false; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) step(1 / 120); botOn = false; hud(); render(); }, freeze(v) { frozen = v !== false; if (frozen) render(); }, swing, launch, showResult, showPause, take(type) { takeItem({ type, x: G.bat.x }); }, botCfg, grade, stageClear, bot(v) { botOn = v !== false; } };
+window.__brick = { G, V, start: startGame, step, render, hud, sim(sec, bot) { botOn = bot !== false; const n = Math.round(sec * 120); for (let i = 0; i < n; i++) step(1 / 120); botOn = false; hud(); render(); }, freeze(v) { frozen = v !== false; if (frozen) render(); }, swing, launch, showResult, showPause, take(type) { takeItem({ type, x: G.bat.x }); }, botCfg, grade, stageClear, bot(v) { botOn = v !== false; }, netOpen, netStart, mul32 };
 // [D16-01] 팀 순위 공통 모듈 (../rank.js)
 if (window.DYRank) { DYRank.setup({ game: 'brick', modes: { [V]: '' }, unit: '점' }); DYRank.importLocal(V, store.get('rank.' + V, [])); }
 })();
