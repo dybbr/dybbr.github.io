@@ -249,42 +249,60 @@
     place() { this.root.position.set(-0.80, 0, 0.02); this.root.rotation.set(0, Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
     toModel(w) { return this.model.worldToLocal(w.clone()); }
     // 배트 열쇠 장면들 (K = 손잡이 끝, D = 배트 방향)
+    // 12-08 하코 「메이저리거 · 스윙 교육 영상처럼」: 타격 교본의 6단계
+    //   ① 준비(무릎 굽히고 엉덩이 뒤로 접은 운동 자세) ② 로드(앞다리 들고 엉덩이 · 어깨를 포수 쪽으로 꼼)
+    //   ③ 스트라이드(앞발 착지, 손은 뒤에 남김 = 꼬임) ④ 발사(엉덩이 먼저 열림, 배트 헤드는 위로, 뒷꿈치 듦)
+    //   ⑤ 슬롯 → 컨택(뒷팔꿈치 옆구리, 앞다리 버팀, 뒷무릎 앞으로, 뒷어깨 내려감, 머리는 맞는 점)
+    //   ⑥ 익스텐션 → 피니시(두 팔 쭉, 배트가 앞어깨 위로 감기고 가슴이 투수 쪽, 뒷발은 발끝)
+    //   hx 엉덩이 앞뒤 · fx 앞발 자리 · fl 앞발 든 높이 · bh 뒷발 뒤꿈치 듦 · kb 뒷무릎 앞으로 · tilt 뒷어깨 내림
     keys(Cm) {
+      const D = (x, y, z) => V(x, y, z).normalize();
       const k = {
-        stance: { K: V(-0.10, 1.00, 0.20), D: V(-0.42, 0.86, -0.22).normalize(), hip: 0, chest: -0.15, drop: 0.05, stride: 0, lean: 0.22 },
-        load: { K: V(-0.17, 1.03, 0.15), D: V(-0.5, 0.8, -0.32).normalize(), hip: -0.12, chest: -0.38, drop: 0.07, stride: 0.6, lean: 0.24 },
-        slot: { K: V(-0.06, 0.94, 0.30), D: V(-0.86, 0.38, -0.22).normalize(), hip: 0.35, chest: 0.05, drop: 0.08, stride: 1, lean: 0.24 },
-        finish: { K: V(0.05, 1.20, -0.02), D: V(-0.45, 0.38, -0.8).normalize(), hip: 1.35, chest: 1.9, drop: 0.04, stride: 1, lean: 0.12 },
+        stance: { K: V(-0.10, 1.02, 0.18), D: D(-0.40, 0.88, -0.25), hip: 0, chest: -0.12, drop: 0.11, lean: 0.34, hx: 0, fx: 0.27, fl: 0, bh: 0, kb: 0, tilt: 0.02 },
+        coil: { K: V(-0.21, 1.06, 0.12), D: D(-0.40, 0.86, -0.34), hip: -0.24, chest: -0.48, drop: 0.08, lean: 0.30, hx: -0.07, fx: 0.18, fl: 0.15, bh: 0, kb: 0, tilt: -0.02 },
+        land: { K: V(-0.21, 1.03, 0.12), D: D(-0.44, 0.82, -0.36), hip: -0.06, chest: -0.44, drop: 0.14, lean: 0.33, hx: -0.01, fx: 0.40, fl: 0, bh: 0, kb: 0.05, tilt: 0.05 },
+        launch: { K: V(-0.13, 0.98, 0.22), D: D(-0.58, 0.68, -0.45), hip: 0.42, chest: -0.18, drop: 0.14, lean: 0.31, hx: 0.02, fx: 0.40, fl: 0, bh: 0.3, kb: 0.3, tilt: 0.16 },
+        slot: { K: V(-0.03, 0.92, 0.33), D: D(-0.86, 0.36, -0.24), hip: 0.78, chest: 0.18, drop: 0.16, lean: 0.29, hx: 0.02, fx: 0.40, fl: 0, bh: 0.6, kb: 0.6, tilt: 0.3 },
+        finish: { K: V(0.02, 1.30, -0.05), D: D(-0.55, -0.08, -0.83), hip: 1.55, chest: 2.0, drop: 0.09, lean: 0.12, hx: 0.06, fx: 0.40, fl: 0, bh: 1, kb: 1, tilt: 0.04 },
       };
+      k.load = k.land;
       // 맞는 순간: 스윗 스폿이 C 에 오게
       const C = Cm || V(0.25, 0.75, 0.85);
       const al = clamp(C.x * 1.25 + 0.05, -0.55, 0.95);
       const hh = clamp(0.62 + C.y * 0.33, 0.74, 1.0);
       const sb = clamp((C.y - hh) / this.sweet, -0.75, 0.35), cb = Math.sqrt(1 - sb * sb);
       const D3 = V(Math.sin(al) * cb, sb, Math.cos(al) * cb).normalize();
-      k.contact = { K: C.clone().addScaledVector(D3, -this.sweet), D: D3, hip: 0.85, chest: 0.75, drop: 0.09, stride: 1, lean: 0.22 };
+      // 낮은 공은 뒷어깨를 더 내리고 무릎을 더 굽힘
+      const low = clamp((0.75 - C.y) / 0.35, -0.6, 1);
+      k.contact = { K: C.clone().addScaledVector(D3, -this.sweet), D: D3, hip: 1.05, chest: 0.62, drop: 0.16 + 0.04 * low, lean: 0.27 + 0.05 * low, hx: 0.01, fx: 0.40, fl: 0, bh: 0.85, kb: 0.85, tilt: 0.34 + 0.12 * low };
       const al4 = al + 1.05; const D4 = V(Math.sin(al4) * 0.95, 0.12, Math.cos(al4) * 0.95).normalize();
-      k.ext = { K: k.contact.K.clone().add(V(0.12, 0.04, -0.06)), D: D4, hip: 1.15, chest: 1.35, drop: 0.08, stride: 1, lean: 0.2 };
+      k.ext = { K: k.contact.K.clone().add(V(0.14, 0.05, -0.06)), D: D4, hip: 1.32, chest: 1.15, drop: 0.13, lean: 0.22, hx: 0.03, fx: 0.40, fl: 0, bh: 1, kb: 1, tilt: 0.22 };
       return k;
     }
     // 두 장면 사이 섞기
     mix(a, b, t) {
       const q = new T.Quaternion().setFromUnitVectors(a.D, b.D), qi = new T.Quaternion().slerp(q, t);
-      return { K: a.K.clone().lerp(b.K, t), D: a.D.clone().applyQuaternion(qi).normalize(), hip: lerp(a.hip, b.hip, t), chest: lerp(a.chest, b.chest, t), drop: lerp(a.drop, b.drop, t), stride: lerp(a.stride, b.stride, t), lean: lerp(a.lean, b.lean, t) };
+      const o = { K: a.K.clone().lerp(b.K, t), D: a.D.clone().applyQuaternion(qi).normalize() };
+      for (const n in a) if (typeof a[n] === 'number') o[n] = lerp(a[n], b[n] != null ? b[n] : a[n], t);
+      return o;
+    }
+    // 여러 장면을 시간표대로 (seq: [[시간, 장면, 섞는 모양]...])
+    seq(list, s) {
+      for (let i = 1; i < list.length; i++) if (s <= list[i][0] || i === list.length - 1) {
+        const [t0, a] = list[i - 1], [t1, b, f] = list[i]; const u = clamp((s - t0) / Math.max(1e-4, t1 - t0), 0, 1);
+        return this.mix(a, b, f ? f(u) : u);
+      }
     }
     // 장면 정하기: st = 'stance'|'load'|'swing'|'take'|'trot', s = 시간
     pose(st, s, Cm) {
       const k = this.keys(Cm || this.contactM);
       let p;
       if (st === 'stance') { const w = Math.sin(this.idleT * 2.2) * 0.012; p = this.mix(k.stance, k.stance, 0); p.K.y += w; p.D.applyAxisAngle(V(0, 0, 1), Math.sin(this.idleT * 1.6) * 0.06); }
-      else if (st === 'load') p = this.mix(k.stance, k.load, ease(clamp(s / 0.35, 0, 1)));
-      else if (st === 'take') p = this.mix(k.load, k.stance, ease(clamp(s / 0.5, 0, 1)));
+      else if (st === 'load') p = this.seq([[0, k.stance], [0.3, k.coil, ease], [0.55, k.land, ease]], s);   // 다리 들고 꼬았다가 → 앞발 착지
+      else if (st === 'take') p = this.mix(k.land, k.stance, ease(clamp(s / 0.5, 0, 1)));
       else if (st === 'swing') {
         const L = this.lag;   // 맞는 순간 = 누르고 lag 초 뒤
-        if (s < L * 0.45) p = this.mix(k.load, k.slot, ease(s / (L * 0.45)));
-        else if (s < L) p = this.mix(k.slot, k.contact, (s - L * 0.45) / (L * 0.55));
-        else if (s < L + 0.05) p = this.mix(k.contact, k.ext, (s - L) / 0.05);
-        else p = this.mix(k.ext, k.finish, ease(clamp((s - L - 0.05) / 0.32, 0, 1)));
+        p = this.seq([[0, k.land], [L * 0.35, k.launch, ease], [L * 0.7, k.slot], [L, k.contact], [L + 0.05, k.ext], [L + 0.42, k.finish, ease]], s);
       }
       else p = this.mix(k.stance, k.stance, 0);
       this.applyPose(p);
@@ -293,30 +311,33 @@
       this.resetPose();
       const B = this.bones, up = V(0, 1, 0), side = V(1, 0, 0);
       // 엉덩이: 낮추고 · 앞발 쪽으로 무게 옮기고 · 돌리기
-      const hp = this.restPos.Hips.clone(); hp.y -= p.drop; hp.x += 0.06 * p.stride - 0.02; this.setHips(hp);
+      const hp = this.restPos.Hips.clone(); hp.y -= p.drop; hp.x += p.hx; hp.z -= p.lean * 0.12; this.setHips(hp);   // 엉덩이를 뒤로 접음
       this.rotM(B.Hips, up, p.hip);
-      this.rotM(B.Hips, V(Math.cos(p.hip), 0, -Math.sin(p.hip)), p.lean * 0.5);
+      const la = p.hip * 0.35; this.rotM(B.Hips, V(Math.cos(la), 0, -Math.sin(la)), p.lean * 0.5);   // 앞으로 숙임은 홈플레이트 쪽 유지 (투수 쪽으로 쏠리면 「덤빔」)
       this.model.updateMatrixWorld(true);
       // 허리 · 가슴 비틀기
       const dc = (p.chest - p.hip) / 3;
       for (const n of ['Spine02', 'Spine01', 'Spine']) { this.rotM(B[n], up, dc); }
-      const ax = V(Math.cos(p.chest), 0, -Math.sin(p.chest));
+      const ax = V(Math.cos(p.chest * 0.35), 0, -Math.sin(p.chest * 0.35));
       this.rotM(B.Spine02, ax, p.lean * 0.5);
+      // 뒷어깨 내림 (몸통 옆으로 기울임: 앞어깨 위 · 뒷어깨 아래)
+      this.rotM(B.Spine01, V(Math.sin(p.chest), 0, Math.cos(p.chest)), p.tilt);
       this.model.updateMatrixWorld(true);
       // 머리: 공(또는 투수)을 봄
       const look = this.look3 || V(18, 1.5, 0.8);
       { const hd = B.Head, hpz = this.mpos(hd), f = this.mpos(B.headfront); const want = look.clone(); const cur = f.clone().sub(hpz).normalize(), tgt = want.sub(hpz).normalize(); const q = new T.Quaternion().setFromUnitVectors(cur, tgt); const qn = new T.Quaternion().slerp(q, 0.75); const ang = 2 * Math.acos(clamp(qn.w, -1, 1)); const axis = V(qn.x, qn.y, qn.z); if (axis.lengthSq() > 1e-8 && ang > 1e-4) { axis.normalize(); this.rotM(B.neck, axis, ang * 0.45); this.model.updateMatrixWorld(true); this.rotM(hd, axis, ang * 0.55); } }
       this.model.updateMatrixWorld(true);
       // 다리 (발은 땅에)
-      const ff = V(0.27 + 0.15 * p.stride, 0, 0.02 + 0.04 * p.stride), bf = V(-0.30, 0, 0.0);
-      const lift = Math.sin(clamp(p.stride, 0, 1) * Math.PI) * 0.06 * (p.stride < 0.99 ? 1 : 0);
-      const fT = this.restPos.LeftFoot.clone(); fT.x = ff.x; fT.z = ff.z; fT.y = this.restPos.LeftFoot.y + lift;
-      const bT = this.restPos.RightFoot.clone(); bT.x = bf.x; bT.z = bf.z;
-      this.ik('LeftUpLeg', 'LeftLeg', 'LeftFoot', fT, fT.clone().add(V(0.25, 0.4, 0.6)), this.len.ul, this.len.ll);
-      this.ik('RightUpLeg', 'RightLeg', 'RightFoot', bT, bT.clone().add(V(-0.1, 0.4, 0.7 + p.hip * 0.3)), this.len.ul, this.len.ll);
-      // 발 방향 (앞발 = 투수 쪽으로 열리고, 뒷발은 돌면서 뒤꿈치 듦)
-      this.rotM(B.LeftFoot, up, -0.2 + p.hip * 0.25);
-      this.rotM(B.RightFoot, up, p.hip * 0.6);
+      const ff = V(p.fx, 0, 0.02 + 0.06 * clamp((p.fx - 0.27) / 0.13, 0, 1)), bf = V(-0.30, 0, 0.0);
+      const fT = this.restPos.LeftFoot.clone(); fT.x = ff.x; fT.z = ff.z; fT.y = this.restPos.LeftFoot.y + p.fl;
+      const bT = this.restPos.RightFoot.clone(); bT.x = bf.x + 0.09 * p.kb; bT.z = bf.z; bT.y = this.restPos.RightFoot.y + 0.045 * p.bh;
+      // 앞무릎: 들 때는 안쪽(포수 쪽)으로 감기고, 착지 뒤엔 버팀 · 뒷무릎: 돌면서 투수 쪽으로 「벌레 밟기」
+      this.ik('LeftUpLeg', 'LeftLeg', 'LeftFoot', fT, fT.clone().add(V(0.25 - p.fl * 2.5, 0.4, 0.6)), this.len.ul, this.len.ll);
+      this.ik('RightUpLeg', 'RightLeg', 'RightFoot', bT, bT.clone().add(V(-0.1 + 0.75 * p.kb, 0.4, 0.7 * (1 - 0.55 * p.kb))), this.len.ul, this.len.ll);
+      // 발 방향 (앞발 = 투수 쪽으로 조금 열림, 뒷발은 돌면서 발끝으로 섬)
+      this.rotM(B.LeftFoot, up, -0.2 + p.hip * 0.22);
+      const ya = p.hip * 0.65 + 0.4 * p.kb; this.rotM(B.RightFoot, up, ya);
+      this.rotM(B.RightFoot, V(Math.cos(ya), 0, -Math.sin(ya)), 0.55 * p.bh);
       this.model.updateMatrixWorld(true);
       // 팔: 두 주먹이 배트 손잡이를 감싸고, 손목은 주먹 뒤(어깨 쪽)에 오게
       this.gripOn(true);
