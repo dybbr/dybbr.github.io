@@ -139,6 +139,30 @@
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4; return t;
   }
 
+  // ---------- 관중석 뒤 벽: 콘크리트 판 + 스카이박스 창(불빛) + LED 띠 전광판 ----------
+  function facadeTex(look, team) {
+    const W = 2048, H = 320, c = canvas(W, H), g = c.getContext('2d'), r = rngf(21), lit = look !== 'day';
+    g.fillStyle = lit ? '#161a24' : '#9aa6b8'; g.fillRect(0, 0, W, H);
+    // 콘크리트 판 줄눈 · 얼룩
+    for (let x = 0; x < W; x += 128) { g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(x, 0, 3, H); }
+    for (let i = 0; i < 600; i++) { g.fillStyle = `rgba(${r() > .5 ? '255,255,255' : '0,0,0'},.04)`; g.fillRect(r() * W, r() * H, 6 + r() * 30, 2 + r() * 8); }
+    // LED 띠 (아래쪽): 팀 색 + 글자
+    const ly = 18, lh = 46; g.fillStyle = '#05070c'; g.fillRect(0, ly - 4, W, lh + 8);
+    const words = [`${(team && team.en) || 'DAEYEON'} BASEBALL`, 'HOMERUN DERBY', '대연초 야구부', 'GO! GO! DAEYEON', '홈런 한 방!'];
+    let x = 10; g.font = '900 34px "Russo One","Noto Sans KR",sans-serif'; g.textBaseline = 'middle';
+    for (let i = 0; x < W; i++) { const w = words[i % words.length], tw = g.measureText(w).width + 60; const bg = i % 2 ? '#c8102e' : '#0b2a6b'; g.fillStyle = bg; g.fillRect(x, ly, tw - 8, lh); g.fillStyle = i % 2 ? '#fff' : '#ffd23f'; g.fillText(w, x + 26, ly + lh / 2 + 1); x += tw; }
+    // LED 점 무늬 (가까이서 LED 처럼)
+    g.fillStyle = 'rgba(0,0,0,.28)'; for (let yy = ly; yy < ly + lh; yy += 3) g.fillRect(0, yy, W, 1); for (let xx = 0; xx < W; xx += 3) g.fillRect(xx, ly, 1, lh);
+    // 스카이박스 창 두 줄 (밤 · 해 질 녘엔 따뜻한 불빛)
+    for (const [wy, wh] of [[110, 70], [210, 60]]) for (let xx = 8; xx < W - 40; xx += 64) {
+      const on = r() < (lit ? 0.78 : 0.0), warm = r();
+      g.fillStyle = lit ? (on ? `rgb(${230 + warm * 25},${170 + warm * 50},${90 + warm * 60})` : '#20283a') : '#5c6b82'; g.fillRect(xx, wy, 54, wh);
+      if (lit && on) { g.fillStyle = 'rgba(40,20,10,.55)'; for (let p = 0; p < 3; p++) if (r() < .6) { const px = xx + 6 + r() * 40; g.fillRect(px, wy + wh * .45, 8, wh * .55); g.beginPath(); g.arc(px + 4, wy + wh * .38, 5, 0, 7); g.fill(); } }
+      g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(xx, wy, 54, 4); g.fillStyle = 'rgba(0,0,0,.5)'; g.fillRect(xx + 26, wy, 2, wh);
+    }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 8; return t;
+  }
+
   // ---------- 하늘 ----------
   function skyDome(P) {
     const geo = new T.SphereGeometry(900, 32, 16);
@@ -220,7 +244,16 @@
     renderer.toneMappingExposure = P.exposure;
     root.add(skyDome(P));
     if (opt.look === 'night') root.add(stars());
-    if (P.clouds) root.add(cloudLayer(9, P.clouds));
+    const clouds = P.clouds ? cloudLayer(9, P.clouds) : null; if (clouds) root.add(clouds);
+    // 실사 하늘 (12-08: 힉스필드 구름 사진을 둘레에 감음 · 위쪽은 하늘색으로 스며듦). 못 받으면 그림 구름 그대로
+    if (opt.look === 'night' || opt.look === 'dusk') new T.TextureLoader().load((opt.base || '') + `assets/sky_${opt.look}.jpg?v=1`, t => {
+      t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.repeat.set(4, 1); t.anisotropy = 4;
+      const ac = canvas(4, 256), ag = ac.getContext('2d'), gr = ag.createLinearGradient(0, 0, 0, 256);
+      gr.addColorStop(0, '#000'); gr.addColorStop(0.32, '#fff'); gr.addColorStop(1, '#fff'); ag.fillStyle = gr; ag.fillRect(0, 0, 4, 256);
+      const at = new T.CanvasTexture(ac);
+      const band = new T.Mesh(new T.CylinderGeometry(820, 820, 620, 64, 1, true), new T.MeshBasicMaterial({ map: t, alphaMap: at, transparent: true, side: T.BackSide, depthWrite: false, fog: false, color: opt.look === 'night' ? 0xc8d0e0 : 0xffffff }));
+      band.position.y = 250; band.renderOrder = -9; root.add(band); if (clouds) clouds.visible = false;
+    }, undefined, () => {});
 
     // 빛
     const hemi = new T.HemisphereLight(P.hemi[0], P.hemi[1], P.hemi[2]); root.add(hemi);
@@ -287,7 +320,7 @@
     const eyeMat = new T.MeshStandardMaterial({ color: 0x0b1a12, roughness: 1 });
     // 실사 사진 질감 (힉스필드로 만든 관중 · 생울타리 사진을 이음매 없이 이어 붙인 것). 못 받으면 그림 질감 그대로
     const TL = new T.TextureLoader(), photo = (u, fn) => TL.load(u, t => { t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 8; fn(t); }, undefined, () => {});
-    photo((opt.base || '') + 'assets/crowd.jpg?v=1', t => { crowdMat.map = t; crowdMat.emissiveMap = t; crowdMat.color.set(opt.look === 'dusk' ? 0xe6c8bc : 0xd6dae6); crowdMat.emissive.set(opt.look === 'night' ? 0x262626 : 0x141010); crowdMat.needsUpdate = true; });
+    photo((opt.base || '') + 'assets/crowd2.jpg?v=1', t => { crowdMat.map = t; crowdMat.emissiveMap = t; crowdMat.color.set(opt.look === 'dusk' ? 0xe6c8bc : 0xd6dae6); crowdMat.emissive.set(opt.look === 'night' ? 0x262626 : 0x141010); crowdMat.needsUpdate = true; });
     photo((opt.base || '') + 'assets/eye.jpg?v=1', t => { t.repeat.set(3, 5); eyeMat.map = t; eyeMat.color.set(0xb8c4b8); eyeMat.needsUpdate = true; });
     const DEPTH = 42, ROWS = 14;
     const standGeo = (phiA, phiB, step, h0) => {
@@ -296,7 +329,7 @@
         const d0 = bowlDist(F, phi) + 0.6;
         const [xa, za] = polar(d0, phi);
         if (k > 0) { const [xp, zp] = polar(bowlDist(F, phi - step) + 0.6, phi - step); arc += Math.hypot(xa - xp, za - zp); }
-        for (let j = 0; j <= ROWS; j++) { const dd = d0 + DEPTH * j / ROWS, [x, z] = polar(dd, phi); pos.push(x, h0 + (dd - d0) * F.standSlope, z); uv.push(arc / 16, j / ROWS * (DEPTH / 8)); }
+        for (let j = 0; j <= ROWS; j++) { const dd = d0 + DEPTH * j / ROWS, [x, z] = polar(dd, phi); pos.push(x, h0 + (dd - d0) * F.standSlope, z); uv.push(arc / 8.5, j / ROWS * (DEPTH / 8.5)); /* 사진 한 장 = 한 구역(통로~통로) 약 8.5m */ }
         if (k > 0) for (let j = 0; j < ROWS; j++) { const a = (col - 1) * (ROWS + 1) + j, b = col * (ROWS + 1) + j; idx.push(a, b, a + 1, a + 1, b, b + 1); }
         col++;
       }
@@ -323,9 +356,10 @@
       const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pos, 3)); g.setIndex(idx); g.computeVertexNormals();
       const roof = new T.Mesh(g, new T.MeshStandardMaterial({ color: opt.look === 'day' ? 0xe8edf5 : 0x1a1f2c, roughness: .7, side: T.DoubleSide })); root.add(roof);
       // 관중석 뒤 벽
-      const pos2 = [], idx2 = []; k = 0; for (let phi = -150; phi <= 210; phi += 3, k++) { const d = bowlDist(F, phi) + DEPTH + 0.6, h = F.wall + DEPTH * F.standSlope, [x, z] = polar(d, phi); pos2.push(x, h, z, x, h + 10, z); if (k) { const i0 = (k - 1) * 2; idx2.push(i0, i0 + 2, i0 + 1, i0 + 1, i0 + 2, i0 + 3); } }
-      const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(pos2, 3)); g2.setIndex(idx2); g2.computeVertexNormals();
-      root.add(new T.Mesh(g2, new T.MeshStandardMaterial({ color: opt.look === 'day' ? 0x9aa6b8 : 0x10131c, roughness: .9, side: T.DoubleSide })));
+      const pos2 = [], uv2 = [], idx2 = []; k = 0; let arc2 = 0, prev = null; for (let phi = -150; phi <= 210; phi += 3, k++) { const d = bowlDist(F, phi) + DEPTH + 0.6, h = F.wall + DEPTH * F.standSlope, [x, z] = polar(d, phi); if (prev) arc2 += Math.hypot(x - prev[0], z - prev[1]); prev = [x, z]; pos2.push(x, h, z, x, h + 10, z); uv2.push(arc2 / 64, 0, arc2 / 64, 1); if (k) { const i0 = (k - 1) * 2; idx2.push(i0, i0 + 2, i0 + 1, i0 + 1, i0 + 2, i0 + 3); } }
+      const g2 = new T.BufferGeometry(); g2.setAttribute('position', new T.Float32BufferAttribute(pos2, 3)); g2.setAttribute('uv', new T.Float32BufferAttribute(uv2, 2)); g2.setIndex(idx2); g2.computeVertexNormals();
+      const ft = facadeTex(opt.look, team);
+      root.add(new T.Mesh(g2, new T.MeshStandardMaterial({ map: ft, emissiveMap: ft, emissive: new T.Color(opt.look === 'day' ? 0x000000 : 0xffffff), emissiveIntensity: opt.look === 'night' ? 0.9 : 0.6, color: 0xffffff, roughness: .85, side: T.DoubleSide })));
     }
     // 홈 뒤 그물
     { const c = canvas(64, 64), g = c.getContext('2d'); g.strokeStyle = 'rgba(30,30,30,.55)'; g.lineWidth = 2; g.strokeRect(0, 0, 64, 64); const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; t.repeat.set(220, 60);

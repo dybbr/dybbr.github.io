@@ -187,7 +187,7 @@
       this.aimBone(B, pc, tgt);
     }
     setHips(p) { const h = this.bones.Hips; const w = this.model.localToWorld(p.clone()); h.parent.worldToLocal(w); h.position.copy(w); }
-    update(dt) { if (this.action) this.mixer.update(dt); }
+    update(dt) { if (this.action) this.mixer.update(dt); if (this.handK) this.bones.LeftHand.scale.setScalar(this.handK); }
   }
 
   // ======================================================================
@@ -217,11 +217,70 @@
     return g;
   }
   // 글러브 (투수 왼손)
+  // 투수 글러브 (12-08 하코: 디테일 · 가죽 질감): 손가락 4칸 + 엄지 + 바구니 웹 + 손바닥 주머니 + 가죽 끈 + 손목 띠
+  // 로컬 좌표(미터): y = 손가락 방향, z = 손바닥 가로(엄지 = +z), x = 손등(-) ↔ 손바닥(+)
+  let gloveTex = null;
+  function leatherTex() {
+    if (gloveTex) return gloveTex;
+    const N = 512, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    const b = document.createElement('canvas'); b.width = b.height = N; const h = b.getContext('2d');   // 높낮이(범프)
+    g.fillStyle = '#8a4a22'; g.fillRect(0, 0, N, N); h.fillStyle = '#808080'; h.fillRect(0, 0, N, N);
+    let sd = 7; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    // 가죽 결: 작은 점 + 굵은 얼룩(길든 자국)
+    for (let i = 0; i < 9000; i++) { const x = r() * N, y = r() * N, v = r(); g.fillStyle = `rgba(${v > .5 ? '255,220,180' : '30,12,4'},${0.04 + r() * 0.05})`; g.fillRect(x, y, 2, 2); h.fillStyle = `rgba(${v > .5 ? 255 : 0},${v > .5 ? 255 : 0},${v > .5 ? 255 : 0},.18)`; h.fillRect(x, y, 2, 2); }
+    for (let i = 0; i < 40; i++) { const x = r() * N, y = r() * N, rr = 20 + r() * 70, gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, `rgba(${r() > .5 ? '40,16,4' : '200,140,80'},.16)`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }
+    // 주름 선
+    for (let i = 0; i < 60; i++) { const x = r() * N, y = r() * N, l = 10 + r() * 40, a = r() * Math.PI; g.strokeStyle = 'rgba(35,14,4,.22)'; h.strokeStyle = 'rgba(0,0,0,.5)'; g.lineWidth = h.lineWidth = 1; for (const k of [g, h]) { k.beginPath(); k.moveTo(x, y); k.quadraticCurveTo(x + Math.cos(a) * l * .5 + 4, y + Math.sin(a) * l * .5 - 4, x + Math.cos(a) * l, y + Math.sin(a) * l); k.stroke(); } }
+    // 바느질 (점선 두 줄)
+    for (const yy of [24, N - 24]) for (let x = 6; x < N; x += 14) { g.fillStyle = '#e8d6b0'; g.fillRect(x, yy, 8, 2); h.fillStyle = '#fff'; h.fillRect(x, yy, 8, 2); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = 4;
+    const bt = new T.CanvasTexture(b); bt.wrapS = bt.wrapT = T.RepeatWrapping;
+    return (gloveTex = { map: t, bump: bt });
+  }
+  function webTex() {   // 바구니 웹 (엮은 가죽)
+    const N = 128, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d');
+    g.fillStyle = '#2a1408'; g.fillRect(0, 0, N, N);
+    for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const o = (i + j) % 2; g.fillStyle = o ? '#9a5628' : '#7c4019'; const x = i * 16, y = j * 16; if (o) g.fillRect(x + 1, y + 3, 14, 10); else g.fillRect(x + 3, y + 1, 10, 14); g.fillStyle = 'rgba(255,230,190,.15)'; g.fillRect(x + 3, y + 3, 4, 2); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
+  }
   function makeGlove(look) {
     const g = new T.Group();
-    const m = look === 'toon' ? new T.MeshToonMaterial({ color: '#a0552a' }) : new T.MeshStandardMaterial({ color: '#7a4220', roughness: 0.55 });
-    const palm = new T.Mesh(new T.SphereGeometry(0.1, 14, 10), m); palm.scale.set(0.45, 1.25, 1.0); palm.castShadow = true; g.add(palm);
-    const th = new T.Mesh(new T.CapsuleGeometry(0.03, 0.08, 4, 8), m); th.position.set(0.02, -0.02, 0.09); th.rotation.x = 0.6; g.add(th);
+    if (look === 'toon') {
+      const m = new T.MeshToonMaterial({ color: '#a0552a' });
+      const palm = new T.Mesh(new T.SphereGeometry(0.1, 14, 10), m); palm.scale.set(0.45, 1.25, 1.0); palm.castShadow = true; g.add(palm);
+      const th = new T.Mesh(new T.CapsuleGeometry(0.03, 0.08, 4, 8), m); th.position.set(0.02, -0.02, 0.09); th.rotation.x = 0.6; g.add(th);
+      return g;
+    }
+    const L = leatherTex();
+    const m = new T.MeshStandardMaterial({ map: L.map, bumpMap: L.bump, bumpScale: 1.2, roughness: 0.62, color: 0xffffff });
+    const dark = new T.MeshStandardMaterial({ map: L.map, bumpMap: L.bump, bumpScale: 1.0, roughness: 0.7, color: 0x6a4a3a });   // 손바닥 주머니 안 (조금 어둡게)
+    const lace = new T.MeshStandardMaterial({ color: 0x4a2612, roughness: 0.55 });
+    const add = (geo, mat, pos, rot, sc) => { const o = new T.Mesh(geo, mat); o.position.set(...pos); if (rot) o.rotation.set(...rot); if (sc) o.scale.set(...sc); o.castShadow = true; g.add(o); return o; };
+    // 손등 판 + 손바닥 주머니 (반쪽 공을 납작하게)
+    add(new T.SphereGeometry(0.1, 24, 16), m, [-0.006, 0.035, -0.005], null, [0.22, 0.6, 0.7]);   // 손등 판은 손바닥 부분만 (손가락 칸은 따로 보이게)
+    add(new T.SphereGeometry(0.1, 24, 16, 0, Math.PI * 2, 0, Math.PI * 0.55), dark, [0.012, 0.07, -0.005], [0, 0, -Math.PI / 2], [0.5, 0.3, 0.72]);
+    // 손가락 4칸 (검지 쪽이 +z, 끝은 손바닥 쪽으로 살짝 굽음)
+    const fl = [0.16, 0.175, 0.165, 0.145];
+    fl.forEach((len, i) => {
+      const z = 0.033 - i * 0.022, r = 0.0145;
+      const f = add(new T.CapsuleGeometry(r, len - 2 * r, 6, 12), m, [0.004 + 0.012 * Math.sin(0.18), 0.03 + len / 2, z], [0, 0, 0.12], [0.78, 1, 1]);
+      // 손가락 끝 가죽 끈 (고리 4개)
+      for (let k = 0; k < 4; k++) { const ly = 0.03 + len * (0.55 + k * 0.13); add(new T.TorusGeometry(0.0125, 0.0028, 6, 14, Math.PI * 1.2), lace, [0.006 + (ly - 0.03) * 0.11, ly, z], [Math.PI / 2, 0, 0.12 + (k % 2 ? 0.25 : -0.25)]); }
+    });
+    // 손가락 사이 끈 (위쪽 묶음)
+    for (let i = 0; i < 3; i++) add(new T.CylinderGeometry(0.0032, 0.0032, 0.03, 6), lace, [0.024, 0.19 - i * 0.004, 0.022 - i * 0.022], [Math.PI / 2, 0, 0]);
+    // 엄지 칸 + 바구니 웹
+    add(new T.CapsuleGeometry(0.017, 0.1, 6, 12), m, [0.012, 0.05, 0.078], [0.42, 0, 0.1], [0.8, 1, 1]);
+    const web = add(new T.PlaneGeometry(0.055, 0.075), new T.MeshStandardMaterial({ map: webTex(), roughness: 0.7, side: T.DoubleSide }), [0.016, 0.125, 0.058], [0, Math.PI / 2, 0.25]);
+    web.castShadow = false;
+    for (const yy of [0.088, 0.162]) add(new T.CylinderGeometry(0.0035, 0.0035, 0.06, 6), lace, [0.017, yy, 0.058], [Math.PI / 2, 0, 0]);
+    // 손바닥 아래 받침(힐) + 손목 띠 + 로고 패치
+    add(new T.CapsuleGeometry(0.03, 0.06, 6, 12), m, [0.004, 0.0, 0.0], [Math.PI / 2, 0, 0], [0.75, 1, 1]);
+    add(new T.CylinderGeometry(0.044, 0.042, 0.06, 18), dark, [-0.004, -0.045, -0.004], null, [0.95, 1, 1.1]);   // 손목 띠 (손목 살을 가림)
+    const pc = document.createElement('canvas'); pc.width = 128; pc.height = 64; const pg = pc.getContext('2d');
+    pg.fillStyle = '#111'; pg.fillRect(0, 0, 128, 64); pg.strokeStyle = '#c8102e'; pg.lineWidth = 4; pg.strokeRect(4, 4, 120, 56); pg.fillStyle = '#fff'; pg.font = '900 34px "Russo One",Arial Black,sans-serif'; pg.textAlign = 'center'; pg.textBaseline = 'middle'; pg.fillText('DY', 64, 34);
+    const pt = new T.CanvasTexture(pc); pt.colorSpace = T.SRGBColorSpace;
+    add(new T.PlaneGeometry(0.045, 0.022), new T.MeshStandardMaterial({ map: pt, roughness: 0.5 }), [-0.044, -0.045, -0.004], [0, Math.PI / 2, Math.PI], [-1, 1, 1]);
     return g;
   }
 
@@ -378,7 +437,8 @@
       this.glove = makeGlove(this.look);
       this.resetPose(); const lh = this.bones.LeftHand; lh.add(this.glove);
       // 글러브를 손바닥 쪽에 (손 뼈 좌표 = cm 단위라 크기 맞춤)
-      const s = 1 / this.model.children[0].scale.x; this.glove.scale.setScalar(s); this.glove.position.set(0, 8, 2);
+      const s = 1 / this.model.children[0].scale.x; this.handK = 0.35; this.glove.scale.setScalar(s / this.handK); this.glove.position.set(0, 8 / this.handK, 2 / this.handK);
+      lh.scale.setScalar(this.handK);   // 맨손 살이 글러브 밖으로 삐져나오지 않게 손을 줄이고 글러브는 그만큼 키움
       this.place();
       this.clip = this.clips[0]; this.findRelease();
     }
