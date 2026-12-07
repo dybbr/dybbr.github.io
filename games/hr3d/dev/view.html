@@ -1,0 +1,37 @@
+<!doctype html><meta charset="utf-8"><title>GLB 보기 (개발용)</title>
+<style>html,body{margin:0;background:#888;overflow:hidden}</style>
+<body><script src="../../vendor/three/three.min.js"></script>
+<script>
+// 개발용: ?m=pitcher|batter &t=애니 시각(초) &cam=front|side|back &rest=1
+const QS = new URLSearchParams(location.search);
+const R = new THREE.WebGLRenderer({ antialias: true }); R.setSize(innerWidth, innerHeight); document.body.append(R.domElement);
+R.toneMapping = THREE.ACESFilmicToneMapping; R.outputColorSpace = THREE.SRGBColorSpace;
+const S = new THREE.Scene(); S.background = new THREE.Color(0x8899aa);
+const pm = new THREE.PMREMGenerator(R); S.environment = pm.fromScene(new THREE.RoomEnvironment(), .04).texture;
+S.add(new THREE.HemisphereLight(0xffffff, 0x444444, 1.2)); const dl = new THREE.DirectionalLight(0xffffff, 2); dl.position.set(2, 4, 3); S.add(dl);
+const cam = new THREE.PerspectiveCamera(30, innerWidth / innerHeight, .05, 100);
+const c = QS.get('cam') || 'front'; const CP = { front: [0, 1, 5], side: [5, 1, 0], back: [0, 1, -5], top: [0, 6, .01] }[c]; cam.position.set(...CP); cam.lookAt(0, .75, 0);
+const L = new THREE.GLTFLoader(); L.setMeshoptDecoder(THREE.MeshoptDecoder);
+L.load('../assets/' + (QS.get('m') || 'pitcher') + '.glb', g => {
+  const root = g.scene; S.add(root); window.G = g;
+  const mixer = new THREE.AnimationMixer(root); const clip = g.animations[0];
+  const bones = {}; root.traverse(o => { if (o.isBone) bones[o.name] = o; });
+  const out = { clip: clip && clip.name, dur: clip && clip.duration, bones: Object.keys(bones) };
+  root.updateMatrixWorld(true);
+  const wp = n => { const v = new THREE.Vector3(); bones[n].getWorldPosition(v); return v.toArray().map(x => +x.toFixed(3)); };
+  out.rest = {}; ['Hips', 'Spine', 'Spine01', 'Spine02', 'neck', 'Head', 'head_end', 'headfront', 'LeftShoulder', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightArm', 'RightForeArm', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'RightUpLeg', 'RightLeg', 'RightFoot', 'RightToeBase'].forEach(n => { if (bones[n]) out.rest[n] = wp(n); });
+  const box = new THREE.Box3().setFromObject(root); out.box = [box.min.toArray(), box.max.toArray()].map(a => a.map(x => +x.toFixed(3)));
+  out.rootScale = root.scale.toArray(); out.armature = root.children.map(o => o.name + ' s=' + o.scale.toArray().map(x => +x.toFixed(3)) + ' r=' + o.rotation.toArray().slice(0, 3).map(x => +x.toFixed(3)));
+  if (clip && !QS.get('rest')) {
+    const a = mixer.clipAction(clip); a.play();
+    // 손 궤적: 앞(+z 쪽?)으로 가장 빠른 순간 찾기
+    const tr = []; for (let t = 0; t <= clip.duration; t += 1 / 30) { mixer.setTime(t); root.updateMatrixWorld(true); tr.push([+t.toFixed(3), ...wp('RightHand'), ...wp('Hips')]); }
+    out.hand = tr.map(r => r.join(' ')).join('\n');
+    mixer.setTime(parseFloat(QS.get('t') || '0'));
+  }
+  window.setT = t => { mixer.setTime(t); root.updateMatrixWorld(true); R.render(S, cam); };
+  window.OUT = out; console.log('ready');
+  R.render(S, cam);
+});
+function loop() { requestAnimationFrame(loop); R.render(S, cam); } loop();
+</script>

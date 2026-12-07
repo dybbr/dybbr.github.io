@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>홈런 더비 3D</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=2">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="ov"></canvas>
+
+<!-- 위: 중계 점수판 -->
+<header id="hud" hidden>
+  <div class="bug">
+    <div class="tm G">DAEYEON</div>
+    <div class="hr"><small class="G">HR</small><b class="G" id="hHr">0</b></div>
+    <div class="outs"><small>OUT</small><div id="hOuts"></div></div>
+  </div>
+  <div class="mu">
+    <div><small>투수</small><b class="G" id="hPit">No.13</b><i id="hPitT"></i></div>
+    <div><small>타자</small><b class="G" id="hBat">No.30</b><i id="hBatT"></i></div>
+    <em id="hStreak"></em>
+  </div>
+  <div class="btns"><button id="hSub" type="button">🔄 교체</button><button id="hQuit" type="button" aria-label="그만하기">✕</button></div>
+</header>
+<div id="pInfo" hidden></div>
+<div id="hInfo" hidden></div>
+<div id="banner" class="banner" hidden></div>
+<div id="card" hidden></div>
+<div id="toast" hidden></div>
+
+<!-- 처음 화면 -->
+<section id="title" class="scr">
+  <div class="tIn">
+    <div class="tLogo"><small class="G">DAEYEON · 3D</small><h1 class="G">HOMERUN<br>DERBY</h1><p>대연초 홈런더비 3D</p></div>
+    <div class="tVer"><span>시안</span><button data-v="a" type="button">A 실사 야간</button><button data-v="b" type="button">B 카툰 낮</button><button data-v="c" type="button">C 심판 시점</button></div>
+    <p class="tVerNow" id="tVer"></p>
+    <div class="tPick"><button id="tBat" class="pick" type="button"></button><span>vs</span><button id="tPit" class="pick" type="button"></button></div>
+    <div class="tBest" id="tBest"></div>
+    <button class="go" id="tStart" type="button">▶ PLAY BALL</button>
+    <p class="tHow">누르고 있으면 동그라미가 생겨요 → <b>공이 올 자리로 끌어서</b> → 손을 떼면 <b>스윙!</b><br>홈런이 아니면 아웃 · 볼을 골라내면 아웃 아님 · 아웃 10개면 끝</p>
+    <label class="tOpt"><input type="checkbox" id="tMute"> 소리</label>
+    <a class="tHome" href="../">⟵ 게임 목록</a>
+  </div>
+</section>
+
+<!-- 교체 -->
+<section id="subs" class="scr">
+  <div class="sIn">
+    <div class="sHead"><button id="sTabB" type="button">🧢 타자 교체(대타)</button><button id="sTabP" type="button">⚾ 투수 교체</button><button id="sClose" type="button" aria-label="닫기">✕</button></div>
+    <p id="sNote"></p>
+    <div id="sList"></div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section id="result" class="scr">
+  <div class="rIn">
+    <div class="rHead G">GAME SET</div>
+    <div class="rBig"><b class="G" id="rHr">0</b><small>홈런</small></div>
+    <div class="rNew" id="rNew" hidden>NEW RECORD!</div>
+    <div class="rStats" id="rStats"></div>
+    <canvas id="rSpray" width="320" height="190"></canvas>
+    <ul class="rBats" id="rBats"></ul>
+    <div class="rBest" id="rBest"></div>
+    <div class="rBtns"><button id="rAgain" class="sub" type="button">다시 하기</button><button id="rTitle" class="go" type="button">처음으로</button></div>
+  </div>
+</section>
+
+<section id="loading" class="scr on"><div class="ld"><b class="G">LOADING</b><span id="ldMsg">구장 짓는 중…</span><div class="bar"><i id="ldBar"></i></div></div></section>
+
+<script src="../vendor/three/three.min.js?v=r187"></script>
+<script src="config.js?v=1"></script>
+<script src="phys.js?v=1"></script>
+<script src="field.js?v=3"></script>
+<script src="rig.js?v=5"></script>
+<script src="game.js?v=13"></script>
+</body>
+</html>

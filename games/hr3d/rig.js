@@ -1,0 +1,345 @@
+// [D37-01] 홈런 더비 3D — 선수 (힉스필드 3D 모델 + 뼈대)
+//   · 실사(real): 힉스필드(Meshy) 로 만든 3D 모델을 그대로 씀. 등번호는 등에 붙는 「번호 스티커」(몸을 따라 휘어짐)
+//   · 카툰(toon): 같은 뼈대에 둥근 도형을 붙여 만든 캐릭터 (모델 파일의 몸은 숨김) → 투구 · 달리기 동작을 그대로 같이 씀
+//   · 타자 스윙: 동작 파일이 없어서 코드로 만듦 — 배트가 지나갈 길을 정하고, 두 손 · 두 발은 그 자리에 닿게 팔다리를 굽힘(IK)
+//   · 왼손잡이: 오른손 선수를 거울에 비춘 것(mirror.scale.x = -1). 계산은 모두 오른손 기준 「선수 공간」에서 함
+(function () {
+  'use strict';
+  const T = THREE;
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const ease = t => t * t * (3 - 2 * t);
+
+  const loader = new T.GLTFLoader(); loader.setMeshoptDecoder(T.MeshoptDecoder);
+  const cache = {};
+  function load(url) { return cache[url] || (cache[url] = new Promise((res, rej) => loader.load(url, res, undefined, rej))); }
+
+  // ---------- 등번호 그림 ----------
+  function numberCanvas(no, C, w = 256, h = 256) {
+    const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+    g.clearRect(0, 0, w, h); g.textAlign = 'center'; g.textBaseline = 'middle';
+    const s = String(no), fs = s.length > 1 ? h * 0.78 : h * 0.86;
+    g.font = `400 ${fs}px "HR3Game","Arial Black",sans-serif`;
+    g.lineJoin = 'round'; g.lineWidth = h * 0.07; g.strokeStyle = C.numberEdge || '#111'; g.strokeText(s, w / 2, h * 0.54, w * 0.96);
+    g.fillStyle = C.number || '#fff'; g.fillText(s, w / 2, h * 0.54, w * 0.96);
+    return c;
+  }
+  function numberTexture(no, C, mirrored) {
+    const t = new T.CanvasTexture(numberCanvas(no, C)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4;
+    if (mirrored) { t.wrapS = T.RepeatWrapping; t.repeat.x = -1; t.offset.x = 1; }
+    return t;
+  }
+
+  // ---------- 모델 공간 계산 도우미 (거울이 있어도 틀리지 않게, 모델 기준으로만 계산) ----------
+  function relQuat(obj, top, out) { out = out || new T.Quaternion(); out.identity(); let o = obj; const st = []; while (o && o !== top) { st.push(o.quaternion); o = o.parent; } for (let i = st.length - 1; i >= 0; i--) out.multiply(st[i]); return out; }
+  const _v = V(0, 0, 0), _q = new T.Quaternion(), _q2 = new T.Quaternion(), _q3 = new T.Quaternion();
+
+  class Player {
+    constructor(gltf, o) {
+      this.o = o; this.kind = o.kind; this.look = o.look; this.C = o.C;
+      this.mirror = new T.Group(); this.root = new T.Group(); this.mirror.add(this.root);
+      const model = T.SkeletonUtils.clone(gltf.scene); this.model = model; this.root.add(model);
+      this.bones = {}; model.traverse(b => { if (b.isBone) this.bones[b.name] = b; if (b.isSkinnedMesh) { this.skin = b; b.castShadow = true; b.frustumCulled = false; } });
+      this.rest = {}; for (const k in this.bones) this.rest[k] = { q: this.bones[k].quaternion.clone(), p: this.bones[k].position.clone() };
+      this.clips = gltf.animations; this.mixer = new T.AnimationMixer(model);
+      this.decals = [];
+      if (this.skin) {
+        const m = this.skin.material; m.metalness = 0; m.roughness = 1; m.envMapIntensity = 0.6;
+        if (m.metalnessMap) m.metalness = 0.15;
+      }
+      model.updateMatrixWorld(true);
+      this.restPos = {}; for (const k in this.bones) this.restPos[k] = this.mpos(this.bones[k]).clone();
+      // 팔다리 길이 (IK)
+      const L = (a, b) => this.restPos[a].distanceTo(this.restPos[b]);
+      this.len = { ua: L('RightArm', 'RightForeArm'), la: L('RightForeArm', 'RightHand'), ul: L('RightUpLeg', 'RightLeg'), ll: L('RightLeg', 'RightFoot') };
+      if (this.look === 'toon') this.makeToon();
+      this.setMirror(o.hand === 'L');
+      this.setNumber(o.no);
+    }
+    mpos(obj, out) { out = out || V(0, 0, 0); obj.getWorldPosition(out); return this.model.worldToLocal(out); }
+    setMirror(m) { this.mirrored = !!m; this.mirror.scale.x = m ? -1 : 1; for (const d of this.decals) if (d.material.map) { d.material.map.dispose(); d.material.map = numberTexture(this.no, this.C, this.flipNum()); } }
+    // 실사 데칼(피부 뼈로 움직임)은 거울에서도 글자가 바로 읽힘(화면으로 확인) → 카툰 판(평면)만 뒤집음
+    flipNum() { return this.mirrored && this.look === 'toon'; }
+    resetPose() { for (const k in this.bones) { const b = this.bones[k]; b.quaternion.copy(this.rest[k].q); b.position.copy(this.rest[k].p); } this.model.updateMatrixWorld(true); }
+
+    // ----- 등번호 -----
+    setNumber(no) {
+      this.no = no;
+      if (!this.decals.length) this.makeDecals();
+      for (const d of this.decals) { if (d.material.map) d.material.map.dispose(); d.material.map = numberTexture(no, this.C, this.flipNum()); d.material.needsUpdate = true; }
+    }
+    makeDecals() {
+      if (this.look === 'toon') return; // 카툰은 makeToon 에서 붙임
+      const sk = this.skin; if (!sk) return;
+      // 거울(왼손) 상태로 투영하면 글자가 이미 바로 읽혀서 텍스처 뒤집기와 겹침 → 오른손 상태에서 만듦
+      const msx = this.mirror.scale.x; this.mirror.scale.x = 1; this.mirror.updateMatrixWorld(true);
+      this.resetPose(); sk.updateMatrixWorld(true);
+      const spine = this.restPos.Spine01.clone(), spineTop = this.restPos.Spine;
+      const places = [{ z: -1, y: lerp(spine.y, spineTop.y, 0.25) - 0.02, w: 0.20, h: 0.2 }];
+      places.push({ z: 1, y: lerp(spine.y, spineTop.y, 0.45) - 0.05, x: -0.07, w: 0.085, h: 0.085 });
+      const ray = new T.Raycaster();
+      // 피부 모델의 꼭짓점 좌표 → 세계 좌표 (뼈가 기본 자세일 때는 모든 꼭짓점이 같은 변환)
+      const B0 = new T.Matrix4().multiplyMatrices(sk.skeleton.bones[0].matrixWorld, sk.skeleton.boneInverses[0]);
+      const Xw = sk.matrixWorld.clone().multiply(sk.bindMatrixInverse).multiply(B0).multiply(sk.bindMatrix);
+      const proxy = new T.Mesh(sk.geometry); proxy.matrixAutoUpdate = false; proxy.matrixWorld.copy(Xw);
+      const XwInv = Xw.clone().invert();
+      for (const pl of places) {
+        // 등(또는 가슴) 표면 찾기: 몸 바깥에서 몸 쪽으로 광선
+        const from = this.model.localToWorld(V(pl.x || 0, pl.y, pl.z * 1.2)), to = this.model.localToWorld(V(pl.x || 0, pl.y, 0));
+        ray.set(from, to.clone().sub(from).normalize()); ray.far = 2;
+        const hit = ray.intersectObject(sk, false)[0]; if (!hit) continue;
+        const ori = new T.Euler(); const m4 = new T.Matrix4().lookAt(hit.point, from, V(0, 1, 0).applyQuaternion(this.model.getWorldQuaternion(new T.Quaternion()))); ori.setFromRotationMatrix(m4);
+        const geo = new T.DecalGeometry(proxy, hit.point, ori, V(pl.w, pl.h, 0.16));
+        if (!geo.attributes.position.count) continue;
+        // 세계 좌표 → 피부 모델 좌표, 그리고 가장 가까운 꼭짓점의 뼈 가중치를 복사 → 몸과 같이 움직임
+        geo.applyMatrix4(XwInv);
+        const sp = sk.geometry.attributes.position, si = sk.geometry.attributes.skinIndex, sw = sk.geometry.attributes.skinWeight;
+        const n = geo.attributes.position.count, idx = new Float32Array(n * 4), wts = new Float32Array(n * 4);
+        for (let i = 0; i < n; i++) {
+          const x = geo.attributes.position.getX(i), y = geo.attributes.position.getY(i), z = geo.attributes.position.getZ(i);
+          let best = 0, bd = 1e9; for (let j = 0; j < sp.count; j++) { const dx = sp.getX(j) - x, dy = sp.getY(j) - y, dz = sp.getZ(j) - z, d = dx * dx + dy * dy + dz * dz; if (d < bd) { bd = d; best = j; } }
+          for (let k = 0; k < 4; k++) { idx[i * 4 + k] = si.getComponent(best, k); wts[i * 4 + k] = sw.getComponent(best, k); }
+        }
+        geo.setAttribute('skinIndex', new T.BufferAttribute(new Uint16Array(idx), 4)); geo.setAttribute('skinWeight', new T.BufferAttribute(wts, 4));
+        const mat = new T.MeshStandardMaterial({ transparent: true, roughness: 0.85, polygonOffset: true, polygonOffsetFactor: -4, depthWrite: false });
+        const dm = new T.SkinnedMesh(geo, mat); dm.bind(sk.skeleton, sk.bindMatrix); dm.frustumCulled = false; dm.renderOrder = 2;
+        sk.parent.add(dm); dm.position.copy(sk.position); dm.quaternion.copy(sk.quaternion); dm.scale.copy(sk.scale);
+        this.decals.push(dm);
+      }
+      this.mirror.scale.x = msx; this.mirror.updateMatrixWorld(true);
+    }
+
+    // ----- 카툰 몸 (뼈에 도형 붙이기) -----
+    makeToon() {
+      const C = this.C, grad = (() => { const c = document.createElement('canvas'); c.width = 4; c.height = 1; const g = c.getContext('2d'); ['#777', '#aaa', '#e6e6e6', '#fff'].forEach((col, i) => { g.fillStyle = col; g.fillRect(i, 0, 1, 1); }); const t = new T.CanvasTexture(c); t.minFilter = t.magFilter = T.NearestFilter; return t; })();
+      const mat = col => new T.MeshToonMaterial({ color: col, gradientMap: grad });
+      const edge = new T.MeshBasicMaterial({ color: 0x1a1020, side: T.BackSide });
+      this.skin.visible = false;
+      const parts = [];
+      const add = (boneName, mesh, outline = true) => {
+        mesh.castShadow = true; this.bones[boneName].attach(mesh); parts.push(mesh);
+        if (outline) { const o = new T.Mesh(mesh.geometry, edge); o.scale.setScalar(1.08); o.position.set(0, 0, 0); mesh.add(o); }
+      };
+      this.resetPose();
+      const P = this.restPos, W = p => this.model.localToWorld(p.clone());
+      const seg = (a, b, r, col, bone, r2) => { // a→b 사이 캡슐
+        const pa = P[a], pb = P[b], len = pa.distanceTo(pb);
+        const g = new T.CapsuleGeometry(r, Math.max(0.01, len - r), 6, 12);
+        if (r2) { const pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const y = pos.getY(i), t = clamp(0.5 - y / len, 0, 1); const s = lerp(1, r2 / r, t); pos.setX(i, pos.getX(i) * s); pos.setZ(i, pos.getZ(i) * s); } g.computeVertexNormals(); }
+        const m = new T.Mesh(g, mat(col)); const mid = pa.clone().add(pb).multiplyScalar(0.5);
+        m.position.copy(W(mid)); m.quaternion.setFromUnitVectors(V(0, 1, 0), pb.clone().sub(pa).normalize()).premultiply(this.model.getWorldQuaternion(new T.Quaternion()));
+        add(bone || a, m); return m;
+      };
+      // 다리 · 바지
+      seg('RightUpLeg', 'RightLeg', 0.1, C.pants, null, 0.08); seg('LeftUpLeg', 'LeftLeg', 0.1, C.pants, null, 0.08);
+      seg('RightLeg', 'RightFoot', 0.075, C.pants); seg('LeftLeg', 'LeftFoot', 0.075, C.pants);
+      for (const s of ['Right', 'Left']) { const g = new T.BoxGeometry(0.13, 0.09, 0.26, 2, 2, 2); const m = new T.Mesh(g, mat('#151515')); const f = P[s + 'Foot'], to = P[s + 'ToeBase']; m.position.copy(W(V(f.x, 0.05, (f.z + to.z) / 2 + 0.03))); add(s + 'Foot', m); }
+      // 몸통 (엉덩이 · 배 · 가슴)
+      { const g = new T.SphereGeometry(0.17, 16, 12); g.scale(1.08, 0.72, 0.85); const m = new T.Mesh(g, mat(C.pants)); m.position.copy(W(P.Hips.clone().add(V(0, -0.02, 0)))); add('Hips', m); }
+      { const belt = new T.Mesh(new T.CylinderGeometry(0.155, 0.155, 0.035, 18), mat('#111')); belt.scale.z = 0.78; belt.position.copy(W(P.Spine02.clone().add(V(0, -0.03, 0)))); add('Hips', belt, false); }
+      { const g = new T.SphereGeometry(0.2, 18, 14); g.scale(1.0, 1.15, 0.8); const m = new T.Mesh(g, mat(C.jersey)); m.position.copy(W(P.Spine01.clone().add(V(0, 0.05, 0)))); add('Spine01', m); this.toonChest = m; }
+      // 팔 (반팔 소매는 검정, 아래팔은 피부)
+      const skin = '#f2c9a0';
+      for (const s of ['Right', 'Left']) { seg(s + 'Arm', s + 'ForeArm', 0.068, C.sleeve); seg(s + 'ForeArm', s + 'Hand', 0.055, skin); const h = new T.Mesh(new T.SphereGeometry(0.062, 12, 10), mat(this.kind === 'batter' ? '#1b1b1b' : skin)); h.position.copy(W(P[s + 'Hand'].clone().add(V(s === 'Right' ? -0.04 : 0.04, -0.04, 0)))); add(s + 'Hand', h); }
+      // 머리 (크게) · 얼굴 · 모자/헬멧
+      const hc = P.Head.clone().add(V(0, 0.15, 0.0));
+      const head = new T.Mesh(new T.SphereGeometry(0.2, 20, 16), mat(skin)); head.position.copy(W(hc)); add('Head', head);
+      const eyeM = new T.MeshBasicMaterial({ color: 0x1a1020 });
+      for (const s of [-1, 1]) { const e = new T.Mesh(new T.SphereGeometry(0.022, 10, 8), eyeM); e.scale.set(0.8, 1.2, 0.5); e.position.copy(W(hc.clone().add(V(s * 0.07, 0.0, 0.185)))); e.scale.multiplyScalar(1.25); add('Head', e, false); const b = new T.Mesh(new T.SphereGeometry(0.03, 8, 6), new T.MeshBasicMaterial({ color: 0xff8a8a, transparent: true, opacity: .45 })); b.scale.set(1, .6, .3); b.position.copy(W(hc.clone().add(V(s * 0.115, -0.06, 0.165)))); add('Head', b, false); }
+      { const g = new T.SphereGeometry(0.215, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55); const hat = new T.Mesh(g, mat(this.kind === 'batter' ? C.helmet : C.jersey)); hat.position.copy(W(hc.clone().add(V(0, 0.01, -0.005)))); add('Head', hat);
+        const brim = new T.Mesh(new T.CylinderGeometry(0.15, 0.15, 0.02, 18, 1, false, -Math.PI / 2, Math.PI), mat(this.kind === 'batter' ? C.helmet : '#111')); brim.position.copy(W(hc.clone().add(V(0, 0.05, 0.13)))); add('Head', brim, false);
+        if (this.kind === 'batter') { const flap = new T.Mesh(new T.SphereGeometry(0.09, 10, 8), mat(C.helmet)); flap.scale.set(0.5, 1, 1); flap.position.copy(W(hc.clone().add(V(-0.19, -0.04, 0)))); add('Head', flap, false); } }
+      // 등번호 (등 · 가슴)
+      const mk = (z, sz, y) => { const pl = new T.Mesh(new T.PlaneGeometry(sz, sz), new T.MeshBasicMaterial({ transparent: true, depthWrite: false })); pl.position.copy(W(P.Spine01.clone().add(V(0, y, z)))); pl.quaternion.copy(this.model.getWorldQuaternion(new T.Quaternion())); if (z < 0) pl.rotateY(Math.PI); this.bones.Spine01.attach(pl); this.decals.push(pl); return pl; };
+      mk(-0.165, 0.2, 0.06); mk(0.165, 0.11, 0.1);
+      this.toonParts = parts;
+    }
+
+    // ----- 동작 파일 재생 (투구 · 달리기) -----
+    play(name, opt = {}) {
+      const clip = this.clips.find(c => c.name.includes(name)) || this.clips[0]; if (!clip) return null;
+      this.mixer.stopAllAction(); const a = this.mixer.clipAction(clip); a.reset(); a.setLoop(opt.loop ? T.LoopRepeat : T.LoopOnce, Infinity); a.clampWhenFinished = true; a.timeScale = opt.speed || 1; a.play();
+      this.action = a; return a;
+    }
+    stopClip() { this.mixer.stopAllAction(); this.action = null; }
+
+    // ----- 뼈 돌리기 (모델 공간 기준) -----
+    rotM(bone, axis, ang) { // 모델 공간 축(axis) 둘레로 ang 만큼 더 돌림
+      relQuat(bone.parent, this.model, _q2); _q.setFromAxisAngle(axis, ang);
+      _q3.copy(_q2).multiply(bone.quaternion);         // 모델 공간 회전
+      _q3.premultiply(_q); bone.quaternion.copy(_q2.invert().multiply(_q3));
+    }
+    aimBone(bone, from, to) { // bone 을 돌려 from(모델 공간 점)이 to 방향을 보게
+      const p = this.mpos(bone); const a = from.clone().sub(p).normalize(), b = to.clone().sub(p).normalize();
+      _q.setFromUnitVectors(a, b); relQuat(bone.parent, this.model, _q2); _q3.copy(_q2).multiply(bone.quaternion); _q3.premultiply(_q); bone.quaternion.copy(_q2.invert().multiply(_q3));
+      bone.updateMatrixWorld(true);
+    }
+    ik(upper, lower, end, target, pole, l1, l2) {
+      const A = this.bones[upper], B = this.bones[lower], Cb = this.bones[end];
+      const pa = this.mpos(A), pb = this.mpos(B);
+      const d = target.clone().sub(pa); const dist = clamp(d.length(), 0.05, (l1 + l2) * 0.999); d.normalize();
+      const cosA = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
+      const pd = pole.clone().sub(pa); pd.sub(d.clone().multiplyScalar(pd.dot(d))).normalize();
+      const elbow = pa.clone().addScaledVector(d, l1 * cosA).addScaledVector(pd, l1 * sinA);
+      this.aimBone(A, pb, elbow);
+      const pc = this.mpos(Cb), tgt = pa.clone().addScaledVector(d, dist);
+      this.aimBone(B, pc, tgt);
+    }
+    setHips(p) { const h = this.bones.Hips; const w = this.model.localToWorld(p.clone()); h.parent.worldToLocal(w); h.position.copy(w); }
+    update(dt) { if (this.action) this.mixer.update(dt); }
+  }
+
+  // ======================================================================
+  // 배트
+  function makeBat(look) {
+    const pts = [[0, 0], [0.026, 0.0], [0.027, 0.012], [0.015, 0.025], [0.0135, 0.2], [0.015, 0.32], [0.024, 0.45], [0.032, 0.55], [0.0335, 0.72], [0.031, 0.755], [0, 0.76]].map(p => new T.Vector2(p[0], p[1]));
+    const g = new T.LatheGeometry(pts, 20);
+    const c = document.createElement('canvas'); c.width = 16; c.height = 256; const x = c.getContext('2d');
+    if (look === 'toon') { x.fillStyle = '#ffcf4a'; x.fillRect(0, 0, 16, 256); x.fillStyle = '#3a2a1a'; x.fillRect(0, 0, 16, 90); x.fillStyle = '#e8402a'; x.fillRect(0, 170, 16, 12); }
+    else { const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#111'); gr.addColorStop(0.38, '#111'); gr.addColorStop(0.39, '#c9ced6'); gr.addColorStop(1, '#e9edf2'); x.fillStyle = gr; x.fillRect(0, 0, 16, 256); x.fillStyle = '#c8102e'; x.fillRect(0, 150, 16, 10); x.fillRect(0, 190, 16, 4); for (let i = 0; i < 100; i += 6) { x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, i, 16, 2); } }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
+    const m = look === 'toon' ? new T.MeshToonMaterial({ map: t }) : new T.MeshStandardMaterial({ map: t, metalness: 0.85, roughness: 0.28 });
+    const bat = new T.Mesh(g, m); bat.castShadow = true;
+    const grp = new T.Group(); grp.add(bat); return grp;
+  }
+  // 글러브 (투수 왼손)
+  function makeGlove(look) {
+    const g = new T.Group();
+    const m = look === 'toon' ? new T.MeshToonMaterial({ color: '#a0552a' }) : new T.MeshStandardMaterial({ color: '#7a4220', roughness: 0.55 });
+    const palm = new T.Mesh(new T.SphereGeometry(0.1, 14, 10), m); palm.scale.set(0.45, 1.25, 1.0); palm.castShadow = true; g.add(palm);
+    const th = new T.Mesh(new T.CapsuleGeometry(0.03, 0.08, 4, 8), m); th.position.set(0.02, -0.02, 0.09); th.rotation.x = 0.6; g.add(th);
+    return g;
+  }
+
+  // ======================================================================
+  // 타자 (오른손 기준 「선수 공간」: +Z = 홈플레이트 쪽, +X = 투수 쪽, +Y = 위, 원점 = 두 발 가운데)
+  class Batter extends Player {
+    constructor(gltf, o) {
+      super(gltf, Object.assign({ kind: 'batter' }, o));
+      this.bat = makeBat(this.look); this.mirror.add(this.bat);
+      this.batLen = 0.76; this.sweet = 0.6;
+      this.state = 'stance'; this.t = 0; this.idleT = 0;
+      this.look3 = null;   // 바라볼 점 (모델 공간)
+      this.place();
+    }
+    place() { this.root.position.set(-0.80, 0, 0.02); this.root.rotation.set(0, Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
+    toModel(w) { return this.model.worldToLocal(w.clone()); }
+    // 배트 열쇠 장면들 (K = 손잡이 끝, D = 배트 방향)
+    keys(Cm) {
+      const k = {
+        stance: { K: V(-0.10, 1.00, 0.20), D: V(-0.42, 0.86, -0.22).normalize(), hip: 0, chest: -0.15, drop: 0.05, stride: 0, lean: 0.22 },
+        load: { K: V(-0.17, 1.03, 0.15), D: V(-0.5, 0.8, -0.32).normalize(), hip: -0.12, chest: -0.38, drop: 0.07, stride: 0.6, lean: 0.24 },
+        slot: { K: V(-0.06, 0.94, 0.30), D: V(-0.86, 0.38, -0.22).normalize(), hip: 0.35, chest: 0.05, drop: 0.08, stride: 1, lean: 0.24 },
+        finish: { K: V(0.05, 1.20, -0.02), D: V(-0.45, 0.38, -0.8).normalize(), hip: 1.35, chest: 1.9, drop: 0.04, stride: 1, lean: 0.12 },
+      };
+      // 맞는 순간: 스윗 스폿이 C 에 오게
+      const C = Cm || V(0.25, 0.75, 0.85);
+      const al = clamp(C.x * 1.25 + 0.05, -0.55, 0.95);
+      const hh = clamp(0.62 + C.y * 0.33, 0.74, 1.0);
+      const sb = clamp((C.y - hh) / this.sweet, -0.75, 0.35), cb = Math.sqrt(1 - sb * sb);
+      const D3 = V(Math.sin(al) * cb, sb, Math.cos(al) * cb).normalize();
+      k.contact = { K: C.clone().addScaledVector(D3, -this.sweet), D: D3, hip: 0.85, chest: 0.75, drop: 0.09, stride: 1, lean: 0.22 };
+      const al4 = al + 1.05; const D4 = V(Math.sin(al4) * 0.95, 0.12, Math.cos(al4) * 0.95).normalize();
+      k.ext = { K: k.contact.K.clone().add(V(0.12, 0.04, -0.06)), D: D4, hip: 1.15, chest: 1.35, drop: 0.08, stride: 1, lean: 0.2 };
+      return k;
+    }
+    // 두 장면 사이 섞기
+    mix(a, b, t) {
+      const q = new T.Quaternion().setFromUnitVectors(a.D, b.D), qi = new T.Quaternion().slerp(q, t);
+      return { K: a.K.clone().lerp(b.K, t), D: a.D.clone().applyQuaternion(qi).normalize(), hip: lerp(a.hip, b.hip, t), chest: lerp(a.chest, b.chest, t), drop: lerp(a.drop, b.drop, t), stride: lerp(a.stride, b.stride, t), lean: lerp(a.lean, b.lean, t) };
+    }
+    // 장면 정하기: st = 'stance'|'load'|'swing'|'take'|'trot', s = 시간
+    pose(st, s, Cm) {
+      const k = this.keys(Cm || this.contactM);
+      let p;
+      if (st === 'stance') { const w = Math.sin(this.idleT * 2.2) * 0.012; p = this.mix(k.stance, k.stance, 0); p.K.y += w; p.D.applyAxisAngle(V(0, 0, 1), Math.sin(this.idleT * 1.6) * 0.06); }
+      else if (st === 'load') p = this.mix(k.stance, k.load, ease(clamp(s / 0.35, 0, 1)));
+      else if (st === 'take') p = this.mix(k.load, k.stance, ease(clamp(s / 0.5, 0, 1)));
+      else if (st === 'swing') {
+        const L = this.lag;   // 맞는 순간 = 누르고 lag 초 뒤
+        if (s < L * 0.45) p = this.mix(k.load, k.slot, ease(s / (L * 0.45)));
+        else if (s < L) p = this.mix(k.slot, k.contact, (s - L * 0.45) / (L * 0.55));
+        else if (s < L + 0.05) p = this.mix(k.contact, k.ext, (s - L) / 0.05);
+        else p = this.mix(k.ext, k.finish, ease(clamp((s - L - 0.05) / 0.32, 0, 1)));
+      }
+      else p = this.mix(k.stance, k.stance, 0);
+      this.applyPose(p);
+    }
+    applyPose(p) {
+      this.resetPose();
+      const B = this.bones, up = V(0, 1, 0), side = V(1, 0, 0);
+      // 엉덩이: 낮추고 · 앞발 쪽으로 무게 옮기고 · 돌리기
+      const hp = this.restPos.Hips.clone(); hp.y -= p.drop; hp.x += 0.06 * p.stride - 0.02; this.setHips(hp);
+      this.rotM(B.Hips, up, p.hip);
+      this.rotM(B.Hips, V(Math.cos(p.hip), 0, -Math.sin(p.hip)), p.lean * 0.5);
+      this.model.updateMatrixWorld(true);
+      // 허리 · 가슴 비틀기
+      const dc = (p.chest - p.hip) / 3;
+      for (const n of ['Spine02', 'Spine01', 'Spine']) { this.rotM(B[n], up, dc); }
+      const ax = V(Math.cos(p.chest), 0, -Math.sin(p.chest));
+      this.rotM(B.Spine02, ax, p.lean * 0.5);
+      this.model.updateMatrixWorld(true);
+      // 머리: 공(또는 투수)을 봄
+      const look = this.look3 || V(18, 1.5, 0.8);
+      { const hd = B.Head, hpz = this.mpos(hd), f = this.mpos(B.headfront); const want = look.clone(); const cur = f.clone().sub(hpz).normalize(), tgt = want.sub(hpz).normalize(); const q = new T.Quaternion().setFromUnitVectors(cur, tgt); const qn = new T.Quaternion().slerp(q, 0.75); const ang = 2 * Math.acos(clamp(qn.w, -1, 1)); const axis = V(qn.x, qn.y, qn.z); if (axis.lengthSq() > 1e-8 && ang > 1e-4) { axis.normalize(); this.rotM(B.neck, axis, ang * 0.45); this.model.updateMatrixWorld(true); this.rotM(hd, axis, ang * 0.55); } }
+      this.model.updateMatrixWorld(true);
+      // 다리 (발은 땅에)
+      const ff = V(0.27 + 0.15 * p.stride, 0, 0.02 + 0.04 * p.stride), bf = V(-0.30, 0, 0.0);
+      const lift = Math.sin(clamp(p.stride, 0, 1) * Math.PI) * 0.06 * (p.stride < 0.99 ? 1 : 0);
+      const fT = this.restPos.LeftFoot.clone(); fT.x = ff.x; fT.z = ff.z; fT.y = this.restPos.LeftFoot.y + lift;
+      const bT = this.restPos.RightFoot.clone(); bT.x = bf.x; bT.z = bf.z;
+      this.ik('LeftUpLeg', 'LeftLeg', 'LeftFoot', fT, fT.clone().add(V(0.25, 0.4, 0.6)), this.len.ul, this.len.ll);
+      this.ik('RightUpLeg', 'RightLeg', 'RightFoot', bT, bT.clone().add(V(-0.1, 0.4, 0.7 + p.hip * 0.3)), this.len.ul, this.len.ll);
+      // 발 방향 (앞발 = 투수 쪽으로 열리고, 뒷발은 돌면서 뒤꿈치 듦)
+      this.rotM(B.LeftFoot, up, -0.2 + p.hip * 0.25);
+      this.rotM(B.RightFoot, up, p.hip * 0.6);
+      this.model.updateMatrixWorld(true);
+      // 팔: 두 손이 배트 손잡이를 잡게
+      const top = p.K.clone().addScaledVector(p.D, 0.115), bot = p.K.clone().addScaledVector(p.D, 0.035);
+      this.ik('RightArm', 'RightForeArm', 'RightHand', top, top.clone().add(V(-0.25, -0.55, -0.25)), this.len.ua, this.len.la);
+      this.ik('LeftArm', 'LeftForeArm', 'LeftHand', bot, bot.clone().add(V(0.3, -0.5, 0.15)), this.len.ua, this.len.la);
+      this.model.updateMatrixWorld(true);
+      // 손이 못 닿았으면 배트를 손 쪽으로 당겨 붙임
+      const rh = this.mpos(B.RightHand), lh = this.mpos(B.LeftHand);
+      const Kfix = p.K.clone().add(rh.clone().sub(top).add(lh.clone().sub(bot)).multiplyScalar(0.5));
+      // 배트 놓기 (모델 공간 → 거울 공간)
+      const kw = this.model.localToWorld(Kfix.clone()), tipw = this.model.localToWorld(Kfix.clone().add(p.D));
+      this.mirror.worldToLocal(kw); this.mirror.worldToLocal(tipw);
+      this.bat.position.copy(kw); this.bat.quaternion.setFromUnitVectors(V(0, 1, 0), tipw.sub(kw).normalize());
+      this.cur = p;
+    }
+    // 스윗 스폿의 세계 좌표
+    sweetWorld() { if (!this.cur) return null; return this.model.localToWorld(this.cur.K.clone().addScaledVector(this.cur.D, this.sweet)); }
+    // 홈런 뒤: 배트 던지기 + 1루로 달리기
+    startTrot() { this.state = 'trot'; this.resetPose(); this.play('Run', { loop: true, speed: 1.0 }); }
+  }
+
+  // ======================================================================
+  // 투수: 동작 파일(baseball_pitching)을 그대로 재생. 모델은 +X 쪽으로 던짐 → 홈(+Z)을 보도록 -90° 돌림
+  class Pitcher extends Player {
+    constructor(gltf, o) {
+      super(gltf, Object.assign({ kind: 'pitcher' }, o));
+      this.glove = makeGlove(this.look);
+      this.resetPose(); const lh = this.bones.LeftHand; lh.add(this.glove);
+      // 글러브를 손바닥 쪽에 (손 뼈 좌표 = cm 단위라 크기 맞춤)
+      const s = 1 / this.model.children[0].scale.x; this.glove.scale.setScalar(s); this.glove.position.set(0, 8, 2);
+      this.place();
+      this.clip = this.clips[0]; this.findRelease();
+    }
+    place() { this.root.position.set(0.0, 0.254, -18.44 - 0.12); this.root.rotation.set(0, -Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
+    // 동작 파일에서 공을 놓는 순간 찾기: 오른손이 앞으로 가장 빠른 때
+    findRelease() {
+      const a = this.play('pitch'); if (!a) return;
+      let best = 0, bt = 1.6, prev = null;
+      for (let t = 0.8; t <= 2.2; t += 1 / 120) { this.mixer.setTime(t); this.model.updateMatrixWorld(true); const p = this.mpos(this.bones.RightHand); if (prev) { const v = (p.x - prev.x) * 120; if (v > best) { best = v; bt = t; } } prev = p; }
+      this.relT = bt + 0.012; this.mixer.setTime(0); this.stopClip(); this.resetPose();
+      this.kickT = 0.45;   // 다리 드는 때 (타자가 준비 시작)
+    }
+    windup() { const a = this.play('pitch'); a.time = 0.08; this.wt = 0.08; return a; }
+    handWorld(out) { return this.bones.RightHand.getWorldPosition(out || V(0, 0, 0)); }
+    idle(t) { if (this.action) return; this.resetPose(); this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.02); this.model.updateMatrixWorld(true); }
+  }
+
+  window.HR3R = { load, Batter, Pitcher, makeBat, numberCanvas };
+})();
