@@ -1,8 +1,8 @@
 /* [D35-02] 퍼즐 · 두뇌 게임 공통 꾸밈 (games/pzkit/) — 숫자야구 추리왕 · 주루 한붓그리기 · 전광판 합 만들기
    글꼴: Black Han Sans(제목) · Jua(글) · Russo One(숫자) 모두 OFL. 화면에 쓰는 글자만 담은 작은 파일 → 글자를 바꾸면 dev/subset_font.py 다시 */
 @font-face { font-family:"PZNum"; src:url(../crossing/assets/russo-one-latin.woff2) format("woff2"); font-display:swap; unicode-range:U+0000-00FF; }
-@font-face { font-family:"PZTitle"; src:url(fonts/bhs-pz.woff2?v=1) format("woff2"); font-display:swap; }
-@font-face { font-family:"PZText"; src:url(fonts/jua-pz.woff2?v=1) format("woff2"); font-display:swap; }
+@font-face { font-family:"PZTitle"; src:url(fonts/bhs-pz.woff2?v=2) format("woff2"); font-display:swap; }
+@font-face { font-family:"PZText"; src:url(fonts/jua-pz.woff2?v=2) format("woff2"); font-display:swap; }
 :root { --ink:#fff; --sub:#b8c4ee; --gold:#ffd23f; --amber:#ffb321; --hot:#ff3b6b; --ok:#3fe07a; --cy:#38e8ff; --navy:#0b1030; --glass:#0b1236d9; --edge:#ffffff26;
   --ease:cubic-bezier(.2,.8,.2,1); --spring:cubic-bezier(.34,1.56,.64,1); --tf:"PZTitle","Black Han Sans","PZText",sans-serif; --uf:"PZText","Jua","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif; --nf:"PZNum","PZTitle",monospace; }
 * { box-sizing:border-box; }

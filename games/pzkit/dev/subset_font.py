@@ -4,7 +4,7 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in ('numbase', 'basepath', 'sumball') for f in ('index.html', 'game.js')]
+files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in ('numbase', 'basepath', 'sumball') for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
 txt = ''.join(f.read_text(encoding='utf-8') for f in files)
 chars = sorted(set(c for c in txt if ord(c) > 0x7f)) + [chr(c) for c in range(0x20, 0x7f)]
 for src, name in zip(sys.argv[1:3], ('bhs-pz', 'jua-pz')):
