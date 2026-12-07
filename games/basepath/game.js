@@ -276,7 +276,7 @@
       if (p.me) return; const g = S.ghosts[p.id], ok = !p.left && g && g.b === S.bi && g.c >= 0 && g.c < S.b.n * S.b.n;
       let el = S.gEl[p.id];
       if (!ok) { if (el) el.style.display = 'none'; return; }
-      if (!el || !el.isConnected) { el = S.gEl[p.id] = document.createElement('div'); el.className = 'gh'; el.style.background = GH_COL[k % GH_COL.length]; el.textContent = String(p.name || '?').slice(0, 1); pb.append(el); }
+      if (!el || !el.isConnected) { el = S.gEl[p.id] = document.createElement('div'); el.className = 'gh'; el.style.setProperty('--gc', GH_COL[k % GH_COL.length]); el.style.width = Math.round(S.b.cs * .9) + 'px'; el.style.height = Math.round(S.b.cs * 1.08) + 'px'; el.innerHTML = `<i></i><b>${PZ.esc(String(p.name || '?').slice(0, 3))}</b>`; pb.append(el); }
       const [x, y] = ctr(g.c); el.style.display = ''; el.style.left = x + 'px'; el.style.top = y + 'px'; seen[p.id] = 1;
     });
   }

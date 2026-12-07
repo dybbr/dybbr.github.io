@@ -1,6 +1,6 @@
 // [D35-02] 전광판 합 만들기 (games/sumball/game.js)
 //   전광판의 목표 숫자가 되도록 이웃한 숫자 공(대각선 OK)을 손가락으로 이어요. 60초 동안 점수 많이!
-//   점수 = 이은 공 수² × 10 × 콤보(최대 5) · 황금 공이 들어가면 ×2 + 2초 · 쇠공은 못 잇지만 옆에서 합을 만들면 깨짐(+50)
+//   점수 = 이은 공 수² × 10 × 콤보(최대 5) · 무지개 공이 들어가면 ×2 + 2초 (7·8·9 금색 공과 헷갈리지 않게 '무지개') · 쇠공은 못 잇지만 옆에서 합을 만들면 깨짐(+50)
 //   혼자: 20 · 32 · 42 · 51초에 쇠공이 하나씩 떨어짐
 //   🤝 친구랑 대결: 모두 같은 판으로 60초. 4개 이상 이으면 1등 친구 판에 쇠공(방해 공)을 떨어뜨림 (4개 1 · 5개 2 · 6개+ 3, 콤보 3 이상 +1)
 //   점수(팀 순위): 60초 점수 그대로. 시험용 주소(?seed ?demo)는 팀 순위 제외
@@ -23,7 +23,7 @@
       <div class="sb-led pz-led"><div class="tg"><small>목표 숫자</small><b class="lv" id="tg">10</b></div><div class="sm" id="smBox"><small>지금 합</small><b id="sm">0</b><em id="smN">공을 이어요</em></div><div class="cb"><small>콤보</small><b id="cb" class="off">x1</b><em id="cbT">빨리 또 만들면 ↑</em></div></div>
       <div class="sb-tb" id="tb"><i id="tbar"></i></div>
       <div class="sb" id="sb"><svg width="336" height="336"><polyline class="gl" points=""/><polyline class="ln" points=""/></svg></div>
-      <div class="sb-acts"><button class="pz-btn cy" id="bShuf">🔀 섞기<small>−3초</small></button><div class="lg pz-glass"><span><i style="background-image:url(../crossing/assets/gold.webp)"></i>황금 공: 점수 ×2 · +2초</span><span><i style="background-image:url(../pzkit/assets/iron.webp)"></i>쇠공: 옆에서 합을 만들면 깨져요</span></div></div>
+      <div class="sb-acts"><button class="pz-btn cy" id="bShuf">🔀 섞기<small>−3초</small></button><div class="lg pz-glass"><span><i class="rbi"></i>무지개 공: 점수 ×2 · +2초</span><span><i style="background-image:url(../pzkit/assets/iron.webp)"></i>쇠공: 옆에서 합 만들면 깨짐</span></div></div>
       <div class="sb-tip">이웃한 공을 이어요 (대각선 OK) · 길게 이을수록 점수가 훨씬 커요!</div>`;
     ST.insertBefore(L, $('.pz-fx'));
     const sb = $('#sb');
@@ -46,7 +46,7 @@
   function at(e, rad) { const p = PZ.local(e, $('#sb')), x = p.x / CS, y = p.y / CS, cx = Math.floor(x), cy = Math.floor(y); if (cx < 0 || cy < 0 || cx >= COLS || cy >= COLS) return -1; if (Math.hypot(x - cx - .5, y - cy - .5) > rad) return -1; return cy * COLS + cx; }
   const sum = () => S.path.reduce((a, i) => a + S.grid[i].v, 0);
   const elapsed = () => (S.pauseAt || PZ.now()) - S.t0 + S.pen;
-  const newBall = () => ({ id: ++uid, v: W8[Math.floor(rnd() * W8.length)], gold: rnd() < .05, drop: true });
+  const newBall = () => { const g = rnd() < .035 && (!S || S.grid.filter(c => c && c.gold).length < 2); return { id: ++uid, v: W8[Math.floor(rnd() * W8.length)], gold: g, drop: true }; };
 
   // ---------- 새 판 ----------
   // mode: 'solo' | 'race'(친구랑 대결)   preset: 첫 연습용 고정 판 (-1 = 쇠공)
@@ -75,7 +75,7 @@
     return null;
   }
   function ensure(quiet) { for (let t = 0; t < 60 && !find(S.target); t++) S.grid.forEach(c => { if (!c.iron) c.v = W8[Math.floor(rnd() * W8.length)]; }); if (!quiet) layout(); }
-  function reshuffle() { S.grid.forEach(c => { if (!c.iron) { c.v = W8[Math.floor(rnd() * W8.length)]; c.gold = rnd() < .05; c.spin = true; } }); ensure(true); S.path = []; hintOff(); layout(); draw(); }
+  function reshuffle() { let gc = 0; S.grid.forEach(c => { if (!c.iron) { c.v = W8[Math.floor(rnd() * W8.length)]; c.gold = gc < 2 && rnd() < .035; if (c.gold) gc++; c.spin = true; } }); ensure(true); S.path = []; hintOff(); layout(); draw(); }
 
   function layout() {
     const sb = $('#sb'), keep = new Set();
@@ -86,7 +86,7 @@
       if (!el) { el = document.createElement('div'); el.className = 'ball'; el.dataset.id = c.id; el.innerHTML = '<i></i>'; el.style.transition = 'none'; el.style.opacity = 0; el.style.transform = `translate(${x}px, ${y - (c.iron ? 260 : 150)}px)`; sb.append(el); void el.offsetWidth; el.style.transition = ''; }
       el.style.opacity = 1; el.style.transform = `translate(${x}px, ${y}px)`;
       const k = c.iron ? 'iron' : (c.gold ? 'g' : 'n') + c.v;
-      if (el.dataset.k !== k) { el.dataset.k = k; el.classList.toggle('iron', !!c.iron); el.classList.toggle('gold', !!c.gold && !c.iron); const im = el.firstChild; im.style.backgroundImage = c.iron || c.gold ? '' : `url(${IMG(c.v)})`; const b = el.querySelector('b'); if (c.gold && !c.iron) { if (b) b.textContent = c.v; else el.insertAdjacentHTML('beforeend', `<b>${c.v}</b>`); } else if (b) b.remove(); }
+      if (el.dataset.k !== k) { el.dataset.k = k; el.classList.toggle('iron', !!c.iron); el.classList.toggle('gold', !!c.gold && !c.iron); el.firstChild.style.backgroundImage = c.iron ? '' : `url(${IMG(c.v)})`; const st = el.querySelector('s'); if (c.gold && !c.iron) { if (!st) el.insertAdjacentHTML('beforeend', '<s>★</s>'); } else if (st) st.remove(); }
       if (c.spin) { c.spin = false; el.classList.remove('spin'); void el.offsetWidth; el.classList.add('spin'); }
       c.drop = false;
     });
@@ -132,14 +132,14 @@
     if (gold) { S.golds++; S.pen = Math.max(S.pen - 2000, -(PZ.now() - S.t0)); }
     const [x, y] = xy(P[P.length - 1]);
     PZ.pop(x, y - 8, '+' + PZ.fmt(gain), gold ? '#ffe27a' : undefined);
-    P.forEach((i, k) => { const [px, py] = xy(i); setTimeout(() => PZ.fx.sparks(px, py, 7, gold ? ['#ffd23f', '#fff', '#ffb321'] : null), k * 35); });
+    P.forEach((i, k) => { const [px, py] = xy(i); setTimeout(() => PZ.fx.sparks(px, py, 7, gold ? ['#ff3b6b', '#ffd23f', '#3fe07a', '#38e8ff', '#a77bff'] : null), k * 35); });
     brk.forEach(j => { const [px, py] = xy(j); PZ.fx.sparks(px, py, 12, ['#c8d0dc', '#fff', '#7a8494']); });
     PZ.sfx.ok(); PZ.vib(15); if (brk.size) PZ.sfx.pop();
     if (L >= 6) { PZ.banner('만루 홈런!', `${L}개 연결 · +${PZ.fmt(gain)}점`, 1000); PZ.burst(x, y, 190); PZ.cheer(.4); PZ.sfx.win(); }
     else if (L >= 5) { PZ.banner('홈런!', `${L}개 연결 · +${PZ.fmt(gain)}점`, 900); PZ.burst(x, y, 150); PZ.sfx.win(); }
     else if (L >= 4) { PZ.toast('3루타!', 600); PZ.burst(x, y, 110); }
     else if (mult >= 3) PZ.toast(`콤보 x${mult}!`, 600);
-    if (gold) setTimeout(() => PZ.pop(x, y - 40, '황금 공! ×2 · +2초', '#ffd23f'), 150);
+    if (gold) setTimeout(() => PZ.pop(x, y - 40, '무지개 공! ×2 · +2초', '#9ff7ff'), 150);
     if (brk.size) setTimeout(() => PZ.toast(`쇠공 ${brk.size}개 깼다!`, 700), 250);
     const sb = $('#sb');
     P.forEach(i => { const el = sb.querySelector(`.ball[data-id="${S.grid[i].id}"]`); if (el) el.classList.add('gone'); });
@@ -221,7 +221,7 @@
       if (S.mode === 'race') { PZ.race.finish(-S.score, PZ.fmt(S.score) + '점'); return; }
       const nb = PZ.best(S.score); if (nb) { PZ.fx.confetti(); PZ.cheer(.4); PZ.sfx.win(); }
       PZ.modal(`<div class="hero" style="background-image:url(../crossing/assets/${S.score >= 3000 ? 'bk-win' : 'bk-cheer'}.webp)"></div><h2>⏱ 경기 끝!</h2><div class="big">${PZ.fmt(S.score)}점</div>
-        <p>${S.clears}번 맞힘 · 가장 길게 <b style="color:var(--gold)">${S.longest}개</b>${S.golds ? ` · 황금 공 ${S.golds}번` : ''}${S.broke ? ` · 쇠공 ${S.broke}개 깸` : ''}${nb ? '<br><b style="color:var(--gold)">🎉 최고 기록!</b>' : ''}</p>
+        <p>${S.clears}번 맞힘 · 가장 길게 <b style="color:var(--gold)">${S.longest}개</b>${S.golds ? ` · 무지개 공 ${S.golds}번` : ''}${S.broke ? ` · 쇠공 ${S.broke}개 깸` : ''}${nb ? '<br><b style="color:var(--gold)">🎉 최고 기록!</b>' : ''}</p>
         <p style="font-size:13.5px;color:var(--sub)">4개 이상 길게 이으면 점수가 훨씬 커요 (4개 160점 · 5개 250점 · 6개 360점 × 콤보)</p>
         <div class="row"><button class="pz-btn ghost" data-a="home">처음 화면</button><button class="pz-btn hot" data-a="again">한 판 더</button></div>`);
       PZ.rank.submit(S.score);
@@ -240,14 +240,14 @@
     await waitFor('clear'); if (S !== s0) return;
     await PZ.sleep(500);
     await PZ.coach('잘했어요! <b>길게 이을수록</b> 점수가 훨씬 커요. 4개는 3루타, 5개는 홈런! 빨리 또 만들면 <b>콤보</b>.', { y: 512 });
-    await PZ.coach('<b>황금 공</b>이 들어가면 점수 ×2 · +2초! <b>쇠공</b>은 못 잇지만 옆에서 합을 만들면 깨져요.', { el: $('.sb-acts .lg'), y: 360 });
+    await PZ.coach('반짝이는 <b>무지개 공</b>이 들어가면 점수 ×2 · +2초! <b>쇠공</b>은 못 잇지만 옆에서 합을 만들면 깨져요.', { el: $('.sb-acts .lg'), y: 360 });
     await PZ.coach('60초 동안 최대한 많이! 준비됐나요?', { y: 300, next: '시작! ▶' });
     if (S !== s0) return;
     PZ.coachOff(); PZ.set('tut', 1); newGame('solo'); PZ.banner('플레이 볼!', '60초', 900);
   }
 
   // ---------- 처음 화면 · 멈춤 ----------
-  const HOW = ['전광판의 <b>목표 숫자</b>가 되도록 이웃한 숫자 공을 손가락으로 이어요. 대각선도 돼요!', '<b>길게 이을수록</b> 점수가 커요 (공 수 × 공 수 × 10). 빨리 또 만들면 <b>콤보</b> 최대 ×5.', '<b>황금 공</b>은 점수 ×2 · +2초. <b>쇠공</b>은 못 이어요. 옆에서 합을 만들면 깨져요.', '60초 끝! 막히면 <b>🔀 섞기</b> (−3초).', '🤝 <b>친구랑 대결</b>: 4개 이상 이으면 1등 친구 판에 <b>방해 공</b>이 떨어져요!'];
+  const HOW = ['전광판의 <b>목표 숫자</b>가 되도록 이웃한 숫자 공을 손가락으로 이어요. 대각선도 돼요!', '<b>길게 이을수록</b> 점수가 커요 (공 수 × 공 수 × 10). 빨리 또 만들면 <b>콤보</b> 최대 ×5.', '<b>무지개 공</b>은 점수 ×2 · +2초. <b>쇠공</b>은 못 이어요. 옆에서 합을 만들면 깨져요.', '60초 끝! 막히면 <b>🔀 섞기</b> (−3초).', '🤝 <b>친구랑 대결</b>: 4개 이상 이으면 1등 친구 판에 <b>방해 공</b>이 떨어져요!'];
   function home() {
     const g = game(); if (g) g.remove(); S = null; PZ.close(); PZ.coachOff(); PZ.awake(false); PZ.race.bar();
     const b = PZ.get('best', 0);

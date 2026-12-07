@@ -3967,7 +3967,7 @@ function handleMealCfg(ss, session, p) {
 // ==========================================================
 var GR_LOG = "게임기록", GR_LOG_HEAD = ["일시", "시즌", "게임", "모드", "이름", "점수", "로그인", "기기"];
 var GR_BEST = "게임순위", GR_BEST_HEAD = ["시즌", "게임", "모드", "이름", "최고점수", "기록일", "판수"];
-var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노
+var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento", "numbase", "basepath", "sumball"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노, [D35-02] 퍼즐 3종 numbase · basepath · sumball
 var GR_MAX = 99999999, GR_TOP = 30, GR_TTL = 1800, GR_KEY = "C_GRANK";
 function grProps() { return PropertiesService.getScriptProperties(); }
 function grCfg() {

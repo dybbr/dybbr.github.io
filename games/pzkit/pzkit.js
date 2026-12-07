@@ -95,7 +95,7 @@
   const ACT = PZ.ACT = {};
   PZ.on = (a, f) => { ACT[a] = f; };
   let toastT = 0, banT = 0;
-  PZ.toast = (t, ms = 900, bad) => { const el = $('.pz-toast'); el.textContent = t; el.classList.toggle('bad', !!bad); el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); };
+  PZ.toast = (t, ms = 900, bad) => { const el = $('.pz-toast'); el.textContent = t; el.classList.toggle('bad', !!bad); el.style.fontSize = t.length > 16 ? '17px' : t.length > 11 ? '21px' : ''; el.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), ms); };
   PZ.banner = (t, sub = '', ms = 1100) => { const el = $('.pz-banner'); el.querySelector('b').textContent = t; el.querySelector('small').textContent = sub; el.classList.add('on'); clearTimeout(banT); banT = setTimeout(() => el.classList.remove('on'), ms); };
   PZ.pop = (x, y, t, c) => { const p = document.createElement('div'); p.className = 'pz-pop'; p.style.left = x + 'px'; p.style.top = y + 'px'; p.textContent = t; if (c) p.style.color = c; PZ.stage.append(p); setTimeout(() => p.remove(), 1000); };
   PZ.burst = (x, y, size = 120) => { const i = document.createElement('img'); i.className = 'pz-burst'; i.src = DIR + 'assets/burst.webp'; i.style.left = x + 'px'; i.style.top = y + 'px'; i.style.width = size + 'px'; PZ.stage.append(i); setTimeout(() => i.remove(), 600); };
@@ -146,7 +146,7 @@
     el = document.createElement('div'); el.className = 'pz-title';
     const snd = PZ.opt('snd', true), night = PZ.isNight();
     el.innerHTML = `<div class="key" style="background-image:url(${o.key})"><a class="pz-ib" href="../" style="left:8px" aria-label="게임 목록">‹</a><button class="pz-ib" data-a="how" style="right:8px" aria-label="하는 법">?</button></div>
-      <div class="logo"><small>${PZ.esc(o.en)}</small><b>${PZ.esc(o.ko)}</b><p>${o.desc}</p></div>
+      <div class="logo"><small>${PZ.esc(o.en)}</small><b${o.ko.length > 7 ? ' style="font-size:' + Math.floor(310 / o.ko.length) + 'px"' : ''}>${PZ.esc(o.ko)}</b><p>${o.desc}</p></div>
       <div class="menu"><button class="pz-btn hot main" data-a="solo">▶ 혼자 하기</button>
         <div class="two"><button class="pz-btn cy" data-a="vs">🤝 친구랑 대결</button><button class="pz-btn gold" data-a="rank">🏆 순위</button></div>
         ${o.best ? `<div class="best">${o.best}</div>` : ''}
@@ -223,14 +223,21 @@
     return {
       R,
       start(ses, onEvt) {
-        R.prog = {}; R.fin = {}; R.recorded = false; R.onEvt = onEvt;
+        clearTimeout(R.tm); R.tm = 0; R.prog = {}; R.fin = {}; R.recorded = false; R.onEvt = onEvt;
         ses.on('rp', (m, id) => { if (m && typeof m.p === 'number') { R.prog[id] = { p: Math.min(1, Math.max(0, m.p)), t: String(m.t || '').slice(0, 14), x: m.x }; bar(); onEvt && onEvt('p', id, m); } });
         ses.on('rf', (m, id) => { if (m && typeof m.k === 'number') { R.fin[id] = { k: m.k, t: String(m.t || '').slice(0, 18) }; bar(); if (R.fin[ses.me]) this.result(); } });
         ses.on('left', () => { bar(); if (R.fin[ses.me]) this.result(); });
         bar();
       },
       // 진행 보내기 (0~1, 짧은 글자, 덧붙일 것 x)
-      prog(p, t, x, force) { const ses = PZ.net.ses; if (!ses) return; R.prog[ses.me] = { p, t, x }; const n = PZ.now(); if (force || n - R.sendAt > 300 || p >= 1) { R.sendAt = n; ses.send('rp', { p: Math.round(p * 1000) / 1000, t: String(t).slice(0, 14), x }); } bar(); },
+      //   0.3초에 한 번까지만 보내고, 그 사이 바뀐 마지막 상태는 뒤에 꼭 한 번 더 보냄
+      prog(p, t, x, force) {
+        const ses = PZ.net.ses; if (!ses) return; R.prog[ses.me] = { p, t, x };
+        const out = () => { R.sendAt = PZ.now(); clearTimeout(R.tm); R.tm = 0; const m = R.prog[ses.me]; if (PZ.net.ses === ses) ses.send('rp', { p: Math.round(m.p * 1000) / 1000, t: String(m.t).slice(0, 14), x: m.x }); };
+        const gap = PZ.now() - R.sendAt;
+        if (force || gap > 300 || p >= 1) out(); else if (!R.tm) R.tm = setTimeout(out, 300 - gap);
+        bar();
+      },
       // 끝 (k: 작을수록 1등)
       finish(k, t) { const ses = PZ.net.ses; if (!ses) return false; R.fin[ses.me] = { k, t }; ses.send('rf', { k, t }); bar(); this.result(); return true; },
       result() {

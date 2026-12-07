@@ -26,7 +26,7 @@
         <div class="pz-chip"><small>이닝</small><b id="cInn">1회</b></div><div class="pz-chip"><small>시간</small><b id="cTime">0:00</b></div></div>
       <div class="scene"><div class="board pz-led"><div class="msg" id="msg"><span></span></div><div class="hid" id="hid"><i></i><i></i><i></i></div>
           <div class="cnt" id="cnt"><div class="s"><em>S</em><i></i><i></i></div><div class="b"><em>B</em><i></i><i></i><i></i></div><div class="o"><em>O</em><i></i></div></div></div>
-        <div class="rac" id="rac"></div><div class="rival" id="rival"><b id="rvName">친구</b><small>내가 숨긴 숫자</small><div class="mine" id="mine"></div><small id="rvTurn"></small></div>
+        <div class="rac" id="rac"></div><div class="rival" id="rival"><b id="rvName">친구</b><small>내 숫자</small><div class="mine" id="mine"></div><small id="rvTurn"></small></div>
         <div class="tbar"><i id="tbar"></i></div></div>
       <div class="hist pz-glass" id="hist"><div class="col"><h4 id="h0">나</h4><div class="rows" id="rows0"></div></div><div class="col"><h4 id="h1">친구</h4><div class="rows" id="rows1"></div></div></div>
       <div class="pick" id="pick"><span></span><span></span><span></span></div>
@@ -35,7 +35,7 @@
     ST.insertBefore(L, $('.pz-fx'));
     $('#keys').addEventListener('click', e => { const b = e.target.closest('button'); if (b) key(+b.dataset.n); });
     $('#bDel').onclick = () => { if (!S || S.lock) return; if (S.sel.length) { S.sel.pop(); PZ.sfx.undo(); draw(); } };
-    $('#bMemo').onclick = () => { if (!S) return; S.memo = !S.memo; PZ.sfx.tap(); draw(); if (S.memo) PZ.toast('숫자를 톡 → ✕ 없음 → ◯ 있음', 1300); };
+    $('#bMemo').onclick = () => { if (!S) return; S.memo = !S.memo; PZ.sfx.tap(); draw(); if (S.memo) PZ.toast('톡 → ✕ 없음 · 한 번 더 → ◯ 있음', 1500); };
     $('#bThrow').onclick = () => S && (S.phase === 'hide' ? hideMine() : thr());
   }
   const game = () => $('#game');
@@ -50,7 +50,7 @@
     rnd = PZ.mkRnd(seed || PZ.seed());
     const secret = PZ.shuffle([1, 2, 3, 4, 5, 6, 7, 8, 9], rnd).slice(0, 3);
     S = { mode, secret, tries: [], opp: [], sel: [], marks: {}, memo: false, t0: PZ.now(), over: false, lock: false, phase: mode === 'duel' ? 'hide' : 'play', turn: 0 };
-    game().classList.toggle('duel', mode === 'duel');
+    game().classList.toggle('duel', mode === 'duel'); game().classList.toggle('race', mode === 'race'); ST.classList.toggle('pz-oppside', mode === 'race');
     ST.querySelectorAll('#hid i').forEach(i => { i.className = ''; i.style.backgroundImage = ''; });
     lamps(0, 0, 0); racPose(''); $('#rows0').innerHTML = ''; $('#rows1').innerHTML = '';
     if (mode !== 'duel') { for (let k = 0; k < 9; k++) rowEmpty(k); say(pick(LINES.start), true); }
@@ -74,7 +74,7 @@
     $('#keys').classList.toggle('off', S.over || S.lock || !myTurn);
     const m = $('#bMemo'); m.classList.toggle('on', S.memo); m.textContent = S.memo ? '✏️ 메모 끄기' : '✏️ 메모';
     const tb = $('#bThrow'); tb.classList.toggle('ready', S.sel.length === 3 && myTurn && !S.over);
-    tb.innerHTML = S.phase === 'hide' ? '숨기기!<small>🤫 내 숫자 3개</small>' : `던지기!<small>${S.sel.length < 3 ? `⚾ 공 ${3 - S.sel.length}개 더 골라요` : '⚾ 준비 완료!'}</small>`;
+    tb.innerHTML = S.phase === 'hide' ? '숨기기!<small>🤫 내 숫자 3개</small>' : `던지기!<small>${S.sel.length < 3 ? `⚾ ${3 - S.sel.length}개 더 골라요` : '⚾ 준비 완료!'}</small>`;
     tb.disabled = !myTurn || S.over;
     if (S.mode !== 'duel') {
       ST.querySelectorAll('.hist .r').forEach(r => r.classList.toggle('now', +r.dataset.k === S.tries.length && !S.over));
@@ -186,7 +186,7 @@
     const g = Array.isArray(m.d) ? m.d.map(Number).filter(n => n >= 1 && n <= 9).slice(0, 3) : null;
     const t = g && g.length === 3 ? Object.assign({ g }, judge(S.mine, g)) : { g: [], s: 0, b: 0, skip: true };
     S.opp.push(t); duelRow(1, t, S.opp.length - 1);
-    if (t.s === 3) { S.oppHit = S.opp.length; PZ.toast(`${S.oppName}가 맞혔어요!`, 1100, true); PZ.sfx.out(); }
+    if (t.s === 3) { S.oppHit = S.opp.length; PZ.toast(`${S.oppName} 홈런! 내 숫자가 들켰어요`, 1300, true); PZ.sfx.out(); }
     else PZ.sfx.ball();
     duelCheck() || turnUi();
   }
@@ -218,7 +218,7 @@
         if (ps.length === 2) {
           newGame('duel', ses.setup.seed);
           const op = ps.find(p => !p.me); S.oppName = op ? op.name : '친구'; S.first = !!ses.isHost;
-          $('#rvName').textContent = S.oppName; $('#h1').textContent = `${S.oppName}가 맞히기`; $('#h0').textContent = `내가 ${S.oppName} 숫자 맞히기`;
+          $('#rvName').textContent = S.oppName; $('#h0').textContent = `나 ⚾ ${S.oppName} 숫자`; $('#h1').textContent = `${S.oppName} ⚾ 내 숫자`;
           ses.on('sec', m => { if (!S || S.mode !== 'duel' || S.oppSecret) return; const d = Array.isArray(m && m.d) ? m.d.map(Number) : []; if (d.length === 3 && new Set(d).size === 3 && d.every(n => n >= 1 && n <= 9)) { S.oppSecret = d; duelGo(); } });
           ses.on('g', m => oppGuess(m));
           ses.on('left', () => { if (S && S.mode === 'duel' && !S.over) { S.over = true; PZ.modal(`<h2>친구가 나갔어요</h2><p>대결이 끝났어요.</p><div class="row"><button class="pz-btn hot" data-a="netLeave">나가기</button></div>`); } });
@@ -248,7 +248,7 @@
   // ---------- 처음 화면 · 멈춤 ----------
   const HOW = ['너구리 투수가 <b>1~9 중 숫자 3개</b>를 숨겨요. 같은 숫자는 없어요.', '공 3개를 골라 <b>던지기!</b> 숫자와 자리가 맞으면 <b>S</b>, 숫자만 맞으면 <b>B</b>, 하나도 없으면 <b>OUT</b>.', '<b>9이닝</b> 안에 3S를 만들면 홈런! 적은 이닝일수록 점수가 커요.', '<b>✏️ 메모</b>로 ✕ · ◯ 를 표시하며 추리해요.', '🤝 <b>친구랑 대결</b>: 둘이면 서로 숫자를 숨기고 번갈아 맞히는 진짜 숫자야구!'];
   function home() {
-    const g = game(); if (g) g.remove(); S = null; PZ.close(); PZ.coachOff(); PZ.awake(false);
+    const g = game(); if (g) g.remove(); S = null; PZ.close(); PZ.coachOff(); PZ.awake(false); ST.classList.remove('pz-oppside'); PZ.race.bar();
     const b = PZ.get('best', 0);
     PZ.title({ key: 'assets/key.webp', en: 'NUMBER BASEBALL', ko: '숫자야구 추리왕', dayBg: true,
       desc: '너구리 투수가 숨긴 숫자 3개를<br>스트라이크 · 볼 힌트로 추리해요!', best: b ? `내 최고 기록 <b>${PZ.fmt(b)}</b>점` : '',
