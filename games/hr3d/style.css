@@ -165,7 +165,7 @@ button { font:inherit; color:inherit; cursor:pointer; }
 
 @media (min-width:760px) and (min-aspect-ratio:1/1) {
   #hud .mu { grid-column:2; grid-row:1; } .bug .hr b { font-size:30px; } .mu { font-size:13px; } .mu b { font-size:17px; }
-  #pInfo { top:calc(20px + var(--safeT)); right:50%; transform:translateX(50%); text-align:center; }
+  #pInfo { top:calc(66px + var(--safeT)); right:50%; transform:translateX(50%); text-align:center; }   /* 12-08: 가운데 위 투수·타자 줄(.mu) 밑으로 — 가로 폰에서 구속 숫자가 가려졌음 */
 }
 
 /* 타자 눈 시점 버튼 */

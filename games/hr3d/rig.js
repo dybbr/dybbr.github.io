@@ -553,10 +553,19 @@
       this.mixer.setTime(0); this.stopClip(); this.resetPose();
       this.kickT = 0.45;   // 다리 드는 때 (타자가 준비 시작)
     }
-    windup() { const a = this.play('pitch'); a.time = 0.08; this.wt = 0.08; return a; }
+    windup() { this.idling = false; const a = this.play('pitch'); a.paused = false; a.time = 0.08; this.wt = 0.08; return a; }
     handWorld(out) { return this.bones.RightHand.getWorldPosition(out || V(0, 0, 0)); }
     relWorld() { this.model.updateMatrixWorld(true); return this.relM ? this.model.localToWorld(this.relM.clone()) : this.handWorld(); }
-    idle(t) { if (this.action) return; this.resetPose(); this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.02); this.model.updateMatrixWorld(true); }
+    // 쉬는 자세 (12-08 마무리): 모델 기본 자세(팔 벌린 마네킹) 대신 투구 동작 첫 장면 = 투수판 위 준비 자세 + 숨쉬기 · 포수 사인 보기
+    idle(t) {
+      if (this.action && !this.idling && this.action.time < this.clip.duration - 0.03) return;   // 던지는 중
+      if (!this.idling) { const a = this.play('pitch'); a.paused = true; this.idling = true; }
+      this.action.time = 0.08; this.mixer.update(0);
+      this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.018);
+      this.rotM(this.bones.Head, V(0, 1, 0), Math.sin(t * 0.45) * 0.06);
+      this.model.updateMatrixWorld(true);
+      if (this.handK) this.bones.LeftHand.scale.setScalar(this.handK);
+    }
   }
 
   // ======================================================================
@@ -587,8 +596,31 @@
       for (const sd of ['Right', 'Left']) { const kn = this.mpos(this.bones[sd + 'Leg']); const tg = kn.add(V(sd === 'Left' ? 0.03 : -0.03, 0.03, 0.17)); this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', tg, V(kn.x * 3, 0.9, -0.4), this.len.ua, this.len.la); }
       this.model.updateMatrixWorld(true);
     }
-    // 서서 지켜보기 (더그아웃 · 홈런 뒤)
-    stand(t) { if (this.mode !== 'stand') { this.stopClip(); this.mode = 'stand'; } this.resetPose(); this.rotM(this.bones.Spine01, V(0, 1, 0), Math.sin(t * 0.7 + this.ph) * 0.08); this.rotM(this.bones.Head, V(1, 0, 0), -0.12); this.model.updateMatrixWorld(true); }
+    // 서서 지켜보기 (더그아웃 · 홈런 뒤) — 12-08 마무리: 팔 벌린 마네킹 자세 → 팔을 내려 편하게. cheer > 0 이면 두 팔 만세 (홈런)
+    stand(t, cheer) {
+      if (this.mode !== 'stand') { this.stopClip(); this.mode = 'stand'; }
+      this.resetPose(); this.rotM(this.bones.Spine01, V(0, 1, 0), Math.sin(t * 0.7 + this.ph) * 0.08); this.rotM(this.bones.Head, V(1, 0, 0), -0.12);
+      this.model.updateMatrixWorld(true);
+      const c = clamp(cheer || 0, 0, 1);
+      for (const sd of ['Right', 'Left']) {
+        const s = sd === 'Left' ? 1 : -1, sh = this.mpos(this.bones[sd + 'Arm']), L = (this.len.ua + this.len.la) * 0.97;
+        const down = V(sh.x + s * 0.06, sh.y - L * 0.93, sh.z + 0.06 + 0.03 * Math.sin(t * 0.9 + this.ph + s));
+        const up = V(sh.x + s * 0.16, sh.y + L * 0.9, sh.z + 0.08 + 0.05 * Math.sin(t * 9 + s));
+        const tg = down.lerp(up, c), pole = V(sh.x + s * 0.5, sh.y - 0.2 + 0.6 * c, sh.z - 0.6);
+        this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', tg, pole, this.len.ua, this.len.la);
+      }
+      this.model.updateMatrixWorld(true);
+    }
+    // 잡기 자세: 준비 자세에서 글러브(왼손)를 공 쪽으로 뻗음 (w = 세계 좌표 목표, k = 숙인 정도)
+    reach(t, w, k) {
+      this.ready(t, k, 0.25);
+      const tg = this.model.worldToLocal(w.clone()), sh = this.mpos(this.bones.LeftArm), d = tg.clone().sub(sh), L = (this.len.ua + this.len.la) * 0.97;
+      if (d.length() > L) tg.copy(sh).addScaledVector(d.normalize(), L);
+      this.ik('LeftArm', 'LeftForeArm', 'LeftHand', tg, sh.clone().add(V(0.6, -0.4, -0.3)), this.len.ua, this.len.la);
+      // 머리는 공을 봄
+      const hd = this.mpos(this.bones.Head), up = tg.y - hd.y; this.rotM(this.bones.Head, V(1, 0, 0), -clamp(up * 0.8, -0.6, 0.6));
+      this.model.updateMatrixWorld(true);
+    }
     run(speed) { if (this.mode !== 'run') { this.play('Run', { loop: true, speed: speed || 1 }); this.mode = 'run'; } else if (this.action) this.action.timeScale = speed || 1; }
   }
 

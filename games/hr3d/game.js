@@ -35,18 +35,21 @@
   HR3F.parkPhys(PARK, F);
 
   // ---------- 구종 (오른손 투수 기준, 휘는 쪽 dx: + = 포수가 볼 때 오른쪽, dy: + = 위) ----------
+  //   12-08 마무리: 휘는 양을 메이저리그 평균(스탯캐스트 무브먼트: 회전 없는 공과 비교한 세로 · 가로 cm)에 맞춤
+  //   eff = 회전 중 공을 휘게 하는 몫 (나머지는 총알처럼 도는 「자이로」 회전 — 슬라이더 · 커터는 대부분 자이로)
+  //   맞춘 값 (세로 / 가로, + = 위 · 팔 쪽): 포심 41/20 · 투심 24/38 · 싱커 20/38 · 커터 20/-7 · 슬라이더 5/-15 · 스위퍼 4/-38 · 커브 -23/-23 · 체인지업 17/36 · 포크 8/25
   const PITCH = {
-    four:    { ko: '포심', kmh: 142, rpm: 2300, eff: .92, dx: -.35, dy: 1 },
-    two:     { ko: '투심', kmh: 139, rpm: 2150, eff: .88, dx: -1, dy: .55 },
-    sinker:  { ko: '싱커', kmh: 138, rpm: 2100, eff: .9, dx: -1, dy: .12 },
-    cutter:  { ko: '커터', kmh: 135, rpm: 2350, eff: .45, dx: .55, dy: .75 },
-    slider:  { ko: '슬라이더', kmh: 128, rpm: 2450, eff: .35, dx: 1, dy: -.1 },
-    sweeper: { ko: '스위퍼', kmh: 124, rpm: 2600, eff: .62, dx: 1, dy: .08 },
-    curve:   { ko: '커브', kmh: 115, rpm: 2600, eff: .75, dx: .45, dy: -1 },
-    change:  { ko: '체인지업', kmh: 126, rpm: 1700, eff: .85, dx: -.85, dy: .45 },
-    fork:    { ko: '포크', kmh: 128, rpm: 1100, eff: .6, dx: -.2, dy: .4 },
-    knuckle: { ko: '너클볼', kmh: 108, rpm: 60, eff: 1, dx: 0, dy: 1, flut: 2.6 },
-    eephus:  { ko: '아리랑볼', kmh: 78, rpm: 1500, eff: .5, dx: 0, dy: -1, lob: true },
+    four:    { ko: '포심', kmh: 142, rpm: 2300, eff: .88, dx: -.45, dy: .89, seam: 4 },
+    two:     { ko: '투심', kmh: 139, rpm: 2150, eff: .87, dx: -.87, dy: .49, seam: 2 },
+    sinker:  { ko: '싱커', kmh: 138, rpm: 2100, eff: .80, dx: -.91, dy: .41, seam: 2 },
+    cutter:  { ko: '커터', kmh: 135, rpm: 2350, eff: .21, dx: .38, dy: .93, seam: 4 },
+    slider:  { ko: '슬라이더', kmh: 128, rpm: 2450, eff: .15, dx: .98, dy: .21, seam: 4 },
+    sweeper: { ko: '스위퍼', kmh: 124, rpm: 2600, eff: .51, dx: 1, dy: .05, seam: 4 },
+    curve:   { ko: '커브', kmh: 115, rpm: 2600, eff: .39, dx: .68, dy: -.74, seam: 4 },
+    change:  { ko: '체인지업', kmh: 126, rpm: 1700, eff: .81, dx: -.92, dy: .39, seam: 2 },
+    fork:    { ko: '포크', kmh: 128, rpm: 1100, eff: .64, dx: -.97, dy: .24, seam: 2 },
+    knuckle: { ko: '너클볼', kmh: 108, rpm: 60, eff: 1, dx: 0, dy: 1, flut: 2.6, seam: 4 },
+    eephus:  { ko: '아리랑볼', kmh: 78, rpm: 1500, eff: .5, dx: 0, dy: -1, lob: true, seam: 4 },
   };
 
   // ---------- 화면 ----------
@@ -84,7 +87,11 @@
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
   const ballMat = new T.MeshStandardMaterial({ map: ballTexture(), roughness: .55, emissive: 0x000000 });
-  const ball = new T.Mesh(new T.SphereGeometry(0.0366, 20, 14), ballMat); ball.castShadow = true; scene.add(ball); ball.visible = false;
+  // 12-08 마무리: 진짜 야구공 실밥 108땀 (dev/make_ball_tex.py → 색 · 높낮이) — 받기 전에는 위의 그린 공
+  { const tl = new T.TextureLoader();
+    tl.load('assets/ball.jpg?v=1', t => { t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; ballMat.map = t; ballMat.needsUpdate = true; });
+    tl.load('assets/ball_h.jpg?v=1', t => { ballMat.bumpMap = t; ballMat.bumpScale = 2; ballMat.needsUpdate = true; }); }
+  const ball = new T.Mesh(new T.SphereGeometry(0.0366, 32, 20), ballMat); ball.castShadow = true; scene.add(ball); ball.visible = false;
   const ballGlow = new T.Sprite(new T.SpriteMaterial({ map: field.glowTex(), color: 0xffffff, transparent: true, opacity: STY.look === 'day' ? 0.0 : 0.55, blending: T.AdditiveBlending, depthWrite: false })); ballGlow.scale.setScalar(0.3); ball.add(ballGlow);
   const ballShadow = new T.Mesh(new T.CircleGeometry(0.05, 16), new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: .35, depthWrite: false })); ballShadow.rotation.x = -Math.PI / 2; scene.add(ballShadow); ballShadow.visible = false;
 
@@ -148,7 +155,7 @@
   //   파일을 못 받으면 예전 합성 소리로 대신함. 팀 소리(파이팅 · 삼진 · 박수 · 함성)는 CFG.sfx (사이트 sfx/ 폴더)
   const AU = (() => {
     let ac = null, crowd = null, master = null, sfx = null, verb = null, amb = null, whizH = null, oohH = null;
-    const BUF = {}, NAMES = ['crack_hr', 'crack', 'ping', 'whiz', 'mitt', 'land', 'wall', 'throw', 'batdrop', 'tip', 'glove', 'grounder', 'ooh', 'aww', 'crowd_loop'];
+    const BUF = {}, NAMES = ['crack_hr', 'crack', 'crack_jam', 'ping', 'ping_weak', 'whiz', 'mitt', 'land', 'wall', 'throw', 'batdrop', 'tip', 'glove', 'grounder', 'ooh', 'aww', 'crowd_loop'];
     const noise = (len) => { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
     const get = url => fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).catch(() => null);
     const AMB0 = 0.32;   // 관중 웅성임 평소 크기
@@ -169,7 +176,7 @@
       const src = ac.createBufferSource(); src.buffer = b; src.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.5;
       crowd = ac.createGain(); crowd.gain.value = 0.05; src.connect(f); f.connect(crowd); crowd.connect(master); src.start();
       amb = ac.createGain(); amb.gain.value = 0; amb.connect(master);
-      for (const n of NAMES) get(`assets/sfx/${n}.mp3?v=1`).then(x => { if (!x) return; BUF[n] = x; if (n === 'crowd_loop') { const s = ac.createBufferSource(); s.buffer = x; s.loop = true; s.connect(amb); s.start(); crowd.gain.cancelScheduledValues(ac.currentTime); crowd.gain.value = 0; amb.gain.setTargetAtTime(AMB0, ac.currentTime, 0.8); } });
+      for (const n of NAMES) get(`assets/sfx/${n}.mp3?v=2`).then(x => { if (!x) return; BUF[n] = x; if (n === 'crowd_loop') { const s = ac.createBufferSource(); s.buffer = x; s.loop = true; s.connect(amb); s.start(); crowd.gain.cancelScheduledValues(ac.currentTime); crowd.gain.value = 0; amb.gain.setTargetAtTime(AMB0, ac.currentTime, 0.8); } });
       for (const k in (CFG.sfx || {})) get(CFG.sfx[k]).then(x => { if (x) BUF[k] = x; });
       MU.start();   // 첫 손길에 배경음악도 (휴대폰은 손으로 누른 뒤에만 소리가 남)
     }
@@ -187,33 +194,46 @@
     function fadeOut(h, sec) { if (!h || !ac) return; const t = ac.currentTime; try { h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.linearRampToValueAtTime(0.0001, t + (sec || 0.08)); h.s.stop(t + (sec || 0.08) + 0.05); } catch (e) {} }
     const env = (node, t0, a, peak, dec) => { node.gain.setValueAtTime(0.0001, t0); node.gain.exponentialRampToValueAtTime(peak, t0 + a); node.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec); };
     const jit = (k) => 1 + (Math.random() - .5) * k;   // 같은 소리도 조금씩 다르게
-    // 타격음: 잘 맞을수록 크고 날카로운 「딱!」(나무) · 「깡!」(알루미늄, 설정) — 빗맞으면 가벼운 「틱」 · 몸통을 받쳐 주는 낮은 「퉁」
+    // 타격음 (12-08 마무리): 맞은 자리 · 질에 따라 다른 소리 — 소리 파일은 모두 「귀로 느끼는 크기」를 같게 맞춰 둠(dev/make_sfx.py) → 아래 배수가 곧 크기 차이
+    //   나무: sweet 스윗 스폿 정타 「딱!」(가장 큼) · solid 보통 「딱」 · jam 손잡이에 먹힘 「퍽」+ 낮은 떨림 · end 배트 끝 「탁」+ 높은 떨림 「잉」 · tip 스침 「틱」
+    //   알루미늄(설정): 정타 · 보통 「깡!」 · 먹힘 · 끝 「텅」
     function crack(power, kind) {
       if (!ac) return; fadeOut(whizH, 0.05); whizH = null;
-      const metal = OPT.bat === 'metal', weak = kind === 'tip' || power < 0.12;
-      const n = weak ? 'tip' : metal ? 'ping' : power > 0.62 ? 'crack_hr' : 'crack';
-      const ok = play(n, { gain: weak ? 0.75 : 0.55 + power * 0.45, rate: (metal ? 0.94 + power * 0.12 : 0.96 + power * 0.08) * jit(0.04), verb: weak ? 0.1 : 0.25 + power * 0.45 });
+      const metal = OPT.bat === 'metal'; kind = kind || (power < 0.12 ? 'tip' : power > 0.62 ? 'sweet' : 'solid');
+      let n, g, rate = 1, verb = 0.2 + power * 0.45;
+      if (kind === 'tip') { n = 'tip'; g = 0.42; verb = 0.08; }
+      else if (metal) { if (kind === 'sweet' || kind === 'solid') { n = 'ping'; g = kind === 'sweet' ? 1 : 0.8; rate = 0.96 + power * 0.1; } else { n = 'ping_weak'; g = 0.62; rate = kind === 'end' ? 1.12 : 0.94; } }
+      else if (kind === 'sweet') { n = 'crack_hr'; g = 0.85 + 0.15 * power; rate = 0.97 + power * 0.06; }
+      else if (kind === 'solid') { n = 'crack'; g = 0.62 + 0.25 * power; rate = 0.96 + power * 0.08; }
+      else if (kind === 'jam') { n = 'crack_jam'; g = 0.62; rate = 0.93; verb = 0.12; }
+      else { n = 'crack'; g = 0.42; rate = 1.24; verb = 0.12; }
+      const ok = play(n, { gain: g, rate: rate * jit(0.04), verb });
       const t = ac.currentTime;
-      if (!ok) { const s = ac.createBufferSource(); s.buffer = noise(0.25); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + power * 1600; bp.Q.value = 1.4; const g = ac.createGain(); env(g, t, 0.002, 0.9 * (0.4 + power * 0.6), 0.12 + power * 0.12); s.connect(bp); bp.connect(g); g.connect(sfx); s.start(t); }
-      if (!weak) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(metal ? 420 : 260 + power * 120, t); o.frequency.exponentialRampToValueAtTime(80, t + 0.09); const g2 = ac.createGain(); env(g2, t, 0.002, ok ? 0.22 : 0.5, 0.09); o.connect(g2); g2.connect(sfx); o.start(t); o.stop(t + 0.2); }
+      if (!ok) { const s = ac.createBufferSource(); s.buffer = noise(0.25); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + power * 1600; bp.Q.value = 1.4; const g0 = ac.createGain(); env(g0, t, 0.002, 0.9 * (0.4 + power * 0.6), 0.12 + power * 0.12); s.connect(bp); bp.connect(g0); g0.connect(sfx); s.start(t); }
+      if (kind === 'sweet' || kind === 'solid') {   // 몸통을 받쳐 주는 낮은 「퉁」
+        const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(metal ? 420 : 260 + power * 120, t); o.frequency.exponentialRampToValueAtTime(80, t + 0.09); const g2 = ac.createGain(); env(g2, t, 0.002, ok ? 0.2 : 0.5, 0.09); o.connect(g2); g2.connect(sfx); o.start(t); o.stop(t + 0.2); }
+      if (!metal && (kind === 'jam' || kind === 'end')) {   // 배트가 떨리는 「잉~」 (손이 찌릿한 그 소리): 먹히면 낮게 · 끝이면 높게
+        const g3 = ac.createGain(); env(g3, t, 0.003, kind === 'end' ? 0.1 : 0.12, kind === 'end' ? 0.24 : 0.16); g3.connect(sfx);
+        for (const f of kind === 'end' ? [610, 1490] : [165, 405]) { const o = ac.createOscillator(); o.type = 'sine'; o.frequency.value = f * jit(0.05); o.connect(g3); o.start(t); o.stop(t + 0.32); }
+      }
     }
     // 투수가 던질 때: 팔 휘두르는 소리 + 발 딛는 소리 (멀리서 작게)
-    function release() { play('throw', { gain: 0.3 * jit(0.2), rate: jit(0.06), verb: 0.08 }); }
+    function release() { play('throw', { gain: 0.28 * jit(0.2), rate: jit(0.06), verb: 0.08 }); }
     // 공이 날아와 지나가는 「쉭—」: 소리 가장 큰 곳(0.25초)이 공이 타자 앞을 지나는 순간에 오게 at(초 뒤)에 틀기
     function whiz(spd, at) {
       if (!ac || !BUF.whiz) return; const k = Math.max(0, Math.min(1, (spd - 22) / 18)), rate = 0.86 + k * 0.28;
-      fadeOut(whizH, 0.03); whizH = play('whiz', { gain: 0.25 + k * 0.55, rate, delay: at - 0.25 / rate, pan: 0.15 });
+      fadeOut(whizH, 0.03); whizH = play('whiz', { gain: 0.15 + k * 0.25, rate, delay: at - 0.25 / rate, pan: 0.15 });
     }
     // 포수 미트 「퍽!」: 빠를수록 크게
-    function mitt(spd) { const k = Math.max(0, Math.min(1, ((spd || 35) - 22) / 18)); fadeOut(whizH, 0.04); whizH = null; if (!play('mitt', { gain: 0.45 + k * 0.55, rate: (0.94 + k * 0.1) * jit(0.04), verb: 0.25 })) pop(); }
+    function mitt(spd) { const k = Math.max(0, Math.min(1, ((spd || 35) - 22) / 18)); fadeOut(whizH, 0.04); whizH = null; if (!play('mitt', { gain: 0.3 + k * 0.33, rate: (0.94 + k * 0.1) * jit(0.04), verb: 0.25 })) pop(); }
     // 방망이 헛도는 바람 소리 (합성: 짧고 빠르게 올라가는 바람)
     function whoosh() { if (!ac) return; const t = ac.currentTime; for (const [f0, f1, q, gn, d] of [[350, 2200, 1.6, 0.22, 0.17], [900, 4200, 3, 0.08, 0.12]]) { const s = ac.createBufferSource(); s.buffer = noise(0.3); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d); const g = ac.createGain(); env(g, t, 0.06, gn, 0.12); s.connect(bp); bp.connect(g); g.connect(sfx); s.start(t); } }
     function pop() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.1); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g = ac.createGain(); env(g, t, 0.001, 0.8, 0.07); s.connect(lp); lp.connect(g); g.connect(sfx); s.start(t); }
     // 타구가 땅에 떨어짐(잔디 「툭툭」 · 흙 땅볼 「사각」) · 담장 「쿵」 · 수비수 글러브 「탁」 · 배트 던져 떨어지는 「딱 딱」
-    function land(dirt, far) { play(dirt ? 'grounder' : 'land', { gain: (dirt ? 0.7 : 0.8) * (far ? 0.6 : 1), rate: jit(0.08), verb: 0.12 }); }
-    function wall() { play('wall', { gain: 0.95, rate: jit(0.05), verb: 0.4 }); }
-    function glove() { play('glove', { gain: 0.8, rate: jit(0.06), verb: 0.15 }); }
-    function batdrop() { play('batdrop', { gain: 0.5, rate: jit(0.06), verb: 0.1, pan: -0.2 }); }
+    function land(dirt, far) { play(dirt ? 'grounder' : 'land', { gain: (dirt ? 0.65 : 0.75) * (far ? 0.55 : 1), rate: jit(0.08), verb: 0.12 }); }
+    function wall() { play('wall', { gain: 0.85, rate: jit(0.05), verb: 0.4 }); }
+    function glove() { play('glove', { gain: 0.55, rate: jit(0.06), verb: 0.15 }); }
+    function batdrop() { play('batdrop', { gain: 0.45, rate: jit(0.06), verb: 0.1, pan: -0.2 }); }
     function boom() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(1.2); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = ac.createGain(); env(g, t, 0.005, 0.35, 0.9); s.connect(lp); lp.connect(g); g.connect(sfx); s.start(t); if (verb) g.connect(verb); }
     // 관중: 웅성임 크기를 올렸다 내림 · 크게 뜬 공이면 「오오오~」 · 아깝게 잡히면 「아~」
     function crowdTo(v, hold) { if (!ac) return; const t = ac.currentTime, g = BUF.crowd_loop ? amb.gain : crowd.gain, base = BUF.crowd_loop ? AMB0 : 0.05, k = BUF.crowd_loop ? 1 : 0.35; g.cancelScheduledValues(t); g.setTargetAtTime(v * k, t, 0.08); g.setTargetAtTime(base, t + hold, 0.9); }
@@ -391,7 +411,13 @@
     // 맞기 좋은 순간 (자동 타격 · 판정용)
     const ci = P.crossZ(p.path, Z_IDEAL); p.tIdeal = ci ? ci.t : r.cross.t; p.vzIdeal = ci ? ci.vz : 35;
     const cm = P.crossZ(p.path, CATCH.mz); p.tMitt = cm ? cm.t : r.cross.t + 0.03;   // 포수 미트에 들어가는 순간
-    AU.release(); AU.whiz(p.spd, p.cross.t);   // 팔 휘두르는 소리 · 공이 타자 앞을 지날 때 가장 큰 「쉭—」
+    p.mittP = V(...P.at(p.path, p.tMitt));
+    // 휘는 양 (스탯캐스트 방식): 같은 처음 속도 · 회전 없는 공과 홈플레이트 앞면에서 비교 (+ 위 · + 포수가 볼 때 오른쪽)
+    const v0 = r.path[0].v, c0 = P.crossZ(P.flyPitch([hw.x, hw.y, hw.z], v0.slice(), { rpm: 0, cd: 0.33 }, 3), 0);
+    p.brk = c0 ? { v: (r.cross.y - c0.y) * 100, h: (r.cross.x - c0.x) * 100 } : null;
+    spinSet(V(...v0), pt.dx * L, pt.dy, pt.eff, pt.seam);   // 공이 실제로 도는 축 (실밥 모양도 구종대로)
+    p.whiz = false;   // 「쉭—」은 비행 중 지나가기 직전에 (느린 화면 PACE 를 반영해 시각을 맞춤)
+    AU.release();   // 팔 휘두르는 소리
     pinfo(p);
     if (AUTO) planAuto();
   }
@@ -445,14 +471,17 @@
     if (Math.abs(dt) > 0.05) spray += (dt < 0 ? -1 : 1) * 18 * L;
     const back = clamp(900 + la * 55, 300, 3400) * (0.7 + qA * 0.3), side = clamp(spray / 45, -1, 1) * 0.25;
     const hit = P.batted([B.x, B.y, B.z], ev, la, spray, back, side, F);
-    hit.ev = ev; hit.la = la; hit.spray = spray; hit.q = qT * qA; hit.t0 = G.gt;
-    duSendSw({ B: [B.x, B.y, B.z], ev, la, spray, back, side, q: hit.q });
+    hit.ev = ev; hit.la = la; hit.spray = spray; hit.q = qT * qA; hit.t0 = G.gt; hit.back = back; hit.cx = ex * L;
+    duSendSw({ B: [B.x, B.y, B.z], ev, la, spray, back, side, q: hit.q, cx: hit.cx });
     applyHit(hit, B);
   }
   // 맞은 공 보여 주기 (내 판정 · 1:1 에서 타자 폰이 보낸 판정 모두)
   function applyHit(hit, B) {
     G.hit = hit; ball.position.copy(B);
-    AU.crack(clamp((hit.ev - 20) / 28, 0, 1), hit.kind === 'foul' && (hit.ev < 30 || Math.abs(hit.la) > 50) ? 'tip' : '');
+    const hv = hit.path && hit.path[1] ? V(...hit.path[1].p).sub(V(...hit.path[0].p)) : V(0, 0.4, -1); spinSet(hv, 0, 1, 0.97, 4);   // 맞은 공은 백스핀(위로 뜨게)
+    // 맞은 자리(cx: + 배트 끝 쪽 · − 손잡이 쪽)와 질로 타격음 고르기
+    const cx = hit.cx, ck = hit.kind === 'foul' && (hit.ev < 30 || Math.abs(hit.la) > 50) ? 'tip' : cx == null ? '' : hit.q > 0.72 && Math.abs(cx) < 0.5 ? 'sweet' : cx < -0.55 ? 'jam' : cx > 0.55 ? 'end' : 'solid';
+    AU.crack(clamp((hit.ev - 20) / 28, 0, 1), ck); hit.ck = ck;
     // 크게 뜬 공: 관중 「오오오~」 (담장 거리의 70% 넘게 갈 공)
     if (hit.kind !== 'foul' && hit.la > 14 && hit.dist > 0.7 * P.fenceDist(F, clamp(hit.spray, -45, 45))) AU.ooh(clamp((hit.dist / P.fenceDist(F, clamp(hit.spray, -45, 45)) - 0.7) / 0.3, 0, 1));
     CAMS.shake = 0.02 + hit.q * 0.05;
@@ -536,6 +565,7 @@
     camTo(CAMS.pos.clone().add(V(0, 0.4, 1.2)), ball.position.clone().add(V(0, 1.5, -8)), CAMS.fov * 1.15);
   }
   function updateHitCam(dt, ht) {
+    if (CAMS.cur === 'free') return;   // 점검용 자유 카메라
     const h = G.hit, bp = ball.position;
     const land = V(h.land.x, 0, h.land.z), dir = land.clone().setY(0).normalize(), side = V(-dir.z, 0, dir.x);
     const air = h.kind === 'hr' || h.apex > 9;
@@ -598,7 +628,8 @@
   let toastT = 0; function toast(t) { const e = $('toast'); e.textContent = t; e.hidden = false; toastT = 2.6; }
   function pinfo(p) {
     const e = $('pInfo'); if (!p || !p.released) { e.hidden = true; return; }
-    e.innerHTML = `<b>${Math.round(p.spd * 3.6)}<small>km/h</small></b><span>${p.pt.ko}</span>` + (STY.track ? `<em>${p.rpm.toLocaleString()} rpm</em>` : '');
+    const bk = p.brk && !p.pt.flut ? `휨 ${p.brk.v >= 0 ? '↑' : '↓'}${Math.abs(Math.round(p.brk.v))} ${p.brk.h >= 0 ? '→' : '←'}${Math.abs(Math.round(p.brk.h))}cm` : '';
+    e.innerHTML = `<b>${Math.round(p.spd * 3.6)}<small>km/h</small></b><span>${p.pt.ko}</span>` + (STY.track ? `<em>${p.rpm.toLocaleString()} rpm${bk ? ' · ' + bk : ''}</em>` : bk ? `<em>${bk}</em>` : '');
     e.hidden = false;
   }
   function hinfo(h, live) {
@@ -719,7 +750,8 @@
         pitcher.update(gdt);
         const p = G.pitch, ft = G.gt - p.t0;
         const pos = P.at(p.path, crew.catcher ? Math.min(ft, p.tMitt) : ft); ball.position.set(pos[0], pos[1], pos[2]);
-        spinBall(gdt, p.rpm, p.pt);
+        if (!p.whiz) { const rem = (p.cross.t - ft) / PACE; if (rem <= 0.42) { p.whiz = true; AU.whiz(p.spd, Math.max(0, rem)); } }   // 실제 남은 시간(초)
+        if (ft < p.tMitt) spinBall(gdt, p.rpm);
         G.trailPts.push(ball.position.clone()); if (G.trailPts.length > 60) G.trailPts.shift();
         if (STY.trail) trail.set(G.trailPts.slice(-16), 1.6); if (STY.track) track.set(G.trailPts, 1.3);
         if (batter.state === 'swing') batter.pose('swing', G.gt - batter.sw0); else { batter.loadT = (batter.loadT || 0) + gdt; batter.pose('load', batter.loadT); }
@@ -731,7 +763,7 @@
       case 'miss': {
         pitcher.update(gdt);
         const p = G.pitch, ft = G.gt - p.t0; const pos = P.at(p.path, Math.min(ft, crew.catcher ? p.tMitt : p.cross.t + 0.06)); ball.position.set(pos[0], pos[1], pos[2]);
-        if (G.t > 0.15) ball.visible = false;
+        if (G.t > (crew.catcher && crew.catcher.g.visible ? 0.6 : 0.15)) ball.visible = false;
         if (batter.state === 'swing') batter.pose('swing', G.gt - batter.sw0); else { batter.state = 'take'; batter.takeT = (batter.takeT || 0) + gdt; batter.pose('take', batter.takeT); }
         if (!G.missDone) { G.missDone = true; resolveMiss(); }
         if (G.t > 1.5) { G.missDone = false; batter.takeT = 0; afterPlay(); }
@@ -745,7 +777,7 @@
         if (h.tWall && !h.wallFx && ht >= h.tWall) { h.wallFx = true; AU.wall(); }
         if (!h.landFx && h.kind !== 'hr' && !G.caught && ht >= h.hang && h.hang < h.end.t) { h.landFx = true; const lr = Math.hypot(h.land.x, h.land.z); AU.land(lr < 40 && h.la < 12, cam.position.distanceTo(ball.position) > 45); }
         if (G.caught && G.caught.glove) { G.caught.glove.getWorldPosition(ball.position); ball.position.y += 0.05; }   // 수비수가 잡은 공
-        spinBall(gdt, 2400, null);
+        if (!G.caught) spinBall(gdt, h.back || 2200);
         G.trailPts.push(ball.position.clone()); if (G.trailPts.length > 60) G.trailPts.shift();
         if (OPT.trail) trail.set(G.trailPts.slice(-(STY.trail ? 22 : 12)), STY.trail ? 1.8 : 1.4); else trail.hide();
         if (h.kind !== 'foul' && (h.apex > 6 || h.kind === 'hr')) { const pts = []; for (let i = 0; i < h.path.length && h.path[i].t <= ht; i += 2) pts.push(V(...h.path[i].p)); pts.push(ball.position.clone()); tracer.set(pts.slice(-120), 3.2); }
@@ -767,8 +799,18 @@
     // 공 크기: 멀어도 너무 작아지지 않게
     if (ball.visible) { const d = cam.position.distanceTo(ball.position), px = 0.0732 / (2 * Math.tan(cam.fov * Math.PI / 360) * d) * H; const want = VER === 'c' ? 5 : 6.5; ball.scale.setScalar(Math.max(1, want / Math.max(px, 0.01))); }
   }
-  const spinAxis = V(1, 0, 0);
-  function spinBall(dt, rpm, pt) { if (pt) spinAxis.set(pt.dy, -pt.dx * 0.2, 0.3 * (1 - pt.eff)).normalize(); ball.rotateOnAxis(spinAxis, rpm / 60 * Math.PI * 2 * dt * 0.12); }
+  // ---------- 공 회전 (12-08 마무리): 진짜 회전 축으로 ----------
+  //   휘는 쪽 b(진행 방향에 수직)를 만드는 축 = v̂ × b̂ (마그누스 힘 = ω × v). 휘게 하지 않는 몫(1 - eff)은 진행 방향 축 = 「자이로」(총알처럼)
+  //   실밥: 공 모델 z 축으로 돌면 실밥 4줄(포심) · SEAM2 축이면 2줄(투심 · 싱커 · 체인지업 · 포크) — dev/make_ball_tex.py 와 같은 곡선
+  //   화면 회전은 실제의 0.12배 (실제 2,300rpm 은 화면에서 멈춘 것처럼 보임 → 실밥이 도는 게 보이게)
+  const SPIN = { w: V(1, 0, 0) }, SEAM4 = V(0, 0, 1), SEAM2 = V(Math.SQRT1_2, Math.SQRT1_2, 0);
+  function spinSet(vel, bx, by, eff, seam) {
+    const v = vel.clone().normalize(), b = V(bx, by, 0); b.addScaledVector(v, -b.dot(v)); if (b.lengthSq() < 1e-8) b.set(0, 1, 0); b.normalize();
+    const e = clamp(eff == null ? 1 : eff, 0, 1);
+    SPIN.w.crossVectors(v, b).multiplyScalar(e).addScaledVector(v, -Math.sqrt(1 - e * e)).normalize();
+    ball.quaternion.setFromUnitVectors(seam === 2 ? SEAM2 : SEAM4, SPIN.w); ball.rotateOnWorldAxis(SPIN.w, Math.random() * 6.28);   // 실밥이 구종대로 보이게 공을 새로 쥠
+  }
+  function spinBall(dt, rpm) { ball.rotateOnWorldAxis(SPIN.w, rpm / 60 * Math.PI * 2 * dt * 0.12); }
   // 배트 던지기 (홈런 세리머니)
   let flip = null;
   function flipBat() { const b = batter.bat; const wp = b.getWorldPosition(V(0, 0, 0)), wq = b.getWorldQuaternion(new T.Quaternion()); scene.attach(b); b.position.copy(wp); b.quaternion.copy(wq); flip = { b, v: V(0.8, 3.2, -0.4), w: V(6, 2, 9), t: 0 }; }
@@ -782,7 +824,16 @@
     const w = Math.round(Math.min(land ? Math.min(W * 0.28, 420) * k : W * 0.5 * k, W - 20)), h = Math.round(w * 0.75);
     const pos = OPT.eyePos === 'auto' ? (batter.mirrored ? 'bl' : 'br') : OPT.eyePos;
     const top = pos[0] === 't', hud = $('hud').getBoundingClientRect(), y0 = Math.max(hud.bottom + 8, 70);
-    const x = pos[1] === 'r' ? W - w - 10 : 10, y = top ? y0 : H - h - (land ? 12 : 24);
+    const x = pos[1] === 'r' ? W - w - 10 : 10; let y = top ? y0 : H - h - (land ? 12 : 24);
+    // 12-08 마무리: 화면 글상자(투구 정보 · 타구 정보 · 소개 카드 · 대결 순위 · 공 고르기)와 겹치면 위(아래 자리) · 아래(위 자리)로 비켜 섬
+    for (const id of ['hInfo', 'pInfo', 'card', 'vsBar', 'duPick']) {
+      const e = $(id); if (!e || e.hidden) continue; const b = e.getBoundingClientRect(); if (!b.width) continue;
+      if (b.right < x || b.left > x + w || b.bottom < y || b.top > y + h) continue;
+      const lower = b.top + b.bottom > H;   // 화면 아래쪽 글상자인지
+      if (top && !lower) y = Math.max(y, b.bottom + 8); else if (!top && lower) y = Math.min(y, b.top - h - 8);
+    }
+    if (y < y0 - 0.5 && !top) y = y0;   // 너무 올라가면 위쪽 끝에서 멈춤
+    if (y + h > H - 4) return null;    // 둘 곳이 없으면 이번엔 숨김
     return { x, y, w, h };
   }
   function updateEye() {
@@ -927,18 +978,66 @@
     const b = new T.Box3().setFromObject(piv), sz = b.getSize(V(0, 0, 0)), c = b.getCenter(V(0, 0, 0)), k = CATCH.h / sz.y;
     piv.scale.setScalar(k); piv.position.set(-c.x * k, -b.min.y * k, -c.z * k); g.add(piv);
     g.position.set(CATCH.x, 0, CATCH.z); scene.add(g);
-    crew.catcher = { g, mats, ghost: -1, x: 0 };
+    // 12-08 마무리: 포수 미트 받기 — 모델은 뼈대가 없는 통짜라, 팔(+ 미트)을 셰이더로 움직임
+    //   어깨 S 를 축으로 팔을 통째로 돌림(+ 길이 조금) → 미트 가운데 M 이 M + D 로. 어깨 쪽 30% 는 서서히 → 어깨 관절처럼 굽음
+    //   (처음엔 팔 끝만 밀어 옮겼더니 옆에서 보면 팔이 국수처럼 가늘고 길게 늘어남 → 돌리기로 바꿈). 위치는 세계 좌표 · 미터
+    const U = { uS: { value: V(0, 0, 0) }, uM: { value: V(0, 0, 0) }, uQ: { value: new T.Vector4(0, 0, 0, 1) }, uSt: { value: 1 }, uBh: { value: V(0, 0, -1) }, uR: { value: new T.Vector2(0.075, 0.15) }, uInv: { value: new T.Matrix3() } };
+    for (const mt of mats) {
+      mt.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, U);
+        sh.vertexShader = sh.vertexShader.replace('#include <common>', `#include <common>
+uniform vec3 uS; uniform vec3 uM; uniform vec4 uQ; uniform float uSt; uniform vec3 uBh; uniform vec2 uR; uniform mat3 uInv;
+vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`)
+          .replace('#include <begin_vertex>', `#include <begin_vertex>
+          { vec3 wp = (modelMatrix * vec4(transformed, 1.0)).xyz; vec3 sm = uM - uS; float u = clamp(dot(wp - uS, sm) / dot(sm, sm), 0.0, 1.0);
+            float d = length(wp - (uS + sm * u)), r = mix(uR.x, uR.y, smoothstep(0.55, 0.9, u));
+            float w = smoothstep(0.0, 0.3, u) * (1.0 - smoothstep(r, r * 1.4, d));
+            vec3 rel = hrQrot(uQ, wp - uS); rel += (uSt - 1.0) * dot(rel, uBh) * uBh;
+            transformed += uInv * ((uS + rel - wp) * w); }`);
+      };
+      mt.customProgramCacheKey = () => 'hr3-catcher2';
+    }
+    let mesh = null; m.traverse(o => { if (o.isMesh) mesh = o; }); g.updateMatrixWorld(true);
+    if (mesh) U.uInv.value.setFromMatrix4(mesh.matrixWorld).invert();
+    crew.catcher = { g, mats, ghost: -1, x: 0, U, d: V(0, 0, 0), de: V(0, 0, 0), pop: 0, caught: false, hold: 0 };
   }
+  const MITT = { M: V(-0.08, 0.70, -0.42), S: V(-0.20, 0.63, -0.08) };   // 미트 가운데 · 팔 시작 (몸 g 기준, 모델을 재어 찾음)
   // 반투명: 치는 화면(포수 뒤 카메라)에서 공을 가리지 않게
   function crewTick(dt) {
     const c = crew.catcher; if (!c) return;
     const mode = OPT.catcher, show = mode !== 'off' || CAMS.cur !== 'bat';
     c.g.visible = show;
-    const want = mode === 'ghost' && CAMS.cur === 'bat' && !G.backShot ? 1 : 0;
-    if (want !== c.ghost) { c.ghost = want; for (const m of c.mats) { m.transparent = !!want; m.opacity = want ? 0.34 : 1; m.needsUpdate = true; } }
-    // 미트를 공 쪽으로 (몸 전체를 조금 옮김)
-    const tx = G.pitch && G.pitch.cross && (G.st === 'flight' || G.st === 'miss' || G.st === 'windup') ? clamp(G.pitch.cross.x, -0.3, 0.3) : 0;
-    c.x += (tx - c.x) * Math.min(1, dt * 6); c.g.position.x = CATCH.x + c.x;
+    const gh = mode === 'ghost' && CAMS.cur === 'bat' && !G.backShot ? 1 : 0;
+    if (gh !== c.ghost) { c.ghost = gh; for (const m of c.mats) { m.transparent = !!gh; m.opacity = gh ? 0.34 : 1; m.needsUpdate = true; } }
+    // 미트 받기 (12-08 마무리): 던지기 전엔 사인 낸 자리(투수가 노리는 곳)에 미트를 대고, 공이 오면 마지막 0.2초에 실제 자리로 뻗어 받음
+    //   받는 순간 「퍽」 하고 미트가 뒤로 밀렸다가 잠깐 쥐고 있음 → 제자리. 몸은 조금만 옮기고 나머지는 팔로
+    const p = G.pitch, live = p && (G.st === 'windup' || G.st === 'flight' || G.st === 'miss');
+    let want = null, fast = false;
+    if (live && c.pp !== p) { c.pp = p; c.caught = false; c.hold = 0; c.dc = null; }   // 새 공마다 받기 상태를 새로 (준비 시간 없이 바로 던져도 지난 공의 「잡음」이 남지 않게)
+    if (live) {
+      const L = pitcher && pitcher.mirrored ? -1 : 1; want = V(p.tx * L, p.ty - 0.05, CATCH.mz);
+      if (p.released && p.mittP) { const ft = G.gt - p.t0, k = ease(clamp((ft - (p.tMitt - 0.24)) / 0.22, 0, 1)); want.lerp(p.mittP, k); fast = k > 0;
+        if (G.st === 'miss' && ft >= p.tMitt && !c.caught) { c.caught = true; c.pop = 1; c.hold = 0; } }
+    }
+    if (!live) c.caught = false;
+    if (c.caught) { c.hold += dt; if (c.hold > 0.7) want = null; }
+    c.pop *= Math.exp(-dt * 9);
+    const bx = want ? clamp(want.x * 0.45, -0.14, 0.14) : 0;
+    c.x += (bx - c.x) * Math.min(1, dt * 5); c.g.position.x = CATCH.x + c.x;
+    const M = c.g.position.clone().add(MITT.M), D = want ? want.clone().sub(M) : V(0, 0, 0);
+    D.set(clamp(D.x, -0.32, 0.32), clamp(D.y, -0.52, 0.45), clamp(D.z, -0.08, 0.08)); D.z += 0.06 * c.pop; D.y -= 0.025 * c.pop;
+    c.d.lerp(D, 1 - Math.exp(-dt * (fast ? 26 : want ? 9 : 4)));
+    // 어깨 → 미트 방향을 돌리는 회전 + 팔 길이 (0.85~1.3배). 실제로 미트가 간 자리(de)로 공이 따라감
+    const a = MITT.M.clone().sub(MITT.S), la = a.length(), bv = a.clone().add(c.d), lb = bv.length(), st = clamp(lb / la, 0.85, 1.3);
+    const q = new T.Quaternion().setFromUnitVectors(a.divideScalar(la), bv.divideScalar(lb || 1));
+    c.U.uQ.value.set(q.x, q.y, q.z, q.w); c.U.uSt.value = st; c.U.uBh.value.copy(bv);
+    c.U.uS.value.copy(c.g.position).add(MITT.S); c.U.uM.value.copy(M);
+    c.de.copy(bv).multiplyScalar(la * st).add(MITT.S).sub(MITT.M);
+    if (c.caught && !c.dc) c.dc = c.de.clone(); if (!c.caught) c.dc = null;
+    if (c.caught && p && p.mittP && G.st === 'miss') {   // 공도 미트와 같이 움직임 + 0.06초 안에 주머니 한가운데로 (팔이 다 못 닿는 아주 낮은 공도 미트 안에)
+      const pocket = c.g.position.clone().add(MITT.M).add(c.de);
+      ball.position.copy(p.mittP).add(c.de).sub(c.dc).lerp(pocket, ease(clamp(c.hold / 0.06, 0, 1)));
+    }
   }
   function crewOpt() { if (crew.catcher) crew.catcher.ghost = -1; for (const f of crew.fielders.concat(crew.bench)) f.mirror.visible = !!+OPT.fielders; }
   // 수비 위치 (홈 = 원점, -z = 가운데 담장 쪽)
@@ -957,7 +1056,10 @@
     crewOpt();
   }
   function crewField(dt) {
-    for (const [i, f] of crew.bench.entries()) { f.stand(G.gt + i); if (G.st === 'hit' && G.hit && G.hit.kind === 'hr' && G.hitDone) { f.root.position.y = Math.abs(Math.sin((G.gt + i * 0.4) * 7)) * 0.18; } else f.root.position.y = f.pos.y; }
+    for (const [i, f] of crew.bench.entries()) {   // 더그아웃 친구들: 홈런이면 만세하며 팔짝
+      const hr = G.st === 'hit' && G.hit && G.hit.kind === 'hr' && G.hitDone; f.ck = lerp(f.ck || 0, hr ? 1 : 0, Math.min(1, dt * 6));
+      f.stand(G.gt + i, f.ck); f.root.position.y = hr ? Math.abs(Math.sin((G.gt + i * 0.4) * 7)) * 0.18 : f.pos.y;
+    }
     const F2 = crew.fielders; if (!F2.length || !+OPT.fielders) return;
     const t = G.gt, h = G.st === 'hit' ? G.hit : null;
     if (!h) { G.caught = false; crew.chase = null; }
@@ -981,7 +1083,11 @@
       // 서 있기: 공(없으면 홈)을 봄
       if (h && ball.visible) f.face(ball.position.x, ball.position.z, Math.min(1, dt * 5)); else if (!h) f.face(0, 0, Math.min(1, dt * 4));
       f.place();
-      if (h && ch && ch.hr) f.stand(t); else f.ready(t, h ? 0.45 : (G.st === 'windup' || G.st === 'flight') ? 1 : 0.6);
+      // 잡기 자세 (12-08 마무리): 쫓던 공이 가까이 내려오면 글러브를 공 쪽으로 · 잡은 뒤엔 글러브를 들어 보여 줌
+      const bp = ball.position, near = ch && !ch.hr && h.kind !== 'foul' && Math.hypot(bp.x - f.pos.x, bp.z - f.pos.z) < 4.5 && bp.y < 4.2;
+      if (G.caught === f) { const fw = V(Math.sin(f.yaw), 0, Math.cos(f.yaw)); f.reach(t, f.pos.clone().addScaledVector(fw, 0.32).add(V(0, 1.45, 0)), 0.15); }
+      else if (near) f.reach(t, bp.y < 0.5 ? V(bp.x, 0.25, bp.z) : bp, clamp(1 - bp.y / 1.6, 0.2, 1));
+      else if (h && ch && ch.hr) f.stand(t); else f.ready(t, h ? 0.45 : (G.st === 'windup' || G.st === 'flight') ? 1 : 0.6);
       // 잡기: 쫓던 수비수 글러브 가까이 공이 내려오면 글러브 속으로
       if (ch && !ch.hr && h.kind !== 'foul' && !G.caught && ball.position.y < 2.4) { const gp = f.glove.getWorldPosition(V(0, 0, 0)); if (gp.distanceTo(ball.position) < 1.6) { G.caught = f; AU.glove(); } }
     }
@@ -1220,7 +1326,7 @@
   function duSendSw(h) {
     const D = G.du; if (!D || D.role !== 'bat' || !G.swing) return;
     const p = G.pitch, s = G.swing, a = s.aim || V(0, 0.7, Z_IDEAL), r3 = v => Math.round(v * 1000) / 1000;
-    D.ses.send('sw', { h: D.half, n: G.n, ts: r3(s.t0 - (p.t0 || s.t0)), early: s.early ? 1 : 0, aim: [r3(a.x), r3(a.y)], hit: h ? { B: h.B.map(r3), ev: r3(h.ev), la: r3(h.la), spray: r3(h.spray), back: Math.round(h.back), side: r3(h.side), q: r3(h.q) } : null });
+    D.ses.send('sw', { h: D.half, n: G.n, ts: r3(s.t0 - (p.t0 || s.t0)), early: s.early ? 1 : 0, aim: [r3(a.x), r3(a.y)], hit: h ? { B: h.B.map(r3), ev: r3(h.ev), la: r3(h.la), spray: r3(h.spray), back: Math.round(h.back), side: r3(h.side), q: r3(h.q), cx: r3(h.cx || 0) } : null });
   }
   // 투수 폰: 타자의 스윙을 같은 순간에 따라 함
   function duRemoteSwing(m) {
@@ -1235,7 +1341,7 @@
     if (!h || !Array.isArray(h.B)) return miss('swing');
     const B = V(+h.B[0], +h.B[1], +h.B[2]);
     const hit = P.batted([B.x, B.y, B.z], +h.ev, +h.la, +h.spray, +h.back, +h.side, F);
-    hit.ev = +h.ev; hit.la = +h.la; hit.spray = +h.spray; hit.q = +h.q || 0.5; hit.t0 = G.gt;
+    hit.ev = +h.ev; hit.la = +h.la; hit.spray = +h.spray; hit.q = +h.q || 0.5; hit.t0 = G.gt; hit.back = +h.back || 2200; if (h.cx != null && isFinite(+h.cx)) hit.cx = +h.cx;
     applyHit(hit, B);
   }
   // 한 공의 결과 (타자 폰이 정하고 보냄 · 투수 폰은 받은 대로 보여 줌)
@@ -1309,7 +1415,8 @@
   window.HR3 = { crew, OPT, F, PARK, applyHit, AU, MU,
     G, get batter() { return batter; }, get pitcher() { return pitcher; }, cam, CAMS, scene, renderer, field, PITCH,
     freeze(b) { G.freeze = b; }, step(sec, n = 1) { for (let i = 0; i < n; i++) tick(sec); render(); },
-    start: newGame, swing, setBatCam, render,
+    until(cond, sec = 1 / 240, max = 4000, quiet) { let i = 0; while (cond() && i++ < max) tick(sec); if (!quiet) render(); return i; },   // 점검용: 조건이 풀릴 때까지 (그림은 마지막 한 번)
+    start: newGame, swing, setBatCam, render, eyeRect,
     // 장면 만들기: 'pitch' 공이 오는 중 · 'swing' 맞는 순간 · 'hr' 홈런 날아가는 중
     scene0(kind, opt = {}) {
       if (G.st === 'title') newGame();

@@ -15,12 +15,15 @@ three.js(r187) 로 만든 3D 홈런 더비. 아직 **게임 목록(games/index.h
 - `game.js` 진행 (투구 → 스윙 판정 → 타구 카메라 → 결과), 교체 창, 결과 화면
 - `assets/batter.glb · pitcher.glb` 힉스필드 Meshy(v7 image→3D, 리깅) + 동작(투구 393 · 달리기 14). `dev/pack-glb.mjs` 로 줄임(위치는 float 그대로 — 번호 데칼 계산용)
 - `assets/ground_grass · clay · track.jpg` 바닥 결 타일 (힉스필드 사진 → `dev/make_ground_tex.py`, 평균 대비 비율 0.5 = 1배). `field.js groundDetail` 이 mask(빨강 흙 · 초록 트랙)로 골라 세 크기로 겹쳐 곱함
-- `assets/sfx/*.mp3` 효과음 15개 (힉스필드 Mirelo 생성 → `dev/make_sfx.py`). 팀 소리는 사이트 `sfx/`, 배경음악 · 등장곡은 `config.js music` (아보카도 CDN · `cheer-songs.json`)
+- `assets/sfx/*.mp3` 효과음 17개 (힉스필드 Mirelo 생성 → `dev/make_sfx.py`: 잘라 내기 · A 가중 음량 −20dBA 로 맞춤 · 앞보기 리미터). 타격음은 맞은 자리로 5가지 — 한가운데 `crack_hr`(알루미늄 `ping`) · 보통 `crack` · 손잡이 쪽 먹힘 `crack_jam` · 끝 `crack` 높게 · 스침 `tip` (알루미늄 빗맞음 `ping_weak`). 팀 소리는 사이트 `sfx/`, 배경음악 · 등장곡은 `config.js music` (아보카도 CDN · `cheer-songs.json`)
+- `assets/ball.jpg · ball_h.jpg` 공 가죽 · 빨간 실밥(108땀 V자) 색 · 높이 그림 (`dev/make_ball_tex.py`, 실밥 곡선 = 테니스공 이음매 식). 구종마다 회전축이 실제처럼 (`PITCH` 의 eff · dx · dy · seam)
+- 바닥 디테일 (`field.js`): 내야 흙 · 잔디 경계는 그림이 아니라 수식(`gdInf`)으로 칼같이 또렷하게, 파울선 · 타석 · 코치 박스는 분필 가루(`chalkTex` · `chalkStroke`), 타석 발 구멍 · 지워진 선, 마운드 디딤 · 착지 구멍(`moundTexture`), 홈플레이트 · 베이스 · 투수판 흙먼지(`dustTex`)
+- 포수 미트 받기: 포수 모델은 뼈가 없어 셰이더로 팔을 어깨(S) 축으로 돌려 미트(M)를 공 지나는 자리로 (`makeCatcher` · `crewTick` · `MITT`)
 - `../vendor/three/three.min.js` `dev/three-entry.mjs` 를 esbuild 로 묶은 것 (GLTFLoader · SkeletonUtils · RoomEnvironment · DecalGeometry 포함)
 
 ## 확인용
 - `?play` 바로 시작, `?auto` 자동 타격, `?seed=123` 같은 공 순서, `?lo` 저화질
-- 콘솔 `HR3.freeze(true)` · `HR3.step(1/60)` · `HR3.scene0('pitch'|'swing'|'hr', {dt})`
+- 콘솔 `HR3.freeze(true)` · `HR3.step(1/60)` · `HR3.until(조건, 초, 최대)`(그림 없이 빨리 돌림) · `HR3.scene0('pitch'|'swing'|'hr', {dt})` · `HR3.eyeRect()`(타자 눈 화면 자리)
 - 밸런스(시험): 타이밍 · 조준 아주 정확 95% · 잘함 60% · 보통 27% · 서툼 14% 홈런
 
 ## 다음 (시안 고른 뒤)

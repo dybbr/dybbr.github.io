@@ -160,7 +160,7 @@
   // o: { mask, w: [잔디, 흙, 트랙] (mask 없을 때), stripe: 줄무늬 세기, amt: 결 세기, bump: 울퉁불퉁 세기 }
   function groundDetail(mat, o) {
     const U = Object.assign({}, GD, {
-      tGMask: { value: o.mask || GD.tCl.value }, uGMaskOn: { value: o.mask ? 1 : 0 }, uGMx: { value: new T.Vector4(GX0, GZ0, 1 / (GX1 - GX0), 1 / (GZ1 - GZ0)) },
+      tGMask: { value: o.mask || GD.tCl.value }, uGMaskOn: { value: o.mask ? 1 : 0 }, uGMx: { value: new T.Vector4(GX0, GZ0, 1 / (GX1 - GX0), 1 / (GZ1 - GZ0)) }, uGInf: { value: o.inf ? 1 : 0 },
       uGW: { value: new T.Vector3(...(o.w || [1, 0, 0])) }, uGStripe: { value: o.stripe || 0 }, uGAmt: { value: o.amt == null ? 1 : o.amt }, uGBump: { value: o.bump || 0 },
     });
     mat.onBeforeCompile = sh => {
@@ -169,8 +169,21 @@
         .replace('#include <project_vertex>', '#include <project_vertex>\nvGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
       sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
 varying vec3 vGW;
-uniform sampler2D tGr, tCl, tTr, tGMask; uniform float uGMaskOn, uGStripe, uGAmt, uGBump; uniform vec4 uGMx; uniform vec3 uGW;
+uniform sampler2D tGr, tCl, tTr, tGMask; uniform float uGMaskOn, uGStripe, uGAmt, uGBump, uGInf; uniform vec4 uGMx; uniform vec3 uGW;
 float gdH;
+// 12-08 마무리: 내야 흙 모양을 수식으로 (음수 = 흙 안) — 그림(10cm 한 칸)으로는 잔디 경계가 뭉개져서, 가까이서도 칼로 자른 듯 또렷하게
+//   (마운드 중심 29m 원 ∩ 페어 지역) − 안쪽 잔디 다이아몬드 ∪ 홈 · 마운드 · 1 · 3루 흙 동그라미  (groundTexture 와 같은 모양)
+float gdHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float gdNoise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(gdHash(i), gdHash(i + vec2(1.0, 0.0)), f.x), mix(gdHash(i + vec2(0.0, 1.0)), gdHash(i + vec2(1.0, 1.0)), f.x), f.y); }
+float gdInf(vec2 p) {
+  float d = max(length(p - vec2(0.0, -${RUBBER.toFixed(4)})) - 28.96, (abs(p.x) + p.y) * 0.70710678);
+  vec2 q = vec2(p.x, p.y + ${B45.toFixed(4)});
+  d = max(d, -(max(abs(q.x + q.y), abs(q.y - q.x)) * 0.70710678 - ${((B45 - 1.3 * Math.SQRT2) * Math.SQRT1_2).toFixed(4)}));
+  d = min(d, length(p) - 3.96); d = min(d, length(p - vec2(0.0, -17.98)) - 2.74);
+  d = min(d, length(p - vec2(${B45.toFixed(4)}, -${B45.toFixed(4)})) - 2.9); d = min(d, length(p - vec2(-${B45.toFixed(4)}, -${B45.toFixed(4)})) - 2.9);
+  return d;
+}
 // 같은 사진을 세 크기(가까이 · 중간 · 멀리)로 돌려 겹쳐 곱함 → 반복이 안 보이고, 멀리서도 잔디 뭉치 · 흙 얼룩 결이 남음
 vec3 gdT(sampler2D t, vec2 p, vec3 s, vec2 k) {
   const mat2 R1 = mat2(0.8, 0.6, -0.6, 0.8), R2 = mat2(-0.28, 0.96, -0.96, -0.28);
@@ -186,6 +199,22 @@ vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
   vec2 wp = vGW.xz;
   vec2 mk = smoothstep(0.3, 0.7, texture2D(tGMask, vec2((wp.x - uGMx.x) * uGMx.z, 1.0 - (wp.y - uGMx.y) * uGMx.w)).rg);
   vec3 wt = mix(uGW, vec3(max(0.0, 1.0 - mk.r - mk.g), mk.r, mk.g), uGMaskOn);
+#ifdef USE_MAP
+  if (uGInf > 0.5 && abs(wp.x) < 46.0 && wp.y > -52.0 && wp.y < 8.0) {
+    float d = gdInf(wp) + (gdNoise(wp * 6.0) - 0.5) * 0.035 + (gdNoise(wp * 23.0) - 0.5) * 0.012;   // 잔디 끝이 들쭉날쭉
+    if (abs(d) < 0.45) {
+      vec2 e = vec2(0.05, 0.0), gn = normalize(vec2(gdInf(wp + e.xy) - gdInf(wp - e.xy), gdInf(wp + e.yx) - gdInf(wp - e.yx)) + 1e-5);
+      // 경계에서 30cm 떨어진 곳의 색(잔디 쪽 · 흙 쪽)을 가져와 또렷하게 나눔
+      vec2 pg = wp + gn * 0.32, pd = wp - gn * 0.32;
+      vec3 cg = texture2D(map, vec2((pg.x - uGMx.x) * uGMx.z, 1.0 - (pg.y - uGMx.y) * uGMx.w)).rgb;
+      vec3 cd = texture2D(map, vec2((pd.x - uGMx.x) * uGMx.z, 1.0 - (pd.y - uGMx.y) * uGMx.w)).rgb;
+      float aa = fwidth(d) * 0.8 + 0.003, k = 1.0 - smoothstep(-aa, aa, d);   // 1 = 흙
+      float lip = k * (1.0 - smoothstep(0.0, 0.07, -d)), tuft = (1.0 - k) * (1.0 - smoothstep(0.0, 0.05, d));
+      diffuseColor.rgb = mix(cg * (1.0 + 0.1 * tuft), cd * (1.0 - 0.32 * lip), k);   // 흙 쪽 끝 = 잔디 턱 그늘 · 잔디 끝 = 살짝 밝음
+      wt = mix(wt, vec3(1.0 - k, k, 0.0), 1.0 - smoothstep(0.3, 0.45, abs(d)));
+    }
+  }
+#endif
   vec3 det = wt.x * gdT(tGr, wp, vec3(1.55, 0.29, 0.055), vec2(0.6, 0.55)) + wt.y * gdT(tCl, wp, vec3(0.62, 0.15, 0.035), vec2(0.5, 0.4)) + wt.z * gdT(tTr, wp, vec3(1.05, 0.21, 0.05), vec2(0.5, 0.4));
   gdH = dot(det, vec3(0.3, 0.59, 0.11));
   diffuseColor.rgb *= mix(vec3(1.0), det, uGAmt);
@@ -205,24 +234,85 @@ vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
     return mat;
   }
 
-  // 홈 근처 고해상도 덧그림 (카메라가 가까워서) — 10m × 10m
+  // ---------- 분필 (12-08 마무리): 페인트처럼 매끈한 흰 띠 → 가루가 뭉치고 흩어진 분필 선 ----------
+  //   chalkStroke: 캔버스에 분필 선 긋기 (알갱이 · 옆으로 흩어진 가루 · 군데군데 옅음). w = 선 굵기(px)
+  function chalkStroke(g, x1, y1, x2, y2, w, r, k) {
+    const L = Math.hypot(x2 - x1, y2 - y1), ux = (x2 - x1) / L, uy = (y2 - y1) / L, nx = -uy, ny = ux, n = Math.ceil(L * w * 0.55 * (k || 1));
+    g.save(); g.lineCap = 'butt'; g.strokeStyle = 'rgba(250,250,246,.5)'; g.lineWidth = w * 0.86; g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    for (let i = 0; i < n; i++) { const t = r() * L, inC = r() < 0.84, o = inC ? (r() - .5) * w : (r() < .5 ? -1 : 1) * (w / 2 + r() * w * 0.55), a = inC ? 0.25 + r() * 0.5 : 0.06 + r() * 0.16;
+      g.fillStyle = `rgba(252,252,248,${a})`; const sz = 0.6 + r() * w * 0.16; g.fillRect(x1 + ux * t + nx * o - sz / 2, y1 + uy * t + ny * o - sz / 2, sz, sz); }
+    g.restore();
+  }
+  function chalkTex() {   // 파울선 · 코치 박스용 (가로 64 = 0.14m: 가운데 0.1m 분필 + 양옆 가루, 세로 1024 = 3m 반복)
+    const W = 64, H = 1024, c = canvas(W, H), g = c.getContext('2d'), r = rngf(17);
+    chalkStroke(g, W / 2, -8, W / 2, H + 8, 46, r, 1.6);
+    g.globalCompositeOperation = 'destination-out';   // 밟히고 닳아 옅은 곳
+    for (let i = 0; i < 7; i++) { const y = r() * H, rr = 10 + r() * 30, gr = g.createRadialGradient(W / 2 + (r() - .5) * 34, y, 0, W / 2, y, rr); gr.addColorStop(0, `rgba(0,0,0,${0.15 + r() * 0.3})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, y - rr, W, rr * 2); }
+    g.globalCompositeOperation = 'source-over';
+    const t = new T.CanvasTexture(c); t.wrapS = T.ClampToEdgeWrapping; t.wrapT = T.RepeatWrapping; t.anisotropy = 8; t.colorSpace = T.SRGBColorSpace; return t;
+  }
+  // 흰 판(홈플레이트 · 투수판) 위 흙먼지: 가장자리일수록 많고, 스파이크로 끌린 자국
+  function dustTex(seed) {
+    const N = 256, c = canvas(N, N), g = c.getContext('2d'), r = rngf(seed);
+    g.fillStyle = '#f7f7f3'; g.fillRect(0, 0, N, N);
+    { const gr = g.createRadialGradient(N / 2, N / 2, N * 0.18, N / 2, N / 2, N * 0.72); gr.addColorStop(0, 'rgba(190,140,100,0)'); gr.addColorStop(1, 'rgba(190,140,100,.16)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }   // 가장자리 흙 막
+    for (let i = 0; i < 14000; i++) { const x = r() * N, y = r() * N, e = Math.min(x, y, N - x, N - y) / (N / 2); if (r() > Math.pow(1 - e, 2.6) * 0.9 + 0.06) continue;
+      g.fillStyle = `rgba(${150 + r() * 40 | 0},${88 + r() * 30 | 0},${52 + r() * 20 | 0},${0.07 + r() * 0.22})`; g.fillRect(x, y, 1 + r() * 3, 1 + r() * 3); }
+    g.lineCap = 'round'; for (let i = 0; i < 7; i++) { const x = r() * N, y = r() * N, a = r() * 6.28, l = 20 + r() * 60; g.strokeStyle = `rgba(140,90,55,${0.06 + r() * 0.08})`; g.lineWidth = 1 + r() * 2.5; g.beginPath(); g.moveTo(x, y); g.quadraticCurveTo(x + Math.cos(a) * l * .5 + 6, y + Math.sin(a) * l * .5, x + Math.cos(a) * l, y + Math.sin(a) * l); g.stroke(); }
+    for (let i = 0; i < 1600; i++) { g.fillStyle = `rgba(0,0,0,${r() * 0.03})`; g.fillRect(r() * N, r() * N, 1, 1); }   // 고무 결
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
+  }
+  // 파인 자국 (발 구멍 · 착지 자리): 가운데 짙고 축축 · 둘레는 파낸 흙이 쌓여 밝음 · 흙덩이
+  function digHole(g, x, y, rx, ry, rot, r, deep) {
+    g.save(); g.translate(x, y); g.rotate(rot); g.scale(1, ry / rx);
+    let gr = g.createRadialGradient(0, 0, rx * 0.75, 0, 0, rx * 1.45); gr.addColorStop(0, 'rgba(255,225,190,0)'); gr.addColorStop(0.5, `rgba(255,225,190,${0.16 * deep})`); gr.addColorStop(1, 'rgba(255,225,190,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx * 1.45, 0, 7); g.fill();
+    gr = g.createRadialGradient(0, 0, 0, 0, 0, rx); gr.addColorStop(0, `rgba(70,28,10,${0.5 * deep})`); gr.addColorStop(0.6, `rgba(90,40,15,${0.34 * deep})`); gr.addColorStop(1, 'rgba(90,40,15,0)'); g.fillStyle = gr; g.beginPath(); g.arc(0, 0, rx, 0, 7); g.fill();
+    g.restore();
+    for (let i = 0; i < 34 * deep; i++) { const a = r() * 6.28, d = (0.9 + r() * 0.7) * rx; g.fillStyle = r() < .5 ? 'rgba(255,230,200,.26)' : 'rgba(60,25,8,.24)'; g.beginPath(); g.ellipse(x + Math.cos(a) * d, y + Math.sin(a) * d * ry / rx, 1 + r() * 3.2, 1 + r() * 2.4, r() * 3, 0, 7); g.fill(); }
+  }
+
+  // 홈 근처 고해상도 덧그림 (카메라가 가까워서) — 10m × 10m, 1cm = 1칸
+  //   12-08 마무리: 동그라미 끝은 땅 셰이더가 칼처럼 또렷하게(gdInf) → 여기선 안쪽만. 분필 선 · 타자 발 구멍 · 지워진 선 · 포수 자리
   function homeTexture(P, maxAniso) {
     const N = 1024, c = canvas(N, N), g = c.getContext('2d'), s = N / 10, r = rngf(5);
     const X = x => (x + 5) * s, Z = z => (z + 5) * s;
-    const gr = g.createRadialGradient(X(0), Z(0), 3.7 * s, X(0), Z(0), 4.05 * s);
-    gr.addColorStop(0, P.dirt); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.fillRect(0, 0, N, N);
-    g.save(); g.beginPath(); g.arc(X(0), Z(0), 3.96 * s, 0, Math.PI * 2); g.clip();
-    for (let i = 0; i < 26000; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.10)' : 'rgba(255,240,220,.07)'; g.fillRect(r() * N, r() * N, 1 + r() * 2, 1 + r() * 2); }
-    for (let i = 0; i < 40; i++) { g.fillStyle = 'rgba(60,30,10,.10)'; g.beginPath(); g.ellipse(X(-1 + r() * 2.4), Z(-0.6 + r() * 1.4), 6 + r() * 10, 3 + r() * 5, r() * 3, 0, 7); g.fill(); }
+    g.fillStyle = P.dirt; g.beginPath(); g.arc(X(0), Z(0), 3.93 * s, 0, Math.PI * 2); g.fill();
+    g.save(); g.beginPath(); g.arc(X(0), Z(0), 3.93 * s, 0, Math.PI * 2); g.clip();
+    { const gr = g.createRadialGradient(X(0), Z(0), 3.2 * s, X(0), Z(0), 3.95 * s); gr.addColorStop(0, 'rgba(60,25,10,0)'); gr.addColorStop(1, 'rgba(60,25,10,.16)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }   // 가장자리는 물 뿌려 조금 짙음
+    for (let i = 0; i < 30000; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.09)' : 'rgba(255,240,220,.06)'; g.fillRect(r() * N, r() * N, 1 + r() * 2, 1 + r() * 2); }
+    // 갈퀴로 고른 결 (홈 둘레 둥글게, 아주 옅게)
+    g.lineWidth = 2; for (let k = 0; k < 40; k++) { const rr = (1.0 + k * 0.07) * s; g.strokeStyle = k % 2 ? 'rgba(255,230,200,.045)' : 'rgba(40,15,0,.05)'; g.beginPath(); g.arc(X(0), Z(0.2), rr, Math.PI * 0.15, Math.PI * 0.85, true); g.stroke(); }
+    // 홈플레이트 둘레: 밟혀 단단하고 조금 짙음
+    { const gr = g.createRadialGradient(X(0), Z(0), 0.2 * s, X(0), Z(0), 0.75 * s); gr.addColorStop(0, 'rgba(70,30,10,.16)'); gr.addColorStop(1, 'rgba(70,30,10,0)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }
+    // 분필 선: 타석 2개(1.22 × 1.83m, 판에서 15cm) · 포수석
+    const W = 0.076 * s;
+    for (const sgn of [-1, 1]) { const x0 = sgn > 0 ? 0.366 : -1.586, x1 = x0 + 1.22, z0 = -0.914, z1 = 0.914;
+      chalkStroke(g, X(x0), Z(z0), X(x1), Z(z0), W, r); chalkStroke(g, X(x0), Z(z1), X(x1), Z(z1), W, r); chalkStroke(g, X(x0), Z(z0), X(x0), Z(z1), W, r); chalkStroke(g, X(x1), Z(z0), X(x1), Z(z1), W, r); }
+    chalkStroke(g, X(-0.55), Z(1.0), X(-0.55), Z(2.6), W, r); chalkStroke(g, X(-0.55), Z(2.6), X(0.55), Z(2.6), W, r); chalkStroke(g, X(0.55), Z(2.6), X(0.55), Z(1.0), W, r);
+    // 발 구멍: 오른손 타자 타석(왼쪽)이 더 깊게 — 뒷발(포수 쪽) · 앞발 디딤 자리, 왼손 타석도 조금
+    for (const [x, z, rx, ry, rot, dp] of [[-0.98, 0.34, 0.2, 0.13, 0.3, 1], [-0.92, -0.52, 0.22, 0.13, -0.2, 0.85], [-1.05, -0.05, 0.16, 0.1, 0, 0.35], [0.98, 0.34, 0.18, 0.12, -0.3, 0.6], [0.92, -0.5, 0.2, 0.12, 0.2, 0.5]])
+      digHole(g, X(x), Z(z), rx * s, ry * s, rot, r, dp);
+    // 타석 선이 발에 밟혀 지워짐 (흙색으로 덮음): 안쪽 선 앞쪽 · 뒤쪽 선
+    for (const [x, z, rr, a] of [[-0.366, -0.4, 0.2, 0.75], [-0.366, 0.3, 0.16, 0.6], [-1.0, 0.914, 0.22, 0.55], [-0.9, -0.914, 0.18, 0.5], [0.366, -0.35, 0.14, 0.45], [1.0, 0.914, 0.15, 0.4], [-0.2, 1.0, 0.25, 0.35], [0.25, 1.0, 0.2, 0.3]]) {
+      const gr = g.createRadialGradient(X(x), Z(z), 0, X(x), Z(z), rr * s); gr.addColorStop(0, `rgba(${parseInt(P.dirt.slice(1, 3), 16)},${parseInt(P.dirt.slice(3, 5), 16)},${parseInt(P.dirt.slice(5, 7), 16)},${a})`); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(0, 0, N, N);
+      for (let i = 0; i < 60; i++) { const ang = r() * 6.28, d = r() * rr * s; g.fillStyle = r() < .5 ? 'rgba(80,35,12,.18)' : 'rgba(255,228,195,.12)'; g.fillRect(X(x) + Math.cos(ang) * d, Z(z) + Math.sin(ang) * d, 1 + r() * 3, 1 + r() * 3); }
+    }
+    // 포수 발자국 (쪼그려 앉는 자리)
+    for (const sgn of [-1, 1]) digHole(g, X(sgn * 0.3), Z(1.55), 0.13 * s, 0.09 * s, 0, r, 0.45);
     g.restore();
-    // 타석 · 포수석 선
-    g.strokeStyle = 'rgba(255,255,255,.93)'; g.lineWidth = 0.076 * s;
-    for (const sgn of [-1, 1]) g.strokeRect(X(sgn > 0 ? 0.366 : -1.586), Z(-0.914), 1.22 * s, 1.828 * s);
-    g.beginPath(); g.moveTo(X(-0.55), Z(1.0)); g.lineTo(X(-0.55), Z(2.6)); g.lineTo(X(0.55), Z(2.6)); g.lineTo(X(0.55), Z(1.0)); g.stroke();
-    // 발자국 (타석 흙이 파인 자국)
-    for (const sgn of [-1, 1]) for (let i = 0; i < 14; i++) { g.fillStyle = 'rgba(40,20,8,.18)'; g.beginPath(); g.ellipse(X(sgn * (0.85 + r() * 0.35)), Z(-0.4 + r() * 0.8), 8 + r() * 6, 14 + r() * 6, 0.2, 0, 7); g.fill(); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+  }
+  // 마운드 그림 (위에서 본 5.48m 정사각형을 마운드에 바로 씌움): 투수판 앞 디딤 구멍 · 앞발 착지 구멍 · 끌린 자국 · 갈퀴 결
+  function moundTexture(P) {
+    const N = 512, c = canvas(N, N), g = c.getContext('2d'), s = N / 5.48, r = rngf(23), X = x => (x + 2.74) * s, Z = z => (z + 2.74) * s;
+    g.fillStyle = P.dirt; g.fillRect(0, 0, N, N);
+    { const gr = g.createRadialGradient(X(0), Z(-0.2), 0.3 * s, X(0), Z(0), 2.74 * s); gr.addColorStop(0, 'rgba(255,215,180,.10)'); gr.addColorStop(0.6, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(60,25,8,.18)'); g.fillStyle = gr; g.fillRect(0, 0, N, N); }   // 꼭대기는 밝게 다진 흙 · 둘레는 짙게
+    for (let i = 0; i < 16000; i++) { g.fillStyle = r() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,240,220,.06)'; g.fillRect(r() * N, r() * N, 1 + r() * 1.6, 1 + r() * 1.6); }
+    g.lineWidth = 1.2; for (let k = 0; k < 22; k++) { const rr = (1.0 + k * 0.08) * s; g.strokeStyle = k % 2 ? 'rgba(255,230,200,.05)' : 'rgba(40,15,0,.05)'; g.beginPath(); g.arc(X(0), Z(0), rr, 0, 7); g.stroke(); }
+    // 투수판(로컬 z = -0.46) 앞 디딤 구멍 · 앞발 착지 자리(홈 쪽 1.1m) · 그 사이 끌린 자국
+    digHole(g, X(0.08), Z(-0.28), 0.16 * s, 0.1 * s, 0, r, 0.9); digHole(g, X(-0.06), Z(1.08), 0.24 * s, 0.15 * s, 0.1, r, 1); digHole(g, X(0.18), Z(1.25), 0.14 * s, 0.09 * s, 0.4, r, 0.4);
+    g.lineCap = 'round'; for (let i = 0; i < 5; i++) { g.strokeStyle = `rgba(70,30,10,${0.08 + r() * 0.08})`; g.lineWidth = 3 + r() * 4; g.beginPath(); g.moveTo(X(0.12 + (r() - .5) * 0.1), Z(-0.2)); g.quadraticCurveTo(X(0.1 + (r() - .5) * 0.2), Z(0.4), X(0.02 + (r() - .5) * 0.2), Z(0.85)); g.stroke(); }
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t;
   }
 
   // ---------- 담장 광고판 그림 ----------
@@ -613,7 +703,7 @@ vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
     loadGroundDetail(opt.base || '', aniso);
     nrm.repeat.set(220, 152);
     const gmat = groundDetail(new T.MeshStandardMaterial({ map: gt.map, normalMap: nrm, normalScale: new T.Vector2(0.3, 0.3), roughness: 0.92, metalness: 0, alphaTest: SEAP ? 0.5 : 0 }),
-      { mask: gt.mask, stripe: opt.look === 'day' ? 0.36 : 0.32, amt: 0.9, bump: 0.55 });
+      { mask: gt.mask, stripe: opt.look === 'day' ? 0.36 : 0.32, amt: 0.9, bump: 0.55, inf: true });
     const gw = GX1 - GX0, gd = GZ1 - GZ0;
     const ground = new T.Mesh(new T.PlaneGeometry(gw, gd, 1, 1), gmat);
     ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, 0, (GZ0 + GZ1) / 2); ground.receiveShadow = true; root.add(ground);
@@ -624,33 +714,41 @@ vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
     // 홈 근처 고해상도
     const home = new T.Mesh(new T.PlaneGeometry(10, 10), groundDetail(new T.MeshStandardMaterial({ map: homeTexture(P, aniso), transparent: true, roughness: .95, normalMap: nrm, normalScale: new T.Vector2(.25, .25), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), { w: [0, 1, 0], amt: 0.9, bump: 0.55 }));
     home.material.normalMap = nrm.clone(); home.material.normalMap.repeat.set(10, 10); home.material.normalMap.needsUpdate = true;
-    home.rotation.x = -Math.PI / 2; home.position.y = 0.004; home.receiveShadow = true; root.add(home);
+    home.rotation.x = -Math.PI / 2; home.position.y = 0.004; home.receiveShadow = true; home.renderOrder = 1; root.add(home);
 
-    // 선 (파울선) — 얇은 판
-    const lineMat = new T.MeshStandardMaterial({ color: 0xf4f4f0, roughness: .8, polygonOffset: true, polygonOffsetFactor: -3 });
+    // 선 (파울선) — 12-08 마무리: 페인트 띠 → 분필 가루 질감(chalkTex, 3m 마다 반복 · 군데군데 닳음). 타석 앞 모서리(1.3m)부터
+    const chalkT = chalkTex();
+    const chalkGeo = (w, L) => { const g = new T.PlaneGeometry(w, L), uv = g.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setY(i, uv.getY(i) * L / 3); return g; };
+    const lineMat = new T.MeshStandardMaterial({ map: chalkT, transparent: true, depthWrite: false, roughness: .95, polygonOffset: true, polygonOffsetFactor: -3 });
     for (const s of [-1, 1]) {
-      const len = F.line + 0.3, ln = new T.Mesh(new T.PlaneGeometry(0.1, len - 1.2), lineMat);
+      const len = F.line + 0.3, ln = new T.Mesh(chalkGeo(0.14, len - 1.3), lineMat);
       ln.rotation.x = -Math.PI / 2; ln.rotation.z = -s * 45 * D2R;
-      const mid = (len + 1.2) / 2; ln.position.set(s * mid * Math.SQRT1_2, 0.006, -mid * Math.SQRT1_2); ln.receiveShadow = true; root.add(ln);
+      const mid = (len + 1.3) / 2; ln.position.set(s * mid * Math.SQRT1_2, 0.006, -mid * Math.SQRT1_2); ln.receiveShadow = true; ln.renderOrder = 2; root.add(ln);
     }
     // 홈플레이트 · 베이스 · 투수판 · 마운드
     const white = new T.MeshStandardMaterial({ color: 0xf6f6f2, roughness: .55 });
+    // 12-08 마무리: 흰 판에 흙먼지 · 스파이크 자국 (ExtrudeGeometry 윗면 UV = 미터 좌표 → 판 크기로 나눠 0~1)
+    const dusty = (seed, size, rough) => { const t = dustTex(seed); if (size) { t.repeat.set(1 / size, 1 / size); t.offset.set(0.5, 0.5); } return new T.MeshStandardMaterial({ map: t, roughness: rough }); };
     const ps = new T.Shape(); ps.moveTo(-0.216, -0.216); ps.lineTo(0.216, -0.216); ps.lineTo(0.216, 0); ps.lineTo(0, 0.216); ps.lineTo(-0.216, 0); ps.closePath();
-    const plate = new T.Mesh(new T.ExtrudeGeometry(ps, { depth: 0.02, bevelEnabled: true, bevelThickness: .006, bevelSize: .008, bevelSegments: 1 }), white);
+    const plate = new T.Mesh(new T.ExtrudeGeometry(ps, { depth: 0.02, bevelEnabled: true, bevelThickness: .006, bevelSize: .008, bevelSegments: 1 }), dusty(31, 0.448, .55));
     plate.rotation.x = Math.PI / 2; plate.position.y = 0.02; plate.receiveShadow = true; root.add(plate);
     // 12-08 디테일: 베이스는 둥근 모서리 + 고무 밑판, 홈플레이트는 검은 테두리, 마운드는 둥근 언덕, 로진백
     { const rs = new T.Shape(), h = 0.19, r = 0.03; rs.moveTo(-h + r, -h); rs.lineTo(h - r, -h); rs.quadraticCurveTo(h, -h, h, -h + r); rs.lineTo(h, h - r); rs.quadraticCurveTo(h, h, h - r, h); rs.lineTo(-h + r, h); rs.quadraticCurveTo(-h, h, -h, h - r); rs.lineTo(-h, -h + r); rs.quadraticCurveTo(-h, -h, -h + r, -h);
       const bg = new T.ExtrudeGeometry(rs, { depth: 0.05, bevelEnabled: true, bevelThickness: 0.018, bevelSize: 0.018, bevelSegments: 3, curveSegments: 6 }); bg.rotateX(-Math.PI / 2);
-      const rub = new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: .9 }), bw = new T.MeshStandardMaterial({ color: 0xf8f8f4, roughness: .45 });
+      const rub = new T.MeshStandardMaterial({ color: 0x1b1d22, roughness: .9 }), bw = dusty(33, 0.416, .45);
       for (const [x, z] of [[B45, -B45], [0, -2 * B45], [-B45, -B45]]) { const b = new T.Mesh(bg, bw); b.position.set(x, 0.022, z); b.rotation.y = Math.PI / 4; b.castShadow = true; b.receiveShadow = true; root.add(b);
         const pad = new T.Mesh(new T.BoxGeometry(0.42, 0.024, 0.42), rub); pad.position.set(x, 0.012, z); pad.rotation.y = Math.PI / 4; root.add(pad); }
       const edge = new T.Mesh(new T.ExtrudeGeometry(ps, { depth: 0.012, bevelEnabled: false }), rub); edge.scale.set(1.08, 1.08, 1); edge.rotation.x = Math.PI / 2; edge.position.y = 0.012; root.add(edge); }
     const mprof = [[0, 0.254], [0.62, 0.252], [1.0, 0.23], [1.5, 0.165], [2.0, 0.09], [2.45, 0.03], [2.74, 0.0]].map(p => new T.Vector2(p[0], p[1]));
-    const mound = new T.Mesh(new T.LatheGeometry(mprof.reverse(), 48), groundDetail(new T.MeshStandardMaterial({ color: P.dirt, roughness: 1, normalMap: nrm, normalScale: new T.Vector2(.3, .3), side: T.DoubleSide }), { w: [0, 1, 0], amt: 0.9, bump: 0.55 }));
+    // 12-08 마무리: 위에서 내려다본 그림(moundTexture: 디딤 · 착지 구멍, 끌린 자국)을 그대로 씌우려고 UV 를 평면 좌표로
+    const mgeo = new T.LatheGeometry(mprof.reverse(), 48), mpos = mgeo.attributes.position, muv = mgeo.attributes.uv;
+    for (let i = 0; i < mpos.count; i++) muv.setXY(i, (mpos.getX(i) + 2.74) / 5.48, 1 - (mpos.getZ(i) + 2.74) / 5.48);
+    const mn = nrm.clone(); mn.repeat.set(5.48, 5.48); mn.needsUpdate = true;
+    const mound = new T.Mesh(mgeo, groundDetail(new T.MeshStandardMaterial({ map: moundTexture(P), roughness: 1, normalMap: mn, normalScale: new T.Vector2(.3, .3), side: T.DoubleSide }), { w: [0, 1, 0], amt: 0.9, bump: 0.55 }));
     mound.position.set(0, 0.004, -17.98); mound.receiveShadow = true; root.add(mound);
     { const bag = new T.Mesh(new T.SphereGeometry(0.06, 14, 10), new T.MeshStandardMaterial({ color: 0xece8dc, roughness: .95 })); bag.scale.set(1.2, 0.45, 0.85); bag.position.set(0.55, 0.205, -19.3); bag.castShadow = true; root.add(bag);
       const knot = new T.Mesh(new T.SphereGeometry(0.018, 8, 6), bag.material); knot.position.set(0.6, 0.235, -19.3); root.add(knot); }
-    const rub = new T.Mesh(new T.BoxGeometry(0.61, 0.04, 0.15), white); rub.position.set(0, 0.27, -RUBBER); root.add(rub);
+    const rub = new T.Mesh(new T.BoxGeometry(0.61, 0.04, 0.15), dusty(37, 0, .6)); rub.position.set(0, 0.27, -RUBBER); root.add(rub);
 
     // 담장 (페어 지역) — 광고판 그림, 위에 노란 줄
     const wtex = wallTexture(F, P, team);
@@ -690,8 +788,7 @@ vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
       og2.fillStyle = 'rgba(200,16,46,.85)'; og2.font = '900 70px "Russo One","Arial Black",sans-serif'; og2.textAlign = 'center'; og2.textBaseline = 'middle'; og2.fillText('DY', 128, 132);
       const ot = new T.CanvasTexture(oc); ot.colorSpace = T.SRGBColorSpace;
       for (const s of [-1, 1]) { const [x, z] = polar(11.5, s * 118); const c = new T.Mesh(new T.CircleGeometry(0.76, 40), new T.MeshStandardMaterial({ map: ot, transparent: true, roughness: 1, polygonOffset: true, polygonOffsetFactor: -2 })); c.rotation.x = -Math.PI / 2; c.position.set(x, 0.006, z); c.receiveShadow = true; root.add(c); }
-      const chalk = new T.MeshStandardMaterial({ color: 0xf2f2ee, roughness: .9, polygonOffset: true, polygonOffsetFactor: -3 });
-      const seg = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), m = new T.Mesh(new T.PlaneGeometry(0.08, L), chalk); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(dx, -dz); m.position.set((a[0] + b[0]) / 2, 0.006, (a[1] + b[1]) / 2); root.add(m); };
+      const seg = (a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], L = Math.hypot(dx, dz), m = new T.Mesh(chalkGeo(0.11, L), lineMat); m.rotation.x = -Math.PI / 2; m.rotation.z = -Math.atan2(dx, -dz); m.position.set((a[0] + b[0]) / 2, 0.006, (a[1] + b[1]) / 2); m.renderOrder = 2; root.add(m); };
       for (const s of [-1, 1]) { const u = [s * Math.SQRT1_2, -Math.SQRT1_2], n = [s * Math.SQRT1_2, Math.SQRT1_2];   // u = 선 방향, n = 바깥
         const P0 = (t, o) => [u[0] * t + n[0] * o, u[1] * t + n[1] * o], t0 = BASE - 6.1, t1 = BASE + 0.6, o0 = 4.57, o1 = 4.57 + 3.05;
         seg(P0(t0, o0), P0(t1, o0)); seg(P0(t0, o1), P0(t1, o1)); seg(P0(t0, o0), P0(t0, o1)); }
