@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -25,7 +25,7 @@
     <div><small>타자</small><b class="G" id="hBat">No.30</b><i id="hBatT"></i></div>
     <em id="hStreak"></em>
   </div>
-  <div class="btns"><button id="hEye" type="button" aria-label="타자 눈 시점 켜고 끄기">👁<span class="wide"> 타자눈</span></button><button id="hSub" type="button">🔄 교체</button><button id="hQuit" type="button" aria-label="그만하기">✕</button></div>
+  <div class="btns"><button id="hOpt" type="button" aria-label="환경설정">⚙</button><button id="hEye" type="button" aria-label="타자 눈 시점 켜고 끄기">👁<span class="wide"> 타자눈</span></button><button id="hSub" type="button">🔄 교체</button><button id="hQuit" type="button" aria-label="그만하기">✕</button></div>
 </header>
 <ul id="vsBar" hidden></ul>
 <div id="pInfo" hidden></div>
@@ -40,12 +40,13 @@
     <div class="tLogo"><small class="G">DAEYEON · 3D</small><h1 class="G">HOMERUN<br>DERBY</h1><p>대연초 홈런더비 3D</p></div>
     <div class="tVer"><span>시안</span><button data-v="a" type="button">A 중계 시점</button><button data-v="c" type="button">C 심판 시점</button></div>
     <p class="tVerNow" id="tVer"></p>
+    <div class="tVer tPark"><span>구장</span><button data-park="normal" type="button">🏟️ 일반</button><button data-park="dome" type="button">⛺ 돔</button><button data-park="sea" type="button">🌊 바다</button></div>
     <div class="tPick"><button id="tBat" class="pick" type="button"></button><span>vs</span><button id="tPit" class="pick" type="button"></button></div>
     <div class="tBest" id="tBest"></div>
     <button class="go" id="tStart" type="button">▶ PLAY BALL</button>
     <div class="tVs" id="tVs" hidden><button id="tRace" class="sub" type="button">🤝 홈런 대결</button><button id="tDuel" class="sub" type="button">⚾ 투수 vs 타자</button></div>
     <p class="tHow">📱 화면 <b>아무 데나</b> 누르고 끌면 동그라미(배트 맞는 자리)가 따라 움직여요 → 손을 떼면 <b>스윙!</b> 동그라미는 남아 있어서 톡만 쳐도 돼요<br>🖱️ PC: 마우스를 공 올 자리에 두고 클릭(또는 스페이스)<br>🎯 공이 날아오면 <b>예상 지점</b>에 점이 생기고, 줄어드는 링이 점에 닿는 순간이 치는 타이밍!<br>홈런이 아니면 아웃 · 볼을 골라내면 아웃 아님 · 아웃 10개면 끝</p>
-    <label class="tOpt"><input type="checkbox" id="tMute"> 소리</label>
+    <div class="tOptRow"><label class="tOpt"><input type="checkbox" id="tMute"> 소리</label><button id="tOpt" class="sub" type="button">⚙ 환경설정</button></div>
     <a class="tHome" href="../">⟵ 게임 목록</a>
   </div>
 </section>
@@ -56,6 +57,30 @@
     <div class="sHead"><button id="sTabB" type="button">🧢 타자 교체(대타)</button><button id="sTabP" type="button">⚾ 투수 교체</button><button id="sClose" type="button" aria-label="닫기">✕</button></div>
     <p id="sNote"></p>
     <div id="sList"></div>
+  </div>
+</section>
+
+<!-- 환경설정 -->
+<section id="opts" class="scr">
+  <div class="sIn oIn">
+    <div class="oHead"><b>⚙ 환경설정</b><button id="oClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="oGrp"><h4>🏟️ 구장</h4><div class="oSeg" data-k="park"><button data-val="normal">일반</button><button data-val="dome">돔</button><button data-val="sea">바다</button></div><p class="oTip" id="oParkTip"></p></div>
+    <div class="oGrp"><h4>👁 타자 눈 화면</h4>
+      <div class="oSeg" data-k="eye"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">위치</div><div class="oSeg" data-k="eyePos"><button data-val="auto">자동</button><button data-val="bl">↙ 왼아래</button><button data-val="br">↘ 오른아래</button><button data-val="tl">↖ 왼위</button><button data-val="tr">↗ 오른위</button></div>
+      <div class="oSub">크기</div><div class="oSeg" data-k="eyeSize"><button data-val="s">작게</button><button data-val="m">보통</button><button data-val="l">크게</button></div>
+      <p class="oTip">자동 = 우타자는 오른쪽 아래, 좌타자는 왼쪽 아래 (타자 반대편 빈 곳)</p></div>
+    <div class="oGrp"><h4>🧍 타석 위치</h4>
+      <div class="oSub">앞뒤</div><div class="oSeg" data-k="boxFB"><button data-val="1">앞 (투수 쪽)</button><button data-val="0">가운데</button><button data-val="-1">뒤 (포수 쪽)</button></div>
+      <div class="oSub">홈플레이트와 거리</div><div class="oSeg" data-k="boxIn"><button data-val="1">가까이</button><button data-val="0">보통</button><button data-val="-1">멀리</button></div>
+      <p class="oTip">앞에 서면 변화구가 덜 휘었을 때 치지만 공을 볼 시간이 짧아요. 뒤에 서면 공을 더 오래 봐요. 가까이 서면 바깥쪽 공을, 멀리 서면 몸쪽 공을 치기 쉬워요.</p></div>
+    <div class="oGrp"><h4>🧤 포수 · 수비수</h4>
+      <div class="oSub">포수 (치는 화면에서)</div><div class="oSeg" data-k="catcher"><button data-val="ghost">반투명</button><button data-val="on">보이게</button><button data-val="off">숨김</button></div>
+      <div class="oSub">수비수</div><div class="oSeg" data-k="fielders"><button data-val="1">보이게</button><button data-val="0">숨김</button></div></div>
+    <div class="oGrp"><h4>🎯 도움 표시</h4>
+      <div class="oSub">예상 지점 · 타이밍 링</div><div class="oSeg" data-k="predict"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">공 궤적선</div><div class="oSeg" data-k="trail"><button data-val="1">켜기</button><button data-val="0">끄기</button></div></div>
+    <div class="oGrp"><h4>🔊 소리</h4><div class="oSeg" data-k="sound"><button data-val="1">켜기</button><button data-val="0">끄기</button></div></div>
   </div>
 </section>
 
@@ -95,9 +120,9 @@
 <script src="../vendor/three/three.min.js?v=r187"></script>
 <script src="../net.js?v=20261205f"></script>
 <script src="config.js?v=1"></script>
-<script src="phys.js?v=1"></script>
-<script src="field.js?v=7"></script>
-<script src="rig.js?v=9"></script>
-<script src="game.js?v=23"></script>
+<script src="phys.js?v=2"></script>
+<script src="field.js?v=9"></script>
+<script src="rig.js?v=10"></script>
+<script src="game.js?v=25"></script>
 </body>
 </html>

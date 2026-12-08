@@ -209,3 +209,19 @@ body.nv-race #hud .outs, body.nv-duel #hud .outs, body.nv-race #hSub, body.nv-du
 .vsList li.me { outline:2px solid var(--ye); } .vsList li.left { opacity:.5; }
 .vsNote { text-align:center; font-size:12px; color:var(--sub); }
 .vsList { width:100%; }
+
+/* 12-08 환경설정 */
+.tOptRow { display:flex; align-items:center; justify-content:center; gap:12px; }
+.tOptRow .sub { height:34px; padding:0 12px; font-size:13px; }
+#opts { align-items:flex-end; justify-content:center; background:#0008; z-index:30; }
+.oIn { padding-top:10px; }
+.oHead { display:flex; align-items:center; justify-content:space-between; padding:2px 4px 8px; }
+.oHead b { font-size:18px; font-weight:900; }
+.oHead button { width:40px; height:40px; border-radius:12px; border:1px solid #ffffff2a; background:#ffffff0d; font-size:16px; }
+.oGrp { padding:10px 4px 12px; border-top:1px solid #ffffff14; }
+.oGrp h4 { margin:0 0 8px; font-size:14px; font-weight:900; }
+.oSub { font-size:12px; color:var(--sub); margin:8px 0 5px; }
+.oSeg { display:flex; flex-wrap:wrap; gap:6px; }
+.oSeg button { flex:1 1 auto; min-width:64px; height:38px; padding:0 10px; border-radius:10px; border:1px solid #ffffff2a; background:#ffffff0d; font-weight:800; font-size:13px; }
+.oSeg button.on { background:var(--red); border-color:var(--red); }
+.oTip { margin:8px 0 0; font-size:12px; line-height:1.5; color:var(--sub); }

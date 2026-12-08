@@ -95,19 +95,29 @@
 
   // ---------- 타구 ----------
   // ev: 타구 속도 m/s, la: 발사각(도), spray: 방향(도, -왼쪽 + 오른쪽), back: 역회전 rpm, side: 옆회전(-1~1, + = 오른쪽으로 휨)
-  //   돌려주는 것: { path, kind: 'hr'|'fair'|'foul'|'wall', dist(예상 비거리 m), land:{x,z}, apex, hang, tHr(담장 넘는 시각) }
+  //   돌려주는 것: { path, kind: 'hr'|'fair'|'foul'|'wall', dist(예상 비거리 m), land:{x,z}, apex, hang, tHr(담장 넘는 시각), roof(돔 지붕 맞은 곳), splash(바다에 빠짐) }
   function batted(p0, ev, la, spray, back, side, F) {
+    const h = battedRaw(p0, ev, la, spray, back, side, F, true);
+    if (h.roof) { // 돔 지붕을 맞은 공: 홈런인지는 지붕 없는 계산으로 정함 (구장 규칙 「지붕 맞아도 홈런 거리면 홈런」 → 일반 구장과 홈런 수 같음)
+      const n = battedRaw(p0, ev, la, spray, back, side, F, false);
+      if (n.kind === 'hr') { h.kind = 'hr'; h.tHr = n.tHr; h.roofHR = true; } else if (h.kind === 'hr') h.kind = 'fair';
+    }
+    return h;
+  }
+  function battedRaw(p0, ev, la, spray, back, side, F, useRoof) {
     const L = la * Math.PI / 180, S = spray * Math.PI / 180;
     const v = [ev * Math.cos(L) * Math.sin(S), ev * Math.sin(L), -ev * Math.cos(L) * Math.cos(S)];
     const hx = Math.cos(S), hz = Math.sin(S);   // 진행 방향 오른쪽(수평)
     const sp = { rpm: back, eff: 1, dir: [hx * side * 0.9, 1, hz * side * 0.9], cd: 0.32 };
     const p = p0.slice(), path = [{ t: 0, p: p.slice(), v: v.slice() }];
-    let t = 0, kind = null, tHr = 0, apex = 0, landed = null, bounces = 0, foulFirst = null, dist = 0, wallHit = false;
+    let t = 0, kind = null, tHr = 0, apex = 0, landed = null, bounces = 0, foulFirst = null, dist = 0, wallHit = false, roof = null, splash = false;
     // 1) 예상 비거리: 담장·관중석 없다고 보고 땅(y=0)까지 (중계 화면 「비거리」)
     { const q = p.slice(), w = v.slice(); let tt = 0; while (q[1] > 0 && tt < 12) { step(q, w, sp, tt, DT * 2); tt += DT * 2; } dist = Math.hypot(q[0], q[2]); }
     // 2) 실제로 보일 길 (담장 · 관중석 · 튀기기)
     while (t < 14) {
       step(p, v, sp, t, DT); t += DT;
+      // 돔 지붕 (12-08): 맞으면 아래로 튕겨 떨어짐 (높이 62m = 도쿄돔 수준, 높이 뜬 공이 가끔 맞음)
+      if (useRoof && F.roof && p[1] > 30) { const rh = F.roof(p[0], p[2]); if (p[1] >= rh) { p[1] = rh; if (v[1] > 0) v[1] = -v[1] * 0.3; v[0] *= 0.55; v[2] *= 0.55; sp.rpm *= 0.2; if (!roof) roof = { t, x: p[0], y: rh, z: p[2] }; } }
       if (p[1] > apex) apex = p[1];
       const r = Math.hypot(p[0], p[2]), phi = sprayOf(p[0], p[2]), fd = fenceDist(F, phi), fair = Math.abs(phi) <= 45 && p[2] < 0.5;
       if (!kind && r >= fd && r < fd + 1.2 && fair && !landed) {
@@ -120,10 +130,10 @@
         }
       }
       if (kind === 'hr') { // 관중석(계단 모양 경사)에 닿으면 멈춤
-        const stand = F.wall + Math.max(0, r - fd) * F.standSlope;
-        if (p[1] <= stand && r > fd + 1) { path.push({ t, p: p.slice(), v: [0, 0, 0] }); break; }
+        const sf = F.surf ? F.surf(phi, r, fd) : null, stand = sf != null ? sf : F.wall + Math.max(0, r - fd) * F.standSlope;   // 바다 구장: 데크 · 물 높이
+        if (p[1] <= stand && r > fd + 1) { if (sf != null && sf < 0) splash = true; path.push({ t, p: p.slice(), v: [0, 0, 0] }); break; }
       }
-      if (p[1] <= 0.037) { // 땅
+      if (p[1] <= 0.037 && !(kind === 'hr' && r > fd + 1)) { // 땅
         p[1] = 0.037;
         if (!landed) { landed = { x: p[0], z: p[2], t }; if (!kind) kind = (Math.abs(phi) > 45 || p[2] > 0.5) ? 'foul' : 'fair'; }
         if (v[1] < 0) { v[1] = -v[1] * 0.38; v[0] *= 0.72; v[2] *= 0.72; sp.rpm *= 0.4; bounces++; }
@@ -138,7 +148,7 @@
     }
     if (!kind) kind = 'fair';
     const end = path[path.length - 1];
-    return { path, kind, dist, land: landed || { x: end.p[0], z: end.p[2], t: end.t }, apex, hang: landed ? landed.t : end.t, tHr, end };
+    return { path, kind, dist, land: landed || { x: end.p[0], z: end.p[2], t: end.t }, apex, hang: landed ? landed.t : end.t, tHr, end, roof, splash };
   }
 
   window.HR3P = { G, DT, rng, pitch, flyPitch, crossZ, at, batted, fenceDist, sprayOf, kmh, acc, step };

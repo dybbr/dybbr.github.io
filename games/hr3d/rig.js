@@ -197,23 +197,100 @@
     const g = new T.LatheGeometry(pts, 20);
     const c = document.createElement('canvas'); c.width = 16; c.height = 256; const x = c.getContext('2d');
     if (look === 'toon') { x.fillStyle = '#ffcf4a'; x.fillRect(0, 0, 16, 256); x.fillStyle = '#3a2a1a'; x.fillRect(0, 0, 16, 90); x.fillStyle = '#e8402a'; x.fillRect(0, 170, 16, 12); }
-    else { const gr = x.createLinearGradient(0, 0, 0, 256); gr.addColorStop(0, '#111'); gr.addColorStop(0.38, '#111'); gr.addColorStop(0.39, '#c9ced6'); gr.addColorStop(1, '#e9edf2'); x.fillStyle = gr; x.fillRect(0, 0, 16, 256); x.fillStyle = '#c8102e'; x.fillRect(0, 150, 16, 10); x.fillRect(0, 190, 16, 4); for (let i = 0; i < 100; i += 6) { x.fillStyle = 'rgba(255,255,255,.08)'; x.fillRect(0, i, 16, 2); } }
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace;
-    const m = look === 'toon' ? new T.MeshToonMaterial({ map: t }) : new T.MeshStandardMaterial({ map: t, metalness: 0.85, roughness: 0.28 });
+    let t;
+    if (look !== 'toon') {   // 12-08: 알루미늄 배트 — 손잡이 그립 테이프(나선 줄) · 빨간 띠 · 몸통 글자 · 끝 마개
+      const Wc = 256, Hc = 1024, c2 = document.createElement('canvas'); c2.width = Wc; c2.height = Hc; const q = c2.getContext('2d'), Y = y => (1 - y / 0.76) * Hc;
+      const gr = q.createLinearGradient(0, 0, Wc, 0); gr.addColorStop(0, '#9aa1ab'); gr.addColorStop(0.3, '#eef1f5'); gr.addColorStop(0.55, '#c3c9d1'); gr.addColorStop(1, '#8d949e'); q.fillStyle = gr; q.fillRect(0, 0, Wc, Hc);
+      for (let i = 0; i < 400; i++) { q.fillStyle = `rgba(${Math.random() > .5 ? '255,255,255' : '0,0,0'},.05)`; q.fillRect(Math.random() * Wc, 0, 1, Hc); }   // 솔질 결
+      q.fillStyle = '#101114'; q.fillRect(0, Y(0.3), Wc, Hc - Y(0.3));   // 손잡이
+      q.save(); q.beginPath(); q.rect(0, Y(0.285), Wc, Y(0.03) - Y(0.285)); q.clip(); q.strokeStyle = 'rgba(255,255,255,.13)'; q.lineWidth = 5; for (let k = -Hc; k < Hc * 2; k += 26) { q.beginPath(); q.moveTo(0, k); q.lineTo(Wc, k + 70); q.stroke(); } q.restore();   // 그립 테이프 나선
+      q.fillStyle = '#c8102e'; q.fillRect(0, Y(0.03), Wc, Y(0) - Y(0.03)); q.fillRect(0, Y(0.31), Wc, 10); q.fillRect(0, Y(0.335), Wc, 5); q.fillRect(0, Y(0.735), Wc, 8);
+      q.fillStyle = '#101114'; q.fillRect(0, 0, Wc, Y(0.745));   // 끝 마개
+      const txt = (u, y, str, sz, fill, st) => { q.save(); q.translate(u * Wc, Y(y)); q.rotate(-Math.PI / 2); q.font = `900 ${sz}px "Russo One","Arial Black",sans-serif`; q.textAlign = 'center'; q.textBaseline = 'middle'; if (st) { q.lineWidth = 6; q.strokeStyle = st; q.strokeText(str, 0, 0); } q.fillStyle = fill; q.fillText(str, 0, 0); q.restore(); };
+      txt(0.25, 0.56, 'DY POWER', 66, '#c8102e', '#111'); txt(0.75, 0.55, 'DAEYEON', 52, '#111'); txt(0.75, 0.41, '-10', 34, '#c8102e');
+      t = new T.CanvasTexture(c2); t.anisotropy = 4;
+      const uv = g.attributes.uv, pos = g.attributes.position; for (let i = 0; i < uv.count; i++) uv.setY(i, pos.getY(i) / 0.76); uv.needsUpdate = true;   // 길이 기준으로 맞춤
+    } else t = new T.CanvasTexture(c);
+    t.colorSpace = T.SRGBColorSpace;
+    const m = look === 'toon' ? new T.MeshToonMaterial({ map: t }) : new T.MeshStandardMaterial({ map: t, metalness: 0.75, roughness: 0.3 });
     const bat = new T.Mesh(g, m); bat.castShadow = true;
     const grp = new T.Group(); grp.add(bat); return grp;
+  }
+  // 12-08: 타자 헬멧을 새로 씌움 (모델에 구워진 헬멧 질감은 금 간 것처럼 번들거림) — 광택 껍데기 + 챙 + 양쪽 귀덮개 + 숨구멍 + DY 로고
+  //   모델 공간 기준으로 만듦: +Z = 얼굴 앞, +Y = 위, 원점 = 머리 가운데
+  function makeHelmet(col) {
+    const g = new T.Group(), N = 512, c = document.createElement('canvas'); c.width = N; c.height = N / 2; const x = c.getContext('2d');
+    x.fillStyle = col || '#121316'; x.fillRect(0, 0, N, N / 2);
+    let sd = 5; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+    for (let i = 0; i < 1500; i++) { x.fillStyle = `rgba(255,255,255,${r() * 0.025})`; x.fillRect(r() * N, r() * N / 2, 2, 2); }   // 흠집 · 결
+    x.fillStyle = '#c8102e'; x.fillRect(0, N / 2 * 0.86, N, 6);   // 아래 테두리 빨간 줄
+    // 앞 로고 (u = 0.25 가 +Z 쪽)
+    const lg = (u, sz) => { x.save(); x.translate(u * N, N / 2 * 0.42); x.scale(0.62, 1); x.fillStyle = '#fff'; x.font = `900 ${sz}px "Russo One","Arial Black",sans-serif`; x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineWidth = 6; x.strokeStyle = '#c8102e'; x.strokeText('DY', 0, 0); x.fillText('DY', 0, 0); x.restore(); };
+    lg(0.25, 54); lg(0.75, 40);   // 앞 = u 0.25 · 뒤 = 0.75
+    const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 4;
+    const shellM = new T.MeshPhysicalMaterial({ map: tex, roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12 });
+    const inner = new T.MeshStandardMaterial({ color: 0x0c0c0e, roughness: 0.8, side: T.DoubleSide });
+    const add = (geo, mat, pos, rot, sc) => { const o = new T.Mesh(geo, mat); if (pos) o.position.set(...pos); if (rot) o.rotation.set(...rot); if (sc) o.scale.set(...sc); o.castShadow = true; g.add(o); return o; };
+    const SC = [0.94, 1.0, 1.1], R0 = 0.135;   // 껍데기 (옛 헬멧을 다 덮게 조금 크게)
+    const plain = new T.MeshPhysicalMaterial({ color: col || '#121316', roughness: 0.32, metalness: 0.05, clearcoat: 1, clearcoatRoughness: 0.12 });
+    add(new T.SphereGeometry(R0, 40, 22, 0, Math.PI * 2, 0, Math.PI * 0.53), shellM, null, null, SC);
+    // 뒤통수 띠 · 양쪽 귀덮개: 껍데기를 아래로 이어 붙임 + 귀 구멍
+    add(new T.SphereGeometry(R0 * 1.002, 20, 6, Math.PI * 1.15, Math.PI * 0.7, Math.PI * 0.52, Math.PI * 0.16), plain, null, null, SC);
+    for (const ph of [0, Math.PI]) add(new T.SphereGeometry(R0 * 1.003, 16, 8, ph - Math.PI * 0.21, Math.PI * 0.42, Math.PI * 0.52, Math.PI * 0.21), plain, null, null, SC);
+    for (const sx of [-1, 1]) add(new T.CircleGeometry(0.012, 14), inner, [sx * R0 * SC[0] * 0.975, -0.04, -0.004], [0, sx * Math.PI / 2, 0]);
+    // 챙 (앞으로 살짝 내려감) — 옛 헬멧 챙을 덮게 두껍고 길게
+    add(new T.CylinderGeometry(R0 * 1.0, R0 * 1.02, 0.011, 30, 1, false, -Math.PI * 0.36, Math.PI * 0.72), plain, [0, 0.006, 0.014], [0.1, 0, 0], [SC[0] * 1.03, 1, 1.4]);
+    // 위 숨구멍 (짙은 타원 4개)
+    for (const [a, b] of [[-0.035, 0.03], [0.035, 0.03], [-0.03, -0.035], [0.03, -0.035]]) add(new T.SphereGeometry(0.009, 10, 6), inner, [a, R0 * SC[1] * 0.96, b], null, [1, 0.35, 1.6]);
+    return g;
+  }
+  // 배트 잡은 주먹 (타자 장갑). 배트에 붙임: 배트 축 = y, 손목 쪽 = +z (자세마다 y 축으로 돌려 맞춤)
+  // 12-08 하코 「디테일 빠진 곳 전부」: 까만 공 주먹 → 배트를 감싼 배팅 장갑 (손가락 4개가 배트를 휘감고, 엄지가 위를 누르고, 손목에 찍찍이 띠)
+  let batGloveTex = null;
+  function batGloveMats() {
+    if (batGloveTex) return batGloveTex;
+    const N = 256, mk = (base, seam) => { const c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d'); g.fillStyle = base; g.fillRect(0, 0, N, N);
+      let sd = 11; const r = () => { sd = (sd * 16807) % 2147483647; return sd / 2147483647; };
+      for (let i = 0; i < 5000; i++) { g.fillStyle = `rgba(${r() > .5 ? '255,255,255' : '0,0,0'},${0.03 + r() * 0.04})`; g.fillRect(r() * N, r() * N, 2, 2); }   // 양가죽 결
+      if (seam) for (const y of [40, 128, 216]) for (let x = 4; x < N; x += 10) { g.fillStyle = seam; g.fillRect(x, y, 6, 2); }   // 바느질
+      const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+    const strap = (() => { const c = document.createElement('canvas'); c.width = 256; c.height = 64; const g = c.getContext('2d'); g.fillStyle = '#f4f5f7'; g.fillRect(0, 0, 256, 64); g.fillStyle = '#c8102e'; g.fillRect(0, 0, 256, 7); g.fillRect(0, 57, 256, 7);
+      g.fillStyle = '#111'; g.font = '900 30px "Russo One","Arial Black",sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; for (const x of [64, 192]) g.fillText('DY', x, 34); const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; return t; })();
+    return (batGloveTex = {
+      black: new T.MeshStandardMaterial({ map: mk('#1a1b1f', 'rgba(255,255,255,.22)'), roughness: 0.55, metalness: 0.05 }),
+      red: new T.MeshStandardMaterial({ map: mk('#b80f29', 'rgba(255,255,255,.3)'), roughness: 0.5 }),
+      white: new T.MeshStandardMaterial({ map: mk('#eef0f3', null), roughness: 0.6 }),
+      strap: new T.MeshStandardMaterial({ map: strap, roughness: 0.5 }),
+    });
   }
   // 배트 잡은 주먹 (타자 장갑). 배트에 붙임: 배트 축 = y, 손목 쪽 = +z (자세마다 y 축으로 돌려 맞춤)
   function makeFist(look) {
     const g = new T.Group();
-    const toon = look === 'toon';
-    const m = toon ? new T.MeshToonMaterial({ color: '#1b1b1b' }) : new T.MeshStandardMaterial({ color: '#17181b', roughness: 0.62 });
-    const w = toon ? new T.MeshToonMaterial({ color: '#ffffff' }) : new T.MeshStandardMaterial({ color: '#e9ecf1', roughness: 0.5 });
-    const body = new T.Mesh(new T.SphereGeometry(0.04, 16, 12), m); body.scale.set(0.95, 0.98, 1.08); body.position.z = -0.004; body.castShadow = true; g.add(body);
-    const thumb = new T.Mesh(new T.CapsuleGeometry(0.012, 0.03, 4, 8), m); thumb.position.set(0.03, 0.012, -0.006); thumb.rotation.set(0.2, 0, 0.5); g.add(thumb);
-    const cuff = new T.Mesh(new T.CylinderGeometry(0.03, 0.033, 0.05, 14), m); cuff.rotation.x = Math.PI / 2; cuff.position.z = 0.045; cuff.castShadow = true; g.add(cuff);
-    const strap = new T.Mesh(new T.CylinderGeometry(0.0345, 0.0345, 0.012, 14), w); strap.rotation.x = Math.PI / 2; strap.position.z = 0.05; g.add(strap);
-    if (toon) { const om = new T.MeshBasicMaterial({ color: '#111', side: T.BackSide }); const o = new T.Mesh(body.geometry, om); o.scale.setScalar(1.12); body.add(o); }
+    if (look === 'toon') {
+      const m = new T.MeshToonMaterial({ color: '#1b1b1b' });
+      const body = new T.Mesh(new T.SphereGeometry(0.04, 16, 12), m); body.scale.set(0.95, 0.98, 1.08); g.add(body);
+      const om = new T.MeshBasicMaterial({ color: '#111', side: T.BackSide }); const o = new T.Mesh(body.geometry, om); o.scale.setScalar(1.12); body.add(o);
+      return g;
+    }
+    const M = batGloveMats(), add = (geo, mat, pos, rot, sc) => { const o = new T.Mesh(geo, mat); if (pos) o.position.set(...pos); if (rot) o.rotation.set(...rot); if (sc) o.scale.set(...sc); o.castShadow = true; g.add(o); return o; };
+    const R = 0.0165;   // 손잡이 반지름 + 장갑 두께
+    // 손가락 4개: 배트를 휘감는 고리 (손바닥 쪽 +z 는 비워 둠). 새끼손가락이 가장 가늘고 짧음
+    const fy = [0.026, 0.009, -0.008, -0.024], ft = [0.0088, 0.0094, 0.009, 0.0078];
+    fy.forEach((y, i) => {
+      const tube = ft[i], tor = new T.TorusGeometry(R + tube, tube, 8, 20, Math.PI * 1.62);
+      const f = add(tor, M.black, [0, y, 0], [Math.PI / 2, 0, Math.PI / 2 + 0.19 * Math.PI]);   // 열린 쪽 = +z (손바닥)
+      // 손가락 마디 (가죽 주름) 두 줄
+      for (const a of [-0.55, 0.55]) add(new T.TorusGeometry(tube * 1.02, 0.0012, 4, 10), M.black, [Math.sin(Math.PI + a) * (R + tube), y, Math.cos(Math.PI + a) * (R + tube)], [0, Math.PI + a, 0]);
+    });
+    // 손바닥 + 손등 (배트와 손목 사이, 둥근 덩어리) · 손등 위 빨간 덧댐
+    const palm = add(new T.SphereGeometry(0.03, 18, 14), M.black, [0, 0.002, 0.03], null, [0.82, 1.25, 0.95]);
+    add(new T.SphereGeometry(0.03, 16, 12, 0, Math.PI, 0, Math.PI), M.red, [-0.006, 0.004, 0.03], [0, -Math.PI / 2, 0], [0.86, 1.18, 0.75]);
+    // 엄지: 손가락 위를 비스듬히 덮음
+    add(new T.CapsuleGeometry(0.0095, 0.032, 6, 10), M.black, [0.017, 0.03, 0.012], [0.5, 0, -0.95]);
+    // 손목 띠 (찍찍이 + DY) · 손목 소매
+    add(new T.CylinderGeometry(0.026, 0.028, 0.035, 18), M.black, [0, -0.004, 0.06], [Math.PI / 2, 0, 0], [1.05, 1, 0.9]);
+    add(new T.CylinderGeometry(0.0285, 0.0285, 0.016, 20, 1, true), M.strap, [0, -0.004, 0.062], [Math.PI / 2, 0, 0], [1.06, 1, 0.92]).material.side = T.DoubleSide;
+    palm.castShadow = true;
     return g;
   }
   // 글러브 (투수 왼손)
@@ -257,6 +334,7 @@
     g.add(piv); return g;
   }
   // 손 뼈 공간(m): 높이 h, 손목 끝이 y, 주머니 쪽으로 x, 엄지 쪽으로 z 만큼 옮김
+  const HELM = { x: 0.003, y: 0.112, z: 0.0, s: 1 };   // 헬멧 자리 (머리 뼈 + 모델 공간 m)
   const GLOVE = { h: 0.27, y: -0.075, x: 0.012, z: 0.012, yaw: 0 };
   function makeGlove(look) {
     if (gloveSrc && look !== 'toon') return glbGlove(gloveSrc);
@@ -312,6 +390,13 @@
       this.fistT = makeFist(this.look); this.fistT.position.y = this.gTop; this.bat.add(this.fistT);
       this.fistB = makeFist(this.look); this.fistB.position.y = this.gBot; this.bat.add(this.fistB);
       this.gripOn(true);
+      if (this.look !== 'toon') {   // 새 헬멧: 쉬는 자세에서 머리 가운데에 맞춰 붙임
+        this.resetPose(); this.model.updateMatrixWorld(true);
+        const hm = makeHelmet(this.C && this.C.helmet), hc = this.restPos.Head.clone().add(V(HELM.x, HELM.y, HELM.z));
+        hm.position.copy(this.model.localToWorld(hc)); hm.quaternion.copy(this.model.getWorldQuaternion(new T.Quaternion()));
+        const ws = new T.Vector3(); this.model.getWorldScale(ws); hm.scale.set(HELM.s * Math.sign(ws.x || 1), HELM.s, HELM.s);
+        this.bones.Head.attach(hm); this.helmet = hm;
+      }
       this.state = 'stance'; this.t = 0; this.idleT = 0;
       this.look3 = null;   // 바라볼 점 (모델 공간)
       this.place();
@@ -321,7 +406,7 @@
       const k = on ? 0.02 : 1; for (const n of ['RightHand', 'LeftHand']) this.bones[n].scale.setScalar(k);
       this.fistT.visible = this.fistB.visible = on;
     }
-    place() { this.root.position.set(-0.80, 0, 0.02); this.root.rotation.set(0, Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
+    place() { const b = this.box || { x: 0, z: 0 }; this.root.position.set(-0.80 + b.x, 0, 0.02 + b.z); this.root.rotation.set(0, Math.PI / 2, 0); this.root.updateMatrixWorld(true); }
     toModel(w) { return this.model.worldToLocal(w.clone()); }
     // 배트 열쇠 장면들 (K = 손잡이 끝, D = 배트 방향)
     // 12-08 하코 「메이저리거 · 스윙 교육 영상처럼」: 타격 교본의 6단계
@@ -474,5 +559,38 @@
     idle(t) { if (this.action) return; this.resetPose(); this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.02); this.model.updateMatrixWorld(true); }
   }
 
-  window.HR3R = { load, Batter, Pitcher, makeBat, numberCanvas, setGlove, GLOVE };
+  // ======================================================================
+  // 수비수 · 더그아웃 친구 (12-08 하코: 「없으니 허전」) — 투수 모델(모자 · 유니폼) + 글러브, 달리기 동작은 타자 파일(Run) 것을 빌려 씀
+  class Fielder extends Player {
+    constructor(gltf, o) {
+      super(gltf, Object.assign({ kind: 'fielder' }, o));
+      if (o.clips && o.clips.length) { this.clips = o.clips; }
+      this.glove = makeGlove(this.look);
+      this.resetPose(); const lh = this.bones.LeftHand; lh.add(this.glove);
+      const s = 1 / this.model.children[0].scale.x; this.handK = 0.35; this.glove.scale.setScalar(s / this.handK); this.glove.position.set(0, 8 / this.handK, 2 / this.handK);
+      lh.scale.setScalar(this.handK);
+      this.pos = (o.at || V(0, 0, 0)).clone(); this.yaw = 0; this.mode = ''; this.ph = Math.random() * 6;
+      this.skin.castShadow = o.shadow !== false;
+      this.place();
+    }
+    place() { this.root.position.copy(this.pos); this.root.rotation.set(0, this.yaw, 0); this.root.updateMatrixWorld(true); }
+    face(x, z, k) { const want = Math.atan2(x - this.pos.x, z - this.pos.z); let d = want - this.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); this.yaw += d * (k == null ? 1 : k); }
+    // 수비 준비 자세: 무릎 굽히고 상체 숙이고 손은 무릎 앞 (k = 숙인 정도 0~1)
+    ready(t, k = 1, lean) {
+      if (this.mode !== 'ready') { this.stopClip(); this.mode = 'ready'; }
+      this.resetPose(); const P = this.restPos, br = Math.sin(t * 1.3 + this.ph) * 0.006;
+      const drop = 0.17 * k + br, sp = 1 + 0.7 * k;
+      this.setHips(P.Hips.clone().add(V(0, -drop, -0.07 * k))); this.model.updateMatrixWorld(true);
+      for (const sd of ['Right', 'Left']) { const f = P[sd + 'Foot'].clone(); f.x *= sp; this.ik(sd + 'UpLeg', sd + 'Leg', sd + 'Foot', f, V(f.x * 1.5, 0.5, 1.2), this.len.ul, this.len.ll); }
+      this.rotM(this.bones.Spine02, V(1, 0, 0), (lean == null ? 0.62 : lean) * k); this.rotM(this.bones.Head, V(1, 0, 0), -0.5 * k);
+      this.model.updateMatrixWorld(true);
+      for (const sd of ['Right', 'Left']) { const kn = this.mpos(this.bones[sd + 'Leg']); const tg = kn.add(V(sd === 'Left' ? 0.03 : -0.03, 0.03, 0.17)); this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', tg, V(kn.x * 3, 0.9, -0.4), this.len.ua, this.len.la); }
+      this.model.updateMatrixWorld(true);
+    }
+    // 서서 지켜보기 (더그아웃 · 홈런 뒤)
+    stand(t) { if (this.mode !== 'stand') { this.stopClip(); this.mode = 'stand'; } this.resetPose(); this.rotM(this.bones.Spine01, V(0, 1, 0), Math.sin(t * 0.7 + this.ph) * 0.08); this.rotM(this.bones.Head, V(1, 0, 0), -0.12); this.model.updateMatrixWorld(true); }
+    run(speed) { if (this.mode !== 'run') { this.play('Run', { loop: true, speed: speed || 1 }); this.mode = 'run'; } else if (this.action) this.action.timeScale = speed || 1; }
+  }
+
+  window.HR3R = { load, Batter, Pitcher, Fielder, makeBat, numberCanvas, setGlove, GLOVE, HELM };
 })();
