@@ -30,7 +30,7 @@
   const ZONE = { x: 0.216 + 0.037, lo: 0.45, hi: 1.0 };   // 5학년 키(1.5m)에 맞춘 스트라이크 존
   const LS = { get(k, d) { try { const v = localStorage.getItem(CFG.storagePrefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(CFG.storagePrefix + k, JSON.stringify(v)); } catch (e) {} } };
   // 12-08 하코 「환경설정」: 타자 눈 화면 위치·크기, 타석 위치, 포수 · 수비수, 도움 표시, 소리, 구장
-  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1 }, LS.get('opt', {})); OPT.ver = VER;
+  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1, hrfx: 'ab' }, LS.get('opt', {})); OPT.ver = VER;
   if (QS.get('park')) OPT.park = QS.get('park');
   const PARK = ['normal', 'dome', 'sea'].includes(OPT.park) ? OPT.park : 'normal'; OPT.park = PARK;
   const PARK_KO = { normal: '일반 구장', dome: '돔 구장', sea: '바다 구장' };
@@ -492,6 +492,7 @@
     G.slowT = hit.kind === 'hr' ? 0.55 : 0;
     setState('hit'); hitCamStart();
     pinfo(null); hinfo(hit, true);
+    rpRecord(hit); if (G.rpd && (hrfx() === 'a' || hrfx() === 'ab')) startReplay('a');
   }
   function miss(kind) {
     // 공은 포수 미트로
@@ -714,6 +715,141 @@
     og.restore();
   }
 
+  // ---------- 홈런 리플레이 (12-09 [D37-04], 하코: 「맞는 순간을 슬로우로 · 다른 앵글이나 여러 앵글 동시에」) ----------
+  //   시안 3가지 (?hrfx=a|b|c|off, 기본 b):
+  //   A 임팩트 불릿타임 — 맞는 순간 시간이 거의 멈추고 카메라가 타자 둘레를 돈 뒤 바로 공 비행으로 이어짐
+  //   B 방송식 리플레이 — 홈런이 끝나면 정면 · 포수 뒤 · 공 따라가기 3앵글을 차례로 슬로우 (화면 누르면 건너뜀)
+  //   C 분할 화면 — 홈런이 끝나면 3앵글을 한 화면에 동시에 슬로우 + 타구 기록
+  //   다시 그리기: 맞는 순간(tc) 기준 tt 초 — 공 = 투구 길 / 타구 길, 타자 = 스윙 장면, 투수 = 동작 시각. 판정 · 기록과는 상관없음
+  const HRFX_Q = ['ab', 'a', 'b', 'c', 'off'].includes(QS.get('hrfx')) ? QS.get('hrfx') : null;   // ⚙ 환경설정 「🎬 홈런 리플레이」(opt.hrfx), 주소 ?hrfx= 가 있으면 그게 먼저
+  const hrfx = () => HRFX_Q || OPT.hrfx || 'ab';   // 12-09 하코: 「A와 B 둘 다」 → 기본 ab = 맞는 순간 A + 홈런 뒤 B
+  const rpUI = (() => { const d = document.createElement('div'); d.id = 'rpUI'; d.hidden = true;
+    d.innerHTML = '<i class="lb t"></i><i class="lb b"></i><div class="rpTag"><b>REPLAY</b><span></span></div><div class="rpCap"></div><div class="rpStat"></div><div class="rpSkip">화면을 누르면 건너뛰기</div><i class="rpFlash"></i>';
+    document.body.appendChild(d);
+    const st = document.createElement('style'); st.textContent = `
+      #rpUI{position:fixed;inset:0;pointer-events:none;z-index:30;font-family:"HR3Game","Arial Black",system-ui,sans-serif}
+      #rpUI .lb{position:absolute;left:0;right:0;height:9vh;background:#000;transition:transform .35s}
+      #rpUI .lb.t{top:0}#rpUI .lb.b{bottom:0}
+      #rpUI.split .lb{display:none}
+      #rpUI .rpTag{position:absolute;top:calc(9vh + 10px);left:12px;display:flex;align-items:center;gap:8px}
+      #rpUI.split .rpTag{top:10px}
+      #rpUI .rpTag b{background:#c8102e;color:#fff;font-size:13px;letter-spacing:2px;padding:4px 9px;border-radius:4px;animation:rpBlink 1s steps(2) infinite}
+      #rpUI .rpTag span{color:#fff;font:800 13px system-ui,sans-serif;text-shadow:0 1px 3px #000}
+      #rpUI .rpCap{position:absolute;bottom:calc(9vh + 12px);left:0;right:0;text-align:center;color:#ffd23f;font-size:15px;letter-spacing:1px;text-shadow:0 2px 6px #000}
+      #rpUI .rpStat{position:absolute;bottom:calc(9vh + 36px);left:0;right:0;display:flex;justify-content:center;gap:8px}
+      #rpUI.split .rpStat{bottom:12px}
+      #rpUI .rpStat div{background:rgba(8,12,20,.78);border:1px solid rgba(255,255,255,.18);border-radius:8px;padding:4px 10px;text-align:center;color:#fff}
+      #rpUI .rpStat small{display:block;font:700 10px system-ui,sans-serif;color:#9fb0c8}
+      #rpUI .rpStat b{font-size:17px}
+      #rpUI .rpSkip{position:absolute;bottom:calc(9vh - 26px);right:12px;color:rgba(255,255,255,.7);font:700 11px system-ui,sans-serif}
+      #rpUI.split .rpSkip{bottom:auto;top:12px}
+      #rpUI .rpFlash{position:absolute;inset:0;background:#fff;opacity:0}
+      @keyframes rpBlink{50%{opacity:.55}}`;
+    document.head.appendChild(st); return d; })();
+  const rpCams = [0, 1, 2].map(() => new T.PerspectiveCamera(40, 1, 0.1, 1200));
+  // 맞는 순간 기록 (홈런만, 1:1 대결 · 자동 경기는 안 함)
+  function rpRecord(hit) {
+    G.rpd = null; G.rpA = false;
+    if (hit.kind !== 'hr' || hrfx() === 'off' || G.du || G.vs || AUTO || !G.pitch || !G.pitch.path) return;
+    G.rpd = { p: G.pitch, h: hit, tc: hit.t0, sw0: batter.sw0, cm: batter.contactM ? batter.contactM.clone() : null, pa: pitcher.action ? pitcher.action.time : null, B: V(...hit.path[0].p) };
+  }
+  // 그 순간 다시 그리기
+  function rpPose(tt) {
+    const d = G.rpd, p = d.p, h = d.h;
+    const pos = tt < 0 ? P.at(p.path, d.tc - p.t0 + tt) : P.at(h.path, Math.min(tt, h.end.t));
+    ball.position.set(pos[0], pos[1], pos[2]); ball.visible = true;
+    ballShadow.visible = true; ballShadow.position.set(pos[0], 0.01, pos[2]); ballShadow.scale.setScalar(1 + pos[1] * 0.05);
+    const s = d.tc + tt - d.sw0; batter.contactM = d.cm;
+    batter.look3 = tt < 0 ? batter.toModel(ball.position) : null;
+    if (s >= 0) { batter.state = 'swing'; batter.pose('swing', s); } else { batter.loadM = null; batter.pose('load', 9); }
+    if (d.pa != null && pitcher.action) { pitcher.action.time = Math.max(0, d.pa + tt); pitcher.mixer.update(0); }
+    ball.rotateOnWorldAxis(SPIN.w, 0.15);
+  }
+  // 카메라 도우미: 타자 기준 자리 (L = 왼손이면 -1, 「앞」 = 홈플레이트 쪽)
+  function rpBase() { const L = batter.mirrored ? -1 : 1; return { L, b: V(-0.8 * L, 0, 0.02), B: G.rpd.B }; }
+  function rpShots(mode) {
+    const { L, b, B } = rpBase(), ease = t => t * t * (3 - 2 * t), h = G.rpd.h;
+    const chest = b.clone().add(V(0.15 * L, 1.0, -0.15));
+    // 화면 모양(세로 · 가로)과 상관없이 「가로로 hf 도, 세로로 vf 도」는 꼭 보이게
+    const fit = (c, hf, vf) => { const a = c.aspect || W / H; c.fov = Math.min(80, Math.max(vf || 0, 2 * Math.atan(Math.tan(hf * Math.PI / 360) / a) * 180 / Math.PI)); };
+    const front = (u, c) => { c.position.copy(b).add(V((2.7 - 0.5 * u) * L, 1.05 + 0.05 * u, -0.5 + 0.2 * u)); fit(c, 44, 30); c.lookAt(chest.clone().lerp(B, 0.35).add(V(0, -0.05, 0))); };
+    const catcher = (u, c) => { c.position.set((1.75 - 0.2 * u) * L, 0.42, 1.9 - 0.25 * u); fit(c, 42, 30); c.lookAt(B.clone().lerp(chest, 0.35).add(V(0, 0.05, -0.5))); };
+    const land = V(...h.path[h.path.length - 1].p), dir = land.clone().sub(B).setY(0).normalize(), side = V(-dir.z, 0, dir.x).multiplyScalar(L);
+    const follow = (u, c) => { const tt = G.rp ? G.rp.tt || 0 : 0, a = tt < 0 ? B.clone() : ball.position.clone(), back = 4.2 + Math.min(3, tt * 2.2);
+      c.position.copy(a).addScaledVector(dir, -back).addScaledVector(side, 1.3).add(V(0, 1.0 + Math.min(2.5, tt * 1.2), 0)); if (c.position.y < 0.6) c.position.y = 0.6;
+      fit(c, 50, 36); c.lookAt(a.clone().addScaledVector(dir, 1.5 + Math.min(4, tt * 3)).add(V(0, tt < 0 ? 0 : 0.2, 0))); };
+    const pit = (u, c) => { c.position.set(0.25 * L, 1.35, -9.5); fit(c, 11, 9); c.lookAt(chest.clone().lerp(B, 0.5)); };
+    if (mode === 'a') {   // 불릿타임: 맞기 직전 → 직후를 2.4초에 (0.035배속), 카메라는 앞에서 뒤까지 200° 돔
+      return [{ dur: 2.4, tt0: -0.05, tt1: 0.05, cap: '0.1초를 2.4초로', cam: (u, c) => { const a = (-0.35 + 1.15 * ease(u)) * Math.PI, r = 2.35 - 0.3 * Math.sin(u * Math.PI), m = chest.clone().lerp(B, 0.45);
+        c.position.set(m.x + Math.cos(a) * r * L, 1.05 + 0.35 * Math.sin(u * Math.PI), m.z - Math.sin(a) * r); fit(c, 50, 34); c.lookAt(m); } }];
+    }
+    if (mode === 'c') return [{ dur: 4.2, tt0: -0.32, tt1: 0.42, split: [front, catcher, follow], caps: ['정면', '포수 옆', '공 따라가기'] }];
+    if (hrfx() === 'ab') return [   // A 에서 정면 · 둘레는 이미 봤으니 다른 앵글만 (약 6초)
+      { dur: 2.4, tt0: -0.3, tt1: 0.3, cap: '포수 옆 낮게', cam: catcher },
+      { dur: 1.4, tt0: -0.14, tt1: 0.05, cap: '투수 쪽 망원', cam: pit },
+      { dur: 2.4, tt0: 0, tt1: Math.min(2.4, h.end.t * 0.55), cap: '타구 따라가기', cam: follow, ease: 1, trace: 1 },
+    ];
+    return [
+      { dur: 2.6, tt0: -0.38, tt1: 0.24, cap: '정면 슬로우', cam: front },
+      { dur: 2.0, tt0: -0.22, tt1: 0.3, cap: '포수 옆 낮게', cam: catcher },
+      { dur: 1.3, tt0: -0.12, tt1: 0.04, cap: '투수 쪽 망원', cam: pit },
+      { dur: 2.4, tt0: 0, tt1: Math.min(2.4, h.end.t * 0.55), cap: '타구 따라가기', cam: follow, ease: 1, trace: 1 },
+    ];
+  }
+  function startReplay(mode, after) {
+    endFlip(); batter.stopClip(); batter.resetPose(); batter.place(); batter.bat.visible = true; batter.state = 'swing';
+    trail.hide(); tracer.hide(); hinfo(null); banner(''); card('');
+    const h = G.rpd.h;
+    G.rp = { mode, shots: null, i: 0, T: 0, tt: 0, after, prevSt: G.st, prevT: G.t, prevCam: CAMS.cur, hud: $('hud').hidden }; G.rp.shots = rpShots(mode);
+    CAMS.cur = 'rp'; $('hud').hidden = true; pinfo(null);   // 리플레이 카메라에선 포수가 진하게 보이고, 점수판은 잠깐 숨김
+    rpUI.hidden = false; rpUI.className = mode === 'c' ? 'split' : '';
+    rpUI.querySelector('.rpTag span').textContent = `No.${curB} 홈런 · ${Math.round(h.dist)}m`;
+    rpUI.querySelector('.rpStat').innerHTML = [['타구 속도', Math.round(h.ev * 3.6) + '<small style="display:inline">km/h</small>'], ['발사각', Math.round(h.la) + '°'], ['비거리', Math.round(h.dist) + 'm']].map(x => `<div><small>${x[0]}</small><b>${x[1]}</b></div>`).join('');
+    rpUI.querySelector('.rpStat').style.display = mode === 'b' ? 'none' : '';
+    rpUI.querySelector('.rpTag b').textContent = mode === 'a' ? 'IMPACT' : 'REPLAY';
+    rpUI.querySelector('.rpSkip').style.display = mode === 'a' ? 'none' : '';
+    G.st = 'rp'; G.t = 0; if (mode === 'a') G.rpA = true;
+    if (mode === 'a') { const f = rpUI.querySelector('.rpFlash'); f.style.transition = 'none'; f.style.opacity = '.85'; void f.offsetWidth; f.style.transition = 'opacity .45s'; f.style.opacity = '0'; }
+  }
+  function endReplay() {
+    const r = G.rp; if (!r) return; G.rp = null; rpUI.hidden = true; CAMS.cur = r.prevCam; $('hud').hidden = r.hud; CAMS.shake = 0;
+    if (r.mode === 'a') {   // 원래 흐름(공 비행)으로
+      G.st = 'hit'; G.t = r.prevT; batter.state = 'swing'; hitCamStart(); hinfo(G.hit, true);
+    } else { G.rpd = null; if (pitcher.action && pitcher.clip) { pitcher.action.time = pitcher.clip.duration; pitcher.mixer.update(0); } r.after(); }
+  }
+  function rpTick(dt) {
+    const r = G.rp; if (!r) return;
+    r.T += dt; let sh = r.shots[r.i];
+    if (r.T >= sh.dur) { r.i++; r.T = 0; if (r.i >= r.shots.length) return endReplay(); sh = r.shots[r.i]; }
+    const u = clamp(r.T / sh.dur, 0, 1), uu = sh.ease ? u * u * (3 - 2 * u) : u;
+    const tt = sh.tt0 + (sh.tt1 - sh.tt0) * uu; r.tt = tt;
+    rpPose(tt);
+    if (tt > 0 && (sh.trace || sh.split)) { const h = G.rpd.h, pts = []; for (let i = 0; i < h.path.length && h.path[i].t <= tt; i++) pts.push(V(...h.path[i].p)); pts.push(ball.position.clone()); if (pts.length > 1) tracer.set(pts.slice(-120), 3.2); } else tracer.hide();
+    // 맞는 순간 지날 때 화면 흔들림 · 하얀 번쩍 (B · C)
+    if (r.mode !== 'a' && sh.tt0 < 0 && tt >= 0 && !sh.hitFx) { sh.hitFx = 1; CAMS.shake = 0.035; const f = rpUI.querySelector('.rpFlash'); f.style.transition = 'none'; f.style.opacity = '.55'; void f.offsetWidth; f.style.transition = 'opacity .35s'; f.style.opacity = '0'; }
+    rpUI.querySelector('.rpCap').textContent = sh.cap || '';
+    if (sh.cam) { cam.aspect = W / H; sh.cam(u, cam); cam.updateProjectionMatrix(); CAMS.pos.copy(cam.position); const d = V(0, 0, -1).applyQuaternion(cam.quaternion); CAMS.look.copy(cam.position).add(d.multiplyScalar(5)); CAMS.tPos = CAMS.pos.clone(); CAMS.tLook = CAMS.look.clone(); CAMS.fov = CAMS.tFov = cam.fov; }
+    else { const R = rpRects(); sh.split.forEach((f, k) => { rpCams[k].aspect = R[k].w / R[k].h; f(u, rpCams[k]); rpCams[k].updateProjectionMatrix(); }); }
+    if (CAMS.shake > 0) { cam.position.x += (Math.random() - .5) * CAMS.shake; cam.position.y += (Math.random() - .5) * CAMS.shake; CAMS.shake *= Math.exp(-dt * 10); if (CAMS.shake < 0.001) CAMS.shake = 0; }
+  }
+  // 분할 화면: 세로 화면 = 위아래 3칸, 가로 화면 = 왼쪽 큰 칸 + 오른쪽 작은 칸 2개
+  function rpRects() {
+    if (W >= H) { const w1 = Math.round(W * 0.64); return [{ x: 0, y: 0, w: w1, h: H }, { x: w1 + 2, y: 0, w: W - w1 - 2, h: Math.round(H / 2) - 1 }, { x: w1 + 2, y: Math.round(H / 2) + 1, w: W - w1 - 2, h: H - Math.round(H / 2) - 1 }]; }
+    const h1 = Math.round(H * 0.4), h2 = Math.round((H - h1 - 4) / 2); return [{ x: 0, y: 0, w: W, h: h1 }, { x: 0, y: h1 + 2, w: W, h: h2 }, { x: 0, y: h1 + h2 + 4, w: W, h: H - h1 - h2 - 4 }];
+  }
+  function rpRender() {
+    const r = G.rp, sh = r.shots[r.i];
+    renderer.setClearColor(0x000000, 1); renderer.clear();
+    renderer.setScissorTest(true);
+    rpRects().forEach((q, k) => { const c = rpCams[k]; const gy = H - q.y - q.h;
+      if (ball.visible) { const d = c.position.distanceTo(ball.position), px = 0.0732 / (2 * Math.tan(c.fov * Math.PI / 360) * d) * q.h; ball.scale.setScalar(clamp(5.5 / Math.max(px, 0.01), 1, 40)); } renderer.setScissor(q.x, gy, q.w, q.h); renderer.setViewport(q.x, gy, q.w, q.h); renderer.render(scene, c); });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, W, H);
+    og.clearRect(0, 0, W, H); og.save(); og.font = '800 12px system-ui, sans-serif'; og.textBaseline = 'middle';
+    rpRects().forEach((q, k) => { const t = sh.caps[k]; og.fillStyle = 'rgba(0,0,0,.55)'; const tw = og.measureText(t).width + 14; og.fillRect(q.x + q.w - tw - 8, q.y + 8, tw, 20); og.fillStyle = '#ffd23f'; og.fillText(t, q.x + q.w - tw - 1, q.y + 18); });
+    og.restore();
+  }
+  addEventListener('pointerdown', e => { if (G.st === 'rp' && G.rp && G.rp.mode !== 'a' && G.rp.T > 0.3) { e.stopPropagation(); endReplay(); } }, true);
+
   // ---------- 매 프레임 ----------
   let last = performance.now(), ready = false;
   function frame(now) {
@@ -730,6 +866,7 @@
     let ts = 1;
     if (G.st === 'flight') ts = PACE;
     if (G.st === 'hit' && G.slowT > 0) { ts = 0.28; G.slowT -= dt; }
+    if (G.st === 'rp') ts = 0;   // 리플레이 중엔 경기 시간이 멈춤 (다시 그리는 시각은 rpTick 이 따로)
     const gdt = dt * ts;
     G.gt += gdt; G.t += gdt;
     if (bannerT > 0) { bannerT -= dt; if (bannerT <= 0) banner(''); }
@@ -770,6 +907,7 @@
         if (batter.state === 'swing') batter.pose('swing', G.gt - batter.sw0); else { batter.loadT = (batter.loadT || 0) + gdt; batter.pose('load', batter.loadT); }
         batter.look3 = batter.toModel(ball.position);
         if (AUTO && G.autoT != null && !G.swing && G.gt >= G.autoT) { const s = worldToScreen(G.autoAim); swing(s.x, s.y); }
+        if (G.perfect && !G.swing && G.gt >= p.t0 + p.tIdeal - LAG - 0.004) { G.perfect = false; const s = worldToScreen(V(...P.at(p.path, p.tIdeal))); swing(s.x, s.y); }   // 점검용: 이 공은 딱 맞게 침 (HR3.perfect())
         if (G.swing && !G.swing.judged && G.gt >= G.swing.t0 + LAG) judge();
         else if (G.st === 'flight' && ft > p.cross.t + 0.06) { AU.mitt(p.spd); if (!G.swing) miss('take'); else if (!G.swing.judged) miss('swing'); }
         break; }
@@ -801,14 +939,16 @@
         ballShadow.visible = true; ballShadow.position.set(ball.position.x, 0.01, ball.position.z); ballShadow.scale.setScalar(1 + ball.position.y * 0.05);
         updateHitCam(gdt, ht);
         if (!G.hitDone && ht >= (h.kind === 'hr' ? h.tHr + 0.2 : Math.min(h.hang + 0.1, h.end.t))) { G.hitDone = true; resolveHit(); }
-        if (ht > h.end.t + (h.kind === 'hr' ? 2.4 : 1.2) || (h.kind === 'foul' && ht > 2.6)) { G.hitDone = false; trail.hide(); tracer.hide(); ballShadow.visible = false; hinfo(null); afterPlay(); }
+        if (ht > h.end.t + (h.kind === 'hr' ? 2.4 : 1.2) || (h.kind === 'foul' && ht > 2.6)) { G.hitDone = false; trail.hide(); tracer.hide(); ballShadow.visible = false; hinfo(null);
+          const fx = hrfx(); if (G.rpd && (fx === 'b' || fx === 'ab' || fx === 'c')) startReplay(fx === 'c' ? 'c' : 'b', () => { ballShadow.visible = false; ball.visible = false; afterPlay(); }); else afterPlay(); }
         break; }
+      case 'rp': rpTick(dt); break;
       default: pitcher && pitcher.idle(G.gt);
     }
     crewTick(gdt); crewField(gdt);
     field.update(dt, G.st === 'hit' && G.hit && G.hit.kind === 'hr' ? 1 : 0);
     updateFx(dt);
-    if (G.st === 'hit') updateCam(dt, G.hc && G.hc.phase === 2 ? 3 : 4); else updateCam(dt, G.st === 'intro' ? 1.2 : 5);
+    if (G.st === 'rp') { /* 리플레이 카메라는 rpTick 이 정함 */ } else if (G.st === 'hit') updateCam(dt, G.hc && G.hc.phase === 2 ? 3 : 4); else updateCam(dt, G.st === 'intro' ? 1.2 : 5);
     // 공 크기: 멀어도 너무 작아지지 않게
     if (ball.visible) { const d = cam.position.distanceTo(ball.position), px = 0.0732 / (2 * Math.tan(cam.fov * Math.PI / 360) * d) * H; const want = VER === 'c' ? 5 : 6.5; ball.scale.setScalar(Math.max(1, want / Math.max(px, 0.01))); }
   }
@@ -831,7 +971,7 @@
   function endFlip() { if (!flip) return; batter.mirror.add(flip.b); flip = null; }
   function eyeRect() {
     if (!EYE.on || !batter || !batter.bones || !batter.bones.Head) return null;
-    const show = ['ready', 'windup', 'flight', 'miss'].includes(G.st) || (G.st === 'hit' && G.t < 0.5);
+    const show = ['ready', 'windup', 'flight', 'miss'].includes(G.st) || (G.st === 'hit' && G.t < 0.5 && !G.rpA);   // 불릿타임(A) 뒤엔 다시 안 띄움
     if (!show || G.backShot) return null;
     const land = W > H, k = { s: 0.72, m: 1, l: 1.3 }[OPT.eyeSize] || 1;
     const w = Math.round(Math.min(land ? Math.min(W * 0.28, 420) * k : W * 0.5 * k, W - 20)), h = Math.round(w * 0.75);
@@ -858,6 +998,7 @@
     eyeCam.position.copy(e); eyeCam.lookAt(EYE.look);
   }
   function render() {
+    if (G.st === 'rp' && G.rp && G.rp.shots[G.rp.i] && G.rp.shots[G.rp.i].split) return rpRender();
     renderer.setViewport(0, 0, W, H); renderer.render(scene, cam);
     const r = eyeRect();
     if (r) {
@@ -1120,6 +1261,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     document.querySelectorAll('#opts .oSeg').forEach(seg => { const v = optVal(seg.dataset.k); seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === v)); });
     const pk = { normal: '지금 구장 (밤 · 노을)', dome: '둥근 지붕 실내 구장 — 지붕을 맞히면 「돔 맞음!」', sea: '우측 담장 너머 바다 — 장외 홈런이면 「첨벙! 바다 홈런」' };
     $('oParkTip').textContent = (pk[OPT.park] || '') + (OPT.park !== PARK ? ' · 닫으면 구장을 새로 지어요' : '');
+    $('oRpTip').textContent = { ab: '맞는 순간 A 순간 멈춤 + 홈런 뒤 B 다시보기(다른 앵글 3컷, 누르면 건너뛰기)', a: '맞는 순간 시간이 거의 멈추고 카메라가 타자 둘레를 돌아요 (약 2초)', b: '홈런 뒤 TV 중계처럼 4가지 앵글로 슬로우 다시 보기 (약 8초, 누르면 건너뛰기)', c: '홈런 뒤 3가지 앵글을 한 화면에 동시에 슬로우 (약 4초, 누르면 건너뛰기)', off: '다시 보기 없이 바로 다음 공' }[optVal('hrfx')] || '';
     $('oVerTip').textContent = (OPT.ver === 'c' ? '심판 뒤에서 보는 화면 — 변화구가 가장 잘 보여요' : 'TV 중계처럼 포수 뒤에서 보는 화면') + (OPT.ver !== VER ? ' · 닫으면 화면을 새로 불러와요' : '');
   }
   function openOpts() { if (!G.paused) { G.paused = G.st; G.freeze = !['title', 'boot', 'end'].includes(G.st); } renderOpts(); show('opts'); }
@@ -1431,7 +1573,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     G, get batter() { return batter; }, get pitcher() { return pitcher; }, cam, CAMS, scene, renderer, field, PITCH,
     freeze(b) { G.freeze = b; }, step(sec, n = 1) { for (let i = 0; i < n; i++) tick(sec); render(); },
     until(cond, sec = 1 / 240, max = 4000, quiet) { let i = 0; while (cond() && i++ < max) tick(sec); if (!quiet) render(); return i; },   // 점검용: 조건이 풀릴 때까지 (그림은 마지막 한 번)
-    start: newGame, swing, setBatCam, render, eyeRect, hud,
+    start: newGame, swing, setBatCam, render, eyeRect, hud, get rp() { return G.rp; }, endReplay, perfect() { G.perfect = true; },
     // 장면 만들기: 'pitch' 공이 오는 중 · 'swing' 맞는 순간 · 'hr' 홈런 날아가는 중
     scene0(kind, opt = {}) {
       if (G.st === 'title') newGame();

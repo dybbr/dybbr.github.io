@@ -35,3 +35,9 @@ three.js(r187) 로 만든 3D 홈런 더비. 아직 **게임 목록(games/index.h
 - 지금 쓰는 것: Baseball Idle(준비 자세, 반복) · Baseball Strike(다리 들기 → 스윙 → 피니시, 0~1.6초) → `dev/make_mocap.mjs` → `assets/mocap.json`
 - rig.js `moInit · moSample · moApply · moPose`: 맞는 순간 = 배트가 투수 방향과 직각이 되는 때(약 1.17초). 누르고 0.07초(LAG) 뒤에 그 장면이 오도록 앞부분을 빠르게 재생
 - 남은 후보: 투수(Baseball Pitching 2종) · 포수 · 심판 · 수비(송구 · 점프 캐치) · 주루 · 슬라이딩 · 환호 동작도 같은 방법으로 옮겨 붙일 수 있음
+
+## 홈런 리플레이 (12-09, [D37-04])
+- 홈런이면 맞는 순간을 기록(`rpRecord`: 투구 길 · 타구 길 · 스윙 시작 시각 · 투수 동작 시각) → `rpPose(tt)` 로 아무 시각이나 다시 그림. 판정 · 점수와는 상관없음
+- 시안 3가지: A 순간 멈춤(불릿타임, 공 비행 전에 끼어듦) · B 중계 4컷 · C 분할 화면 3칸(가위 영역 `rpRects`). 기본 A+B(`ab`: A 다음 B 는 정면 컷 빼고 3컷). ⚙ `opt.hrfx`, 주소 `?hrfx=ab|a|b|c|off`
+- 리플레이 중 `G.st = 'rp'`, 경기 시간은 멈춤. `CAMS.cur = 'rp'` 라 포수가 반투명이 아님. 분할 화면은 칸마다 공 크기를 다시 맞춤
+- 점검: `HR3.perfect()` = 다음 공을 딱 맞게 침, `HR3.rp` · `HR3.endReplay()`
