@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
 
-        const APP_VERSION = "v2.210.0 · 주루 한붓 스테이지 100판";
+        const APP_VERSION = "v2.211.0 · 크리스마스 테마";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -117,6 +117,15 @@
         }
         // 🆕 새 버전 알림에서 [새로고침]으로 들어온 경우 주소창의 ?r=… 표시를 지움 (v2.38.0)
         try { if (/[?&]r=\d/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+        // 🎄 v2.211.0: 크리스마스 장식 미리 보기 · 끄기 — ?xmas=on | off (이 기기에 기억) · ?xmas=auto (날짜 따라감, 12/1~12/25)
+        try {
+            var _xm = (location.search.match(/[?&]xmas=(on|off|auto)\b/) || [])[1];
+            if (_xm) {
+                if (_xm === 'auto') localStorage.removeItem('daeyeon_xmas'); else localStorage.setItem('daeyeon_xmas', _xm);
+                var _xq = location.search.replace(/([?&])xmas=\w+&?/, '$1').replace(/[?&]$/, '');
+                history.replaceState(null, '', location.pathname + _xq + location.hash);
+            }
+        } catch (e) {}
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
     <script src="cheer-songs.js?v=2.147.0"></script>
@@ -3477,6 +3486,7 @@
         .me-menu button:hover, .me-menu button:focus-visible { background: #1f2b40; }
     }
 </style>
+<link rel="stylesheet" href="xmas.css?v=2.211.0">   <!-- 🎄 v2.211.0: 크리스마스 장식 (12/1~12/25, <html class="xmas"> 일 때만 · 레이아웃 그대로) -->
 </head>
 <body>
 <div id="dyIntro" aria-hidden="true"><img alt="" width="680" height="850"></div>
@@ -9820,6 +9830,11 @@
     const BK_GAME_TYPES = ['대회', '연습시합'];
     function bkNow() { return new Date(); }
     function bkSeason(m) { m = (m == null) ? bkNow().getMonth() + 1 : m; return (m >= 3 && m <= 5) ? 'spring' : (m >= 6 && m <= 8) ? 'summer' : (m >= 9 && m <= 11) ? 'fall' : 'winter'; }
+    // 🎄 v2.211.0: 12월 1일 ~ 25일은 크리스마스 (겨울 안의 기간 — 장식은 xmas.css). 26일부터는 원래 겨울 테마. ?xmas=on|off 로 이 기기만 바꿀 수 있음
+    function isXmas() {
+        try { const o = localStorage.getItem('daeyeon_xmas'); if (o === 'on') return true; if (o === 'off') return false; } catch (e) {}
+        const d = bkNow(); return d.getMonth() === 11 && d.getDate() <= 25;
+    }
     function isGameEvent(ev) { return !!ev && BK_GAME_TYPES.indexOf(ev.type) !== -1; }
 
     // "승 5:3" / "승리" / "패 2:7" / "무" → { k:'win'|'lose'|'draw', label:'승'|'패'|'무', score:'5:3' }
@@ -9941,16 +9956,35 @@
     function applySeason() {
         const hd = document.querySelector('header');
         if (!hd) return;
-        const s = bkSeason();
+        const xm = isXmas();   // 🎄 v2.211.0
+        const s = xm ? 'xmas' : bkSeason();
+        document.documentElement.classList.toggle('xmas', xm);
         Array.from(hd.classList).filter(c => c.indexOf('szn-') === 0).forEach(c => hd.classList.remove(c));
         hd.classList.add('szn-' + s);
         const layer = document.getElementById('sznLayer');
         if (!layer) return;
-        const pts = { spring: ['🌸', '🌸', '🌸'], summer: ['🌊', '☀️', '🌊'], fall: ['🍁', '🍂', '🍁'], winter: ['❄️', '❄️', '❄️'] }[s];
-        layer.innerHTML = pts.map((c, i) => `<span class="szn-pt" style="left:${14 + i * 33 + (i % 2) * 6}%;--dur:${8 + i * 2.5}s;--delay:-${(i * 3.1).toFixed(1)}s">${c}</span>`).join('');
+        const pts = { spring: ['🌸', '🌸', '🌸'], summer: ['🌊', '☀️', '🌊'], fall: ['🍁', '🍂', '🍁'], winter: ['❄️', '❄️', '❄️'], xmas: ['⭐', '❄️', '🎁'] }[s];
+        layer.innerHTML = pts.map((c, i) => `<span class="szn-pt" style="left:${14 + i * 33 + (i % 2) * 6}%;--dur:${8 + i * 2.5}s;--delay:-${(i * 3.1).toFixed(1)}s">${c}</span>`).join('')
+            + (xm ? xmasSnow(26, 1) + XMAS_LIGHTS : '');
         const mh = document.getElementById('miniHead'), ml = document.getElementById('sznMini');
         if (mh) { Array.from(mh.classList).filter(c => c.indexOf('szn-') === 0).forEach(c => mh.classList.remove(c)); mh.classList.add('szn-' + s); }
-        if (ml) ml.innerHTML = pts.concat(pts[0]).map((c, i) => `<span class="szn-pt" style="left:${10 + i * 24 + (i % 2) * 6}%;--dur:${5 + i * 2}s;--delay:-${(i * 2.3).toFixed(1)}s">${c}</span>`).join('');
+        if (ml) ml.innerHTML = pts.concat(pts[0]).map((c, i) => `<span class="szn-pt" style="left:${10 + i * 24 + (i % 2) * 6}%;--dur:${5 + i * 2}s;--delay:-${(i * 2.3).toFixed(1)}s">${c}</span>`).join('')
+            + (xm ? xmasSnow(12, 0) + XMAS_LIGHTS : '');
+        // 🎄 잠금 화면 뒤에도 눈 (카드 아래 · 터치 통과)
+        const lock = document.getElementById('lockOverlay'), old = lock && lock.querySelector(':scope > .xm-snow');
+        if (old) old.remove();
+        if (lock && xm) lock.insertAdjacentHTML('afterbegin', xmasSnow(30, 2));
+    }
+    // 🎄 v2.211.0: 눈송이 (자리 · 크기 · 속도는 고정 씨앗 → 열 때마다 같은 모양) · 반짝이는 전구 줄 — 모양은 xmas.css
+    const XMAS_LIGHTS = '<div class="xm-lights" aria-hidden="true"><b></b><b></b></div>';
+    function xmasSnow(n, size) {
+        let seed = 7 + size; const r = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+        let h = '';
+        for (let i = 0; i < n; i++) {
+            const px = (size ? 2.5 : 2) + r() * (size ? 4 : 3);
+            h += `<i style="--x:${(r() * 100).toFixed(1)}%;--s:${px.toFixed(1)}px;--o:${(.45 + r() * .5).toFixed(2)};--d:${((size ? 9 : 6) + r() * 6).toFixed(1)}s;--dl:-${(r() * 12).toFixed(1)}s"></i>`;
+        }
+        return `<div class="xm-snow" aria-hidden="true">${h}</div>`;
     }
 
     // ---- 1️⃣ 말풍선 멘트
@@ -9978,8 +10012,16 @@
         const ng = nextGame();
         if (ng) { const n = dayDiff(ng.date); if (n > 0 && n <= 3) return `${ng.opponent ? ng.opponent + '전 ' : '경기 '}D-${n}! 연습 열심히캉!`; }
         if (h >= 5 && h < 11) return pick(['좋은 아침이캉! 오늘도 훈련 파이팅!', '아침밥 먹었캉? 오늘도 힘내자!']);
-        const szn = { spring: '벚꽃 피었캉! 야구하기 딱 좋은 날 🌸', summer: '덥다캉… 물 많이 마시캉! 🌊', fall: '가을 야구 간다캉! 🍁', winter: '춥다캉… 몸 잘 풀고 하자! ❄️' }[bkSeason()];
+        const szn = isXmas() ? xmasSay(now) : { spring: '벚꽃 피었캉! 야구하기 딱 좋은 날 🌸', summer: '덥다캉… 물 많이 마시캉! 🌊', fall: '가을 야구 간다캉! 🍁', winter: '춥다캉… 몸 잘 풀고 하자! ❄️' }[bkSeason()];
         return pick(['오늘도 훈련 파이팅캉!', '글러브 챙겼캉?', szn, szn]);
+    }
+    // 🎄 v2.211.0: 크리스마스 인사 (12/24 · 12/25 는 그날 문구, 그 전엔 남은 날짜)
+    function xmasSay(now) {
+        const d = now.getMonth() === 11 ? now.getDate() : 0;
+        if (d === 25) return '메리 크리스마스캉! 🎅 선물 받았캉?';
+        if (d === 24) return '오늘 밤 산타 할아버지 오신다캉! 🎄';
+        if (d >= 1 && d < 24) return Math.random() < .5 ? '메리 크리스마스캉! 🎄' : `크리스마스까지 ${25 - d}일 남았캉! 🎁`;
+        return '메리 크리스마스캉! 🎄';
     }
     let bkSayTimer = null;
     // 🍗🏆 말풍선 끝 이모티콘이 혼자 다음 줄로 떨어지지 않게 바로 앞 낱말에 붙임 (v2.39.1) — 띄어쓰기를 줄바꿈 안 되는 칸으로
