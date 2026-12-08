@@ -1,0 +1,65 @@
+/* ==========================================================
+   🎄 크리스마스 장식 (v2.211.0) — 12월 1일 ~ 25일에만 (index.html 의 isXmas() 가 <html class="xmas"> 를 붙임)
+   - 「B안 산타 부캉이 클래식 + 눈 넉넉히」: 캔디케인 띠 · 반짝이는 전구 · 산타 모자 부캉이 · 빨강 선택 탭 · 눈송이
+   - 레이아웃 · 기능은 그대로: 테두리 굵기 · 크기 · 여백은 하나도 안 바꾸고, 장식은 전부 겹쳐 그림 + 터치는 통과(pointer-events: none)
+   - 「움직임 줄이기」 설정이면 눈 · 전구 반짝임은 멈춤 / 음악 듣기 전용 화면 · 인쇄에는 안 나옴
+   - 미리 보기 · 끄기: 주소 뒤 ?xmas=on | off (이 기기에 기억) · ?xmas=auto 로 날짜 따라가기
+   - 이 파일을 고치면 index.html 의 xmas.css?v= 숫자도 올림
+   ========================================================== */
+:root {
+    --xm-hat: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 52'%3E%3Cdefs%3E%3ClinearGradient id='r' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23ff4157'/%3E%3Cstop offset='1' stop-color='%23a50d26'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M9 40C12 20 24 8 40 7c11-1 18 7 19 20l-6 1c-1-7-5-11-9-10 6 7 10 14 12 22z' fill='url(%23r)'/%3E%3Ccircle cx='56' cy='29' r='7' fill='%23fff'/%3E%3Ccircle cx='54' cy='27' r='3' fill='%23fff' opacity='.7'/%3E%3Crect x='4' y='36' width='57' height='13' rx='6.5' fill='%23fff'/%3E%3Crect x='4' y='44' width='57' height='5' rx='2.5' fill='%23dbe3ee'/%3E%3C/svg%3E");
+    --xm-cane: repeating-linear-gradient(-45deg, #d3112f 0 9px, #fff 9px 18px);
+}
+
+/* 1) 헤더 · 스크롤 띠: 밤하늘 남색 + 아래 띠는 같은 굵기 그대로 캔디케인 줄무늬 */
+html.xmas header.szn-xmas, html.xmas .mini-head.szn-xmas { background: linear-gradient(165deg, #173a6a 0%, #0b2240 75%); }
+html.xmas header.szn-xmas { border-image: var(--xm-cane) 5; }
+html.xmas .mini-head.szn-xmas { border-image: repeating-linear-gradient(-45deg, #d3112f 0 7px, #fff 7px 14px) 3; }
+html.xmas .szn-pt { opacity: .7; }
+
+/* 2) 눈송이 — 헤더 · 스크롤 띠 · 잠금 화면 뒤 (#sznLayer · #sznMini · #lockOverlay 안의 .xm-snow) */
+html.xmas .xm-snow { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+html.xmas .xm-snow i { position: absolute; top: -8px; left: var(--x); width: var(--s); height: var(--s); border-radius: 50%; background: #fff;
+    opacity: var(--o, .85); box-shadow: 0 0 4px rgba(255,255,255,.7); animation: xmFall var(--d) linear var(--dl) infinite; }
+@keyframes xmFall { 0% { transform: translate(0, 0); } 50% { transform: translate(10px, 130px); } 100% { transform: translate(-4px, 270px); } }
+html.xmas .mini-head .xm-snow i { animation-name: xmFallS; }
+@keyframes xmFallS { 0% { transform: translate(0, 0); } 50% { transform: translate(6px, 34px); } 100% { transform: translate(-3px, 70px); } }
+html.xmas #lockOverlay .xm-snow { z-index: -1; }   /* 잠금 카드 뒤로 (잠금 창이 쌓임 기준이라 바탕 위 · 카드 아래) */
+html.xmas #lockOverlay .xm-snow i { animation-name: xmFallTall; }
+@keyframes xmFallTall { 0% { transform: translate(0, 0); } 50% { transform: translate(14px, 52vh); } 100% { transform: translate(-6px, 105vh); } }
+html.xmas #lockOverlay { background: linear-gradient(180deg, rgba(11,34,64,.86), rgba(90,10,26,.78)); }
+
+/* 3) 반짝이는 전구 줄 — 헤더 아랫단 · 스크롤 띠 아랫단 (두 겹이 번갈아 켜짐) */
+html.xmas .xm-lights { position: absolute; left: -6px; right: -6px; bottom: -2px; height: 22px; pointer-events: none;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22'%3E%3Cpath d='M0 3Q24 11 48 3T96 3' fill='none' stroke='%230a1426' stroke-width='1.6'/%3E%3Crect x='10.5' y='5' width='3' height='3' rx='.6' fill='%23c9a64a'/%3E%3Cellipse cx='12' cy='12' rx='3.6' ry='5' fill='%23ff3b52'/%3E%3Crect x='34.5' y='5' width='3' height='3' rx='.6' fill='%23c9a64a'/%3E%3Cellipse cx='36' cy='12' rx='3.6' ry='5' fill='%23ffd23f'/%3E%3Crect x='58.5' y='5' width='3' height='3' rx='.6' fill='%23c9a64a'/%3E%3Cellipse cx='60' cy='12' rx='3.6' ry='5' fill='%2334d27b'/%3E%3Crect x='82.5' y='5' width='3' height='3' rx='.6' fill='%23c9a64a'/%3E%3Cellipse cx='84' cy='12' rx='3.6' ry='5' fill='%235ab4ff'/%3E%3C/svg%3E") repeat-x 0 0 / 96px 22px; }
+html.xmas .xm-lights b { position: absolute; inset: 0; animation: xmTw 1.6s ease-in-out infinite alternate;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 22'%3E%3Cdefs%3E%3CradialGradient id='g'%3E%3Cstop offset='0' stop-color='%23fff' stop-opacity='.95'/%3E%3Cstop offset='.35' stop-color='%23fff6c2' stop-opacity='.6'/%3E%3Cstop offset='1' stop-color='%23fff' stop-opacity='0'/%3E%3C/radialGradient%3E%3C/defs%3E%3Ccircle cx='12' cy='12' r='9' fill='url(%23g)'/%3E%3Ccircle cx='60' cy='12' r='9' fill='url(%23g)'/%3E%3C/svg%3E") repeat-x 0 0 / 96px 22px; }
+html.xmas .xm-lights b + b { background-position: -48px 0; animation-delay: -.8s; }
+html.xmas .mini-head .xm-lights { bottom: -5px; }
+@keyframes xmTw { from { opacity: .15; } to { opacity: 1; } }
+
+/* 4) 산타 모자 부캉이 — 머리말 · 스크롤 띠 · 잠금 화면 · 불러오는 중 (그림은 그대로, 모자만 위에 얹음) */
+html.xmas .bk-head, html.xmas .bk-mini, html.xmas .bk-lock, html.xmas .bk-state .bk-img { position: relative; }
+html.xmas .bk-head::after, html.xmas .bk-mini::after, html.xmas .bk-lock::after, html.xmas .bk-state .bk-img::after {
+    content: ""; position: absolute; left: 12%; top: -22%; width: 74%; height: 60%; pointer-events: none;
+    background: var(--xm-hat) center / contain no-repeat; transform: rotate(-12deg); }
+html.xmas .bk-lock::after { left: 16%; top: -13%; width: 66%; height: 52%; }   /* 잠금 화면: 위 노란 「신입 모집」 띠에 닿지 않게 조금 작게 */
+
+/* 5) 아래 탭: 선택된 탭은 크리스마스 빨강 + 아이콘에 작은 산타 모자 */
+html.xmas .main-tab.active { background: linear-gradient(160deg, #e0193a, #a50d26); color: #fff; box-shadow: 0 2px 8px rgba(165,13,38,.35); }
+html.xmas .main-tab.active .tab-ico { position: relative; }
+html.xmas .main-tab.active .tab-ico::after { content: ""; position: absolute; left: -2px; top: -9px; width: 17px; height: 14px; pointer-events: none;
+    background: var(--xm-hat) center / contain no-repeat; transform: rotate(-14deg); }
+
+/* 🌙 다크 모드(나이트 게임): 헤더만 한 톤 더 어둡게 */
+@media (prefers-color-scheme: dark) {
+    html.xmas header.szn-xmas, html.xmas .mini-head.szn-xmas { background: linear-gradient(165deg, #12305a 0%, #0b1525 75%); }
+    html.xmas .main-tab.active { box-shadow: 0 2px 8px rgba(0,0,0,.4); }
+}
+/* 움직임 줄이기 · 음악 듣기 전용 · 인쇄 */
+@media (prefers-reduced-motion: reduce) {
+    html.xmas .xm-snow { display: none; }
+    html.xmas .xm-lights b { animation: none; opacity: .6; }
+}
+html.mus-mode .xm-snow, html.mus-mode .xm-lights, html.mus-mode.xmas .bk-head::after { display: none; }
+@media print { .xm-snow, .xm-lights { display: none !important; } }
