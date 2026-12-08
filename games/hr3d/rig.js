@@ -553,16 +553,28 @@
       this.mixer.setTime(0); this.stopClip(); this.resetPose();
       this.kickT = 0.45;   // 다리 드는 때 (타자가 준비 시작)
     }
-    windup() { this.idling = false; const a = this.play('pitch'); a.paused = false; a.time = 0.08; this.wt = 0.08; return a; }
+    windup() { this.idling = false; this._it = null; const a = this.play('pitch'); a.paused = false; a.time = 0.08; this.wt = 0.08; return a; }
     handWorld(out) { return this.bones.RightHand.getWorldPosition(out || V(0, 0, 0)); }
     relWorld() { this.model.updateMatrixWorld(true); return this.relM ? this.model.localToWorld(this.relM.clone()) : this.handWorld(); }
     // 쉬는 자세 (12-08 마무리): 모델 기본 자세(팔 벌린 마네킹) 대신 투구 동작 첫 장면 = 투수판 위 준비 자세 + 숨쉬기 · 포수 사인 보기
     idle(t) {
-      if (this.action && !this.idling && this.action.time < this.clip.duration - 0.03) return;   // 던지는 중
-      if (!this.idling) { const a = this.play('pitch'); a.paused = true; this.idling = true; }
+      const dt = this._it != null ? Math.max(0, Math.min(0.1, t - this._it)) : 0; this._it = t;
+      // 던진 뒤 마무리 동작은 끝까지 (볼을 그냥 보낸 공은 준비 상태가 빨리 와서, 전엔 마무리 동작 중간에서 멈춰 서 있었음)
+      if (this.action && !this.idling && this.action.time < this.clip.duration - 0.03) { this.mixer.update(dt); if (this.handK) this.bones.LeftHand.scale.setScalar(this.handK); return; }
+      if (!this.idling) {
+        // 마무리 끝 자세 → 준비 자세로 0.5초 동안 부드럽게 (한 번에 휙 바뀌지 않게). 처음 켤 때(동작 없음)는 그냥 준비 자세
+        const sk = this.skin && this.skin.skeleton;
+        this.snap = this.action && sk ? sk.bones.map(b => [b.quaternion.clone(), b.position.clone()]) : null; this.blendT = 0;
+        const a = this.play('pitch'); a.paused = true; this.idling = true;
+      }
       this.action.time = 0.08; this.mixer.update(0);
       this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.018);
       this.rotM(this.bones.Head, V(0, 1, 0), Math.sin(t * 0.45) * 0.06);
+      if (this.snap) {
+        this.blendT += dt; const k = this.blendT / 0.5;
+        if (k >= 1) this.snap = null;
+        else { const w = k * k * (3 - 2 * k); this.skin.skeleton.bones.forEach((b, i) => { const s = this.snap[i]; _q.copy(b.quaternion); b.quaternion.slerpQuaternions(s[0], _q, w); _v.copy(b.position); b.position.lerpVectors(s[1], _v, w); }); }
+      }
       this.model.updateMatrixWorld(true);
       if (this.handK) this.bones.LeftHand.scale.setScalar(this.handK);
     }
