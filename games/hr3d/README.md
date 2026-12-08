@@ -29,3 +29,9 @@ three.js(r187) 로 만든 3D 홈런 더비. 아직 **게임 목록(games/index.h
 ## 다음 (시안 고른 뒤)
 - 실제 투수 등번호 · 던지는 손, 왼손 타자 반영
 - 친구랑 대결(games/net.js), 팀 순위(games/rank.js · server GR_GAMES), 게임 목록 등록
+
+## 모션캡처 타자 스윙 (12-09, [D37-03])
+- 원본: Mixamo(Adobe) FBX 「Without Skin · 30fps」 26개 — 부장님 Adobe 계정으로 받음, 프로젝트 파일 hr3d-proto/mixamo/ 에 보관 (저장소에는 원본을 넣지 않음)
+- 지금 쓰는 것: Baseball Idle(준비 자세, 반복) · Baseball Strike(다리 들기 → 스윙 → 피니시, 0~1.6초) → `dev/make_mocap.mjs` → `assets/mocap.json`
+- rig.js `moInit · moSample · moApply · moPose`: 맞는 순간 = 배트가 투수 방향과 직각이 되는 때(약 1.17초). 누르고 0.07초(LAG) 뒤에 그 장면이 오도록 앞부분을 빠르게 재생
+- 남은 후보: 투수(Baseball Pitching 2종) · 포수 · 심판 · 수비(송구 · 점프 캐치) · 주루 · 슬라이딩 · 환호 동작도 같은 방법으로 옮겨 붙일 수 있음

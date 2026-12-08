@@ -9,7 +9,9 @@
   const $ = id => document.getElementById(id);
   const HV = (location.hash.match(/^#v?([abc])$/) || [])[1];   // 주소 뒤 #a · #b · #c 도 받음 (쿼리가 안 넘어가는 곳용)
   // 12-08 하코: 카툰(B)은 뺌 → A(중계 시점) · C(심판 시점)만. 예전 ?v=b 주소는 A 로
-  const VER = ['a', 'c'].includes(QS.get('v')) ? QS.get('v') : (HV === 'c' ? 'c' : (CFG.v || 'a'));
+  // 12-09 하코: 화면 시점(A 중계 · C 심판)은 ⚙ 환경설정에서도 고름 → 이 기기에 기억(opt.ver). 주소 ?v= · #c 가 있으면 그게 먼저
+  const VER0 = (() => { try { const o = JSON.parse(localStorage.getItem((CFG.storagePrefix || '') + 'opt') || '{}'); return ['a', 'c'].includes(o.ver) ? o.ver : null; } catch (e) { return null; } })();
+  const VER = ['a', 'c'].includes(QS.get('v')) ? QS.get('v') : HV === 'c' ? 'c' : HV === 'a' ? 'a' : (VER0 || CFG.v || 'a');
   const STY = {
     a: { ko: 'A 실사 야간 중계', look: 'night', skin: 'real', cam: 'catcher', halo: true, trail: true, track: false },
     b: { ko: 'B 카툰 3D 낮경기', look: 'day', skin: 'toon', cam: 'third', halo: true, trail: true, track: false },
@@ -28,7 +30,7 @@
   const ZONE = { x: 0.216 + 0.037, lo: 0.45, hi: 1.0 };   // 5학년 키(1.5m)에 맞춘 스트라이크 존
   const LS = { get(k, d) { try { const v = localStorage.getItem(CFG.storagePrefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(CFG.storagePrefix + k, JSON.stringify(v)); } catch (e) {} } };
   // 12-08 하코 「환경설정」: 타자 눈 화면 위치·크기, 타석 위치, 포수 · 수비수, 도움 표시, 소리, 구장
-  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1 }, LS.get('opt', {}));
+  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1 }, LS.get('opt', {})); OPT.ver = VER;
   if (QS.get('park')) OPT.park = QS.get('park');
   const PARK = ['normal', 'dome', 'sea'].includes(OPT.park) ? OPT.park : 'normal'; OPT.park = PARK;
   const PARK_KO = { normal: '일반 구장', dome: '돔 구장', sea: '바다 구장' };
@@ -640,6 +642,8 @@
     const bk = p.brk && !p.pt.flut ? `휨 ${p.brk.v >= 0 ? '↑' : '↓'}${Math.abs(Math.round(p.brk.v))} ${p.brk.h >= 0 ? '→' : '←'}${Math.abs(Math.round(p.brk.h))}cm` : '';
     e.innerHTML = `<b>${Math.round(p.spd * 3.6)}<small>km/h</small></b><span>${p.pt.ko}</span>` + (STY.track ? `<em>${p.rpm.toLocaleString()} rpm${bk ? ' · ' + bk : ''}</em>` : bk ? `<em>${bk}</em>` : '');
     e.hidden = false;
+    // 12-09 하코 제보: 대결 점수판(#vsBar)과 같은 오른쪽 위라 겹쳤음 → 점수판이 보이면 그 아래로
+    { const vb = $('vsBar'); e.style.top = vb && !vb.hidden && innerWidth < 760 ? Math.round(vb.getBoundingClientRect().bottom + 8) + 'px' : ''; }
   }
   function hinfo(h, live) {
     const e = $('hInfo'); if (!h) { e.hidden = true; return; }
@@ -966,7 +970,7 @@
     $('hQuit').onclick = () => { if (G.vs || G.du) return nvQuit(); if (G.st === 'end') return; G.outs = CFG.outs; endGame(); };
     $('rAgain').onclick = () => { hide('result'); newGame(); };
     $('rTitle').onclick = () => { hide('result'); setState('title'); show('title'); titleInfo(); setBatCam(false); };
-    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { const u = new URL(location.href); u.searchParams.set('v', b.dataset.v); u.hash = b.dataset.v; location.href = u.toString(); });
+    document.querySelectorAll('[data-v]').forEach(b => b.onclick = () => { OPT.ver = b.dataset.v; LS.set('opt', OPT); const u = new URL(location.href); u.searchParams.set('v', b.dataset.v); u.hash = b.dataset.v; location.href = u.toString(); });
     // 처음 화면 구장 고르기 (12-08): 바꾸면 구장을 새로 지음 (설정에도 저장)
     document.querySelectorAll('[data-park]').forEach(b => b.onclick = () => { if (b.dataset.park === PARK) return; OPT.park = b.dataset.park; LS.set('opt', OPT); const u = new URL(location.href); u.searchParams.set('park', OPT.park); location.href = u.toString(); });
     $('dpKinds').onclick = e => { const b = e.target.closest('button'); if (!b || !G.du) return; G.du.sel.k = b.dataset.k; duPanel(true); };
@@ -1116,10 +1120,11 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     document.querySelectorAll('#opts .oSeg').forEach(seg => { const v = optVal(seg.dataset.k); seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === v)); });
     const pk = { normal: '지금 구장 (밤 · 노을)', dome: '둥근 지붕 실내 구장 — 지붕을 맞히면 「돔 맞음!」', sea: '우측 담장 너머 바다 — 장외 홈런이면 「첨벙! 바다 홈런」' };
     $('oParkTip').textContent = (pk[OPT.park] || '') + (OPT.park !== PARK ? ' · 닫으면 구장을 새로 지어요' : '');
+    $('oVerTip').textContent = (OPT.ver === 'c' ? '심판 뒤에서 보는 화면 — 변화구가 가장 잘 보여요' : 'TV 중계처럼 포수 뒤에서 보는 화면') + (OPT.ver !== VER ? ' · 닫으면 화면을 새로 불러와요' : '');
   }
   function openOpts() { if (!G.paused) { G.paused = G.st; G.freeze = !['title', 'boot', 'end'].includes(G.st); } renderOpts(); show('opts'); }
   function closeOpts() {
-    hide('opts'); if (OPT.park !== PARK && !G.vs && !G.du) { const u = new URL(location.href); u.searchParams.set('park', OPT.park); location.href = u.toString(); return; }
+    hide('opts'); if ((OPT.park !== PARK || OPT.ver !== VER) && !G.vs && !G.du) { const u = new URL(location.href); u.searchParams.set('park', OPT.park); u.searchParams.set('v', OPT.ver); u.hash = OPT.ver; location.href = u.toString(); return; }
     G.freeze = false; G.paused = null;
   }
   function setOpt(k, v) {
@@ -1139,6 +1144,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     [batterGLB, pitcherGLB] = await Promise.all([HR3R.load((CFG.models && CFG.models.batter) || 'assets/batter.glb?v=3').then(g => { prog(60); return g; }), HR3R.load((CFG.models && CFG.models.pitcher) || 'assets/pitcher.glb?v=3').then(g => { prog(85); return g; })]);
     try { HR3R.setGlove(await HR3R.load((CFG.models && CFG.models.glove) || 'assets/glove.glb?v=1')); } catch (e) { console.warn('glove.glb 없음 → 그린 글러브', e); }   // 없으면 예전 글러브
     try { makeCatcher(await HR3R.load((CFG.models && CFG.models.catcher) || 'assets/catcher.glb?v=1')); } catch (e) { console.warn('catcher.glb 없음', e); }
+    try { const r = await fetch((CFG.models && CFG.models.mocap) || 'assets/mocap.json?v=1'); if (r.ok) HR3R.setMocap(await r.json()); } catch (e) { console.warn('mocap.json 없음 → 코드로 만든 스윙', e); }
     makeBatter(); makePitcher(); try { makeFielders(pitcherGLB, batterGLB); } catch (e) { console.warn('수비수', e); } applyOpt(); prog(100);
     field.board.draw({ big: 'PLAY BALL', sub: CFG.team.name, foot: STY.ko + ' · ' + PARK_KO[PARK] });
     setBatCam(true);
