@@ -171,6 +171,21 @@ button { font:inherit; color:inherit; cursor:pointer; }
 /* 타자 눈 시점 버튼 */
 .btns button.off { opacity:.45; text-decoration:line-through; }
 @media (max-width:600px) { .btns .wide { display:none; } }
+/* 12-08 하코 제보(갤럭시 S22+ 384px · S23 울트라 412px): 왼쪽 위 점수판 오른쪽(아웃 카운트)이 잘림.
+   폭 좁은 폰은 점수판 · 버튼을 작게 하고, 그래도 넘치면 game.js fitBug() 가 점수판을 통째로 줄임 */
+@media (max-width:520px) {
+  #hud { grid-template-columns:auto auto; justify-content:space-between; gap:6px; padding-left:8px; padding-right:8px; }
+  #hud .btns { grid-column:2; } #hud .mu { grid-column:1 / span 2; }
+  .bug > div { padding:3px 6px; }
+  .bug .tm { font-size:11px; letter-spacing:.4px; padding:3px 7px; }
+  .bug .hr b { font-size:21px; }
+  #hOuts { grid-template-columns:repeat(5, 8px); gap:2px; }
+  #hOuts i { width:8px; height:8px; }
+  .btns { gap:4px; }
+  .btns button { height:36px; padding:0 8px; font-size:12px; border-radius:9px; }
+  #hOpt, #hEye, #hQuit { width:36px; padding:0; }
+}
+@media (max-width:370px) { #hSub .ic { display:none; } }
 
 /* 친구랑 대결 (12-08) */
 .tVs { display:flex; gap:8px; justify-content:center; margin-top:10px; }

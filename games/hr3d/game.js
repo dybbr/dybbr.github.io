@@ -621,7 +621,16 @@
     $('hPit').textContent = 'No.' + pi.no; $('hPitT').textContent = (pi.hand === 'L' ? '좌' : '우') + ' · ' + pi.ko;
     $('hBat').textContent = 'No.' + bi.no; $('hBatT').textContent = CFG.grade + '학년 · ' + (bi.bats === 'L' ? '좌타' : '우타');
     $('hStreak').textContent = G.streak >= 2 ? `🔥 ${G.streak}연속` : '';
+    requestAnimationFrame(fitBug);
   }
+  // 왼쪽 위 점수판이 버튼 줄과 부딪쳐 잘리면(폭 좁은 폰 · 홈런 두 자리 수 · 폰마다 다른 글꼴) 점수판을 통째로 줄여 다 보이게 (12-08 하코 제보)
+  function fitBug() {
+    const h = $('hud'), b = h && h.querySelector('.bug'), bt = h && h.querySelector('.btns'); if (!b || h.hidden) return;
+    b.style.zoom = ''; const need = b.scrollWidth; if (!need) return;
+    const gap = parseFloat(getComputedStyle(h).columnGap) || 6, have = bt.getBoundingClientRect().left - b.getBoundingClientRect().left - gap;
+    if (need > have + 0.5) b.style.zoom = Math.max(0.6, (have - 2) / need).toFixed(3);
+  }
+  if (window.ResizeObserver) new ResizeObserver(() => requestAnimationFrame(fitBug)).observe($('hud'));
   let bannerT = 0;
   function banner(t, sub, cls) { const b = $('banner'); if (!t) { b.hidden = true; return; } b.className = 'banner ' + (cls || ''); b.innerHTML = `<b>${t}</b>${sub ? `<small>${sub}</small>` : ''}`; b.hidden = false; b.style.animation = 'none'; void b.offsetWidth; b.style.animation = ''; bannerT = 1.9; }
   function card(html) { const c = $('card'); if (!html) { c.hidden = true; return; } c.innerHTML = html; c.hidden = false; }
@@ -1416,7 +1425,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     G, get batter() { return batter; }, get pitcher() { return pitcher; }, cam, CAMS, scene, renderer, field, PITCH,
     freeze(b) { G.freeze = b; }, step(sec, n = 1) { for (let i = 0; i < n; i++) tick(sec); render(); },
     until(cond, sec = 1 / 240, max = 4000, quiet) { let i = 0; while (cond() && i++ < max) tick(sec); if (!quiet) render(); return i; },   // 점검용: 조건이 풀릴 때까지 (그림은 마지막 한 번)
-    start: newGame, swing, setBatCam, render, eyeRect,
+    start: newGame, swing, setBatCam, render, eyeRect, hud,
     // 장면 만들기: 'pitch' 공이 오는 중 · 'swing' 맞는 순간 · 'hr' 홈런 날아가는 중
     scene0(kind, opt = {}) {
       if (G.st === 'title') newGame();
