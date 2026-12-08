@@ -30,7 +30,7 @@
   const ZONE = { x: 0.216 + 0.037, lo: 0.45, hi: 1.0 };   // 5학년 키(1.5m)에 맞춘 스트라이크 존
   const LS = { get(k, d) { try { const v = localStorage.getItem(CFG.storagePrefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(CFG.storagePrefix + k, JSON.stringify(v)); } catch (e) {} } };
   // 12-08 하코 「환경설정」: 타자 눈 화면 위치·크기, 타석 위치, 포수 · 수비수, 도움 표시, 소리, 구장
-  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1, hrfx: 'b' }, LS.get('opt', {})); OPT.ver = VER;
+  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1, hrfx: 'ab' }, LS.get('opt', {})); OPT.ver = VER;
   if (QS.get('park')) OPT.park = QS.get('park');
   const PARK = ['normal', 'dome', 'sea'].includes(OPT.park) ? OPT.park : 'normal'; OPT.park = PARK;
   const PARK_KO = { normal: '일반 구장', dome: '돔 구장', sea: '바다 구장' };
@@ -492,7 +492,7 @@
     G.slowT = hit.kind === 'hr' ? 0.55 : 0;
     setState('hit'); hitCamStart();
     pinfo(null); hinfo(hit, true);
-    rpRecord(hit); if (G.rpd && hrfx() === 'a') startReplay('a');
+    rpRecord(hit); if (G.rpd && (hrfx() === 'a' || hrfx() === 'ab')) startReplay('a');
   }
   function miss(kind) {
     // 공은 포수 미트로
@@ -721,8 +721,8 @@
   //   B 방송식 리플레이 — 홈런이 끝나면 정면 · 포수 뒤 · 공 따라가기 3앵글을 차례로 슬로우 (화면 누르면 건너뜀)
   //   C 분할 화면 — 홈런이 끝나면 3앵글을 한 화면에 동시에 슬로우 + 타구 기록
   //   다시 그리기: 맞는 순간(tc) 기준 tt 초 — 공 = 투구 길 / 타구 길, 타자 = 스윙 장면, 투수 = 동작 시각. 판정 · 기록과는 상관없음
-  const HRFX_Q = ['a', 'b', 'c', 'off'].includes(QS.get('hrfx')) ? QS.get('hrfx') : null;   // ⚙ 환경설정 「🎬 홈런 리플레이」(opt.hrfx), 주소 ?hrfx= 가 있으면 그게 먼저
-  const hrfx = () => HRFX_Q || OPT.hrfx || 'b';
+  const HRFX_Q = ['ab', 'a', 'b', 'c', 'off'].includes(QS.get('hrfx')) ? QS.get('hrfx') : null;   // ⚙ 환경설정 「🎬 홈런 리플레이」(opt.hrfx), 주소 ?hrfx= 가 있으면 그게 먼저
+  const hrfx = () => HRFX_Q || OPT.hrfx || 'ab';   // 12-09 하코: 「A와 B 둘 다」 → 기본 ab = 맞는 순간 A + 홈런 뒤 B
   const rpUI = (() => { const d = document.createElement('div'); d.id = 'rpUI'; d.hidden = true;
     d.innerHTML = '<i class="lb t"></i><i class="lb b"></i><div class="rpTag"><b>REPLAY</b><span></span></div><div class="rpCap"></div><div class="rpStat"></div><div class="rpSkip">화면을 누르면 건너뛰기</div><i class="rpFlash"></i>';
     document.body.appendChild(d);
@@ -784,6 +784,11 @@
         c.position.set(m.x + Math.cos(a) * r * L, 1.05 + 0.35 * Math.sin(u * Math.PI), m.z - Math.sin(a) * r); fit(c, 50, 34); c.lookAt(m); } }];
     }
     if (mode === 'c') return [{ dur: 4.2, tt0: -0.32, tt1: 0.42, split: [front, catcher, follow], caps: ['정면', '포수 옆', '공 따라가기'] }];
+    if (hrfx() === 'ab') return [   // A 에서 정면 · 둘레는 이미 봤으니 다른 앵글만 (약 6초)
+      { dur: 2.4, tt0: -0.3, tt1: 0.3, cap: '포수 옆 낮게', cam: catcher },
+      { dur: 1.4, tt0: -0.14, tt1: 0.05, cap: '투수 쪽 망원', cam: pit },
+      { dur: 2.4, tt0: 0, tt1: Math.min(2.4, h.end.t * 0.55), cap: '타구 따라가기', cam: follow, ease: 1, trace: 1 },
+    ];
     return [
       { dur: 2.6, tt0: -0.38, tt1: 0.24, cap: '정면 슬로우', cam: front },
       { dur: 2.0, tt0: -0.22, tt1: 0.3, cap: '포수 옆 낮게', cam: catcher },
@@ -935,7 +940,7 @@
         updateHitCam(gdt, ht);
         if (!G.hitDone && ht >= (h.kind === 'hr' ? h.tHr + 0.2 : Math.min(h.hang + 0.1, h.end.t))) { G.hitDone = true; resolveHit(); }
         if (ht > h.end.t + (h.kind === 'hr' ? 2.4 : 1.2) || (h.kind === 'foul' && ht > 2.6)) { G.hitDone = false; trail.hide(); tracer.hide(); ballShadow.visible = false; hinfo(null);
-          if (G.rpd && (hrfx() === 'b' || hrfx() === 'c')) startReplay(hrfx(), () => { ballShadow.visible = false; ball.visible = false; afterPlay(); }); else afterPlay(); }
+          const fx = hrfx(); if (G.rpd && (fx === 'b' || fx === 'ab' || fx === 'c')) startReplay(fx === 'c' ? 'c' : 'b', () => { ballShadow.visible = false; ball.visible = false; afterPlay(); }); else afterPlay(); }
         break; }
       case 'rp': rpTick(dt); break;
       default: pitcher && pitcher.idle(G.gt);
@@ -1256,7 +1261,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     document.querySelectorAll('#opts .oSeg').forEach(seg => { const v = optVal(seg.dataset.k); seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === v)); });
     const pk = { normal: '지금 구장 (밤 · 노을)', dome: '둥근 지붕 실내 구장 — 지붕을 맞히면 「돔 맞음!」', sea: '우측 담장 너머 바다 — 장외 홈런이면 「첨벙! 바다 홈런」' };
     $('oParkTip').textContent = (pk[OPT.park] || '') + (OPT.park !== PARK ? ' · 닫으면 구장을 새로 지어요' : '');
-    $('oRpTip').textContent = { a: '맞는 순간 시간이 거의 멈추고 카메라가 타자 둘레를 돌아요 (약 2초)', b: '홈런 뒤 TV 중계처럼 4가지 앵글로 슬로우 다시 보기 (약 8초, 누르면 건너뛰기)', c: '홈런 뒤 3가지 앵글을 한 화면에 동시에 슬로우 (약 4초, 누르면 건너뛰기)', off: '다시 보기 없이 바로 다음 공' }[optVal('hrfx')] || '';
+    $('oRpTip').textContent = { ab: '맞는 순간 A 순간 멈춤 + 홈런 뒤 B 다시보기(다른 앵글 3컷, 누르면 건너뛰기)', a: '맞는 순간 시간이 거의 멈추고 카메라가 타자 둘레를 돌아요 (약 2초)', b: '홈런 뒤 TV 중계처럼 4가지 앵글로 슬로우 다시 보기 (약 8초, 누르면 건너뛰기)', c: '홈런 뒤 3가지 앵글을 한 화면에 동시에 슬로우 (약 4초, 누르면 건너뛰기)', off: '다시 보기 없이 바로 다음 공' }[optVal('hrfx')] || '';
     $('oVerTip').textContent = (OPT.ver === 'c' ? '심판 뒤에서 보는 화면 — 변화구가 가장 잘 보여요' : 'TV 중계처럼 포수 뒤에서 보는 화면') + (OPT.ver !== VER ? ' · 닫으면 화면을 새로 불러와요' : '');
   }
   function openOpts() { if (!G.paused) { G.paused = G.st; G.freeze = !['title', 'boot', 'end'].includes(G.st); } renderOpts(); show('opts'); }
