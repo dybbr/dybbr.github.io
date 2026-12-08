@@ -5,19 +5,23 @@ window.HR3_CONFIG = {
   colors: { jersey: '#c8102e', sleeve: '#111111', pants: '#eceef2', helmet: '#0c0c10', number: '#ffffff', numberEdge: '#111111', main: '#ff2e88', sub: '#36e6ff', gold: '#ffd23f' },
   grade: 5,                                   // 화면에 「5학년」으로 보임
   // 타자 명단: 등번호 · 치는 손(R 오른손 · L 왼손). 모두 같은 능력치(팀 순위 공정) — 번호 · 손만 다름
+  //   12-08 팀 앱 「명단」(2026 등록 선수 40명) 기준 5학년 14명. 좌타 = 2 · 29 (둘 다 좌투좌타)
   batters: [
-    { no: 2, bats: 'R' }, { no: 5, bats: 'R' }, { no: 8, bats: 'R' }, { no: 10, bats: 'R' }, { no: 13, bats: 'R' },
+    { no: 2, bats: 'L' }, { no: 5, bats: 'R' }, { no: 8, bats: 'R' }, { no: 10, bats: 'R' }, { no: 13, bats: 'R' },
     { no: 14, bats: 'R' }, { no: 18, bats: 'R' }, { no: 21, bats: 'R' }, { no: 23, bats: 'R' }, { no: 26, bats: 'R' },
-    { no: 29, bats: 'R' }, { no: 30, bats: 'R' }, { no: 37, bats: 'R' }, { no: 47, bats: 'R' },
+    { no: 29, bats: 'L' }, { no: 30, bats: 'R' }, { no: 37, bats: 'R' }, { no: 47, bats: 'R' },
   ],
-  // 투수 명단 (⚠️ 시제품용 임시 배정 — 실제 투수 등번호 · 좌우 · 주무기를 받으면 바꿈)
+  // 투수 명단: 12-08 팀 앱 「명단」 기준 5학년 가운데 포지션에 「투수」가 있는 8명 (좌투 = 2 · 29, 왼손은 거울처럼).
+  //   ko(투구 스타일) · velo · mix(주무기)는 게임 재미용으로 정한 값 — 실제 주무기를 받으면 바꿈
   //   hand: R 우완 · L 좌완 / velo: 구속 배율 / mix: 구종별 나오는 비율 (구종 이름은 game.js PITCH)
   pitchers: [
     { no: 13, hand: 'R', ko: '우완 정통파', velo: 1.00, mix: { four: 4, slider: 2, curve: 2, change: 1 } },
-    { no: 30, hand: 'L', ko: '좌완 기교파', velo: 0.96, mix: { four: 3, curve: 3, change: 3, cutter: 1 } },
-    { no: 2,  hand: 'R', ko: '파이어볼러', velo: 1.06, mix: { four: 6, slider: 3, fork: 2 } },
+    { no: 2,  hand: 'L', ko: '좌완 파워', velo: 1.02, mix: { four: 4, sweeper: 3, fork: 1, curve: 1 } },
+    { no: 5,  hand: 'R', ko: '파이어볼러', velo: 1.06, mix: { four: 6, slider: 3, fork: 2 } },
     { no: 8,  hand: 'R', ko: '싱커볼러', velo: 0.97, mix: { sinker: 4, two: 3, slider: 2, change: 1 } },
-    { no: 21, hand: 'L', ko: '좌완 파워', velo: 1.02, mix: { four: 4, sweeper: 3, fork: 1, curve: 1 } },
+    { no: 18, hand: 'R', ko: '커브볼러', velo: 0.98, mix: { four: 3, curve: 4, change: 2, slider: 1 } },
+    { no: 29, hand: 'L', ko: '좌완 기교파', velo: 0.96, mix: { four: 3, curve: 3, change: 3, cutter: 1 } },
+    { no: 37, hand: 'R', ko: '스위퍼 투수', velo: 1.01, mix: { four: 4, sweeper: 4, two: 1, change: 1 } },
     { no: 47, hand: 'R', ko: '너클볼러', velo: 0.88, mix: { knuckle: 6, four: 2, eephus: 1 } },
   ],
   field: { line: 98, center: 122, wall: 3.0, standSlope: 0.55 },  // 담장까지 거리(m) · 높이
