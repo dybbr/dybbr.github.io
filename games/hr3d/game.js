@@ -1144,6 +1144,7 @@ vec3 hrQrot(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.
     [batterGLB, pitcherGLB] = await Promise.all([HR3R.load((CFG.models && CFG.models.batter) || 'assets/batter.glb?v=3').then(g => { prog(60); return g; }), HR3R.load((CFG.models && CFG.models.pitcher) || 'assets/pitcher.glb?v=3').then(g => { prog(85); return g; })]);
     try { HR3R.setGlove(await HR3R.load((CFG.models && CFG.models.glove) || 'assets/glove.glb?v=1')); } catch (e) { console.warn('glove.glb 없음 → 그린 글러브', e); }   // 없으면 예전 글러브
     try { makeCatcher(await HR3R.load((CFG.models && CFG.models.catcher) || 'assets/catcher.glb?v=1')); } catch (e) { console.warn('catcher.glb 없음', e); }
+    try { const r = await fetch((CFG.models && CFG.models.mocap) || 'assets/mocap.json?v=1'); if (r.ok) HR3R.setMocap(await r.json()); } catch (e) { console.warn('mocap.json 없음 → 코드로 만든 스윙', e); }
     makeBatter(); makePitcher(); try { makeFielders(pitcherGLB, batterGLB); } catch (e) { console.warn('수비수', e); } applyOpt(); prog(100);
     field.board.draw({ big: 'PLAY BALL', sub: CFG.team.name, foot: STY.ko + ' · ' + PARK_KO[PARK] });
     setBatCam(true);
