@@ -553,7 +553,19 @@
       this.mixer.setTime(0); this.stopClip(); this.resetPose();
       this.kickT = 0.45;   // 다리 드는 때 (타자가 준비 시작)
     }
-    windup() { this.idling = false; this._it = null; const a = this.play('pitch'); a.paused = false; a.time = 0.08; this.wt = 0.08; return a; }
+    windup() { this.idling = false; this._it = null; const a = this.play('pitch'); a.paused = false; a.time = 0.08; this.wt = 0.08; this.toBase(); return a; }
+    // 준비 자세 = 투구 동작 0.08초 장면. 동작 파일에서 직접 한 번 계산해 두고 쉬는 동안 매 프레임 이 값으로 덮어씀.
+    // (AnimationMixer 는 값이 지난번과 같으면 뼈에 다시 쓰지 않음 → 멈춘 동작 위에 숨쉬기 · 고개 돌리기를 더하면 프레임마다 쌓여서
+    //  머리가 빙글빙글 돌고 허리가 인사하듯 숙여졌음 — 12-08 하코 제보 「처음 들어갈 때 투수가 인사하면서 머리가 빙글빙글」)
+    setBase() {
+      const clip = this.clips.find(c => c.name.includes('pitch')) || this.clips[0]; this.base = [];
+      if (!clip) return;
+      for (const tr of clip.tracks) {
+        const pn = T.PropertyBinding.parseTrackName(tr.name), b = this.bones[pn.nodeName], o = b && b[pn.propertyName];
+        if (o && o.fromArray) this.base.push([o, Array.from(tr.createInterpolant().evaluate(0.08))]);
+      }
+    }
+    toBase() { if (!this.base) this.setBase(); for (const [o, v] of this.base) o.fromArray(v); }
     handWorld(out) { return this.bones.RightHand.getWorldPosition(out || V(0, 0, 0)); }
     relWorld() { this.model.updateMatrixWorld(true); return this.relM ? this.model.localToWorld(this.relM.clone()) : this.handWorld(); }
     // 쉬는 자세 (12-08 마무리): 모델 기본 자세(팔 벌린 마네킹) 대신 투구 동작 첫 장면 = 투수판 위 준비 자세 + 숨쉬기 · 포수 사인 보기
@@ -567,7 +579,7 @@
         this.snap = this.action && sk ? sk.bones.map(b => [b.quaternion.clone(), b.position.clone()]) : null; this.blendT = 0;
         const a = this.play('pitch'); a.paused = true; this.idling = true;
       }
-      this.action.time = 0.08; this.mixer.update(0);
+      this.action.time = 0.08; this.mixer.update(0); this.toBase();   // 기본 자세로 덮어쓴 뒤 숨쉬기 · 고개만 살짝 (쌓이지 않게)
       this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.018);
       this.rotM(this.bones.Head, V(0, 1, 0), Math.sin(t * 0.45) * 0.06);
       if (this.snap) {
