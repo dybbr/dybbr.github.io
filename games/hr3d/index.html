@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>홈런 더비 3D</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
+<link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+<canvas id="cv"></canvas>
+<canvas id="ov"></canvas>
+
+<!-- 위: 중계 점수판 -->
+<header id="hud" hidden>
+  <div class="bug">
+    <div class="tm G">DAEYEON</div>
+    <div class="hr"><small class="G">HR</small><b class="G" id="hHr">0</b></div>
+    <div class="outs"><small>OUT</small><div id="hOuts"></div></div>
+  </div>
+  <div class="mu">
+    <div><small>투수</small><b class="G" id="hPit">No.13</b><i id="hPitT"></i></div>
+    <div><small>타자</small><b class="G" id="hBat">No.30</b><i id="hBatT"></i></div>
+    <em id="hStreak"></em>
+  </div>
+  <div class="btns"><button id="hOpt" type="button" aria-label="환경설정">⚙</button><button id="hEye" type="button" aria-label="타자 눈 시점 켜고 끄기">👁<span class="wide"> 타자눈</span></button><button id="hSub" type="button"><span class="ic">🔄 </span>교체</button><button id="hQuit" type="button" aria-label="그만하기">✕</button></div>
+</header>
+<ul id="vsBar" hidden></ul>
+<div id="pInfo" hidden></div>
+<div id="hInfo" hidden></div>
+<div id="banner" class="banner" hidden></div>
+<div id="card" hidden></div>
+<div id="toast" hidden></div>
+
+<!-- 처음 화면 -->
+<section id="title" class="scr">
+  <div class="tIn">
+    <div class="tLogo"><small class="G">DAEYEON · 3D</small><h1 class="G">HOMERUN<br>DERBY</h1><p>대연초 홈런더비 3D</p></div>
+    <div class="tVer"><span>시안</span><button data-v="a" type="button">A 중계 시점</button><button data-v="c" type="button">C 심판 시점</button></div>
+    <p class="tVerNow" id="tVer"></p>
+    <div class="tVer tPark"><span>구장</span><button data-park="normal" type="button">🏟️ 일반</button><button data-park="dome" type="button">⛺ 돔</button><button data-park="sea" type="button">🌊 바다</button></div>
+    <div class="tPick"><button id="tBat" class="pick" type="button"></button><span>vs</span><button id="tPit" class="pick" type="button"></button></div>
+    <div class="tBest" id="tBest"></div>
+    <button class="go" id="tStart" type="button">▶ PLAY BALL</button>
+    <div class="tVs" id="tVs" hidden><button id="tRace" class="sub" type="button">🤝 홈런 대결</button><button id="tDuel" class="sub" type="button">⚾ 투수 vs 타자</button></div>
+    <p class="tHow">📱 화면 <b>아무 데나</b> 누르고 끌면 동그라미(배트 맞는 자리)가 따라 움직여요 → 손을 떼면 <b>스윙!</b> 동그라미는 남아 있어서 톡만 쳐도 돼요<br>🖱️ PC: 마우스를 공 올 자리에 두고 클릭(또는 스페이스)<br>🎯 공이 날아오면 <b>예상 지점</b>에 점이 생기고, 줄어드는 링이 점에 닿는 순간이 치는 타이밍!<br>홈런이 아니면 아웃 · 볼을 골라내면 아웃 아님 · 아웃 10개면 끝</p>
+    <div class="tOptRow"><label class="tOpt"><input type="checkbox" id="tMute"> 소리</label><button id="tOpt" class="sub" type="button">⚙ 환경설정</button></div>
+    <a class="tHome" href="../">⟵ 게임 목록</a>
+  </div>
+</section>
+
+<!-- 교체 -->
+<section id="subs" class="scr">
+  <div class="sIn">
+    <div class="sHead"><button id="sTabB" type="button">🧢 타자 교체(대타)</button><button id="sTabP" type="button">⚾ 투수 교체</button><button id="sClose" type="button" aria-label="닫기">✕</button></div>
+    <p id="sNote"></p>
+    <div id="sList"></div>
+  </div>
+</section>
+
+<!-- 환경설정 -->
+<section id="opts" class="scr">
+  <div class="sIn oIn">
+    <div class="oHead"><b>⚙ 환경설정</b><button id="oClose" type="button" aria-label="닫기">✕</button></div>
+    <div class="oGrp"><h4>🏟️ 구장</h4><div class="oSeg" data-k="park"><button data-val="normal">일반</button><button data-val="dome">돔</button><button data-val="sea">바다</button></div><p class="oTip" id="oParkTip"></p></div>
+    <div class="oGrp"><h4>👁 타자 눈 화면</h4>
+      <div class="oSeg" data-k="eye"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">위치</div><div class="oSeg" data-k="eyePos"><button data-val="auto">자동</button><button data-val="bl">↙ 왼아래</button><button data-val="br">↘ 오른아래</button><button data-val="tl">↖ 왼위</button><button data-val="tr">↗ 오른위</button></div>
+      <div class="oSub">크기</div><div class="oSeg" data-k="eyeSize"><button data-val="s">작게</button><button data-val="m">보통</button><button data-val="l">크게</button></div>
+      <p class="oTip">자동 = 우타자는 오른쪽 아래, 좌타자는 왼쪽 아래 (타자 반대편 빈 곳)</p></div>
+    <div class="oGrp"><h4>🧍 타석 위치</h4>
+      <div class="oSub">앞뒤</div><div class="oSeg" data-k="boxFB"><button data-val="1">앞 (투수 쪽)</button><button data-val="0">가운데</button><button data-val="-1">뒤 (포수 쪽)</button></div>
+      <div class="oSub">홈플레이트와 거리</div><div class="oSeg" data-k="boxIn"><button data-val="1">가까이</button><button data-val="0">보통</button><button data-val="-1">멀리</button></div>
+      <p class="oTip">앞에 서면 변화구가 덜 휘었을 때 치지만 공을 볼 시간이 짧아요. 뒤에 서면 공을 더 오래 봐요. 가까이 서면 바깥쪽 공을, 멀리 서면 몸쪽 공을 치기 쉬워요.</p></div>
+    <div class="oGrp"><h4>🧤 포수 · 수비수</h4>
+      <div class="oSub">포수 (치는 화면에서)</div><div class="oSeg" data-k="catcher"><button data-val="ghost">반투명</button><button data-val="on">보이게</button><button data-val="off">숨김</button></div>
+      <div class="oSub">수비수</div><div class="oSeg" data-k="fielders"><button data-val="1">보이게</button><button data-val="0">숨김</button></div></div>
+    <div class="oGrp"><h4>🎯 도움 표시</h4>
+      <div class="oSub">예상 지점 · 타이밍 링</div><div class="oSeg" data-k="predict"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">공 궤적선</div><div class="oSeg" data-k="trail"><button data-val="1">켜기</button><button data-val="0">끄기</button></div></div>
+    <div class="oGrp"><h4>🔊 소리</h4><div class="oSub">효과음 · 관중 소리</div><div class="oSeg" data-k="sound"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">배트 소리</div><div class="oSeg" data-k="bat"><button data-val="wood">나무 「딱!」</button><button data-val="metal">알루미늄 「깡!」</button></div>
+      <div class="oSub">배경음악 · 대연초 야구부 응원 곡</div><div class="oSeg" data-k="bgm"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <div class="oSub">음악 크기</div><div class="oSeg" data-k="bgmVol"><button data-val="20">작게</button><button data-val="45">보통</button><button data-val="80">크게</button></div>
+      <div class="oSub">타자 등장곡 (선수 주제곡 후렴)</div><div class="oSeg" data-k="walkup"><button data-val="1">켜기</button><button data-val="0">끄기</button></div>
+      <p class="oTip">음악은 인터넷으로 받아 와요 · 아이폰은 음악 크기를 못 바꿔서 투구 때 잠깐 멈춰요</p></div>
+  </div>
+</section>
+
+<!-- 결과 -->
+<section id="result" class="scr">
+  <div class="rIn">
+    <div class="rHead G">GAME SET</div>
+    <div class="rBig"><b class="G" id="rHr">0</b><small>홈런</small></div>
+    <div class="rNew" id="rNew" hidden>NEW RECORD!</div>
+    <div class="rStats" id="rStats"></div>
+    <canvas id="rSpray" width="320" height="190"></canvas>
+    <ul class="rBats" id="rBats"></ul>
+    <div class="rBest" id="rBest"></div>
+    <div class="rBtns"><button id="rAgain" class="sub" type="button">다시 하기</button><button id="rTitle" class="go" type="button">처음으로</button></div>
+  </div>
+</section>
+
+<!-- 친구랑 대결: 투수 고르기 창 -->
+<div id="duPick" hidden>
+  <div class="dpHead"><b>던질 공을 골라요</b><span class="dpClock" id="dpClock">12</span></div>
+  <div class="dpKinds" id="dpKinds"></div>
+  <div class="dpRow"><div class="dpPad" id="dpPad"></div><div class="dpSide"><small>가운데 3×3 = 스트라이크<br>바깥 = 볼</small><button id="dpGo" class="go" type="button">던지기!</button></div></div>
+</div>
+<!-- 친구랑 대결: 결과 -->
+<section id="vsRes" class="scr">
+  <div class="rIn">
+    <div class="rHead G" id="vsHead">GAME SET</div>
+    <p class="vsMsg" id="vsMsg"></p>
+    <ol class="vsList" id="vsList"></ol>
+    <p class="vsNote" id="vsNote"></p>
+    <div class="rBtns"><button id="vsAgain" class="go" type="button">한 판 더</button><button id="vsExit" class="sub" type="button">나가기</button></div>
+  </div>
+</section>
+
+<section id="loading" class="scr on"><div class="ld"><b class="G">LOADING</b><span id="ldMsg">구장 짓는 중…</span><div class="bar"><i id="ldBar"></i></div></div></section>
+
+<script src="../vendor/three/three.min.js?v=r187"></script>
+<script src="../net.js?v=20261205f"></script>
+<script src="config.js?v=3"></script>
+<script src="phys.js?v=3"></script>
+<script src="field.js?v=11"></script>
+<script src="rig.js?v=13"></script>
+<script src="game.js?v=28"></script>
+</body>
+</html>
