@@ -54,6 +54,12 @@
       // 팔다리 길이 (IK)
       const L = (a, b) => this.restPos[a].distanceTo(this.restPos[b]);
       this.len = { ua: L('RightArm', 'RightForeArm'), la: L('RightForeArm', 'RightHand'), ul: L('RightUpLeg', 'RightLeg'), ll: L('RightLeg', 'RightFoot') };
+      // 팔꿈치 경첩 축 (12-09 하코: 「스윙 뒤 팔꿈치가 반대로 꺾임」): 위팔 뼈 기준 축. 쉬는 자세에서 팔꿈치 안쪽은 몸 앞(머리 앞쪽)을 봄
+      //   → 팔을 굽히면 아래팔이 앞쪽으로 오는 축 = 위팔 방향 × 앞. IK 뒤에 위팔을 제 축으로 돌려 이 축이 굽힌 면과 맞게 함(armIK)
+      if (this.bones.headfront && this.bones.Head) {
+        const fwd = this.restPos.headfront.clone().sub(this.restPos.Head).setY(0).normalize(); this.hinge = {};
+        for (const sd of ['Right', 'Left']) { const u = this.restPos[sd + 'ForeArm'].clone().sub(this.restPos[sd + 'Arm']).normalize(); this.hinge[sd] = u.cross(fwd).normalize().applyQuaternion(relQuat(this.bones[sd + 'Arm'], model).invert()); }
+      }
       if (this.look === 'toon') this.makeToon();
       this.setMirror(o.hand === 'L');
       this.setNumber(o.no);
@@ -186,6 +192,20 @@
       this.aimBone(A, pb, elbow);
       const pc = this.mpos(Cb), tgt = pa.clone().addScaledVector(d, dist);
       this.aimBone(B, pc, tgt);
+    }
+    // 팔 IK + 팔꿈치 경첩: 사람 팔꿈치는 한쪽으로만 굽음 → 위팔을 제 축으로 돌려(어깨 · 팔꿈치 자리는 그대로) 경첩 축을 굽힌 면에 맞춤
+    armIK(sd, target, pole) {
+      const A = this.bones[sd + 'Arm'], Fa = this.bones[sd + 'ForeArm'], H = this.bones[sd + 'Hand'];
+      this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', target, pole, this.len.ua, this.len.la);
+      if (!this.hinge) return;
+      this.model.updateMatrixWorld(true);
+      const s = this.mpos(A), e = this.mpos(Fa), h = this.mpos(H), u = e.clone().sub(s).normalize(), n = u.clone().cross(h.clone().sub(e));
+      if (n.lengthSq() < 1e-6) return;   // 거의 펴짐: 어느 쪽이든 괜찮음
+      n.normalize();
+      const aw = this.hinge[sd].clone().applyQuaternion(relQuat(A, this.model)); aw.addScaledVector(u, -aw.dot(u)); if (aw.lengthSq() < 1e-8) return; aw.normalize();
+      const phi = Math.atan2(u.dot(aw.clone().cross(n)), aw.dot(n)); if (Math.abs(phi) < 1e-3) return;
+      this.rotM(A, u, phi); A.updateMatrixWorld(true);
+      this.aimBone(Fa, this.mpos(H), target);
     }
     setHips(p) { const h = this.bones.Hips; const w = this.model.localToWorld(p.clone()); h.parent.worldToLocal(w); h.position.copy(w); }
     update(dt) { if (this.action) this.mixer.update(dt); if (this.handK) this.bones.LeftHand.scale.setScalar(this.handK); }
@@ -513,16 +533,20 @@
       this.model.updateMatrixWorld(true);
       this.placeBat(p);
     }
+    // 배트(p.K 손잡이 끝 · p.D 방향)를 잡을 때 두 손목이 올 자리
+    gripW(p) {
+      const B = this.bones, top = p.K.clone().addScaledVector(p.D, this.gTop), bot = p.K.clone().addScaledVector(p.D, this.gBot);
+      const perp = v => { v.addScaledVector(p.D, -v.dot(p.D)); return v.lengthSq() > 1e-8 ? v.normalize() : V(0, -1, 0); };
+      const uR = perp(this.mpos(B.RightArm).sub(top).add(V(0, -0.25, 0))), uL = perp(this.mpos(B.LeftArm).sub(bot).add(V(0, -0.25, 0)));
+      const WO = 0.062; return { wR: top.clone().addScaledVector(uR, WO), wL: bot.clone().addScaledVector(uL, WO) };
+    }
     // 팔: 두 주먹이 배트 손잡이를 감싸고, 손목은 주먹 뒤(어깨 쪽)에 오게. poleR/poleL = 팔꿈치가 향할 점 (없으면 기본)
     placeBat(p, poleR, poleL) {
       const B = this.bones;
       this.gripOn(true);
-      const top = p.K.clone().addScaledVector(p.D, this.gTop), bot = p.K.clone().addScaledVector(p.D, this.gBot);
-      const perp = v => { v.addScaledVector(p.D, -v.dot(p.D)); return v.lengthSq() > 1e-8 ? v.normalize() : V(0, -1, 0); };
-      const uR = perp(this.mpos(B.RightArm).sub(top).add(V(0, -0.25, 0))), uL = perp(this.mpos(B.LeftArm).sub(bot).add(V(0, -0.25, 0)));
-      const WO = 0.062, wR = top.clone().addScaledVector(uR, WO), wL = bot.clone().addScaledVector(uL, WO);
-      this.ik('RightArm', 'RightForeArm', 'RightHand', wR, poleR || wR.clone().add(V(-0.25, -0.55, -0.25)), this.len.ua, this.len.la);
-      this.ik('LeftArm', 'LeftForeArm', 'LeftHand', wL, poleL || wL.clone().add(V(0.3, -0.5, 0.15)), this.len.ua, this.len.la);
+      const { wR, wL } = this.gripW(p);
+      this.armIK('Right', wR, poleR || wR.clone().add(V(-0.25, -0.55, -0.25)));
+      this.armIK('Left', wL, poleL || wL.clone().add(V(0.3, -0.5, 0.15)));
       this.model.updateMatrixWorld(true);
       // 손이 못 닿았으면 배트를 손 쪽으로 당겨 붙임
       const rh = this.mpos(B.RightHand), lh = this.mpos(B.LeftHand);
@@ -559,6 +583,7 @@
       let ct = 1.17; for (let i = 28; i < Math.min(S.length - 1, 42); i++) if (S[i].x < 0 && S[i + 1].x >= 0) { ct = (i + S[i].x / (S[i].x - S[i + 1].x)) / MO.fps; break; }
       this.mo = { fix, rest, par, s, o: V(...MO.clips.idle.o), O: V(-0.015, 0, 0.01), ct, land: 0.93, fin: 1.43 };
       this.mo.c0 = this.moSample('swing', ct);   // 맞는 순간 장면 (조준 계산용, 한 번만)
+      this.mo.dct = V(0, 0, 0); this.moApply(this.mo.c0, null, 0); this.mo.dct = this._dl.clone(); this.resetPose();   // 맞는 순간 배트 옮긴 만큼
       return this.mo;
     }
     // 동작 한 장면 꺼내기 (clip, 초) → { q: [Δ...], p: {뼈: 위치}, gR, gL, D }  — 위치는 우리 몸 크기로 줄이고 두 발 가운데를 맞춤
@@ -592,13 +617,14 @@
       });
       this.model.updateMatrixWorld(true);
       // 다리: 발은 모션캡처 발 자리에 (몸 크기 차이로 생기는 미끄러짐 · 떠 있음 없앰), 무릎 방향도 모션캡처대로
-      for (const sd of ['Left', 'Right']) {
+      const legs = () => { for (const sd of ['Left', 'Right']) {
         const ft = f.p[sd + 'Foot'], kn = f.p[sd + 'Leg'], hp = this.mpos(B[sd + 'UpLeg']);
         const pole = kn.clone().add(kn.clone().sub(hp.clone().add(ft).multiplyScalar(0.5)).multiplyScalar(2));
         this.ik(sd + 'UpLeg', sd + 'Leg', sd + 'Foot', ft, pole, this.len.ul, this.len.ll);
         this.model.updateMatrixWorld(true);
         const lw = relQuat(B[sd + 'Leg'], this.model, new T.Quaternion()); B[sd + 'Foot'].quaternion.copy(lw.invert().multiply(W[sd + 'Foot']));
-      }
+      } };
+      legs();
       if (aim && (aim.low || aim.high)) { this.rotM(B.Spine02, V(0, 0, 1), aim.low * 0.9 - aim.high * 0.5); this.rotM(B.Spine02, V(1, 0, 0), aim.low * 0.35); }
       this.model.updateMatrixWorld(true);
       // 머리: 공(또는 투수)을 조금 더 봄
@@ -610,13 +636,25 @@
       }
       // 배트: 두 손 잡은 자리에서 (아랫손 = 손잡이 끝 쪽)
       let D = f.D.clone(), K = f.gL.clone().addScaledVector(D, -this.gBot);
+      // 12-09 팔꿈치: 배트를 모션캡처 손 자리(어른 몸 크기)가 아니라 우리 몸 팔이 모션캡처 각도로 뻗은 손 자리에 둠
+      //   → 팔꿈치 각도가 모션캡처와 거의 같음 (맞은 뒤 팔을 쭉 뻗는 「익스텐션」이 살아남). 맞는 순간 조준은 그대로(mo.dct 로 빼 줌)
+      { const g = this.gripW({ K, D }), fk = this.mpos(B.RightHand).add(this.mpos(B.LeftHand)).multiplyScalar(0.5); this._dl = fk.sub(g.wR.add(g.wL).multiplyScalar(0.5)); K.add(aim && aim.w > 0 ? this._dl.clone().lerp(this.mo.dct, aim.w) : this._dl); }
       if (aim && aim.w > 0) {
         const qa = new T.Quaternion().setFromUnitVectors(aim.D0, aim.D), qw = new T.Quaternion().slerp(qa, aim.w);
         D.applyQuaternion(qw).normalize(); K.addScaledVector(aim.dK, aim.w);
       }
-      const eR = f.p.RightForeArm, eL = f.p.LeftForeArm;
-      const pl = (e, sh) => e.clone().add(e.clone().sub(sh).multiplyScalar(0.6));
-      this.placeBat({ K, D }, pl(eR, this.mpos(B.RightArm)), pl(eL, this.mpos(B.LeftArm)));
+      // 먼 공(바깥쪽): 팔이 짧아 손이 배트에 못 닿으면 엉덩이를 공 쪽으로 옮기고(발은 그대로) 상체를 숙여 뻗음 — 예전엔 배트가 공에서 최대 27cm 빗나감
+      if (aim && aim.w > 0) {
+        const g = this.gripW({ K, D }), sR = this.mpos(B.RightArm), sL = this.mpos(B.LeftArm), R = (this.len.ua + this.len.la) * 0.97;
+        const def = Math.max(0, g.wR.distanceTo(sR) - R, g.wL.distanceTo(sL) - R);
+        if (def > 0.005) {
+          const dir = g.wR.add(g.wL).sub(sR.add(sL)).setY(0).normalize(), sh = Math.min(def * 0.6, 0.2);
+          this.setHips(this.mpos(B.Hips).addScaledVector(dir, sh)); this.model.updateMatrixWorld(true); legs();
+          this.rotM(B.Spine01, V(0, 1, 0).cross(dir).normalize(), Math.min((def - sh) * 1.5 / 0.42, 0.7)); this.model.updateMatrixWorld(true);
+        }
+      }
+      // 팔꿈치가 향할 점 = 옮겨 붙인 모션캡처 팔꿈치 자리 (배트에 손을 맞춰도 팔꿈치는 사람이 실제로 굽힌 쪽에 가장 가깝게)
+      this.placeBat({ K, D }, this.mpos(B.RightForeArm), this.mpos(B.LeftForeArm));
     }
     // 장면 정하기 (모션캡처 판)
     moPose(st, s, Cm) {
@@ -632,12 +670,16 @@
         const L = this.lag, m0 = this.loadM != null ? Math.min(this.loadM, m.land) : m.land, ct = m.ct;
         let u; if (s < L) u = m0 + (ct - m0) * (s / L); else { const k = clamp((s - L) / ((m.fin - ct) * 1.6), 0, 1); u = ct + (m.fin - ct) * (1 - (1 - k) * (1 - k)); }
         f = this.moSample('swing', u);
-        // 조준: 맞는 순간 배트 = 조준점 (예전 코드가 정하던 배트 각도 그대로), 앞뒤로 부드럽게 풀림
-        const k = this.keys(Cm || this.contactM), c0 = m.c0, D0 = c0.D, K0 = c0.gL.clone().addScaledVector(D0, -this.gBot);
-        const w = u <= ct ? sstep(m0 + (ct - m0) * 0.15, ct, u) : 1 - sstep(ct + 0.03, ct + 0.2, u);
-        aim = { D0, D: k.contact.D, dK: k.contact.K.clone().sub(K0), w };
+        // 조준: 맞는 순간 스윗 스폿 = 공 자리. 12-09: 예전 코드의 배트 각도로 통째로 바꾸지 않고(팔이 접히고 꺾였음)
+        //   모션캡처 배트 각도에서 손잡이를 축으로 필요한 만큼만(최대 30°) 기울이고, 남는 거리만 손을 옮김 → 팔은 모션캡처에 가깝게
+        const k = this.keys(Cm || this.contactM), c0 = m.c0, D0 = c0.D, K0 = c0.gL.clone().addScaledVector(D0, -this.gBot).add(m.dct);
+        const Tg = k.contact.K.clone().addScaledVector(k.contact.D, this.sweet);
+        let Da = Tg.clone().sub(K0).normalize(); const an = Math.acos(clamp(Da.dot(D0), -1, 1)), AMAX = 0.52;
+        if (an > AMAX) Da = D0.clone().applyQuaternion(new T.Quaternion().slerp(new T.Quaternion().setFromUnitVectors(D0, Da), AMAX / an)).normalize();
+        const w = u <= ct ? sstep(m0 + (ct - m0) * 0.15, ct, u) : 1 - sstep(ct + 0.02, ct + 0.14, u);
+        aim = { D0, D: Da, dK: Tg.clone().sub(K0.clone().addScaledVector(Da, this.sweet)), w };
         // 낮은 공: 무릎을 더 굽히고(엉덩이 내림) 뒷어깨를 떨어뜨리고 홈 쪽으로 숙임 · 높은 공: 반대로 조금
-        const dy = (k.contact.K.y + k.contact.D.y * this.sweet) - (K0.y + D0.y * this.sweet);
+        const dy = Tg.y - (K0.y + D0.y * this.sweet);
         aim.low = clamp(-dy, 0, 0.5) * w; aim.high = clamp(dy, 0, 0.4) * w;
         if (aim.low > 0) { f.p.Hips = f.p.Hips.clone(); f.p.Hips.y -= aim.low * 0.3; }
         look = u <= ct ? 0.6 : 0.6 * (1 - sstep(ct, ct + 0.15, u));
