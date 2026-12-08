@@ -448,11 +448,13 @@
       const a = this.play('pitch'); if (!a) return;
       let best = 0, bt = 1.6, prev = null;
       for (let t = 0.8; t <= 2.2; t += 1 / 120) { this.mixer.setTime(t); this.model.updateMatrixWorld(true); const p = this.mpos(this.bones.RightHand); if (prev) { const v = (p.x - prev.x) * 120; if (v > best) { best = v; bt = t; } } prev = p; }
-      this.relT = bt + 0.012; this.mixer.setTime(0); this.stopClip(); this.resetPose();
+      this.relT = bt + 0.012; this.mixer.setTime(this.relT); this.model.updateMatrixWorld(true); this.relM = this.mpos(this.bones.RightHand).clone();   // 공 놓는 자리 (모든 폰이 똑같이)
+      this.mixer.setTime(0); this.stopClip(); this.resetPose();
       this.kickT = 0.45;   // 다리 드는 때 (타자가 준비 시작)
     }
     windup() { const a = this.play('pitch'); a.time = 0.08; this.wt = 0.08; return a; }
     handWorld(out) { return this.bones.RightHand.getWorldPosition(out || V(0, 0, 0)); }
+    relWorld() { this.model.updateMatrixWorld(true); return this.relM ? this.model.localToWorld(this.relM.clone()) : this.handWorld(); }
     idle(t) { if (this.action) return; this.resetPose(); this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.02); this.model.updateMatrixWorld(true); }
   }
 

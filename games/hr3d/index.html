@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=3">
+<link rel="stylesheet" href="style.css?v=4">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -27,6 +27,7 @@
   </div>
   <div class="btns"><button id="hEye" type="button" aria-label="타자 눈 시점 켜고 끄기">👁<span class="wide"> 타자눈</span></button><button id="hSub" type="button">🔄 교체</button><button id="hQuit" type="button" aria-label="그만하기">✕</button></div>
 </header>
+<ul id="vsBar" hidden></ul>
 <div id="pInfo" hidden></div>
 <div id="hInfo" hidden></div>
 <div id="banner" class="banner" hidden></div>
@@ -42,6 +43,7 @@
     <div class="tPick"><button id="tBat" class="pick" type="button"></button><span>vs</span><button id="tPit" class="pick" type="button"></button></div>
     <div class="tBest" id="tBest"></div>
     <button class="go" id="tStart" type="button">▶ PLAY BALL</button>
+    <div class="tVs" id="tVs" hidden><button id="tRace" class="sub" type="button">🤝 홈런 대결</button><button id="tDuel" class="sub" type="button">⚾ 투수 vs 타자</button></div>
     <p class="tHow">📱 화면 <b>아무 데나</b> 누르고 끌면 동그라미(배트 맞는 자리)가 따라 움직여요 → 손을 떼면 <b>스윙!</b> 동그라미는 남아 있어서 톡만 쳐도 돼요<br>🖱️ PC: 마우스를 공 올 자리에 두고 클릭(또는 스페이스)<br>🎯 공이 날아오면 <b>예상 지점</b>에 점이 생기고, 줄어드는 링이 점에 닿는 순간이 치는 타이밍!<br>홈런이 아니면 아웃 · 볼을 골라내면 아웃 아님 · 아웃 10개면 끝</p>
     <label class="tOpt"><input type="checkbox" id="tMute"> 소리</label>
     <a class="tHome" href="../">⟵ 게임 목록</a>
@@ -71,13 +73,31 @@
   </div>
 </section>
 
+<!-- 친구랑 대결: 투수 고르기 창 -->
+<div id="duPick" hidden>
+  <div class="dpHead"><b>던질 공을 골라요</b><span class="dpClock" id="dpClock">12</span></div>
+  <div class="dpKinds" id="dpKinds"></div>
+  <div class="dpRow"><div class="dpPad" id="dpPad"></div><div class="dpSide"><small>가운데 3×3 = 스트라이크<br>바깥 = 볼</small><button id="dpGo" class="go" type="button">던지기!</button></div></div>
+</div>
+<!-- 친구랑 대결: 결과 -->
+<section id="vsRes" class="scr">
+  <div class="rIn">
+    <div class="rHead G" id="vsHead">GAME SET</div>
+    <p class="vsMsg" id="vsMsg"></p>
+    <ol class="vsList" id="vsList"></ol>
+    <p class="vsNote" id="vsNote"></p>
+    <div class="rBtns"><button id="vsAgain" class="go" type="button">한 판 더</button><button id="vsExit" class="sub" type="button">나가기</button></div>
+  </div>
+</section>
+
 <section id="loading" class="scr on"><div class="ld"><b class="G">LOADING</b><span id="ldMsg">구장 짓는 중…</span><div class="bar"><i id="ldBar"></i></div></div></section>
 
 <script src="../vendor/three/three.min.js?v=r187"></script>
+<script src="../net.js?v=20261205f"></script>
 <script src="config.js?v=1"></script>
 <script src="phys.js?v=1"></script>
 <script src="field.js?v=7"></script>
 <script src="rig.js?v=8"></script>
-<script src="game.js?v=20"></script>
+<script src="game.js?v=22"></script>
 </body>
 </html>
