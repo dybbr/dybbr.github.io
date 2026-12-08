@@ -642,6 +642,8 @@
     const bk = p.brk && !p.pt.flut ? `휨 ${p.brk.v >= 0 ? '↑' : '↓'}${Math.abs(Math.round(p.brk.v))} ${p.brk.h >= 0 ? '→' : '←'}${Math.abs(Math.round(p.brk.h))}cm` : '';
     e.innerHTML = `<b>${Math.round(p.spd * 3.6)}<small>km/h</small></b><span>${p.pt.ko}</span>` + (STY.track ? `<em>${p.rpm.toLocaleString()} rpm${bk ? ' · ' + bk : ''}</em>` : bk ? `<em>${bk}</em>` : '');
     e.hidden = false;
+    // 12-09 하코 제보: 대결 점수판(#vsBar)과 같은 오른쪽 위라 겹쳤음 → 점수판이 보이면 그 아래로
+    { const vb = $('vsBar'); e.style.top = vb && !vb.hidden && innerWidth < 760 ? Math.round(vb.getBoundingClientRect().bottom + 8) + 'px' : ''; }
   }
   function hinfo(h, live) {
     const e = $('hInfo'); if (!h) { e.hidden = true; return; }
