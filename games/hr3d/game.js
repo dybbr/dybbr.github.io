@@ -779,6 +779,7 @@
     const prog = (k) => { $('ldBar').style.width = k + '%'; };
     prog(20);
     [batterGLB, pitcherGLB] = await Promise.all([HR3R.load((CFG.models && CFG.models.batter) || 'assets/batter.glb?v=3').then(g => { prog(60); return g; }), HR3R.load((CFG.models && CFG.models.pitcher) || 'assets/pitcher.glb?v=3').then(g => { prog(85); return g; })]);
+    try { HR3R.setGlove(await HR3R.load((CFG.models && CFG.models.glove) || 'assets/glove.glb?v=1')); } catch (e) { console.warn('glove.glb 없음 → 그린 글러브', e); }   // 없으면 예전 글러브
     makeBatter(); makePitcher(); prog(100);
     field.board.draw({ big: 'PLAY BALL', sub: CFG.team.name, foot: STY.ko });
     setBatCam(true);

@@ -243,7 +243,23 @@
     for (let i = 0; i < 8; i++) for (let j = 0; j < 8; j++) { const o = (i + j) % 2; g.fillStyle = o ? '#9a5628' : '#7c4019'; const x = i * 16, y = j * 16; if (o) g.fillRect(x + 1, y + 3, 14, 10); else g.fillRect(x + 3, y + 1, 10, 14); g.fillStyle = 'rgba(255,230,190,.15)'; g.fillRect(x + 3, y + 3, 4, 2); }
     const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; return t;
   }
+  // 12-08 하코 「장갑 같다 → 진짜 야구 글러브처럼」: 힉스필드로 만든 글러브 사진 → 3D 모델(assets/glove.glb)
+  //   모델 좌표: 손가락 = +Y, 주머니(손바닥 쪽) = +Z, 엄지 · 웹 = -X  →  손 뼈 쪽 규칙(손가락 +y, 주머니 +x, 엄지 +z)으로 돌려 맞춤
+  let gloveSrc = null;
+  function setGlove(gltf) { gloveSrc = gltf || null; }
+  function glbGlove(G) {
+    const g = new T.Group(), m = G.scene.clone(true);
+    m.traverse(o => { if (o.isMesh) { o.castShadow = true; o.receiveShadow = false; if (o.material) { o.material = o.material.clone(); o.material.roughness = 0.58; o.material.metalness = 0; } } });
+    const piv = new T.Group(); piv.add(m); piv.rotation.y = Math.PI / 2 + GLOVE.yaw;
+    const b = new T.Box3().setFromObject(piv), sz = b.getSize(new T.Vector3()), c = b.getCenter(new T.Vector3());
+    const k = GLOVE.h / sz.y; piv.scale.setScalar(k);
+    piv.position.set(-c.x * k + GLOVE.x, -b.min.y * k + GLOVE.y, -c.z * k + GLOVE.z);
+    g.add(piv); return g;
+  }
+  // 손 뼈 공간(m): 높이 h, 손목 끝이 y, 주머니 쪽으로 x, 엄지 쪽으로 z 만큼 옮김
+  const GLOVE = { h: 0.27, y: -0.075, x: 0.012, z: 0.012, yaw: 0 };
   function makeGlove(look) {
+    if (gloveSrc && look !== 'toon') return glbGlove(gloveSrc);
     const g = new T.Group();
     if (look === 'toon') {
       const m = new T.MeshToonMaterial({ color: '#a0552a' });
@@ -458,5 +474,5 @@
     idle(t) { if (this.action) return; this.resetPose(); this.rotM(this.bones.Spine01, V(1, 0, 0), Math.sin(t * 1.7) * 0.02); this.model.updateMatrixWorld(true); }
   }
 
-  window.HR3R = { load, Batter, Pitcher, makeBat, numberCanvas };
+  window.HR3R = { load, Batter, Pitcher, makeBat, numberCanvas, setGlove, GLOVE };
 })();
