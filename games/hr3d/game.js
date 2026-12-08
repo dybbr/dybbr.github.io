@@ -270,7 +270,7 @@
     function hookAt(s) { const T = s.times || []; let i = 0, ch = false; for (const l of s.lyrics || []) { if (/^\s*\[/.test(l)) { ch = /chorus|후렴/i.test(l); continue; } if (!String(l).trim()) continue; if (ch && T[i] && T[i][0] != null) return Math.max(0, +T[i][0] - 0.4); i++; } return 0; }
     function walk(no) {
       if (!on() || !+OPT.walkup || !M.songs) return;
-      const go = () => { const s = (songs || []).find(x => +x.no === +no && +x.grade === +CFG.grade && x.src); if (s) sting('walk' + no, s.src, 7, hookAt(s)); };
+      const go = () => { const s = (songs || []).find(x => +x.no === +no && +x.grade === +CFG.grade && x.src); if (s) sting('walk' + no, s.src, 7, s.hook != null ? +s.hook : hookAt(s)); };
       if (songs) return go();
       fetch(M.songs).then(r => r.json()).then(j => { songs = j.songs || []; go(); }).catch(() => { songs = []; });
     }
