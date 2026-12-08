@@ -95,7 +95,7 @@
 
   // ---------- 타구 ----------
   // ev: 타구 속도 m/s, la: 발사각(도), spray: 방향(도, -왼쪽 + 오른쪽), back: 역회전 rpm, side: 옆회전(-1~1, + = 오른쪽으로 휨)
-  //   돌려주는 것: { path, kind: 'hr'|'fair'|'foul'|'wall', dist(예상 비거리 m), land:{x,z}, apex, hang, tHr(담장 넘는 시각), roof(돔 지붕 맞은 곳), splash(바다에 빠짐) }
+  //   돌려주는 것: { path, kind: 'hr'|'fair'|'foul'|'wall', dist(예상 비거리 m), land:{x,z}, apex, hang, tHr(담장 넘는 시각), roof(돔 지붕 맞은 곳), splash(바다에 빠짐), tWall(담장 맞은 시각) }
   function batted(p0, ev, la, spray, back, side, F) {
     const h = battedRaw(p0, ev, la, spray, back, side, F, true);
     if (h.roof) { // 돔 지붕을 맞은 공: 홈런인지는 지붕 없는 계산으로 정함 (구장 규칙 「지붕 맞아도 홈런 거리면 홈런」 → 일반 구장과 홈런 수 같음)
@@ -110,7 +110,7 @@
     const hx = Math.cos(S), hz = Math.sin(S);   // 진행 방향 오른쪽(수평)
     const sp = { rpm: back, eff: 1, dir: [hx * side * 0.9, 1, hz * side * 0.9], cd: 0.32 };
     const p = p0.slice(), path = [{ t: 0, p: p.slice(), v: v.slice() }];
-    let t = 0, kind = null, tHr = 0, apex = 0, landed = null, bounces = 0, foulFirst = null, dist = 0, wallHit = false, roof = null, splash = false;
+    let t = 0, kind = null, tHr = 0, apex = 0, landed = null, bounces = 0, foulFirst = null, dist = 0, wallHit = false, tWall = 0, roof = null, splash = false;
     // 1) 예상 비거리: 담장·관중석 없다고 보고 땅(y=0)까지 (중계 화면 「비거리」)
     { const q = p.slice(), w = v.slice(); let tt = 0; while (q[1] > 0 && tt < 12) { step(q, w, sp, tt, DT * 2); tt += DT * 2; } dist = Math.hypot(q[0], q[2]); }
     // 2) 실제로 보일 길 (담장 · 관중석 · 튀기기)
@@ -123,7 +123,7 @@
       if (!kind && r >= fd && r < fd + 1.2 && fair && !landed) {
         if (p[1] > F.wall) { kind = 'hr'; tHr = t; }
         else if (!wallHit) { // 담장 맞고 튀어나옴
-          wallHit = true; const nx = p[0] / r, nz = p[2] / r, vn = v[0] * nx + v[2] * nz;
+          wallHit = true; tWall = t; const nx = p[0] / r, nz = p[2] / r, vn = v[0] * nx + v[2] * nz;
           if (vn > 0) { v[0] -= 1.45 * vn * nx; v[2] -= 1.45 * vn * nz; v[1] *= 0.6; }
           sp.rpm *= 0.3;
           if (!kind) kind = 'wall';
@@ -148,7 +148,7 @@
     }
     if (!kind) kind = 'fair';
     const end = path[path.length - 1];
-    return { path, kind, dist, land: landed || { x: end.p[0], z: end.p[2], t: end.t }, apex, hang: landed ? landed.t : end.t, tHr, end, roof, splash };
+    return { path, kind, dist, land: landed || { x: end.p[0], z: end.p[2], t: end.t }, apex, hang: landed ? landed.t : end.t, tHr, tWall, end, roof, splash };
   }
 
   window.HR3P = { G, DT, rng, pitch, flyPitch, crossZ, at, batted, fenceDist, sprayOf, kmh, acc, step };

@@ -70,46 +70,68 @@
     const t = new T.CanvasTexture(c); t.wrapS = t.wrapT = T.RepeatWrapping; return t;
   }
 
-  // ---------- 땅 그림 (잔디 줄무늬 · 내야 흙 · 워닝 트랙) ----------
-  //   그림 한 장이 x -110~110, z -132~20 을 덮음
+  // ---------- 땅 그림 (잔디 · 내야 흙 · 워닝 트랙의 색과 큰 무늬) ----------
+  //   그림 한 장이 x -110~110, z -132~20 을 덮음. 같은 모양을 '어느 땅인지' 그림(mask: 빨강 = 흙, 초록 = 워닝 트랙)에도 그림
+  //   → 셰이더가 mask 를 보고 가까이서 보이는 실사 결(잔디 잎 · 흙 알갱이 · 자갈)을 얹음 (groundDetail)
+  //   잔디 깎은 줄무늬는 셰이더가 그림 (보는 방향에 따라 밝고 어두운 줄이 바뀜)
   const GX0 = -110, GX1 = 110, GZ0 = -132, GZ1 = 20;
   function groundTexture(F, P, maxAniso, sea) {
     const W = 2048, H = Math.round(W * (GZ1 - GZ0) / (GX1 - GX0));
     const c = canvas(W, H), g = c.getContext('2d');
+    const MW = 1024, MH = Math.round(H * MW / W), mc = canvas(MW, MH), mg = mc.getContext('2d');
+    mg.fillStyle = '#000'; mg.fillRect(0, 0, MW, MH); mg.scale(MW / W, MH / H);
     const sx = W / (GX1 - GX0), sz = H / (GZ1 - GZ0);
     const X = x => (x - GX0) * sx, Z = z => (z - GZ0) * sz;
-    // 잔디 바탕
-    g.fillStyle = P.grass; g.fillRect(0, 0, W, H);
-    // 줄무늬: 두 파울선과 나란한 띠 → 다이아몬드 무늬
-    g.save(); g.translate(X(0), Z(0));
-    const stripe = (ang, w, col) => { g.save(); g.rotate(ang); g.fillStyle = col; for (let k = -40; k < 40; k += 2) g.fillRect(k * w * sx, -200 * sz, w * sx, 400 * sz); g.restore(); };
-    stripe(45 * D2R, 4.6, P.grassA); stripe(-45 * D2R, 4.6, P.grassB);
-    g.restore();
-    // 큰 얼룩 · 작은 점 (자연스러움)
     const r = rngf(11);
-    for (let i = 0; i < 260; i++) { const x = r() * W, y = r() * H, rr = 20 + r() * 90; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, r() < .5 ? 'rgba(0,0,0,.05)' : 'rgba(255,255,220,.035)'); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); }
-    const dirtPath = (fn) => { g.beginPath(); fn(); g.closePath(); };
+    // 같은 모양을 두 그림에: col = 색 그림, mcol = mask (없으면 색 그림만)
+    const both = (path, col, mcol, clip) => { for (const [ctx, cc] of [[g, col], [mg, mcol]]) { if (!cc) continue; ctx.save(); if (clip) { ctx.beginPath(); clip(ctx); ctx.clip(); } ctx.fillStyle = cc; ctx.beginPath(); path(ctx); ctx.fill(); ctx.restore(); } };
+    const blob = (x, y, rr, col) => { const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, col); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.fillRect(x - rr, y - rr, rr * 2, rr * 2); };
+    // 잔디 바탕 + 크고 작은 얼룩 (물 준 곳 · 마른 곳)
+    g.fillStyle = P.grass; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 420; i++) { const rr = (12 + r() * 110) * (i < 60 ? 2.2 : 1); blob(r() * W, r() * H, rr, r() < .55 ? `rgba(0,20,0,${.04 + r() * .05})` : `rgba(255,255,200,${.025 + r() * .035})`); }
+    // 잔 알갱이 (10~30cm): 중간 거리에서 잔디가 매끈한 판처럼 보이지 않게
+    for (let i = 0; i < 160000; i++) { const v = r(); g.fillStyle = v < .45 ? 'rgba(0,25,0,.09)' : v < .8 ? 'rgba(200,230,120,.06)' : 'rgba(20,60,40,.08)'; g.fillRect(r() * W, r() * H, 1 + r() * 2.2, 1 + r() * 2.2); }
+    // 수비수가 서는 자리 · 내야 가장자리 잔디가 닳아 살짝 누런 곳
+    for (const [rr, ph, n] of [[88, -30, 26], [96, 0, 26], [88, 30, 26], [38, -20, 14], [38, 22, 14], [36, -38, 10], [36, 38, 10]]) for (let i = 0; i < n; i++) {
+      const [x, z] = polar(rr + (r() - .5) * 9, ph + (r() - .5) * 9); blob(X(x), Z(z), (0.6 + r() * 1.8) * sx, `rgba(170,150,70,${.05 + r() * .06})`);
+    }
     // 내야 흙: 마운드에서 29m 원 ∩ 페어 지역 부채꼴
-    g.save();
-    dirtPath(() => { g.moveTo(X(0), Z(0)); const [x1, z1] = polar(60, -45), [x2, z2] = polar(60, 45); g.lineTo(X(x1), Z(z1)); g.lineTo(X(0), Z(-80)); g.lineTo(X(x2), Z(z2)); });
-    g.clip();
-    g.fillStyle = P.dirt; g.beginPath(); g.arc(X(0), Z(-RUBBER), 28.96 * sx, 0, Math.PI * 2); g.fill();
+    const wedge = ctx => { ctx.moveTo(X(0), Z(0)); const [x1, z1] = polar(60, -45), [x2, z2] = polar(60, 45); ctx.lineTo(X(x1), Z(z1)); ctx.lineTo(X(0), Z(-80)); ctx.lineTo(X(x2), Z(z2)); ctx.closePath(); };
+    const arcIn = ctx => ctx.arc(X(0), Z(-RUBBER), 28.96 * sx, 0, Math.PI * 2);
+    both(arcIn, P.dirt, '#f00', wedge);
+    // 흙 가장자리 = 물 뿌려 조금 짙음 (잔디와 닿는 띠)
+    g.save(); g.beginPath(); wedge(g); g.clip(); g.beginPath(); arcIn(g); g.clip();
+    { const gr = g.createRadialGradient(X(0), Z(-RUBBER), 25.2 * sx, X(0), Z(-RUBBER), 28.96 * sx); gr.addColorStop(0, 'rgba(60,25,10,0)'); gr.addColorStop(1, 'rgba(60,25,10,.22)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
+    // 흙 고르기(드래그) 자국: 마운드 둘레 동심원 · 아주 옅게
+    g.lineWidth = 0.18 * sx;
+    for (let k = 0; k < 34; k++) { const rr = 9 + k * 0.62; g.strokeStyle = k % 2 ? 'rgba(255,230,200,.05)' : 'rgba(40,15,0,.06)'; g.beginPath(); g.arc(X(0), Z(-RUBBER), rr * sx, 0, Math.PI * 2); g.stroke(); }
+    // 베이스 사이 주로(달리는 길) — 밟혀서 밝고 단단해 보임 · 유격수/2루수 자리 스파이크 자국
+    g.lineCap = 'round';
+    for (const [a, b] of [[[B45, -B45], [0, -2 * B45]], [[0, -2 * B45], [-B45, -B45]]]) { g.strokeStyle = 'rgba(255,225,190,.09)'; g.lineWidth = 1.1 * sx; g.beginPath(); g.moveTo(X(a[0]), Z(a[1])); g.lineTo(X(b[0]), Z(b[1])); g.stroke(); }
+    for (const [x0, z0, n] of [[-9, -34, 60], [9, -34, 60], [B45 - 1, -B45 - 2.5, 40], [-B45 + 1, -B45 - 2.5, 40], [0, -2 * B45 + 2, 40]]) for (let i = 0; i < n; i++) {
+      g.fillStyle = r() < .6 ? 'rgba(50,20,5,.13)' : 'rgba(255,230,200,.07)'; g.beginPath(); g.ellipse(X(x0 + (r() - .5) * 5), Z(z0 + (r() - .5) * 4), (0.08 + r() * 0.1) * sx, (0.14 + r() * 0.12) * sx, r() * 3, 0, 7); g.fill();
+    }
     g.restore();
     // 안쪽 잔디 (네모 다이아몬드를 1.3m 안으로 줄임)
     const inset = 1.3, d = B45 - inset * Math.SQRT2;
-    g.fillStyle = P.grass; g.beginPath(); g.moveTo(X(0), Z(-inset * Math.SQRT2)); g.lineTo(X(d), Z(-B45)); g.lineTo(X(0), Z(-2 * B45 + inset * Math.SQRT2)); g.lineTo(X(-d), Z(-B45)); g.closePath(); g.fill();
-    g.save(); g.clip(); g.globalAlpha = 0.6; g.translate(X(0), Z(0)); g.rotate(45 * D2R); g.fillStyle = P.grassA; for (let k = -10; k < 10; k += 2) g.fillRect(k * 4.6 * sx, -60 * sz, 4.6 * sx, 120 * sz); g.restore();
-    // 흙 동그라미: 홈(4m) · 마운드(2.74m) · 1·3루(3m) · 2루
-    const circ = (x, z, rr, col) => { g.fillStyle = col || P.dirt; g.beginPath(); g.arc(X(x), Z(z), rr * sx, 0, Math.PI * 2); g.fill(); };
+    const dia = ctx => { ctx.moveTo(X(0), Z(-inset * Math.SQRT2)); ctx.lineTo(X(d), Z(-B45)); ctx.lineTo(X(0), Z(-2 * B45 + inset * Math.SQRT2)); ctx.lineTo(X(-d), Z(-B45)); ctx.closePath(); };
+    both(dia, P.grass, '#000');
+    g.save(); g.beginPath(); dia(g); g.clip(); for (let i = 0; i < 40; i++) blob(X((r() - .5) * 30), Z(-B45 + (r() - .5) * 30), (1 + r() * 5) * sx, r() < .5 ? 'rgba(0,20,0,.06)' : 'rgba(255,255,200,.04)'); g.restore();
+    // 흙 동그라미: 홈(4m) · 마운드(2.74m) · 1·3루(2.9m)
+    const circ = (x, z, rr) => both(ctx => ctx.arc(X(x), Z(z), rr * sx, 0, Math.PI * 2), P.dirt, '#f00');
     circ(0, 0, 3.96); circ(0, -17.98, 2.74); circ(B45, -B45, 2.9); circ(-B45, -B45, 2.9);
     // 워닝 트랙
-    g.save(); g.beginPath();
-    for (let phi = -47; phi <= 47; phi += 1) { const [x, z] = polar(HR3P.fenceDist(F, Math.max(-45, Math.min(45, phi))) + 0.6, phi); phi === -47 ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); }
-    for (let phi = 47; phi >= -47; phi -= 1) { const [x, z] = polar(HR3P.fenceDist(F, Math.max(-45, Math.min(45, phi))) - 4.6, phi); g.lineTo(X(x), Z(z)); }
-    g.closePath(); g.fillStyle = P.track; g.fill(); g.restore();
-    // 흙 결: 점점이
-    const dots = (n, col, a) => { g.fillStyle = col; g.globalAlpha = a; for (let i = 0; i < n; i++) { const x = r() * W, y = r() * H; g.fillRect(x, y, 1 + r() * 1.5, 1 + r() * 1.5); } g.globalAlpha = 1; };
-    dots(90000, '#000', 0.05); dots(60000, '#fff', 0.035);
+    const trackPath = ctx => {
+      for (let phi = -47; phi <= 47; phi += 1) { const [x, z] = polar(HR3P.fenceDist(F, Math.max(-45, Math.min(45, phi))) + 0.6, phi); phi === -47 ? ctx.moveTo(X(x), Z(z)) : ctx.lineTo(X(x), Z(z)); }
+      for (let phi = 47; phi >= -47; phi -= 1) { const [x, z] = polar(HR3P.fenceDist(F, Math.max(-45, Math.min(45, phi))) - 4.6, phi); ctx.lineTo(X(x), Z(z)); }
+      ctx.closePath();
+    };
+    both(trackPath, P.track, '#0f0');
+    g.save(); g.beginPath(); trackPath(g); g.clip(); for (let i = 0; i < 260; i++) { const ph = (r() - .5) * 92, [x, z] = polar(HR3P.fenceDist(F, Math.max(-45, Math.min(45, ph))) - 2 + (r() - .5) * 4, ph); blob(X(x), Z(z), (0.8 + r() * 3) * sx, r() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,220,190,.05)'); } g.restore();
+    // 흙 · 트랙 잔 알갱이 (mask 가 흙인 곳만)
+    { const gc = canvas(W, H), gg = gc.getContext('2d'); gg.drawImage(mc, 0, 0, W, H);
+      const md = gg.getImageData(0, 0, W, H).data;
+      for (let i = 0; i < 120000; i++) { const x = (r() * W) | 0, y = (r() * H) | 0, k = (y * W + x) * 4; if (md[k] < 128 && md[k + 1] < 128) continue; g.fillStyle = r() < .55 ? 'rgba(40,15,0,.10)' : 'rgba(255,235,205,.07)'; g.fillRect(x, y, 1 + r() * 1.6, 1 + r() * 1.6); } }
     if (sea) { // 바다 구장: 담장 바로 뒤부터 땅을 도려냄 (투명 → 아래 바다가 보임)
       g.globalCompositeOperation = 'destination-out'; g.beginPath();
       for (let phi = SEA.a; phi <= SEA.b + 1e-6; phi += 0.5) { const [x, z] = polar(HR3P.fenceDist(F, Math.min(45, phi)) + 0.4, phi); phi === SEA.a ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); }
@@ -119,7 +141,68 @@
       g.beginPath(); g.rect(0, 0, W, H); for (let phi = -180; phi <= 180; phi += 2) { const [x, z] = polar(bowlDist(F, phi) + 3, phi); phi === -180 ? g.moveTo(X(x), Z(z)) : g.lineTo(X(x), Z(z)); } g.closePath();
       g.fill('evenodd'); g.globalCompositeOperation = 'source-over';
     }
-    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso; return t;
+    const t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.anisotropy = maxAniso;
+    const m = new T.CanvasTexture(mc); m.colorSpace = T.NoColorSpace;
+    return { map: t, mask: m };
+  }
+
+  // ---------- 실사 바닥 결 (12-08 7차) ----------
+  //   사진 타일 3장(잔디 잎 · 내야 흙 · 워닝 트랙 자갈, 힉스필드 → dev/make_ground_tex.py)은 '평균 대비 밝기 비율'(0.5 = 그대로)
+  //   → 큰 그림의 색은 그대로 두고 결만 곱함. 두 크기로 겹쳐 반복 무늬를 감추고, 결의 밝기로 살짝 울퉁불퉁(빛 받는 면)도 줌
+  const GD = { tGr: { value: null }, tCl: { value: null }, tTr: { value: null } };
+  function loadGroundDetail(base, aniso) {
+    const ph = new T.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); ph.needsUpdate = true;
+    for (const [k, f] of [['tGr', 'grass'], ['tCl', 'clay'], ['tTr', 'track']]) {
+      GD[k].value = ph;
+      new T.TextureLoader().load(base + `assets/ground_${f}.jpg?v=1`, t => { t.wrapS = t.wrapT = T.RepeatWrapping; t.anisotropy = aniso; t.colorSpace = T.NoColorSpace; GD[k].value = t; }, undefined, () => {});
+    }
+  }
+  // o: { mask, w: [잔디, 흙, 트랙] (mask 없을 때), stripe: 줄무늬 세기, amt: 결 세기, bump: 울퉁불퉁 세기 }
+  function groundDetail(mat, o) {
+    const U = Object.assign({}, GD, {
+      tGMask: { value: o.mask || GD.tCl.value }, uGMaskOn: { value: o.mask ? 1 : 0 }, uGMx: { value: new T.Vector4(GX0, GZ0, 1 / (GX1 - GX0), 1 / (GZ1 - GZ0)) },
+      uGW: { value: new T.Vector3(...(o.w || [1, 0, 0])) }, uGStripe: { value: o.stripe || 0 }, uGAmt: { value: o.amt == null ? 1 : o.amt }, uGBump: { value: o.bump || 0 },
+    });
+    mat.onBeforeCompile = sh => {
+      Object.assign(sh.uniforms, U);
+      sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vGW;')
+        .replace('#include <project_vertex>', '#include <project_vertex>\nvGW = (modelMatrix * vec4(transformed, 1.0)).xyz;');
+      sh.fragmentShader = sh.fragmentShader.replace('#include <common>', `#include <common>
+varying vec3 vGW;
+uniform sampler2D tGr, tCl, tTr, tGMask; uniform float uGMaskOn, uGStripe, uGAmt, uGBump; uniform vec4 uGMx; uniform vec3 uGW;
+float gdH;
+// 같은 사진을 세 크기(가까이 · 중간 · 멀리)로 돌려 겹쳐 곱함 → 반복이 안 보이고, 멀리서도 잔디 뭉치 · 흙 얼룩 결이 남음
+vec3 gdT(sampler2D t, vec2 p, vec3 s, vec2 k) {
+  const mat2 R1 = mat2(0.8, 0.6, -0.6, 0.8), R2 = mat2(-0.28, 0.96, -0.96, -0.28);
+  return texture2D(t, p * s.x).rgb * 2.0 * mix(vec3(1.0), texture2D(t, R1 * p * s.y + 0.37).rgb * 2.0, k.x) * mix(vec3(1.0), texture2D(t, R2 * p * s.z + 0.71).rgb * 2.0, k.y);
+}
+vec3 gdPerturb(vec3 sp, vec3 sn, vec2 dH, float fd) {
+  vec3 sX = normalize(dFdx(sp)), sY = normalize(dFdy(sp));
+  vec3 R1 = cross(sY, sn), R2 = cross(sn, sX); float det = dot(sX, R1) * fd;
+  return normalize(abs(det) * sn - sign(det) * (dH.x * R1 + dH.y * R2));
+}`)
+        .replace('#include <map_fragment>', `#include <map_fragment>
+{
+  vec2 wp = vGW.xz;
+  vec2 mk = smoothstep(0.3, 0.7, texture2D(tGMask, vec2((wp.x - uGMx.x) * uGMx.z, 1.0 - (wp.y - uGMx.y) * uGMx.w)).rg);
+  vec3 wt = mix(uGW, vec3(max(0.0, 1.0 - mk.r - mk.g), mk.r, mk.g), uGMaskOn);
+  vec3 det = wt.x * gdT(tGr, wp, vec3(1.55, 0.29, 0.055), vec2(0.6, 0.55)) + wt.y * gdT(tCl, wp, vec3(0.62, 0.15, 0.035), vec2(0.5, 0.4)) + wt.z * gdT(tTr, wp, vec3(1.05, 0.21, 0.05), vec2(0.5, 0.4));
+  gdH = dot(det, vec3(0.3, 0.59, 0.11));
+  diffuseColor.rgb *= mix(vec3(1.0), det, uGAmt);
+  vec2 vd = normalize(wp - cameraPosition.xz + vec2(1e-3));
+  float a1 = sin(3.14159265 * (wp.x + wp.y) * 0.15372), a2 = sin(3.14159265 * (wp.x - wp.y) * 0.15372);
+  float s1 = clamp(a1 / (fwidth(a1) * 1.5 + 1e-3), -1.0, 1.0), s2 = clamp(a2 / (fwidth(a2) * 1.5 + 1e-3), -1.0, 1.0);
+  float k1 = 0.45 + 0.55 * dot(vd, vec2(-0.7071, -0.7071)), k2 = 0.45 + 0.55 * dot(vd, vec2(0.7071, -0.7071));
+  diffuseColor.rgb *= 1.0 + uGStripe * wt.x * (s1 * k1 - s2 * k2) * 0.5;
+}`)
+        .replace('#include <normal_fragment_maps>', `#include <normal_fragment_maps>
+{
+  vec2 dH = vec2(dFdx(gdH), dFdy(gdH)) * uGBump * (1.0 - smoothstep(5.0, 40.0, distance(cameraPosition, vGW)));
+  normal = gdPerturb(-vViewPosition, normal, dH, faceDirection);
+}`);
+    };
+    mat.customProgramCacheKey = () => 'hr3-ground';
+    return mat;
   }
 
   // 홈 근처 고해상도 덧그림 (카메라가 가까워서) — 10m × 10m
@@ -526,9 +609,11 @@
     const fill = new T.DirectionalLight(P.fill[0], P.fill[1]); fill.position.set(...P.fill[2]); root.add(fill);
 
     // 땅
-    const gtex = groundTexture(F, P, aniso, SEAP), nrm = detailNormal(21);
+    const gt = groundTexture(F, P, aniso, SEAP), nrm = detailNormal(21);
+    loadGroundDetail(opt.base || '', aniso);
     nrm.repeat.set(220, 152);
-    const gmat = new T.MeshStandardMaterial({ map: gtex, normalMap: nrm, normalScale: new T.Vector2(0.55, 0.55), roughness: 0.92, metalness: 0, alphaTest: SEAP ? 0.5 : 0 });
+    const gmat = groundDetail(new T.MeshStandardMaterial({ map: gt.map, normalMap: nrm, normalScale: new T.Vector2(0.3, 0.3), roughness: 0.92, metalness: 0, alphaTest: SEAP ? 0.5 : 0 }),
+      { mask: gt.mask, stripe: opt.look === 'day' ? 0.36 : 0.32, amt: 0.9, bump: 0.55 });
     const gw = GX1 - GX0, gd = GZ1 - GZ0;
     const ground = new T.Mesh(new T.PlaneGeometry(gw, gd, 1, 1), gmat);
     ground.rotation.x = -Math.PI / 2; ground.position.set((GX0 + GX1) / 2, 0, (GZ0 + GZ1) / 2); ground.receiveShadow = true; root.add(ground);
@@ -537,7 +622,7 @@
     const outer = new T.Mesh(SEAP ? new T.CircleGeometry(600, 64, (90 - SEA.a) * D2R, (360 - (SEA.b - SEA.a)) * D2R) : new T.CircleGeometry(600, 48), new T.MeshStandardMaterial({ color: SEAP ? (opt.look === 'day' ? 0x6d7466 : 0x14181c) : P.grass, roughness: 1 }));
     outer.rotation.x = -Math.PI / 2; outer.position.y = -0.05; root.add(outer);
     // 홈 근처 고해상도
-    const home = new T.Mesh(new T.PlaneGeometry(10, 10), new T.MeshStandardMaterial({ map: homeTexture(P, aniso), transparent: true, roughness: .95, normalMap: nrm, normalScale: new T.Vector2(.4, .4), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }));
+    const home = new T.Mesh(new T.PlaneGeometry(10, 10), groundDetail(new T.MeshStandardMaterial({ map: homeTexture(P, aniso), transparent: true, roughness: .95, normalMap: nrm, normalScale: new T.Vector2(.25, .25), depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 }), { w: [0, 1, 0], amt: 0.9, bump: 0.55 }));
     home.material.normalMap = nrm.clone(); home.material.normalMap.repeat.set(10, 10); home.material.normalMap.needsUpdate = true;
     home.rotation.x = -Math.PI / 2; home.position.y = 0.004; home.receiveShadow = true; root.add(home);
 
@@ -561,7 +646,7 @@
         const pad = new T.Mesh(new T.BoxGeometry(0.42, 0.024, 0.42), rub); pad.position.set(x, 0.012, z); pad.rotation.y = Math.PI / 4; root.add(pad); }
       const edge = new T.Mesh(new T.ExtrudeGeometry(ps, { depth: 0.012, bevelEnabled: false }), rub); edge.scale.set(1.08, 1.08, 1); edge.rotation.x = Math.PI / 2; edge.position.y = 0.012; root.add(edge); }
     const mprof = [[0, 0.254], [0.62, 0.252], [1.0, 0.23], [1.5, 0.165], [2.0, 0.09], [2.45, 0.03], [2.74, 0.0]].map(p => new T.Vector2(p[0], p[1]));
-    const mound = new T.Mesh(new T.LatheGeometry(mprof.reverse(), 48), new T.MeshStandardMaterial({ color: P.dirt, roughness: 1, normalMap: nrm, side: T.DoubleSide }));
+    const mound = new T.Mesh(new T.LatheGeometry(mprof.reverse(), 48), groundDetail(new T.MeshStandardMaterial({ color: P.dirt, roughness: 1, normalMap: nrm, normalScale: new T.Vector2(.3, .3), side: T.DoubleSide }), { w: [0, 1, 0], amt: 0.9, bump: 0.55 }));
     mound.position.set(0, 0.004, -17.98); mound.receiveShadow = true; root.add(mound);
     { const bag = new T.Mesh(new T.SphereGeometry(0.06, 14, 10), new T.MeshStandardMaterial({ color: 0xece8dc, roughness: .95 })); bag.scale.set(1.2, 0.45, 0.85); bag.position.set(0.55, 0.205, -19.3); bag.castShadow = true; root.add(bag);
       const knot = new T.Mesh(new T.SphereGeometry(0.018, 8, 6), bag.material); knot.position.set(0.6, 0.235, -19.3); root.add(knot); }

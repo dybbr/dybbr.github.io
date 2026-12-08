@@ -28,7 +28,7 @@
   const ZONE = { x: 0.216 + 0.037, lo: 0.45, hi: 1.0 };   // 5학년 키(1.5m)에 맞춘 스트라이크 존
   const LS = { get(k, d) { try { const v = localStorage.getItem(CFG.storagePrefix + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(CFG.storagePrefix + k, JSON.stringify(v)); } catch (e) {} } };
   // 12-08 하코 「환경설정」: 타자 눈 화면 위치·크기, 타석 위치, 포수 · 수비수, 도움 표시, 소리, 구장
-  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal' }, LS.get('opt', {}));
+  const OPT = Object.assign({ eyePos: 'auto', eyeSize: 'm', boxFB: 0, boxIn: 0, catcher: 'ghost', fielders: 1, predict: 1, trail: 1, park: 'normal', bat: 'wood', bgm: 1, bgmVol: 45, walkup: 1 }, LS.get('opt', {}));
   if (QS.get('park')) OPT.park = QS.get('park');
   const PARK = ['normal', 'dome', 'sea'].includes(OPT.park) ? OPT.park : 'normal'; OPT.park = PARK;
   const PARK_KO = { normal: '일반 구장', dome: '돔 구장', sea: '바다 구장' };
@@ -142,37 +142,143 @@
     for (let i = 0; i < 7; i++) setTimeout(() => { const p = center.clone().add(V((Math.random() - .5) * 60, 30 + Math.random() * 25, (Math.random() - .5) * 30)); burst(p, 120, cols[i % cols.length], 14 + Math.random() * 6, 2.2, 1.6, 4); AU.boom(); }, i * 260);
   }
 
-  // ---------- 소리 (파일 없이 + 관중 함성 mp3) ----------
+  // ---------- 소리 ----------
+  //   12-08 7차: 실사 효과음 (힉스필드 Mirelo 로 만든 짧은 소리 → dev/make_sfx.py 로 자르고 크기 맞춤, assets/sfx)
+  //     + 구장 울림(잔향: 관중석 · 전광판에서 되돌아오는 소리, 돔은 더 길게) + 관중 웅성임 고리
+  //   파일을 못 받으면 예전 합성 소리로 대신함. 팀 소리(파이팅 · 삼진 · 박수 · 함성)는 CFG.sfx (사이트 sfx/ 폴더)
   const AU = (() => {
-    let ac = null, crowd = null, cheerBuf = null, master = null;
+    let ac = null, crowd = null, master = null, sfx = null, verb = null, amb = null, whizH = null, oohH = null;
+    const BUF = {}, NAMES = ['crack_hr', 'crack', 'ping', 'whiz', 'mitt', 'land', 'wall', 'throw', 'batdrop', 'tip', 'glove', 'grounder', 'ooh', 'aww', 'crowd_loop'];
     const noise = (len) => { const b = ac.createBuffer(1, ac.sampleRate * len, ac.sampleRate), d = b.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; };
+    const get = url => fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); }).then(a => new Promise((ok, no) => ac.decodeAudioData(a, ok, no))).catch(() => null);
+    const AMB0 = 0.32;   // 관중 웅성임 평소 크기
     function init() {
-      if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
+      if (ac) { if (ac.state === 'suspended') ac.resume(); MU.start(); return; }
       try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
       master = ac.createGain(); master.gain.value = LS.get('mute', false) ? 0 : 0.9; master.connect(ac.destination);
-      // 관중 웅성임 (갈색 잡음)
+      // 큰 소리가 겹쳐도 찢어지지 않게 살짝 눌러 줌
+      const comp = ac.createDynamicsCompressor(); comp.threshold.value = -10; comp.ratio.value = 4; comp.attack.value = 0.003; comp.release.value = 0.2;
+      sfx = ac.createGain(); sfx.gain.value = 1; sfx.connect(comp); comp.connect(master);
+      // 구장 울림: 짧은 되울림 두 번(관중석 · 전광판) + 길게 퍼지는 잔향. 돔은 지붕이 있어 더 길고 큼, 바다는 한쪽이 트여 짧음
+      const RT = PARK === 'dome' ? 2.8 : PARK === 'sea' ? 1.3 : 1.8, len = (ac.sampleRate * RT) | 0, ir = ac.createBuffer(2, len, ac.sampleRate);
+      for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0; for (let i = 0; i < len; i++) { lp += 0.3 * ((Math.random() * 2 - 1) - lp); const t = i / ac.sampleRate; d[i] = lp * Math.pow(1 - i / len, 2.4) * Math.min(1, t / 0.05) * 0.9; }
+        for (const [t, a] of [[0.09 + c * 0.012, 0.7], [0.21 + c * 0.02, 0.45], [0.38, 0.22]]) { const k = (t * ac.sampleRate) | 0; for (let j = 0; j < 120; j++) d[k + j] += a * (1 - j / 120) * (Math.random() * 2 - 1); } }
+      verb = ac.createConvolver(); verb.buffer = ir; const vg = ac.createGain(); vg.gain.value = PARK === 'dome' ? 0.75 : 0.5; verb.connect(vg); vg.connect(master);
+      // 관중 웅성임: 실사 고리 소리(받기 전 · 못 받으면 갈색 잡음)
       const b = ac.createBuffer(1, ac.sampleRate * 4, ac.sampleRate), d = b.getChannelData(0); let last = 0; for (let i = 0; i < d.length; i++) { last = (last + 0.02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
       const src = ac.createBufferSource(); src.buffer = b; src.loop = true; const f = ac.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 700; f.Q.value = 0.5;
       crowd = ac.createGain(); crowd.gain.value = 0.05; src.connect(f); f.connect(crowd); crowd.connect(master); src.start();
-      if (CFG.sfx && CFG.sfx.crowd) fetch(CFG.sfx.crowd).then(r => r.arrayBuffer()).then(a => ac.decodeAudioData(a)).then(x => { cheerBuf = x; }).catch(() => {});
+      amb = ac.createGain(); amb.gain.value = 0; amb.connect(master);
+      for (const n of NAMES) get(`assets/sfx/${n}.mp3?v=1`).then(x => { if (!x) return; BUF[n] = x; if (n === 'crowd_loop') { const s = ac.createBufferSource(); s.buffer = x; s.loop = true; s.connect(amb); s.start(); crowd.gain.cancelScheduledValues(ac.currentTime); crowd.gain.value = 0; amb.gain.setTargetAtTime(AMB0, ac.currentTime, 0.8); } });
+      for (const k in (CFG.sfx || {})) get(CFG.sfx[k]).then(x => { if (x) BUF[k] = x; });
+      MU.start();   // 첫 손길에 배경음악도 (휴대폰은 손으로 누른 뒤에만 소리가 남)
     }
+    // 실사 소리 한 번: o = { gain, rate, delay, pan, verb(울림 보내는 양), bus } → 튼 소리(멈출 때 씀) · 없으면 null
+    function play(n, o) {
+      o = o || {}; const b = BUF[n]; if (!ac || !b) return null;
+      const t = ac.currentTime + Math.max(0, o.delay || 0);
+      const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = o.rate || 1;
+      const g = ac.createGain(); g.gain.value = o.gain == null ? 1 : o.gain; s.connect(g);
+      let out = g; if (o.pan && ac.createStereoPanner) { const p = ac.createStereoPanner(); p.pan.value = Math.max(-1, Math.min(1, o.pan)); g.connect(p); out = p; }
+      out.connect(o.bus || sfx);
+      if (o.verb && verb) { const v = ac.createGain(); v.gain.value = o.verb; out.connect(v); v.connect(verb); }
+      s.start(t); return { s, g };
+    }
+    function fadeOut(h, sec) { if (!h || !ac) return; const t = ac.currentTime; try { h.g.gain.cancelScheduledValues(t); h.g.gain.setValueAtTime(h.g.gain.value, t); h.g.gain.linearRampToValueAtTime(0.0001, t + (sec || 0.08)); h.s.stop(t + (sec || 0.08) + 0.05); } catch (e) {} }
     const env = (node, t0, a, peak, dec) => { node.gain.setValueAtTime(0.0001, t0); node.gain.exponentialRampToValueAtTime(peak, t0 + a); node.gain.exponentialRampToValueAtTime(0.0001, t0 + a + dec); };
-    function crack(power) { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.25); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + power * 1600; bp.Q.value = 1.4; const g = ac.createGain(); env(g, t, 0.002, 0.9 * (0.4 + power * 0.6), 0.12 + power * 0.12); s.connect(bp); bp.connect(g); g.connect(master); s.start(t);
-      const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(320 + power * 200, t); o.frequency.exponentialRampToValueAtTime(90, t + 0.08); const g2 = ac.createGain(); env(g2, t, 0.002, 0.5, 0.09); o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.2); }
-    function whoosh() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.3); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = 2; bp.frequency.setValueAtTime(400, t); bp.frequency.exponentialRampToValueAtTime(2400, t + 0.16); const g = ac.createGain(); env(g, t, 0.05, 0.25, 0.14); s.connect(bp); bp.connect(g); g.connect(master); s.start(t); }
-    function pop() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.1); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g = ac.createGain(); env(g, t, 0.001, 0.8, 0.07); s.connect(lp); lp.connect(g); g.connect(master); s.start(t); }
-    function boom() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(1.2); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = ac.createGain(); env(g, t, 0.005, 0.35, 0.9); s.connect(lp); lp.connect(g); g.connect(master); s.start(t); }
-    function cheer(big) { if (!ac) return; const t = ac.currentTime; crowd.gain.cancelScheduledValues(t); crowd.gain.setTargetAtTime(big ? 0.35 : 0.16, t, 0.08); crowd.gain.setTargetAtTime(0.05, t + (big ? 3.5 : 1.2), 0.8);
-      if (big && cheerBuf) { const s = ac.createBufferSource(); s.buffer = cheerBuf; const g = ac.createGain(); g.gain.value = 0.7; s.connect(g); g.connect(master); s.start(t); } }
-    function groan() { if (!ac) return; const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.6); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = ac.createGain(); env(g, t, 0.05, 0.06, 0.6); o.connect(lp); lp.connect(g); g.connect(master); o.start(t); o.stop(t + 0.8); }
-    function blip(f) { if (!ac) return; const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = f || 880; const g = ac.createGain(); env(g, t, 0.003, 0.08, 0.08); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.12); }
+    const jit = (k) => 1 + (Math.random() - .5) * k;   // 같은 소리도 조금씩 다르게
+    // 타격음: 잘 맞을수록 크고 날카로운 「딱!」(나무) · 「깡!」(알루미늄, 설정) — 빗맞으면 가벼운 「틱」 · 몸통을 받쳐 주는 낮은 「퉁」
+    function crack(power, kind) {
+      if (!ac) return; fadeOut(whizH, 0.05); whizH = null;
+      const metal = OPT.bat === 'metal', weak = kind === 'tip' || power < 0.12;
+      const n = weak ? 'tip' : metal ? 'ping' : power > 0.62 ? 'crack_hr' : 'crack';
+      const ok = play(n, { gain: weak ? 0.75 : 0.55 + power * 0.45, rate: (metal ? 0.94 + power * 0.12 : 0.96 + power * 0.08) * jit(0.04), verb: weak ? 0.1 : 0.25 + power * 0.45 });
+      const t = ac.currentTime;
+      if (!ok) { const s = ac.createBufferSource(); s.buffer = noise(0.25); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800 + power * 1600; bp.Q.value = 1.4; const g = ac.createGain(); env(g, t, 0.002, 0.9 * (0.4 + power * 0.6), 0.12 + power * 0.12); s.connect(bp); bp.connect(g); g.connect(sfx); s.start(t); }
+      if (!weak) { const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(metal ? 420 : 260 + power * 120, t); o.frequency.exponentialRampToValueAtTime(80, t + 0.09); const g2 = ac.createGain(); env(g2, t, 0.002, ok ? 0.22 : 0.5, 0.09); o.connect(g2); g2.connect(sfx); o.start(t); o.stop(t + 0.2); }
+    }
+    // 투수가 던질 때: 팔 휘두르는 소리 + 발 딛는 소리 (멀리서 작게)
+    function release() { play('throw', { gain: 0.3 * jit(0.2), rate: jit(0.06), verb: 0.08 }); }
+    // 공이 날아와 지나가는 「쉭—」: 소리 가장 큰 곳(0.25초)이 공이 타자 앞을 지나는 순간에 오게 at(초 뒤)에 틀기
+    function whiz(spd, at) {
+      if (!ac || !BUF.whiz) return; const k = Math.max(0, Math.min(1, (spd - 22) / 18)), rate = 0.86 + k * 0.28;
+      fadeOut(whizH, 0.03); whizH = play('whiz', { gain: 0.25 + k * 0.55, rate, delay: at - 0.25 / rate, pan: 0.15 });
+    }
+    // 포수 미트 「퍽!」: 빠를수록 크게
+    function mitt(spd) { const k = Math.max(0, Math.min(1, ((spd || 35) - 22) / 18)); fadeOut(whizH, 0.04); whizH = null; if (!play('mitt', { gain: 0.45 + k * 0.55, rate: (0.94 + k * 0.1) * jit(0.04), verb: 0.25 })) pop(); }
+    // 방망이 헛도는 바람 소리 (합성: 짧고 빠르게 올라가는 바람)
+    function whoosh() { if (!ac) return; const t = ac.currentTime; for (const [f0, f1, q, gn, d] of [[350, 2200, 1.6, 0.22, 0.17], [900, 4200, 3, 0.08, 0.12]]) { const s = ac.createBufferSource(); s.buffer = noise(0.3); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.Q.value = q; bp.frequency.setValueAtTime(f0, t); bp.frequency.exponentialRampToValueAtTime(f1, t + d); const g = ac.createGain(); env(g, t, 0.06, gn, 0.12); s.connect(bp); bp.connect(g); g.connect(sfx); s.start(t); } }
+    function pop() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.1); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 900; const g = ac.createGain(); env(g, t, 0.001, 0.8, 0.07); s.connect(lp); lp.connect(g); g.connect(sfx); s.start(t); }
+    // 타구가 땅에 떨어짐(잔디 「툭툭」 · 흙 땅볼 「사각」) · 담장 「쿵」 · 수비수 글러브 「탁」 · 배트 던져 떨어지는 「딱 딱」
+    function land(dirt, far) { play(dirt ? 'grounder' : 'land', { gain: (dirt ? 0.7 : 0.8) * (far ? 0.6 : 1), rate: jit(0.08), verb: 0.12 }); }
+    function wall() { play('wall', { gain: 0.95, rate: jit(0.05), verb: 0.4 }); }
+    function glove() { play('glove', { gain: 0.8, rate: jit(0.06), verb: 0.15 }); }
+    function batdrop() { play('batdrop', { gain: 0.5, rate: jit(0.06), verb: 0.1, pan: -0.2 }); }
+    function boom() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(1.2); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = ac.createGain(); env(g, t, 0.005, 0.35, 0.9); s.connect(lp); lp.connect(g); g.connect(sfx); s.start(t); if (verb) g.connect(verb); }
+    // 관중: 웅성임 크기를 올렸다 내림 · 크게 뜬 공이면 「오오오~」 · 아깝게 잡히면 「아~」
+    function crowdTo(v, hold) { if (!ac) return; const t = ac.currentTime, g = BUF.crowd_loop ? amb.gain : crowd.gain, base = BUF.crowd_loop ? AMB0 : 0.05, k = BUF.crowd_loop ? 1 : 0.35; g.cancelScheduledValues(t); g.setTargetAtTime(v * k, t, 0.08); g.setTargetAtTime(base, t + hold, 0.9); }
+    function cheer(big) { if (!ac) return; crowdTo(big ? 1.1 : 0.55, big ? 3.5 : 1.2);
+      if (big) { fadeOut(oohH, 0.6); oohH = null; if (BUF.crowd) play('crowd', { gain: 0.7 }); if (BUF.clap) play('clap', { gain: 0.35, delay: 2.2 }); } }
+    function ooh(k) { if (oohH) return; oohH = play('ooh', { gain: 0.35 + 0.45 * (k || 1) }); }
+    function groan(near) { if (!ac) return; const h = oohH; oohH = null; fadeOut(h, 0.35);
+      if (play('aww', { gain: near ? 0.75 : 0.32, rate: jit(0.05) })) return;
+      const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(220, t); o.frequency.exponentialRampToValueAtTime(140, t + 0.6); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 500; const g = ac.createGain(); env(g, t, 0.05, 0.06, 0.6); o.connect(lp); lp.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.8); }
+    function blip(f) { if (!ac) return; const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'square'; o.frequency.value = f || 880; const g = ac.createGain(); env(g, t, 0.003, 0.08, 0.08); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.12); }
+    // 팀 소리 (사이트 sfx/ — 파이팅 · 삼진 잡았다)
+    function team(n, gain) { play(n, { gain: gain || 0.7 }); }
     // 바다에 첨벙 · 돔 지붕 쿵 (12-08 구장 3종)
-    function splash() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.9); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(400, t + 0.7); const g = ac.createGain(); env(g, t, 0.01, 0.5, 0.8); s.connect(lp); lp.connect(g); g.connect(master); s.start(t);
-      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.18); const g2 = ac.createGain(); env(g2, t, 0.003, 0.35, 0.2); o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.3); }
-    function bonk() { if (!ac) return; const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.5); const g = ac.createGain(); env(g, t, 0.004, 0.6, 0.6); o.connect(g); g.connect(master); o.start(t); o.stop(t + 0.7);
-      const s = ac.createBufferSource(); s.buffer = noise(0.4); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 1.2; const g2 = ac.createGain(); env(g2, t, 0.002, 0.4, 0.35); s.connect(bp); bp.connect(g2); g2.connect(master); s.start(t); }
-    function mute(m) { LS.set('mute', m); if (master) master.gain.value = m ? 0 : 0.9; }
-    return { init, crack, whoosh, pop, boom, cheer, groan, blip, mute, splash, bonk };
+    function splash() { if (!ac) return; const t = ac.currentTime; const s = ac.createBufferSource(); s.buffer = noise(0.9); const lp = ac.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.setValueAtTime(2600, t); lp.frequency.exponentialRampToValueAtTime(400, t + 0.7); const g = ac.createGain(); env(g, t, 0.01, 0.5, 0.8); s.connect(lp); lp.connect(g); g.connect(sfx); s.start(t);
+      const o = ac.createOscillator(); o.type = 'sine'; o.frequency.setValueAtTime(900, t); o.frequency.exponentialRampToValueAtTime(160, t + 0.18); const g2 = ac.createGain(); env(g2, t, 0.003, 0.35, 0.2); o.connect(g2); g2.connect(sfx); o.start(t); o.stop(t + 0.3); }
+    function bonk() { if (!ac) return; const t = ac.currentTime; const o = ac.createOscillator(); o.type = 'triangle'; o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(70, t + 0.5); const g = ac.createGain(); env(g, t, 0.004, 0.6, 0.6); o.connect(g); g.connect(sfx); o.start(t); o.stop(t + 0.7); if (verb) g.connect(verb);
+      const s = ac.createBufferSource(); s.buffer = noise(0.4); const bp = ac.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 1.2; const g2 = ac.createGain(); env(g2, t, 0.002, 0.4, 0.35); s.connect(bp); bp.connect(g2); g2.connect(sfx); s.start(t); }
+    function mute(m) { LS.set('mute', m); if (master) master.gain.value = m ? 0 : 0.9; MU.apply(); }
+    return { init, crack, release, whiz, mitt, whoosh, pop, land, wall, glove, batdrop, boom, cheer, ooh, groan, blip, team, mute, splash, bonk, get ready() { return !!ac; } };
+  })();
+
+  // ---------- 배경음악: 대연초 야구부 음악 (팀 앱 「응원 소리」와 같은 곡, 인터넷 CDN) ----------
+  //   bgm(공수 교대)을 낮게 깔고, 투구 때는 줄였다가(소리 크기를 못 바꾸는 아이폰은 잠깐 멈춤) 공이 끝나면 다시
+  //   홈런이면 「홈런!」, 경기 끝은 「득점 축하」를 잠깐 틀고 다시 bgm · 타자가 바뀌면 그 선수 주제곡 후렴(설정 「타자 등장곡」)
+  const MU = (() => {
+    const M = CFG.music || {}; let el = null, cur = '', duck = false, fadeT = 0, stingT = 0, volOk = null, started = false, songs = null;
+    const on = () => started && !!+OPT.bgm && !LS.get('mute', false) && !!M.bgm;
+    const canVol = () => { if (volOk == null) { try { const a = new Audio(); a.volume = 0.5; volOk = Math.abs(a.volume - 0.5) < 0.01; } catch (e) { volOk = false; } } return volOk; };
+    const level = () => Math.max(0, Math.min(1, (+OPT.bgmVol || 45) / 100)) * (duck ? 0.28 : 1);
+    function fadeTo(v, ms, done) {
+      clearInterval(fadeT); if (!el) return;
+      if (!canVol()) { if (v <= 0.001) { try { el.pause(); } catch (e) {} } done && done(); return; }
+      const v0 = el.volume, n = Math.max(1, Math.round((ms || 400) / 50)); let i = 0;
+      fadeT = setInterval(() => { i++; const k = i / n; try { el.volume = Math.max(0, Math.min(1, v0 + (v - v0) * k)); } catch (e) {} if (i >= n) { clearInterval(fadeT); done && done(); } }, 50);
+    }
+    function load(key, src, loop, at) {
+      if (!el) { el = new Audio(); el.preload = 'auto'; el.addEventListener('error', () => { cur = ''; }); }
+      if (cur !== key) { cur = key; el.src = src; el.loop = !!loop; try { el.currentTime = at || 0; } catch (e) { el.addEventListener('loadedmetadata', () => { try { el.currentTime = at || 0; } catch (x) {} }, { once: true }); } }
+      if (canVol()) el.volume = 0;
+      const p = el.play(); if (p && p.catch) p.catch(() => {});
+    }
+    // 평소 배경음악 (계속 돔)
+    function bgm() { if (!on()) return stop(); if (stingT) return; if (cur !== 'bgm' || el.paused) load('bgm', M.base + M.bgm, true); if (!canVol() && duck) { try { el.pause(); } catch (e) {} return; } fadeTo(level(), 900); }
+    function stop(ms) { clearTimeout(stingT); stingT = 0; if (el) fadeTo(0, ms || 500, () => { try { el.pause(); } catch (e) {} }); }
+    // 짧게 틀 곡 (홈런 · 경기 끝 · 등장곡): sec 뒤 서서히 끄고 다시 bgm
+    function sting(key, src, sec, at) {
+      if (!on() || !src) return; clearTimeout(stingT);
+      load(key, src, false, at); duck = false; fadeTo(Math.min(1, level() * 1.6 + 0.1), 600);
+      stingT = setTimeout(() => { fadeTo(0, 1200, () => { stingT = 0; cur = ''; bgm(); }); }, sec * 1000);
+    }
+    function hr() { sting('hr', M.hr && M.base + M.hr, 9); }
+    function end() { sting('end', M.end && M.base + M.end, 14); }
+    // 타자 등장곡: cheer-songs.json 에서 같은 학년 · 등번호 곡의 후렴부터 7초
+    function hookAt(s) { const T = s.times || []; let i = 0, ch = false; for (const l of s.lyrics || []) { if (/^\s*\[/.test(l)) { ch = /chorus|후렴/i.test(l); continue; } if (!String(l).trim()) continue; if (ch && T[i] && T[i][0] != null) return Math.max(0, +T[i][0] - 0.4); i++; } return 0; }
+    function walk(no) {
+      if (!on() || !+OPT.walkup || !M.songs) return;
+      const go = () => { const s = (songs || []).find(x => +x.no === +no && +x.grade === +CFG.grade && x.src); if (s) sting('walk' + no, s.src, 7, hookAt(s)); };
+      if (songs) return go();
+      fetch(M.songs).then(r => r.json()).then(j => { songs = j.songs || []; go(); }).catch(() => { songs = []; });
+    }
+    function setDuck(d) { if (duck === d) return; duck = d; if (stingT || !on() || !el) return; if (!canVol()) { if (d) { try { el.pause(); } catch (e) {} } else bgm(); return; } fadeTo(level(), d ? 350 : 900); }
+    function start() { started = true; bgm(); }
+    function apply() { if (!on()) stop(200); else if (!stingT) bgm(); }
+    document.addEventListener('visibilitychange', () => { if (!el) return; if (document.hidden) { try { el.pause(); } catch (e) {} } else if (on()) { const p = el.play(); if (p && p.catch) p.catch(() => {}); } });
+    return { start, bgm, stop, hr, end, walk, duck: setDuck, apply };
   })();
 
   // ---------- 선수 ----------
@@ -226,9 +332,10 @@
     G.seed = o.seed || parseInt(QS.get('seed'), 10) || ((Date.now() / 1000) | 0); G.rnd = P.rng(G.seed);
     G.prnd = P.rng((G.seed * 2654435761) >>> 0 || 7);   // 공 고르기 전용 (판정의 흔들림과 따로 → 같은 씨앗이면 누구나 같은 공)
     hud(); show('hud'); hide('title'); hide('result'); boardBat();
+    if (!AUTO) AU.team('fight', 0.55);
     if (o.noIntro) { setBatCam(true); setState('ready'); } else introCut('both');
   }
-  function setState(s) { G.st = s; G.t = 0; }
+  function setState(s) { G.st = s; G.t = 0; if (s === 'windup') MU.duck(true); else if (s === 'ready' || s === 'end' || s === 'intro') MU.duck(false); }
   function boardBat() { field.board.draw({ title: 'NOW BATTING', big: 'No.' + curB, sub: `${CFG.grade}학년 · 투수 No.${curP}`, foot: `오늘 ${G.hr || 0}호 · 아웃 ${G.outs || 0}/${CFG.outs}` }); }
 
   // 선수 소개 컷: 투수 가까이 → 타자 등번호 → 타석 카메라
@@ -239,6 +346,7 @@
     if (which === 'both' || which === 'pit') seq.push({ d: 1.6, cam: () => { const L = pitcher.mirrored ? -1 : 1; camTo(V(3.4 * L, 1.6, -16.4), V(0, 1.05, -18.6), 30, true); camTo(V(2.6 * L, 1.5, -17.0), V(0, 1.1, -18.6), 26); }, card: `<small>마운드</small><b>No.${pi.no}</b><span>${pi.ko} · ${pi.hand === 'L' ? '좌투' : '우투'}</span>` });
     if (which === 'both' || which === 'bat') seq.push({ d: 1.6, cam: () => { const L = batter.mirrored ? -1 : 1; const h = V(-0.8 * L, 1.0, 0); camTo(h.clone().add(V(-2.4 * L, 0.5, 1.4)), h.clone().add(V(0, 0.15, 0)), 30, true); camTo(h.clone().add(V(-1.9 * L, 0.45, 1.0)), h.clone().add(V(0.1, 0.2, 0)), 28); }, card: `<small>타석</small><b>No.${bi.no}</b><span>${CFG.grade}학년 · ${bi.bats === 'L' ? '좌타' : '우타'}</span>` });
     G.seq = seq; G.seqI = -1; G.seqT = 0;
+    if (which === 'bat') MU.walk(curB);   // 타자가 바뀌면 그 선수 주제곡 후렴 (설정 「타자 등장곡」)
   }
   function stepIntro(dt) {
     G.seqT -= dt;
@@ -283,6 +391,7 @@
     // 맞기 좋은 순간 (자동 타격 · 판정용)
     const ci = P.crossZ(p.path, Z_IDEAL); p.tIdeal = ci ? ci.t : r.cross.t; p.vzIdeal = ci ? ci.vz : 35;
     const cm = P.crossZ(p.path, CATCH.mz); p.tMitt = cm ? cm.t : r.cross.t + 0.03;   // 포수 미트에 들어가는 순간
+    AU.release(); AU.whiz(p.spd, p.cross.t);   // 팔 휘두르는 소리 · 공이 타자 앞을 지날 때 가장 큰 「쉭—」
     pinfo(p);
     if (AUTO) planAuto();
   }
@@ -343,7 +452,9 @@
   // 맞은 공 보여 주기 (내 판정 · 1:1 에서 타자 폰이 보낸 판정 모두)
   function applyHit(hit, B) {
     G.hit = hit; ball.position.copy(B);
-    AU.crack(clamp((hit.ev - 20) / 28, 0, 1));
+    AU.crack(clamp((hit.ev - 20) / 28, 0, 1), hit.kind === 'foul' && (hit.ev < 30 || Math.abs(hit.la) > 50) ? 'tip' : '');
+    // 크게 뜬 공: 관중 「오오오~」 (담장 거리의 70% 넘게 갈 공)
+    if (hit.kind !== 'foul' && hit.la > 14 && hit.dist > 0.7 * P.fenceDist(F, clamp(hit.spray, -45, 45))) AU.ooh(clamp((hit.dist / P.fenceDist(F, clamp(hit.spray, -45, 45)) - 0.7) / 0.3, 0, 1));
     CAMS.shake = 0.02 + hit.q * 0.05;
     batter.look3 = null;
     // 홈런 각이면 잠깐 느리게
@@ -357,7 +468,7 @@
   }
 
   // ---------- 결과 ----------
-  function addOut(txt, sub) { G.outs++; G.streak = 0; hud(); banner(txt, sub, 'out'); AU.groan(); }
+  function addOut(txt, sub, near) { G.outs++; G.streak = 0; hud(); banner(txt, sub, 'out'); AU.groan(!!near); }
   function resolveHit() {
     if (G.du) return duResolve('hit');
     const h = G.hit, p = G.pitch, b = G.byBat[curB] || (G.byBat[curB] = { hr: 0, ab: 0, long: 0 }); b.ab++;
@@ -367,16 +478,16 @@
       if (p.golden && G.outs > 0) G.outs--;
       banner('HOMERUN!', `${dist}m · ${Math.round(h.ev * 3.6)}km/h · ${Math.round(h.la)}°`, 'hr');
       field.board.draw({ title: `No.${curB} HOMERUN`, big: dist + 'm', sub: `타구 ${Math.round(h.ev * 3.6)}km/h · 각도 ${Math.round(h.la)}°`, foot: `오늘 ${G.hr}호` });
-      AU.cheer(true); fireworks(V(h.end.p[0], 0, h.end.p[2]));
+      AU.cheer(true); MU.hr(); fireworks(V(h.end.p[0], 0, h.end.p[2]));
       if (h.splash) { G.sea = (G.sea || 0) + 1; field.board.draw({ title: 'SPLASH HIT!', big: dist + 'm', sub: '바다 홈런 🌊', foot: `오늘 바다 홈런 ${G.sea}개 · ${G.hr}호` }); }
       hud();
       if (G.streak >= (CFG.ko3 || 3) && !G.vs) { G.pendingKO = true; }
     } else if (h.kind === 'foul') addOut('파울', '홈런이 아니면 아웃!');
-    else if (h.kind === 'wall') addOut('펜스 직격!', `아깝다! ${dist}m`);
-    else if (h.roof) addOut('돔 맞음!', '지붕을 맞고 떨어졌어요 · 아웃');
+    else if (h.kind === 'wall') addOut('펜스 직격!', `아깝다! ${dist}m`, true);
+    else if (h.roof) addOut('돔 맞음!', '지붕을 맞고 떨어졌어요 · 아웃', true);
     else {
       const la = h.la, t = la < 10 ? '땅볼' : la < 24 ? '라인드라이브' : la > 55 ? '높이 뜬 공' : '플라이';
-      addOut(t + ' 아웃', `${dist}m · ${Math.round(h.ev * 3.6)}km/h`);
+      addOut(t + ' 아웃', `${dist}m · ${Math.round(h.ev * 3.6)}km/h`, la >= 14 && dist > 0.75 * P.fenceDist(F, clamp(h.spray || 0, -45, 45)));
       if (la >= 10) AU.cheer(false);
     }
     G.log.push({ k: h.kind, d: dist, ev: Math.round(h.ev * 3.6), la: Math.round(h.la), sp: Math.round(h.spray), b: curB, p: curP });
@@ -406,6 +517,7 @@
     $('rBats').innerHTML = Object.keys(G.byBat).map(no => { const b = G.byBat[no]; return `<li><b>No.${no}</b><span>홈런 ${b.hr}개 · 최장 ${b.long || '-'}${b.long ? 'm' : ''}</span></li>`; }).join('') || '<li><span>타격 기록 없음</span></li>';
     drawSpray();
     $('rBest').textContent = `내 최고: 홈런 ${Math.max(best.hr, G.hr)}개`;
+    MU.end(); if (isNew) AU.cheer(true);
     field.board.draw({ title: 'GAME SET', big: G.hr + ' HR', sub: `최장 ${G.longest}m`, foot: `${CFG.team.short} 홈런더비 3D` });
     setTimeout(() => show('result'), 600);
   }
@@ -614,7 +726,7 @@
         batter.look3 = batter.toModel(ball.position);
         if (AUTO && G.autoT != null && !G.swing && G.gt >= G.autoT) { const s = worldToScreen(G.autoAim); swing(s.x, s.y); }
         if (G.swing && !G.swing.judged && G.gt >= G.swing.t0 + LAG) judge();
-        else if (G.st === 'flight' && ft > p.cross.t + 0.06) { AU.pop(); if (!G.swing) miss('take'); else if (!G.swing.judged) miss('swing'); }
+        else if (G.st === 'flight' && ft > p.cross.t + 0.06) { AU.mitt(p.spd); if (!G.swing) miss('take'); else if (!G.swing.judged) miss('swing'); }
         break; }
       case 'miss': {
         pitcher.update(gdt);
@@ -630,6 +742,8 @@
         const pos = P.at(h.path, ht); ball.position.set(pos[0], pos[1], pos[2]);
         if (h.roof && !h.roofFx && ht >= h.roof.t) { h.roofFx = true; field.puff(h.roof.x, h.roof.y, h.roof.z); AU.bonk(); CAMS.shake = Math.max(CAMS.shake || 0, 0.03); toast('🏟️ 돔 맞음! 지붕 맞고 떨어져요'); }
         if (h.splash && !h.splashFx && ht >= h.end.t) { h.splashFx = true; field.splash(h.end.p[0], h.end.p[2]); AU.splash(); banner('첨벙! 바다 홈런', `${Math.round(h.dist)}m · 바다까지 날아갔어요`, 'hr'); }
+        if (h.tWall && !h.wallFx && ht >= h.tWall) { h.wallFx = true; AU.wall(); }
+        if (!h.landFx && h.kind !== 'hr' && !G.caught && ht >= h.hang && h.hang < h.end.t) { h.landFx = true; const lr = Math.hypot(h.land.x, h.land.z); AU.land(lr < 40 && h.la < 12, cam.position.distanceTo(ball.position) > 45); }
         if (G.caught && G.caught.glove) { G.caught.glove.getWorldPosition(ball.position); ball.position.y += 0.05; }   // 수비수가 잡은 공
         spinBall(gdt, 2400, null);
         G.trailPts.push(ball.position.clone()); if (G.trailPts.length > 60) G.trailPts.shift();
@@ -658,7 +772,7 @@
   // 배트 던지기 (홈런 세리머니)
   let flip = null;
   function flipBat() { const b = batter.bat; const wp = b.getWorldPosition(V(0, 0, 0)), wq = b.getWorldQuaternion(new T.Quaternion()); scene.attach(b); b.position.copy(wp); b.quaternion.copy(wq); flip = { b, v: V(0.8, 3.2, -0.4), w: V(6, 2, 9), t: 0 }; }
-  function updateFlip(dt) { if (!flip) return; const f = flip; f.t += dt; if (f.b.position.y > 0.04 || f.v.y > 0) { f.v.y -= 9.8 * dt; f.b.position.addScaledVector(f.v, dt); f.b.rotation.x += f.w.x * dt; f.b.rotation.z += f.w.z * dt; if (f.b.position.y < 0.04) { f.b.position.y = 0.04; f.v.set(f.v.x * .3, Math.abs(f.v.y) * .25, f.v.z * .3); f.w.multiplyScalar(.3); if (f.v.y < .3) { f.v.set(0, 0, 0); } } } if (f.t > 6) endFlip(); }
+  function updateFlip(dt) { if (!flip) return; const f = flip; f.t += dt; if (f.b.position.y > 0.04 || f.v.y > 0) { f.v.y -= 9.8 * dt; f.b.position.addScaledVector(f.v, dt); f.b.rotation.x += f.w.x * dt; f.b.rotation.z += f.w.z * dt; if (f.b.position.y < 0.04) { if (!f.snd) { f.snd = 1; AU.batdrop(); } f.b.position.y = 0.04; f.v.set(f.v.x * .3, Math.abs(f.v.y) * .25, f.v.z * .3); f.w.multiplyScalar(.3); if (f.v.y < .3) { f.v.set(0, 0, 0); } } } if (f.t > 6) endFlip(); }
   function endFlip() { if (!flip) return; batter.mirror.add(flip.b); flip = null; }
   function eyeRect() {
     if (!EYE.on || !batter || !batter.bones || !batter.bones.Head) return null;
@@ -869,7 +983,7 @@
       f.place();
       if (h && ch && ch.hr) f.stand(t); else f.ready(t, h ? 0.45 : (G.st === 'windup' || G.st === 'flight') ? 1 : 0.6);
       // 잡기: 쫓던 수비수 글러브 가까이 공이 내려오면 글러브 속으로
-      if (ch && !ch.hr && h.kind !== 'foul' && !G.caught && ball.position.y < 2.4) { const gp = f.glove.getWorldPosition(V(0, 0, 0)); if (gp.distanceTo(ball.position) < 1.6) { G.caught = f; AU.pop && AU.pop(); } }
+      if (ch && !ch.hr && h.kind !== 'foul' && !G.caught && ball.position.y < 2.4) { const gp = f.glove.getWorldPosition(V(0, 0, 0)); if (gp.distanceTo(ball.position) < 1.6) { G.caught = f; AU.glove(); } }
     }
   }
 
@@ -896,7 +1010,7 @@
   function setOpt(k, v) {
     if (k === 'eye') setEye(v === '1');
     else if (k === 'sound') { AU.mute(v !== '1'); $('tMute').checked = v === '1'; }
-    else { OPT[k] = ['boxFB', 'boxIn', 'fielders', 'predict', 'trail'].includes(k) ? +v : v; LS.set('opt', OPT); }
+    else { OPT[k] = ['boxFB', 'boxIn', 'fielders', 'predict', 'trail', 'bgm', 'bgmVol', 'walkup'].includes(k) ? +v : v; LS.set('opt', OPT); if (['bgm', 'bgmVol'].includes(k)) { AU.init(); MU.apply(); } if (k === 'bat') { AU.init(); AU.crack(0.8); } }
     applyOpt(); renderOpts();
   }
 
@@ -1150,7 +1264,7 @@
       else { abEnd = true; const la = G.hit.la; t = (k === 'wall' ? '펜스 직격' : G.hit.roof ? '돔 맞음!' : la < 10 ? '땅볼' : la < 24 ? '라인드라이브' : '플라이') + ' 아웃'; sub = `${dist}m`; }
     }
     if (abEnd) { h.ab++; h.s = 0; h.b = 0; }
-    if (cls === 'out' || t === '삼진!') AU.groan();
+    if (t === '삼진!') AU.team('so', 0.6); else if (cls === 'out') AU.groan();
     hud(); banner(t, sub, cls);
     D.ses.send('res', { h: D.half, n: G.n, t, sub, cls, st: { s: h.s, b: h.b, ab: h.ab, score: bp.score, hr: bp.hr, best: bp.best, k: pp.k } });
     duBar();
@@ -1192,7 +1306,7 @@
   }
 
   // ---------- 콘솔 · 캡처 도우미 ----------
-  window.HR3 = { crew, OPT, F, PARK, applyHit,
+  window.HR3 = { crew, OPT, F, PARK, applyHit, AU, MU,
     G, get batter() { return batter; }, get pitcher() { return pitcher; }, cam, CAMS, scene, renderer, field, PITCH,
     freeze(b) { G.freeze = b; }, step(sec, n = 1) { for (let i = 0; i < n; i++) tick(sec); render(); },
     start: newGame, swing, setBatCam, render,

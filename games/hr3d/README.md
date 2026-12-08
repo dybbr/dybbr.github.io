@@ -14,6 +14,8 @@ three.js(r187) 로 만든 3D 홈런 더비. 아직 **게임 목록(games/index.h
 - `rig.js` 선수 (GLB 로드, 등 · 가슴 번호 데칼, 왼손 = 거울, 카툰 몸, 팔다리 IK, 스윙 키프레임)
 - `game.js` 진행 (투구 → 스윙 판정 → 타구 카메라 → 결과), 교체 창, 결과 화면
 - `assets/batter.glb · pitcher.glb` 힉스필드 Meshy(v7 image→3D, 리깅) + 동작(투구 393 · 달리기 14). `dev/pack-glb.mjs` 로 줄임(위치는 float 그대로 — 번호 데칼 계산용)
+- `assets/ground_grass · clay · track.jpg` 바닥 결 타일 (힉스필드 사진 → `dev/make_ground_tex.py`, 평균 대비 비율 0.5 = 1배). `field.js groundDetail` 이 mask(빨강 흙 · 초록 트랙)로 골라 세 크기로 겹쳐 곱함
+- `assets/sfx/*.mp3` 효과음 15개 (힉스필드 Mirelo 생성 → `dev/make_sfx.py`). 팀 소리는 사이트 `sfx/`, 배경음악 · 등장곡은 `config.js music` (아보카도 CDN · `cheer-songs.json`)
 - `../vendor/three/three.min.js` `dev/three-entry.mjs` 를 esbuild 로 묶은 것 (GLTFLoader · SkeletonUtils · RoomEnvironment · DecalGeometry 포함)
 
 ## 확인용

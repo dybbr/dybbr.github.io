@@ -27,5 +27,14 @@ window.HR3_CONFIG = {
   storagePrefix: 'hr3.',
   home: '../',
   v: 'a',                                     // 시안 기본값 (?v=a|b|c)
-  sfx: { crowd: '../../sfx/cheer.mp3' },
+  // 팀 소리 (사이트 sfx/): crowd 홈런 함성 · fight 시작 「파이팅」 · so 1:1 삼진 · clap 홈런 뒤 박수
+  sfx: { crowd: '../../sfx/cheer.mp3', fight: '../../sfx/fighting.mp3', so: '../../sfx/strikeout.mp3', clap: '../../sfx/clap.mp3' },
+  // 배경음악 = 대연초 야구부 앱 「응원 소리」와 같은 곡 (아보카도 CDN). songs: 선수 주제곡 목록 → 타자 등장곡(후렴)
+  music: {
+    base: 'https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_',
+    bgm: '20261111144952_iu8ad4_0.mp3',       // 🔄 공수 교대 (2분 30초, 계속 돔)
+    hr: '20261111144949_pbu6ri_0.mp3',        // 💥 홈런!
+    end: '20261111144950_o97m30_0.mp3',       // 🎉 득점 축하 (경기 끝)
+    songs: '../../cheer-songs.json',
+  },
 };
