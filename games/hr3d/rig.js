@@ -182,10 +182,10 @@
       _q.setFromUnitVectors(a, b); relQuat(bone.parent, this.model, _q2); _q3.copy(_q2).multiply(bone.quaternion); _q3.premultiply(_q); bone.quaternion.copy(_q2.invert().multiply(_q3));
       bone.updateMatrixWorld(true);
     }
-    ik(upper, lower, end, target, pole, l1, l2) {
+    ik(upper, lower, end, target, pole, l1, l2, maxR) {
       const A = this.bones[upper], B = this.bones[lower], Cb = this.bones[end];
       const pa = this.mpos(A), pb = this.mpos(B);
-      const d = target.clone().sub(pa); const dist = clamp(d.length(), 0.05, (l1 + l2) * 0.999); d.normalize();
+      const d = target.clone().sub(pa); const dist = clamp(d.length(), 0.05, (l1 + l2) * (maxR || 0.999)); d.normalize();
       const cosA = clamp((l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist), -1, 1), sinA = Math.sqrt(1 - cosA * cosA);
       const pd = pole.clone().sub(pa); pd.sub(d.clone().multiplyScalar(pd.dot(d))).normalize();
       const elbow = pa.clone().addScaledVector(d, l1 * cosA).addScaledVector(pd, l1 * sinA);
@@ -196,15 +196,26 @@
     // 팔 IK + 팔꿈치 경첩: 사람 팔꿈치는 한쪽으로만 굽음 → 위팔을 제 축으로 돌려(어깨 · 팔꿈치 자리는 그대로) 경첩 축을 굽힌 면에 맞춤
     armIK(sd, target, pole) {
       const A = this.bones[sd + 'Arm'], Fa = this.bones[sd + 'ForeArm'], H = this.bones[sd + 'Hand'];
-      this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', target, pole, this.len.ua, this.len.la);
+      // 끝까지 펴지 않음(0.993 = 팔꿈치 약 14°): 사람 팔은 쭉 뻗어도 살짝 굽어 있고, 완전히 펴진 팔은 굽는 면이 정해지지 않음
+      this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', target, pole, this.len.ua, this.len.la, 0.993);
       if (!this.hinge) return;
-      this.model.updateMatrixWorld(true);
-      const s = this.mpos(A), e = this.mpos(Fa), h = this.mpos(H), u = e.clone().sub(s).normalize(), n = u.clone().cross(h.clone().sub(e));
-      if (n.lengthSq() < 1e-6) return;   // 거의 펴짐: 어느 쪽이든 괜찮음
-      n.normalize();
-      const aw = this.hinge[sd].clone().applyQuaternion(relQuat(A, this.model)); aw.addScaledVector(u, -aw.dot(u)); if (aw.lengthSq() < 1e-8) return; aw.normalize();
-      const phi = Math.atan2(u.dot(aw.clone().cross(n)), aw.dot(n)); if (Math.abs(phi) < 1e-3) return;
-      this.rotM(A, u, phi); A.updateMatrixWorld(true);
+      // 지금 굽은 면과 위팔 경첩 축 사이 각 (0 = 사람 팔처럼 굽음, 180° = 반대로 꺾임)
+      const phiNow = () => {
+        this.model.updateMatrixWorld(true);
+        const s = this.mpos(A), e = this.mpos(Fa), h = this.mpos(H), u = e.clone().sub(s).normalize(), v = h.clone().sub(e).normalize(), n = u.clone().cross(v);
+        if (n.lengthSq() < 1e-8) return null; n.normalize();
+        const aw = this.hinge[sd].clone().applyQuaternion(relQuat(A, this.model)); aw.addScaledVector(u, -aw.dot(u)); if (aw.lengthSq() < 1e-8) return null; aw.normalize();
+        return { u, bend: Math.acos(clamp(u.dot(v), -1, 1)), phi: Math.atan2(u.dot(aw.clone().cross(n)), aw.dot(n)) };
+      };
+      let r = phiNow(); if (!r) return;
+      // 12-09 몸쪽 공: 거의 편 팔(60° 아래)이 반대로 굽었으면 위팔을 크게 돌리지 말고 팔꿈치를 반대편으로 굽힘 (위팔 방향은 거의 그대로, 굽는 쪽만 바뀜)
+      if (Math.abs(r.phi) > Math.PI / 2 && r.bend < 1.05) {
+        const s = this.mpos(A), d = target.clone().sub(s).normalize(), pp = pole.clone().sub(s), along = d.clone().multiplyScalar(d.dot(pp));
+        this.ik(sd + 'Arm', sd + 'ForeArm', sd + 'Hand', target, s.clone().add(along).sub(pp.sub(along)), this.len.ua, this.len.la, 0.993);
+        r = phiNow(); if (!r) return;
+      }
+      if (Math.abs(r.phi) < 1e-3) return;
+      this.rotM(A, r.u, r.phi); A.updateMatrixWorld(true);
       this.aimBone(Fa, this.mpos(H), target);
     }
     setHips(p) { const h = this.bones.Hips; const w = this.model.localToWorld(p.clone()); h.parent.worldToLocal(w); h.position.copy(w); }
