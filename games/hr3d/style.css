@@ -127,7 +127,8 @@ button { font:inherit; color:inherit; cursor:pointer; }
 .rBats li { display:flex; justify-content:space-between; padding:6px 12px; border-radius:8px; background:#ffffff0a; font-size:13px; }
 .rBats b { font-family:"HR3Game"; color:var(--ye); }
 .rBest { font-size:13px; color:var(--sub); }
-.rBtns { display:flex; gap:10px; }
+.rBtns { display:flex; gap:8px; }
+.rBtns button { white-space:nowrap; flex:1 1 auto; padding-left:10px; padding-right:10px; }   /* [D35-01] 🏆 순위 버튼이 들어와도 한 줄 */
 
 #loading { align-items:center; justify-content:center; background:var(--bg); }
 .ld { display:flex; flex-direction:column; align-items:center; gap:10px; }

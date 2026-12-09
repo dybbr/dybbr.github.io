@@ -552,6 +552,23 @@
     MU.end(); if (isNew) AU.cheer(true);
     field.board.draw({ title: 'GAME SET', big: G.hr + ' HR', sub: `최장 ${G.longest}m`, foot: `${CFG.team.short} 홈런더비 3D` });
     setTimeout(() => show('result'), 600);
+    rankSubmit();
+  }
+  // ---------- 팀 순위 (../rank.js · 서버 GR_GAMES 'hr3d') — 12-10 [D35-01] ----------
+  //   점수 = 홈런 1개 100점 + 홈런 비거리(m) 합 (1:1 대결 점수 방식과 같음). 혼자 하기만, 대결 · 자동 · 시험 주소는 안 올림
+  //   ?v= · ?park= · ?hrfx= 는 시점 · 구장 · 리플레이 고르기라 점수와 상관없음 → 주소에서 지우고 올림 (rank.js 가 ?v= 를 시험 주소로 봄)
+  const RANK_KEYS = ['v', 'park', 'hrfx'];
+  function rankSetup() {
+    if (!window.DYRank) { ['tRank', 'rRank'].forEach(id => { const b = $(id); if (b) b.hidden = true; }); return; }
+    DYRank.setup({ game: 'hr3d', modes: { a: '홈런 더비' }, unit: '점' });
+    $('tRank').onclick = $('rRank').onclick = () => DYRank.open({ mode: 'a' });
+  }
+  function rankSubmit() {
+    if (!window.DYRank || AUTO || G.vs || G.du) return;
+    const score = G.hr * 100 + G.dist; if (!(score > 0)) return;
+    const extra = [...QS.keys()].filter(k => !RANK_KEYS.includes(k));
+    if (!extra.length && location.search) { try { history.replaceState(null, '', location.pathname + '#' + VER); } catch (e) {} }
+    setTimeout(() => DYRank.submit(extra.length ? { score, mode: 'a', team: false, why: '시험용 주소라 팀 순위에 안 올라가요' } : { score, mode: 'a' }), 1400);
   }
   function drawSpray() {
     const c = $('rSpray'), g = c.getContext('2d'), w = c.width, h = c.height; g.clearRect(0, 0, w, h);
@@ -1120,6 +1137,7 @@
     $('tMute').checked = !LS.get('mute', false); $('tMute').onchange = e => AU.mute(!e.target.checked);
     $('hOpt').onclick = (e) => { e.stopPropagation(); openOpts(); }; $('tOpt').onclick = () => openOpts(); $('oClose').onclick = () => closeOpts();
     $('opts').onclick = e => { if (e.target.id === 'opts') return closeOpts(); const b = e.target.closest('.oSeg button'); if (b) setOpt(b.parentNode.dataset.k, b.dataset.val); };
+    rankSetup();
   }
 
   // ---------- 포수 · 수비수 · 더그아웃 친구들 (12-08 하코: 「없으니 허전」) ----------

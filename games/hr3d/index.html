@@ -7,7 +7,7 @@
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" href="../../icons/favicon-48.png">
 <link rel="apple-touch-icon" href="../../icons/apple-touch-icon.png">
-<link rel="stylesheet" href="style.css?v=7">
+<link rel="stylesheet" href="style.css?v=8">
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -46,7 +46,7 @@
     <button class="go" id="tStart" type="button">▶ PLAY BALL</button>
     <div class="tVs" id="tVs" hidden><button id="tRace" class="sub" type="button">🤝 홈런 대결</button><button id="tDuel" class="sub" type="button">⚾ 투수 vs 타자</button></div>
     <p class="tHow">📱 화면 <b>아무 데나</b> 누르고 끌면 동그라미(배트 맞는 자리)가 따라 움직여요 → 손을 떼면 <b>스윙!</b> 동그라미는 남아 있어서 톡만 쳐도 돼요<br>🖱️ PC: 마우스를 공 올 자리에 두고 클릭(또는 스페이스)<br>🎯 공이 날아오면 <b>예상 지점</b>에 점이 생기고, 줄어드는 링이 점에 닿는 순간이 치는 타이밍!<br>홈런이 아니면 아웃 · 볼을 골라내면 아웃 아님 · 아웃 10개면 끝</p>
-    <div class="tOptRow"><label class="tOpt"><input type="checkbox" id="tMute"> 소리</label><button id="tOpt" class="sub" type="button">⚙ 환경설정</button></div>
+    <div class="tOptRow"><label class="tOpt"><input type="checkbox" id="tMute"> 소리</label><button id="tOpt" class="sub" type="button">⚙ 환경설정</button><button id="tRank" class="sub" type="button">🏆 순위</button></div>
     <a class="tHome" href="../">⟵ 게임 목록</a>
   </div>
 </section>
@@ -101,7 +101,7 @@
     <canvas id="rSpray" width="320" height="190"></canvas>
     <ul class="rBats" id="rBats"></ul>
     <div class="rBest" id="rBest"></div>
-    <div class="rBtns"><button id="rAgain" class="sub" type="button">다시 하기</button><button id="rTitle" class="go" type="button">처음으로</button></div>
+    <div class="rBtns"><button id="rAgain" class="sub" type="button">다시 하기</button><button id="rRank" class="sub" type="button">🏆 순위</button><button id="rTitle" class="go" type="button">처음으로</button></div>
   </div>
 </section>
 
@@ -126,10 +126,11 @@
 
 <script src="../vendor/three/three.min.js?v=r187"></script>
 <script src="../net.js?v=20261205f"></script>
+<script src="../rank.js?v=3"></script>
 <script src="config.js?v=3"></script>
 <script src="phys.js?v=3"></script>
 <script src="field.js?v=11"></script>
 <script src="rig.js?v=15"></script>
-<script src="game.js?v=33"></script>
+<script src="game.js?v=34"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.60.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.61.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -3967,7 +3967,7 @@ function handleMealCfg(ss, session, p) {
 // ==========================================================
 var GR_LOG = "게임기록", GR_LOG_HEAD = ["일시", "시즌", "게임", "모드", "이름", "점수", "로그인", "기기"];
 var GR_BEST = "게임순위", GR_BEST_HEAD = ["시즌", "게임", "모드", "이름", "최고점수", "기록일", "판수"];
-var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento", "numbase", "basepath", "sumball"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노, [D35-02] 퍼즐 3종 numbase · basepath · sumball
+var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento", "numbase", "basepath", "sumball", "hr3d"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노, v2.61.0 [D35-02] 퍼즐 3종 numbase · basepath · sumball · [D35-01] hr3d 홈런 더비 3D
 var GR_MAX = 99999999, GR_TOP = 30, GR_TTL = 1800, GR_KEY = "C_GRANK";
 function grProps() { return PropertiesService.getScriptProperties(); }
 function grCfg() {
@@ -4078,6 +4078,8 @@ function handleGameScore(ss, session, p) {
   var cfg = grCfg();
   if (!cfg.on) return json({ result: "success", cfg: grCfgOut(cfg, false), off: true });
   if (!rateOk("gs_" + String(p.token || "").substring(0, 12), 40, 600)) return json({ result: "error", message: "잠시 후 다시 보내 주세요." });
+  // v2.61.0 [D35-01]: 사이트에 새 게임이 먼저 올라오고 서버가 아직 모르면 newGame 표시 → 사이트가 기록을 모아 두었다가 다음에 같이 보냄 (예전엔 그냥 버려짐)
+  if (GR_GAMES.indexOf(String(p.g || "")) < 0) return json({ result: "error", message: "게임 이름이 없어요.", newGame: true });
   var items = [];
   var one = function (g, m, n, s, t) {
     g = String(g || ""); m = grMode(m); n = grName(n); s = Math.floor(Number(s) || 0);

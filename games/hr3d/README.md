@@ -28,7 +28,8 @@ three.js(r187) 로 만든 3D 홈런 더비. 아직 **게임 목록(games/index.h
 
 ## 다음 (시안 고른 뒤)
 - 실제 투수 등번호 · 던지는 손, 왼손 타자 반영
-- 친구랑 대결(games/net.js), 팀 순위(games/rank.js · server GR_GAMES), 게임 목록 등록
+- 친구랑 대결(games/net.js) · 게임 목록 등록 완료
+- 팀 순위(12-10 [D35-01]): games/rank.js `hr3d` · 서버 v2.61.0 GR_GAMES. 점수 = 홈런 100점 + 홈런 비거리 합, 혼자 하기만 (`rankSetup` · `rankSubmit`)
 
 ## 모션캡처 타자 스윙 (12-09, [D37-03])
 - 원본: Mixamo(Adobe) FBX 「Without Skin · 30fps」 26개 — 부장님 Adobe 계정으로 받음, 프로젝트 파일 hr3d-proto/mixamo/ 에 보관 (저장소에는 원본을 넣지 않음)
