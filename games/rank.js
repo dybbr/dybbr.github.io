@@ -25,7 +25,8 @@
     quiz: { ko: '계산하는 타자', icon: '🧮' },   // [D25-02]
     sign: { ko: '사인 기억왕', icon: '🤙' },   // [D24-05]
     pento: { ko: '싹쓸이 펜토미노', icon: '🟨' },   // [D31-01]
-    numbase: { ko: '숫자야구 추리왕', icon: '🔢' }, basepath: { ko: '주루 한붓그리기', icon: '✏️' }, sumball: { ko: '전광판 합 만들기', icon: '➕' }   // [D35-02]
+    numbase: { ko: '숫자야구 추리왕', icon: '🔢' }, basepath: { ko: '주루 한붓그리기', icon: '✏️' }, sumball: { ko: '전광판 합 만들기', icon: '➕' },   // [D35-02]
+    hr3d: { ko: '홈런 더비 3D', icon: '🏟️' }   // [D35-01] 12-10
   };
   const CALC = { pts: '등수 점수 합 (1위 10점 … 10위 1점)', medal: '메달 수 (금 → 은 → 동)', pct: '1등 대비 점수 (게임마다 100점 만점)' };
   // 공평하게: 시안 · 시험용 주소 꼬리(?seed= ?v= ?dz= …)로 연 판은 팀 순위에 안 올림 (기기 순위만)
@@ -104,7 +105,8 @@
       if (!r.off) cachePut(p.g + '|' + p.m, Object.assign({ result: 'success', me: p.n, modes: [] }, r));
       try { localStorage.removeItem(P + 'c.all|'); } catch (e) {}
     } else {
-      const soon = r && !r.result;   // 서버가 아직 순위 기능 전 버전 → 기록을 모아 두었다가 다음에 같이 보냄
+      // 서버가 아직 순위 기능 전 버전이거나, 새 게임이 서버에 아직 안 올라감(「게임 이름이 없어요」) → 기록을 모아 두었다가 다음에 같이 보냄 [D35-01]
+      const soon = r && (!r.result || r.newGame);
       if (r && (r.net || soon)) { q.push([p.g, p.m, p.n, p.s, p.t]); LS.set('q', q.slice(-20)); }
       S.team = r && r.auth ? { auth: 1 } : soon ? { soon: 1 } : { err: 1 };
     }
