@@ -1,7 +1,7 @@
 {
   "id": "33_entry",
   "no": 33,
-  "player": "이주원",
+  "nk": "l9",
   "grade": 3,
   "version": "숏(등장곡)",
   "title": "반짝반짝",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.163,
   "durationSec": 87.8,
   "highlightStartSec": 19.83,
-  "lyrics": "[Intro]\n(헤이! 스윙 스윙!)\n[Verse 1]\n장난기 가득한 미소 반짝반짝 빛나는 눈 외야에 서면 신이 난다\n공이 뜨는 소리만 들려도 벌써 두 발이 먼저 달려간다\n[Verse 2]\n장난처럼 즐겁게 하는 야구 그런데 공은 절대 놓치지 않지\n반짝이는 그 눈빛 그대로 오늘도 외야를 신나게 누빈다\n[Pre-Chorus]\n신나게 신나게 달려 봐!\n[Chorus]\n반짝반짝 빛나라 외야의 작은 별\n즐겁게 달려 즐겁게 잡아\n이주원 오오오오~\n[Bridge]\n네가 웃으면 그라운드가 춤을 춰\n[Chorus]\n반짝반짝 빛나라 외야의 작은 별\n즐겁게 달려 즐겁게 잡아\n이주원 오오오오~\n[Outro]\n(헤이! 이주원!)",
+  "lyrics": "[Intro]\n(헤이! 스윙 스윙!)\n[Verse 1]\n장난기 가득한 미소 반짝반짝 빛나는 눈 외야에 서면 신이 난다\n공이 뜨는 소리만 들려도 벌써 두 발이 먼저 달려간다\n[Verse 2]\n장난처럼 즐겁게 하는 야구 그런데 공은 절대 놓치지 않지\n반짝이는 그 눈빛 그대로 오늘도 외야를 신나게 누빈다\n[Pre-Chorus]\n신나게 신나게 달려 봐!\n[Chorus]\n반짝반짝 빛나라 외야의 작은 별\n즐겁게 달려 즐겁게 잡아\n{N} 오오오오~\n[Bridge]\n네가 웃으면 그라운드가 춤을 춰\n[Chorus]\n반짝반짝 빛나라 외야의 작은 별\n즐겁게 달려 즐겁게 잡아\n{N} 오오오오~\n[Outro]\n(헤이! {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025164327_jybq6e_0.mp3",
   "sizeBytes": 2813168
 }

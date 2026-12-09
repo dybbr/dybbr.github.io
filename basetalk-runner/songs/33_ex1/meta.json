@@ -1,7 +1,7 @@
 {
   "id": "33_ex1",
   "no": 33,
-  "player": "이주원",
+  "nk": "l9",
   "grade": 3,
   "version": "추가 1",
   "title": "Hello Hello",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 121.4,
   "highlightStartSec": 54.75,
-  "lyrics": "[Intro]\n(Hello hello, 이주원, hi)\n(Hey! Hey!)\n[Verse 1]\n처음 신은 스파이크 처음 받은 등번호\n모든 게 새로워 두근두근 인사해\n안녕 그라운드 안녕 하얀 공\n오늘부터 우리 친구 하자\n[Pre-Chorus]\n손을 흔들어 인사해 (Hello)\n[Chorus]\nHello hello 이주원 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello 이주원 (Hi)\n[Verse 2]\n넘어져도 깔깔 웃고 다시 일어나\n흙 묻은 무릎도 오늘의 추억\n형들 사이에서 반짝이는 새내기\n즐거운 마음이 최고의 무기야\n[Pre-Chorus]\n손을 흔들어 인사해 (Hello)\n[Chorus]\nHello hello 이주원 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello 이주원 (Hi)\n[Bridge]\n(주원) 안녕 (주원) 반가워\n삼십삼번 이주원 Hello hello\n[Chorus]\nHello hello 이주원 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello 이주원 (Hi)\n[Outro]\n(Hello hello, 이주원!)\n(Hello hello!)",
+  "lyrics": "[Intro]\n(Hello hello, {N}, hi)\n(Hey! Hey!)\n[Verse 1]\n처음 신은 스파이크 처음 받은 등번호\n모든 게 새로워 두근두근 인사해\n안녕 그라운드 안녕 하얀 공\n오늘부터 우리 친구 하자\n[Pre-Chorus]\n손을 흔들어 인사해 (Hello)\n[Chorus]\nHello hello {N} 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello {N} (Hi)\n[Verse 2]\n넘어져도 깔깔 웃고 다시 일어나\n흙 묻은 무릎도 오늘의 추억\n형들 사이에서 반짝이는 새내기\n즐거운 마음이 최고의 무기야\n[Pre-Chorus]\n손을 흔들어 인사해 (Hello)\n[Chorus]\nHello hello {N} 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello {N} (Hi)\n[Bridge]\n({G}) 안녕 ({G}) 반가워\n삼십삼번 {N} Hello hello\n[Chorus]\nHello hello {N} 반가워\nHello hello 삼십삼번 첫 시즌\n웃으면서 시작하는 첫 페이지\nHello hello {N} (Hi)\n[Outro]\n(Hello hello, {N}!)\n(Hello hello!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070051_qlpgfb_0.mp3",
   "sizeBytes": 3888995
 }

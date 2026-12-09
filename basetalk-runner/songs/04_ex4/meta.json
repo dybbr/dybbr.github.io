@@ -1,7 +1,7 @@
 {
   "id": "04_ex4",
   "no": 4,
-  "player": "김주원",
+  "nk": "2h",
   "grade": 4,
   "version": "추가 4",
   "title": "한 칸 더",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 143.8,
   "highlightStartSec": 4.13,
-  "lyrics": "[Intro]\n(한 칸 더, yeah)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, 김주원\n[Verse 1]\n처음에는 까마득해\n꼭대기는 안 보였지 (안 보여)\n난간 잡고 숨 고르고\n위를 한 번 올려다봐 (저기)\n형들이 선 그 자리가\n조금씩 가까워져 (가까워)\n[Pre-Chorus]\n무릎에 힘 꽉 주고서 (영차)\n두 칸씩도 뛰어 보자 (Hey)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, 김주원\n[Verse 2]\n돌아보면 꽤 높아서\n나도 깜짝 놀라 버려 (우와)\n쉬어 가도 괜찮지만\n내려가진 않을 거야 (안 내려가)\n옥상 문을 여는 날엔\n온 동네가 다 보이겠지 (Yeah)\n[Pre-Chorus]\n무릎에 힘 꽉 주고서 (영차)\n두 칸씩도 뛰어 보자 (Hey)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, 김주원\n[Bridge]\n등번호 사번 (Hey)\n그 이름 김주원 (Hey)\n다 같이 불러 (김주원!)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, 김주원\n[Outro]\n한 칸 더, 김주원\n한 칸 더, 김주원\n(한 칸 더, 김주원)",
+  "lyrics": "[Intro]\n(한 칸 더, yeah)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, {N}\n[Verse 1]\n처음에는 까마득해\n꼭대기는 안 보였지 (안 보여)\n난간 잡고 숨 고르고\n위를 한 번 올려다봐 (저기)\n형들이 선 그 자리가\n조금씩 가까워져 (가까워)\n[Pre-Chorus]\n무릎에 힘 꽉 주고서 (영차)\n두 칸씩도 뛰어 보자 (Hey)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, {N}\n[Verse 2]\n돌아보면 꽤 높아서\n나도 깜짝 놀라 버려 (우와)\n쉬어 가도 괜찮지만\n내려가진 않을 거야 (안 내려가)\n옥상 문을 여는 날엔\n온 동네가 다 보이겠지 (Yeah)\n[Pre-Chorus]\n무릎에 힘 꽉 주고서 (영차)\n두 칸씩도 뛰어 보자 (Hey)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, {N}\n[Bridge]\n등번호 사번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n한 칸 한 칸, 올라가 (Hey)\n한 칸 한 칸, 높아져 (Hey)\n어제 딛고 선 곳, 오늘은 발아래 (Let's go)\n한 칸 더, {N}\n[Outro]\n한 칸 더, {N}\n한 칸 더, {N}\n(한 칸 더, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112135028_kat5am_0.mp3",
   "sizeBytes": 4605377
 }

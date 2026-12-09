@@ -1,7 +1,7 @@
 {
   "id": "24_ex3",
   "no": 24,
-  "player": "이하성",
+  "nk": "eg",
   "grade": 4,
   "version": "추가 3",
   "title": "Radar",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 146.7,
   "highlightStartSec": 4.57,
-  "lyrics": "[Intro]\n(Radar, 삐빅)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, 이하성\n[Verse 1]\n넓은 하늘 지키는 탑\n쉬지 않고 돌고 있지 (빙글)\n구름 뒤에 숨어 와도\n화면에는 다 찍히지 (찍혀)\n어디에서 날아오든\n한 발 먼저 가 있지 (먼저)\n[Pre-Chorus]\n신호음이 빨라진다 (삐, 삐)\n목표물이 다가온다 (Hey)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, 이하성\n[Verse 2]\n눈 한 번을 안 깜빡여\n안테나를 높이 세워 (쭉)\n잡음들은 걸러 내고\n중요한 것 하나만 봐 (하나만)\n오늘 하늘 이상 없음\n네가 서 있으니까 (이상 무)\n[Pre-Chorus]\n신호음이 빨라진다 (삐, 삐)\n목표물이 다가온다 (Hey)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, 이하성\n[Bridge]\n누구야? (하성!)\n몇 번이야? (이십사번!)\n이십사번, 누구야? (이하성!)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, 이하성\n[Outro]\n(Radar, 이하성)",
+  "lyrics": "[Intro]\n(Radar, 삐빅)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, {N}\n[Verse 1]\n넓은 하늘 지키는 탑\n쉬지 않고 돌고 있지 (빙글)\n구름 뒤에 숨어 와도\n화면에는 다 찍히지 (찍혀)\n어디에서 날아오든\n한 발 먼저 가 있지 (먼저)\n[Pre-Chorus]\n신호음이 빨라진다 (삐, 삐)\n목표물이 다가온다 (Hey)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, {N}\n[Verse 2]\n눈 한 번을 안 깜빡여\n안테나를 높이 세워 (쭉)\n잡음들은 걸러 내고\n중요한 것 하나만 봐 (하나만)\n오늘 하늘 이상 없음\n네가 서 있으니까 (이상 무)\n[Pre-Chorus]\n신호음이 빨라진다 (삐, 삐)\n목표물이 다가온다 (Hey)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십사번!)\n이십사번, 누구야? ({N}!)\n[Chorus]\nRadar, 빙글 돌아가 (삐빅)\nRadar, 전부 잡아내 (삐빅)\n초록 화면 위에, 점 하나 떴다 (Let's go)\nRadar, {N}\n[Outro]\n(Radar, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112140826_rxtvg3_0.mp3",
   "sizeBytes": 4699000
 }

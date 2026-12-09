@@ -1,7 +1,7 @@
 {
   "id": "02_ex6",
   "no": 2,
-  "player": "오승환",
+  "nk": "f4",
   "grade": 5,
   "version": "추가 6",
   "title": "불꽃 직구",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.998,
   "durationSec": 113.3,
   "highlightStartSec": 4.71,
-  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, 오승환\n던져라, 오승환\n[Verse 1]\n왼발 높이 들어 올려 (하나!)\n팔을 크게 휘둘러 (둘!)\n포수 미트 정가운데 (스트라이크!)\n심판 손이 올라가 (스트라이크!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n스트라이크! (Yeah!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, 오승환\n던져라, 오승환\n[Verse 2]\n타자가 배트를 휘둘러도 (헛스윙!)\n공은 벌써 지나갔어 (헛스윙!)\n모자 끝을 툭 만지고 (한 번 더!)\n다음 공도 준비 끝 (한 번 더!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n스트라이크! (Yeah!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, 오승환\n던져라, 오승환\n[Bridge]\n누구야? (승환!)\n몇 번이야? (이번!)\n한 번 더 크게 (오승환!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, 오승환\n[Outro]\n던져라, 오승환",
+  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, {N}\n던져라, {N}\n[Verse 1]\n왼발 높이 들어 올려 (하나!)\n팔을 크게 휘둘러 (둘!)\n포수 미트 정가운데 (스트라이크!)\n심판 손이 올라가 (스트라이크!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n스트라이크! (Yeah!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, {N}\n던져라, {N}\n[Verse 2]\n타자가 배트를 휘둘러도 (헛스윙!)\n공은 벌써 지나갔어 (헛스윙!)\n모자 끝을 툭 만지고 (한 번 더!)\n다음 공도 준비 끝 (한 번 더!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n스트라이크! (Yeah!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, {N}\n던져라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n슝, 슝, 불꽃 직구 (Hey!)\n펑, 펑, 미트 소리 (Hey!)\n왼손에서 날아간다 (Let's go!)\n던져라, {N}\n[Outro]\n던져라, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025912_mkoxld_0.mp3",
   "sizeBytes": 3630696
 }

@@ -1,7 +1,7 @@
 {
   "id": "37_ex3",
   "no": 37,
-  "player": "강도헌",
+  "nk": "3c",
   "grade": 5,
   "version": "추가 3",
   "title": "산들바람",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 145.2,
   "highlightStartSec": 11.52,
-  "lyrics": "[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, 강도헌\n[Verse 1]\n뜨거워진 한낮에도\n넌 그늘처럼 걸어와 (Cool)\n급할 것도 없는 걸음\n주머니에 손을 넣고 (Yeah)\n네가 옆을 지나가면\n달아오른 볼이 식어 (식어)\n[Pre-Chorus]\n창문 활짝 열어 두고 (Oh, oh)\n커튼이 춤추게 놔둬 (Hey)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, 강도헌\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, 강도헌\n[Verse 2]\n태풍처럼 요란한 건\n네 방식이 아니지 (아니지)\n티 안 나게 스쳐 가도\n모두 기분 좋아지지 (좋아)\n한여름의 오후 세 시\n제일 반가운 사람 (바로 너)\n[Pre-Chorus]\n창문 활짝 열어 두고 (Oh, oh)\n커튼이 춤추게 놔둬 (Hey)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, 강도헌\n[Bridge]\n누구야? (도헌!)\n몇 번이야? (삼십칠번!)\n삼십칠번, 누구야? (강도헌!)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, 강도헌\n[Outro]\n산들바람, 강도헌",
+  "lyrics": "[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, {N}\n[Verse 1]\n뜨거워진 한낮에도\n넌 그늘처럼 걸어와 (Cool)\n급할 것도 없는 걸음\n주머니에 손을 넣고 (Yeah)\n네가 옆을 지나가면\n달아오른 볼이 식어 (식어)\n[Pre-Chorus]\n창문 활짝 열어 두고 (Oh, oh)\n커튼이 춤추게 놔둬 (Hey)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, {N}\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, {N}\n[Verse 2]\n태풍처럼 요란한 건\n네 방식이 아니지 (아니지)\n티 안 나게 스쳐 가도\n모두 기분 좋아지지 (좋아)\n한여름의 오후 세 시\n제일 반가운 사람 (바로 너)\n[Pre-Chorus]\n창문 활짝 열어 두고 (Oh, oh)\n커튼이 춤추게 놔둬 (Hey)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십칠번!)\n삼십칠번, 누구야? ({N}!)\n[Chorus]\nBreeze, 살랑 불어와 (살랑)\nBreeze, 시원하게 와 (살랑)\n땀방울 식히는, 한 줄기 바람 (Yeah)\n산들바람, {N}\n[Outro]\n산들바람, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112134855_ugav3d_0.mp3",
   "sizeBytes": 4648845
 }

@@ -1,7 +1,7 @@
 {
   "id": "19_ex4",
   "no": 19,
-  "player": "오지환",
+  "nk": "vd",
   "grade": 6,
   "version": "추가 4",
   "title": "매의 눈",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 188.8,
   "highlightStartSec": 126.08,
-  "lyrics": "[Intro]\n(매의 눈, yeah)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, 오지환\n[Verse 1]\n높은 곳에 원을 그려\n바람 위에 가만 떠서 (Yeah)\n풀잎 하나 흔들려도\n그 눈에는 다 걸리지 (걸려)\n기다림이 길어져도\n날갯짓은 한 번이면 돼 (한 번)\n[Pre-Chorus]\n구름 사이 빛이 든다 (휘익)\n날개 접고 내려꽂아 (Hey)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, 오지환\n[Verse 2]\n장난기는 접어 두고\n눈빛부터 달라지지 (달라져)\n작은 점도 크게 보는\n그 집중이 너의 날개 (날개)\n오늘도 저 하늘은\n네가 지켜 조용하다 (Yeah)\n[Pre-Chorus]\n구름 사이 빛이 든다 (휘익)\n날개 접고 내려꽂아 (Hey)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, 오지환\n[Bridge]\n등번호 십구번 (Hey)\n그 이름 오지환 (Hey)\n다 같이 불러 (오지환!)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, 오지환\n[Bridge]\n등번호 십구번 (Hey)\n그 이름 오지환 (Hey)\n다 같이 불러 (오지환!)\n[Chorus]\n매의 눈, 오지환\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, 오지환\n[Outro]\n매의 눈, 오지환\n매의 눈, 오지환",
+  "lyrics": "[Intro]\n(매의 눈, yeah)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, {N}\n[Verse 1]\n높은 곳에 원을 그려\n바람 위에 가만 떠서 (Yeah)\n풀잎 하나 흔들려도\n그 눈에는 다 걸리지 (걸려)\n기다림이 길어져도\n날갯짓은 한 번이면 돼 (한 번)\n[Pre-Chorus]\n구름 사이 빛이 든다 (휘익)\n날개 접고 내려꽂아 (Hey)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, {N}\n[Verse 2]\n장난기는 접어 두고\n눈빛부터 달라지지 (달라져)\n작은 점도 크게 보는\n그 집중이 너의 날개 (날개)\n오늘도 저 하늘은\n네가 지켜 조용하다 (Yeah)\n[Pre-Chorus]\n구름 사이 빛이 든다 (휘익)\n날개 접고 내려꽂아 (Hey)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, {N}\n[Bridge]\n등번호 십구번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, {N}\n[Bridge]\n등번호 십구번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n매의 눈, {N}\n매의 눈, 다 보인다 (Hey)\n매의 눈, 놓치지 않아 (Hey)\n하늘 위에서 본, 세상은 느려 (Let's go)\n매의 눈, {N}\n[Outro]\n매의 눈, {N}\n매의 눈, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132946_7ymaam_0.mp3",
   "sizeBytes": 6044828
 }

@@ -1,7 +1,7 @@
 {
   "id": "28_entry",
   "no": 28,
-  "player": "고에이든",
+  "nk": "jl",
   "grade": 4,
   "version": "숏(등장곡)",
   "title": "내야의 작은 박사",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.255,
   "durationSec": 79.9,
   "highlightStartSec": 17.35,
-  "lyrics": "[Intro]\n(에~ 오! 에~ 오!)\n[Verse 1]\n동그란 안경 너머 차분한 눈빛 살짝 미소 띤 똘똘한 얼굴\n내야에 서면 공을 먼저 읽는다 침착하게 두 손을 내민다\n[Verse 2]\n똑똑하게 생각하고 빠르게 움직인다 작은 틈도 놓치지 않는 눈\n사학년 내야의 작은 박사 오늘도 공을 정확하게 잡는다\n[Pre-Chorus]\n생각하고 그리고 움직여!\n[Chorus]\n잡아라 똑똑하게 내야의 작은 박사\n네 눈빛이 공을 부른다\n고에이든 오오오오~\n[Bridge]\n안경 너머 반짝이는 그 눈 우리가 믿어\n[Chorus]\n잡아라 똑똑하게 내야의 작은 박사\n네 눈빛이 공을 부른다\n고에이든 오오오오~\n고에이든 오오오오~\n[Outro]\n(에~ 오! 고에이든!)",
+  "lyrics": "[Intro]\n(에~ 오! 에~ 오!)\n[Verse 1]\n동그란 안경 너머 차분한 눈빛 살짝 미소 띤 똘똘한 얼굴\n내야에 서면 공을 먼저 읽는다 침착하게 두 손을 내민다\n[Verse 2]\n똑똑하게 생각하고 빠르게 움직인다 작은 틈도 놓치지 않는 눈\n사학년 내야의 작은 박사 오늘도 공을 정확하게 잡는다\n[Pre-Chorus]\n생각하고 그리고 움직여!\n[Chorus]\n잡아라 똑똑하게 내야의 작은 박사\n네 눈빛이 공을 부른다\n{N} 오오오오~\n[Bridge]\n안경 너머 반짝이는 그 눈 우리가 믿어\n[Chorus]\n잡아라 똑똑하게 내야의 작은 박사\n네 눈빛이 공을 부른다\n{N} 오오오오~\n{N} 오오오오~\n[Outro]\n(에~ 오! {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025164400_vo2ok5_0.mp3",
   "sizeBytes": 2560721
 }

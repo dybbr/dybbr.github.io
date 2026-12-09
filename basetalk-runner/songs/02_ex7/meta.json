@@ -1,7 +1,7 @@
 {
   "id": "02_ex7",
   "no": 2,
-  "player": "오승환",
+  "nk": "f4",
   "grade": 5,
   "version": "추가 7",
   "title": "숨 고르기",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 110.2,
   "highlightStartSec": 20.69,
-  "lyrics": "[Intro]\n(Ooh, yeah)\n[Verse 1]\n마운드 위에 서면\n세상이 조용해 (조용해)\n들리는 건 오직\n내 숨소리 하나 (하나)\n두 손을 모으고\n천천히 숨을 쉬어 (숨을 쉬어)\n[Pre-Chorus]\n하나 둘 셋 넷 (Oh)\n마음이 내려앉아 (Oh)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, 오승환\n[Verse 2]\n주자가 나가도\n괜찮다고 웃어 (웃어)\n점수를 내줘도\n고개는 들어 (들어)\n다음 공 하나에\n모든 걸 담아 (담아)\n[Pre-Chorus]\n하나 둘 셋 넷 (Oh)\n마음이 내려앉아 (Oh)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, 오승환\n[Bridge]\n경기가 끝나면 (Ooh)\n하늘을 봐 (Ooh)\n떨렸던 오늘도\n멋진 하루였어 (하루였어)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, 오승환",
+  "lyrics": "[Intro]\n(Ooh, yeah)\n[Verse 1]\n마운드 위에 서면\n세상이 조용해 (조용해)\n들리는 건 오직\n내 숨소리 하나 (하나)\n두 손을 모으고\n천천히 숨을 쉬어 (숨을 쉬어)\n[Pre-Chorus]\n하나 둘 셋 넷 (Oh)\n마음이 내려앉아 (Oh)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, {N}\n[Verse 2]\n주자가 나가도\n괜찮다고 웃어 (웃어)\n점수를 내줘도\n고개는 들어 (들어)\n다음 공 하나에\n모든 걸 담아 (담아)\n[Pre-Chorus]\n하나 둘 셋 넷 (Oh)\n마음이 내려앉아 (Oh)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, {N}\n[Bridge]\n경기가 끝나면 (Ooh)\n하늘을 봐 (Ooh)\n떨렸던 오늘도\n멋진 하루였어 (하루였어)\n[Chorus]\n숨을 고르면 (Yeah)\n다 보이기 시작해 (Yeah)\n흔들리지 않는 왼손 (Oh)\n그게 너야, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025913_isow5j_0.mp3",
   "sizeBytes": 3529550
 }

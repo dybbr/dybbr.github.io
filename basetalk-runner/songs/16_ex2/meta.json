@@ -1,7 +1,7 @@
 {
   "id": "16_ex2",
   "no": 16,
-  "player": "정서현",
+  "nk": "l4",
   "grade": 3,
   "version": "추가 2",
   "title": "Brave",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 126.2,
   "highlightStartSec": 32.97,
-  "lyrics": "[Intro]\n(Brave, brave, 정서현)\n[Verse 1]\n떨려도 한 걸음 무서워도 한 걸음\n그게 바로 용기라고 누가 그랬어\n반듯하게 선 발끝 똑바로 본 눈\n작은 가슴속에 사자가 깨어나\n[Pre-Chorus]\n두려워도 괜찮아 앞으로 가 (Brave)\n[Chorus]\nBrave 정서현 당당하게\nBrave 십육번 씩씩하게\n떨리는 마음도 힘이 되는 거야\nBrave 정서현 (Hey)\n[Verse 2]\n첫 안타의 기억이 등을 밀어 줘\n한 번 해냈으니 또 할 수 있어\n차근차근 쌓은 계단 위에 서서\n더 높은 곳을 향해 손을 뻗어\n[Pre-Chorus]\n두려워도 괜찮아 앞으로 가 (Brave)\n[Chorus]\nBrave 정서현 당당하게\nBrave 십육번 씩씩하게\n떨리는 마음도 힘이 되는 거야\nBrave 정서현 (Hey)\n(정서현! 오~ 정서현! 오~)\n[Outro]\n(Brave, 정서현!)",
+  "lyrics": "[Intro]\n(Brave, brave, {N})\n[Verse 1]\n떨려도 한 걸음 무서워도 한 걸음\n그게 바로 용기라고 누가 그랬어\n반듯하게 선 발끝 똑바로 본 눈\n작은 가슴속에 사자가 깨어나\n[Pre-Chorus]\n두려워도 괜찮아 앞으로 가 (Brave)\n[Chorus]\nBrave {N} 당당하게\nBrave 십육번 씩씩하게\n떨리는 마음도 힘이 되는 거야\nBrave {N} (Hey)\n[Verse 2]\n첫 안타의 기억이 등을 밀어 줘\n한 번 해냈으니 또 할 수 있어\n차근차근 쌓은 계단 위에 서서\n더 높은 곳을 향해 손을 뻗어\n[Pre-Chorus]\n두려워도 괜찮아 앞으로 가 (Brave)\n[Chorus]\nBrave {N} 당당하게\nBrave 십육번 씩씩하게\n떨리는 마음도 힘이 되는 거야\nBrave {N} (Hey)\n({N}! 오~ {N}! 오~)\n[Outro]\n(Brave, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070226_ugwab4_0.mp3",
   "sizeBytes": 4042804
 }

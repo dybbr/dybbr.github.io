@@ -1,7 +1,7 @@
 {
   "id": "26_entry",
   "no": 26,
-  "player": "정민찬",
+  "nk": "xs",
   "grade": 5,
   "version": "숏(등장곡)",
   "title": "Level Up!",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 77.4,
   "highlightStartSec": 3.27,
-  "lyrics": "[Intro]\n(삐빕 삐빕 레디 고!)\n[Verse 1]\n커다란 눈으로 정면을 본다 똑 부러지는 차분한 얼굴\n공이 떨어질 자리를 먼저 알고 외야를 가로질러 달려간다\n[Verse 2]\n게임처럼 한 판 한 판 배우며 어제보다 한 단계 더 올라간다\n실패는 다시 시작 버튼일 뿐 멈추지 않는 작은 영웅\n[Pre-Chorus]\n레벨 업! 다음 스테이지로!\n[Chorus]\n달려라 바람보다 빠르게 잡아라 하늘의 공을\n오늘의 보스를 넘어서 끝판까지 가자\n정민찬 오오오~\n[Bridge]\n코인은 없어도 돼 네 두 발이면 충분해\n[Chorus]\n달려라 바람보다 빠르게 잡아라 하늘의 공을\n오늘의 보스를 넘어서 끝판까지 가자\n정민찬 오오오~\n[Outro]\n(클리어! 정민찬!)",
+  "lyrics": "[Intro]\n(삐빕 삐빕 레디 고!)\n[Verse 1]\n커다란 눈으로 정면을 본다 똑 부러지는 차분한 얼굴\n공이 떨어질 자리를 먼저 알고 외야를 가로질러 달려간다\n[Verse 2]\n게임처럼 한 판 한 판 배우며 어제보다 한 단계 더 올라간다\n실패는 다시 시작 버튼일 뿐 멈추지 않는 작은 영웅\n[Pre-Chorus]\n레벨 업! 다음 스테이지로!\n[Chorus]\n달려라 바람보다 빠르게 잡아라 하늘의 공을\n오늘의 보스를 넘어서 끝판까지 가자\n{N} 오오오~\n[Bridge]\n코인은 없어도 돼 네 두 발이면 충분해\n[Chorus]\n달려라 바람보다 빠르게 잡아라 하늘의 공을\n오늘의 보스를 넘어서 끝판까지 가자\n{N} 오오오~\n[Outro]\n(클리어! {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025152044_4k7zc2_0.mp3",
   "sizeBytes": 2480473
 }

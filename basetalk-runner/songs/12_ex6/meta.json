@@ -1,7 +1,7 @@
 {
   "id": "12_ex6",
   "no": 12,
-  "player": "조정린",
+  "nk": "kg",
   "grade": 6,
   "version": "추가 6",
   "title": "뜬공 주의보",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 134.7,
   "highlightStartSec": 9.87,
-  "lyrics": "[Intro]\n(Ole, ole!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, 조정린\n[Verse 1]\n하늘 높이 솟은 공 (어디야!)\n손을 들어 신호해 (여기야!)\n뒷걸음질 세 발짝 (잡았다!)\n글러브 속 쏙 들어가 (아웃!)\n[Pre-Chorus]\n다 같이 고개 들어! (Yeah!)\n하늘을 봐! (Yeah!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, 조정린\n[Verse 2]\n담장 앞에 바짝 붙어 (점프!)\n두 발 끝을 쭉 세워 (점프!)\n넘어갈 공 막아 내면 (대박!)\n모두 함께 손뼉 쳐 (대박!)\n[Pre-Chorus]\n다 같이 고개 들어! (Yeah!)\n하늘을 봐! (Yeah!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, 조정린\n[Bridge]\n누구야? (정린!)\n몇 번이야? (십이번!)\n한 번 더 크게 (조정린!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, 조정린\n[Bridge]\n누구야? (정린!)\n몇 번이야? (십이번!)\n[Bridge]\n누구야? (정린!)\n몇 번이야? (십이번!)\n한 번 더 크게 (조정린!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, 조정린",
+  "lyrics": "[Intro]\n(Ole, ole!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, {N}\n[Verse 1]\n하늘 높이 솟은 공 (어디야!)\n손을 들어 신호해 (여기야!)\n뒷걸음질 세 발짝 (잡았다!)\n글러브 속 쏙 들어가 (아웃!)\n[Pre-Chorus]\n다 같이 고개 들어! (Yeah!)\n하늘을 봐! (Yeah!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, {N}\n[Verse 2]\n담장 앞에 바짝 붙어 (점프!)\n두 발 끝을 쭉 세워 (점프!)\n넘어갈 공 막아 내면 (대박!)\n모두 함께 손뼉 쳐 (대박!)\n[Pre-Chorus]\n다 같이 고개 들어! (Yeah!)\n하늘을 봐! (Yeah!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십이번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십이번!)\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십이번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n뜬공 주의보, 발령 (Hey!)\n높이 떠도, 다 잡아 (Hey!)\n외야 하늘 그 아래 (Let's go!)\n뜬공 대장, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114024255_v8u5to_0.mp3",
   "sizeBytes": 4312806
 }

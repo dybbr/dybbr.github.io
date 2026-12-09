@@ -1,7 +1,7 @@
 {
   "id": "06_ex5",
   "no": 6,
-  "player": "이지윤",
+  "nk": "ol",
   "grade": 6,
   "version": "추가 5",
   "title": "반짝 스텝",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 86.0,
   "highlightStartSec": 23.15,
-  "lyrics": "[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, 이지윤\n[Verse 1]\n두 손을 탁 털고\n타석으로 걸어가 (걸어가)\n가볍게 고른 숨\n오늘도 내 리듬 (리듬)\n[Pre-Chorus]\n불빛이 켜지면 (Oh, oh)\n무대는 지금부터 (Hey)\n[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, 이지윤\n[Bridge]\n등번호 육번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (이지윤!)\n[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, 이지윤",
+  "lyrics": "[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, {N}\n[Verse 1]\n두 손을 탁 털고\n타석으로 걸어가 (걸어가)\n가볍게 고른 숨\n오늘도 내 리듬 (리듬)\n[Pre-Chorus]\n불빛이 켜지면 (Oh, oh)\n무대는 지금부터 (Hey)\n[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, {N}\n[Bridge]\n등번호 육번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n반짝, 스텝 하나에 (Hey)\n반짝, 눈빛 하나에 (Hey)\n흙 위에 꽃이 핀다 (Let's go)\n반짝, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114023914_ycqjpc_0.mp3",
   "sizeBytes": 2754654
 }

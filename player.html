@@ -28,7 +28,7 @@
         }
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <script src="cheer-songs.js?v=2.147.0"></script>
+    <script src="cheer-songs.js?v=2.217.0"></script>
     <script src="song-stat.js?v=2.194.0"></script>
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
     <script src="player-stats.js?v=2.185.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
@@ -1638,7 +1638,7 @@
         if (currentRole !== 'dev' || !p || p.fam) return;
         famData().then(function (j) {
             const b = j && j.brother, sibs = j && Array.isArray(j.siblings) ? j.siblings.filter(x => x && x.key && x.name && x.src) : [];
-            if (!b || !sibs.length || String(b.no) !== String(p.no) || String(b.name).trim() !== p.name || currentPlayer !== p) return;
+            if (!b || !sibs.length || String(b.no) !== String(p.no) || (b.nk ? !window.cheerNameKey || window.cheerNameKey(p.name) !== b.nk : String(b.name).trim() !== p.name) || currentPlayer !== p) return;   // 🔒 v2.217.0: 형은 nk 로
             p._sibs = sibs;
             famChips(p, '');
         });
@@ -1835,7 +1835,7 @@
                 <audio id="cheerAudio" preload="none"></audio>
             </div>`;
     }
-    // ⬇️ 저장 파일 이름 (v2.103.0) — 「김승원 주제곡 - Light It Up (아이돌 댄스 팝 126 BPM · 보이그룹식 혼성).mp3」 (파일 이름에 못 쓰는 글자는 뺌)
+    // ⬇️ 저장 파일 이름 (v2.103.0) — 「김OO 주제곡 - Light It Up (아이돌 댄스 팝 126 BPM · 보이그룹식 혼성).mp3」 (파일 이름에 못 쓰는 글자는 뺌)
     function cheerFileName(p, song) {
         const t = song.title || song.label || '';
         const mood = [song.beat, song.vocal].filter(Boolean).join(' · ');
@@ -2147,7 +2147,8 @@
     function hvVideosFor(p) {
         if (!p || !p.no || !p.name) return [];
         const no = String(p.no), name = String(p.name).trim();
-        const hit = hvList.find(x => x && String(x.no) === no && String(x.name || '').trim() === name);
+        const nk = typeof window.cheerNameKey === 'function' ? window.cheerNameKey(name) : '';   // 🔒 v2.217.0: 공개 목록엔 이름 대신 nk
+        const hit = hvList.find(x => x && String(x.no) === no && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
         if (!hit || !Array.isArray(hit.videos)) return [];
         return hit.videos.map(v => {
             if (!v) return null;

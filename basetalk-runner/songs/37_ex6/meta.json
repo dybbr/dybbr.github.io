@@ -1,7 +1,7 @@
 {
   "id": "37_ex6",
   "no": 37,
-  "player": "강도헌",
+  "nk": "3c",
   "grade": 5,
   "version": "추가 6",
   "title": "불붙은 어깨",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.604,
   "durationSec": 141.1,
   "highlightStartSec": 12.63,
-  "lyrics": "[Intro]\n(Hey! Hey! Ho!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, 강도헌\n[Verse 1]\n타자가 노려봐도 (괜찮아!)\n눈 한 번 깜빡 안 해 (괜찮아!)\n쭉 뻗은 직구 하나 (스트라이크!)\n미트 소리 쾅쾅 (스트라이크!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n불붙었다! (Yeah!)\n불붙었다! (Yeah!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, 강도헌\n[Verse 2]\n외야로 자리 옮겨도 (달려라!)\n뜬공 끝까지 쫓아 (달려라!)\n담장 앞에서 쏙 (잡았다!)\n그래도 표정은 쿨 (멋있다!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n불붙었다! (Yeah!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, 강도헌\n[Bridge]\n누구야? (도헌!)\n몇 번이야? (삼십칠번!)\n한 번 더 크게 (강도헌!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, 강도헌",
+  "lyrics": "[Intro]\n(Hey! Hey! Ho!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, {N}\n[Verse 1]\n타자가 노려봐도 (괜찮아!)\n눈 한 번 깜빡 안 해 (괜찮아!)\n쭉 뻗은 직구 하나 (스트라이크!)\n미트 소리 쾅쾅 (스트라이크!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n불붙었다! (Yeah!)\n불붙었다! (Yeah!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, {N}\n[Verse 2]\n외야로 자리 옮겨도 (달려라!)\n뜬공 끝까지 쫓아 (달려라!)\n담장 앞에서 쏙 (잡았다!)\n그래도 표정은 쿨 (멋있다!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n불붙었다! (Yeah!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십칠번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n불붙은 어깨 (던져라!)\n식지 않는 팔 (던져라!)\n마운드 위 그 표정 (Let's go!)\n던져라, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114032412_z8pflr_0.mp3",
   "sizeBytes": 4518442
 }

@@ -1,7 +1,7 @@
 {
   "id": "33_ex3",
   "no": 33,
-  "player": "이주원",
+  "nk": "l9",
   "grade": 3,
   "version": "추가 3",
   "title": "Page One",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 164.0,
   "highlightStartSec": 5.99,
-  "lyrics": "[Intro]\n(Page one, yeah)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, 이주원\n[Verse 1]\n새 공책의 첫 페이지\n글씨가 좀 떨려도 돼 (괜찮아)\n새 연필을 깎아 들고\n첫 줄을 꾹 눌러 쓰지 (꾹)\n두근두근 하는 소리\n그게 바로 첫 문장 (두근)\n[Pre-Chorus]\n책갈피는 아직 맨 앞 (팔랑)\n남은 쪽이 훨씬 많아 (Hey)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, 이주원\n[Verse 2]\n지우개로 지운 자국\n그것도 다 이야기지 (Yeah)\n한 장 한 장 넘길수록\n그림들이 늘어 가지 (알록달록)\n마지막 장 덮는 날엔\n두꺼운 책 돼 있겠지 (우와)\n[Pre-Chorus]\n책갈피는 아직 맨 앞 (팔랑)\n남은 쪽이 훨씬 많아 (Hey)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, 이주원\n[Bridge]\n누구야? (주원!)\n몇 번이야? (삼십삼번!)\n삼십삼번, 누구야? (이주원!)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, 이주원\n[Outro]\n(Page one, 이주원)",
+  "lyrics": "[Intro]\n(Page one, yeah)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, {N}\n[Verse 1]\n새 공책의 첫 페이지\n글씨가 좀 떨려도 돼 (괜찮아)\n새 연필을 깎아 들고\n첫 줄을 꾹 눌러 쓰지 (꾹)\n두근두근 하는 소리\n그게 바로 첫 문장 (두근)\n[Pre-Chorus]\n책갈피는 아직 맨 앞 (팔랑)\n남은 쪽이 훨씬 많아 (Hey)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, {N}\n[Verse 2]\n지우개로 지운 자국\n그것도 다 이야기지 (Yeah)\n한 장 한 장 넘길수록\n그림들이 늘어 가지 (알록달록)\n마지막 장 덮는 날엔\n두꺼운 책 돼 있겠지 (우와)\n[Pre-Chorus]\n책갈피는 아직 맨 앞 (팔랑)\n남은 쪽이 훨씬 많아 (Hey)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십삼번!)\n삼십삼번, 누구야? ({N}!)\n[Chorus]\nPage one, 첫 장을 넘겨 (Hey)\nPage one, 이제 시작이야 (Hey)\n하얀 종이 위에, 꿈을 그려 봐 (Let's go)\nPage one, {N}\n[Outro]\n(Page one, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112135907_f08prw_0.mp3",
   "sizeBytes": 5250706
 }

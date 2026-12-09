@@ -9,6 +9,45 @@ vp = f'{OUT}/game/version.js'; build = datetime.datetime.now().strftime('%Y%m%d-
 src = open(vp, encoding='utf-8').read()  # 먼저 읽기 (쓰기로 열면 비워짐)
 assert "BR_BUILD = '" in src
 open(vp, 'w', encoding='utf-8').write(re.sub(r"BR_BUILD = '[^']*'", f"BR_BUILD = '{build}'", src))
+
+# 🔒 대연초 앱 v2.217.0 개인정보 A안: 웹에 올리는 meta.json · lyrics.lrc 에서 선수 이름을 빼고 표시로 바꿈
+#   {N} 이름 전체 · {G} 성 뺀 이름 · {F} 성(띄어 쓴 이름) · player → nk(이름 확인 글자 2개)
+#   게임(game/names.js)이 이 기기의 대연초 앱 명단으로 이름을 채움 (로그인한 적 없으면 「3번」)
+#   계산은 저장소 tools/strip-names.py 와 같음 (바꾸면 같이)
+TWO_SURNAMES = {'남궁', '제갈', '선우', '황보', '독고', '사공', '서문', '동방', '어금', '망절', '강전', '소봉'}
+def name_key(name):
+    s = re.sub(r'\s+', '', str(name or '')); h = 5381; b = s.encode('utf-16-le')
+    for k in range(0, len(b), 2): h = ((h * 33) ^ (b[k] | (b[k + 1] << 8))) & 0xFFFFFFFF
+    n = h % 1296; d = '0123456789abcdefghijklmnopqrstuvwxyz'
+    return d[n // 36] + d[n % 36]
+def name_aliases(name):
+    name = str(name or '').strip()
+    if ' ' in name:
+        p = name.split(); out = [(name, '{N}'), (name.replace(' ', ''), '{N}'), (p[0], '{F}'), (p[-1], '{G}')]
+    else:
+        out = [(name, '{N}')] + ([(name[2:], '{G}')] if len(name) >= 4 and name[:2] in TWO_SURNAMES else [(name[1:], '{G}')] if len(name) >= 3 else [])
+    return sorted([a for a in out if len(a[0]) >= 2], key=lambda a: -len(a[0]))
+def _tok(s, al):
+    for a, k in al: s = s.replace(a, k)
+    return s
+def strip_names(d):
+    mp, lp = f'{d}/meta.json', f'{d}/lyrics.lrc'
+    if not os.path.exists(mp): return
+    t = open(mp, encoding='utf-8').read()
+    m = re.search(r'^( *)"no": (\d+),\n\1"player": "([^"]*)",\n', t, re.M)
+    if not m:
+        assert '"player"' not in t, f'{mp}: player 칸 모양이 달라 이름을 못 뺌'
+        return
+    al = name_aliases(m.group(3))
+    tok = lambda s: ''.join(line if re.match(r'\s*"(src|key|use|id)":', line) else _tok(line, al) for line in s.splitlines(True))
+    t = tok(t[:m.start()]) + f'{m.group(1)}"no": {m.group(2)},\n{m.group(1)}"nk": "{name_key(m.group(3))}",\n' + tok(t[m.end():])
+    open(mp, 'w', encoding='utf-8', newline='').write(t)
+    lt = ''
+    if os.path.exists(lp):
+        lt = _tok(open(lp, encoding='utf-8').read(), al)
+        open(lp, 'w', encoding='utf-8', newline='').write(lt)
+    assert not [a for a, _ in al if a in t or a in lt], f'{d}: 이름이 남음'
+
 ids = json.load(open(f'{B}/songs/index.json', encoding='utf-8'))
 os.makedirs(f'{OUT}/songs'); shutil.copy(f'{B}/songs/index.json', f'{OUT}/songs/')
 n = 0
@@ -16,6 +55,7 @@ for i in ids:
     os.makedirs(f'{OUT}/songs/{i}')
     for f in ('meta.json', 'lyrics.lrc'):
         if os.path.exists(f'{B}/songs/{i}/{f}'): shutil.copy(f'{B}/songs/{i}/{f}', f'{OUT}/songs/{i}/')
+    strip_names(f'{OUT}/songs/{i}')  # 🔒 공개 폴더에는 아이 이름을 넣지 않음 (위 함수)
     if os.path.isdir(f'{B}/charts/{i}'):
         os.makedirs(f'{OUT}/charts/{i}')
         for f in os.listdir(f'{B}/charts/{i}'):

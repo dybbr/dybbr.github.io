@@ -1,17 +1,17 @@
 {
   "id": "22_ex2",
   "no": 22,
-  "player": "김태우",
+  "nk": "t5",
   "grade": 3,
   "version": "추가 2",
-  "title": "어서 와 태우야",
+  "title": "어서 와 {G}야",
   "genre": "스톰프 박수 밴드 팝",
   "bpm": 108.0,
   "measuredBpm": 107.7,
   "firstBeatSec": 0.418,
   "durationSec": 139.4,
   "highlightStartSec": 23.8,
-  "lyrics": "[Intro]\n(어서 와, 태우야)\n[Verse 1]\n새 운동화 끈을 꽉 묶고\n처음 문을 열고 들어온 날\n낯선 얼굴들 사이에서\n살짝 웃던 너를 기억해\n[Verse 2]\n형들이 먼저 손 내밀고\n친구들이 이름을 불러\n한 바퀴 같이 뛰고 나면\n금방 우리는 한 팀이야\n[Pre-Chorus]\n손뼉 한 번 크게 치고\n목소리 모아 불러 보자\n[Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 던지고 함께 달리자\n반가워 태우야\n[Verse 3]\n왼손으로 던진 첫 공이\n글러브에 쏙 들어간 순간\n다 같이 박수를 쳐 줬지\n그 소리 아직 들리잖아\n[Pre-Chorus]\n손뼉 한 번 크게 치고\n목소리 모아 불러 보자\n[Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 던지고 함께 달리자\n반가워 태우야\n[Instrumental Break]\n[Bridge]\n등번호 이십이번 새 식구\n오늘부터 우리 가족이야\n비 오는 날도 해 뜬 날도\n같은 모자 같이 쓰자\n[Final Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 웃고 함께 자라자\n반가워 태우야\n[Outro]\n(어서 와, 태우야)",
+  "lyrics": "[Intro]\n(어서 와, {G}야)\n[Verse 1]\n새 운동화 끈을 꽉 묶고\n처음 문을 열고 들어온 날\n낯선 얼굴들 사이에서\n살짝 웃던 너를 기억해\n[Verse 2]\n형들이 먼저 손 내밀고\n친구들이 이름을 불러\n한 바퀴 같이 뛰고 나면\n금방 우리는 한 팀이야\n[Pre-Chorus]\n손뼉 한 번 크게 치고\n목소리 모아 불러 보자\n[Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 던지고 함께 달리자\n반가워 {G}야\n[Verse 3]\n왼손으로 던진 첫 공이\n글러브에 쏙 들어간 순간\n다 같이 박수를 쳐 줬지\n그 소리 아직 들리잖아\n[Pre-Chorus]\n손뼉 한 번 크게 치고\n목소리 모아 불러 보자\n[Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 던지고 함께 달리자\n반가워 {G}야\n[Instrumental Break]\n[Bridge]\n등번호 이십이번 새 식구\n오늘부터 우리 가족이야\n비 오는 날도 해 뜬 날도\n같은 모자 같이 쓰자\n[Final Chorus]\n어서 와 여기가 네 자리야\n우리 야구부에 온 걸 환영해\n함께 웃고 함께 자라자\n반가워 {G}야\n[Outro]\n(어서 와, {G}야)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205034400_7w1m6l_0.mp3",
   "sizeBytes": 4464107
 }

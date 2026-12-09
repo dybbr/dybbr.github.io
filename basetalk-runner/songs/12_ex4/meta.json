@@ -1,7 +1,7 @@
 {
   "id": "12_ex4",
   "no": 12,
-  "player": "조정린",
+  "nk": "kg",
   "grade": 6,
   "version": "추가 4",
   "title": "Green Light",
@@ -11,7 +11,7 @@
   "firstBeatSec": 3.158,
   "durationSec": 157.9,
   "highlightStartSec": 82.25,
-  "lyrics": "[Intro]\n(Green light, go)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, 조정린\n[Verse 1]\n오래도록 기다렸지\n건널목 맨 앞에서 (기다려)\n조용하게 숨 고르며\n신호만 바라봤지 (Yeah)\n초록불이 켜진 순간\n세상 길이 다 열려 (열려)\n[Pre-Chorus]\n하나 둘 셋, 불이 바뀐다 (삐빅)\n망설이지 마, 발을 떼 (Hey)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, 조정린\n[Verse 2]\n머뭇대던 어제는\n백미러에 두고 가 (Bye bye)\n넓게 뚫린 잔디 위로\n마음대로 달려 봐 (달려)\n미소 띤 채 스쳐 가면\n바람도 길을 비켜 (비켜)\n[Pre-Chorus]\n하나 둘 셋, 불이 바뀐다 (삐빅)\n망설이지 마, 발을 떼 (Hey)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, 조정린\n[Bridge]\n등번호 십이번 (Hey)\n그 이름 조정린 (Hey)\n다 같이 불러 (조정린!)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, 조정린\n[Outro]\n(Green light, 조정린)",
+  "lyrics": "[Intro]\n(Green light, go)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, {N}\n[Verse 1]\n오래도록 기다렸지\n건널목 맨 앞에서 (기다려)\n조용하게 숨 고르며\n신호만 바라봤지 (Yeah)\n초록불이 켜진 순간\n세상 길이 다 열려 (열려)\n[Pre-Chorus]\n하나 둘 셋, 불이 바뀐다 (삐빅)\n망설이지 마, 발을 떼 (Hey)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, {N}\n[Verse 2]\n머뭇대던 어제는\n백미러에 두고 가 (Bye bye)\n넓게 뚫린 잔디 위로\n마음대로 달려 봐 (달려)\n미소 띤 채 스쳐 가면\n바람도 길을 비켜 (비켜)\n[Pre-Chorus]\n하나 둘 셋, 불이 바뀐다 (삐빅)\n망설이지 마, 발을 떼 (Hey)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, {N}\n[Bridge]\n등번호 십이번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nGreen light, 달려도 돼 (Go)\nGreen light, 지금이야 (Go)\n빨간불은 없어, 오늘 네 날이야 (Let's go)\nGreen light, {N}\n[Outro]\n(Green light, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132941_wo4umw_0.mp3",
   "sizeBytes": 5057609
 }

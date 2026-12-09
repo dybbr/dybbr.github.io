@@ -1,7 +1,7 @@
 {
   "id": "44_ex5",
   "no": 44,
-  "player": "김민찬",
+  "nk": "39",
   "grade": 3,
   "version": "추가 5",
   "title": "Turbo",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.58,
   "durationSec": 79.3,
   "highlightStartSec": 11.4,
-  "lyrics": "[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, 김민찬\n[Verse 1]\n아침부터 저녁까지\n배터리는 가득 (가득)\n어디든 불러 주면\n바로 달려가 (달려가)\n[Pre-Chorus]\n시동을 걸어라 (Oh, oh)\n부릉부릉 출발 (Hey)\n[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, 김민찬\n[Bridge]\n등번호 사십사번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (김민찬!)\n[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, 김민찬\n[Outro]\n(김민찬!)",
+  "lyrics": "[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, {N}\n[Verse 1]\n아침부터 저녁까지\n배터리는 가득 (가득)\n어디든 불러 주면\n바로 달려가 (달려가)\n[Pre-Chorus]\n시동을 걸어라 (Oh, oh)\n부릉부릉 출발 (Hey)\n[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, {N}\n[Bridge]\n등번호 사십사번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n터보, 출발이야 (Hey)\n터보, 전속력 (Hey)\n멈추지 않는 엔진 소리 (Let's go)\n터보, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261118232651_979t6h_0.mp3",
   "sizeBytes": 2540659
 }

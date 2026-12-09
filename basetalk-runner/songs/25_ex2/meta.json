@@ -1,7 +1,7 @@
 {
   "id": "25_ex2",
   "no": 25,
-  "player": "최진혁",
+  "nk": "r0",
   "grade": 2,
   "version": "추가 2",
   "title": "My Hero",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 129.8,
   "highlightStartSec": 22.31,
-  "lyrics": "[Intro]\n(My hero, 최진혁, oh)\n[Verse 1]\n형들이 던지는 공을 매일 바라봐\n멋진 그 모습이 나의 히어로\n언젠가 나도 저렇게 던질 거야\n작은 망토 휘날리며 오늘도 연습해\n[Pre-Chorus]\n나도 될 거야 (My hero)\n[Chorus]\nMy hero 최진혁 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero 최진혁 (Oh oh)\n(오오오~)\n[Verse 2]\n넘어져도 울지 않고 툭툭 털고 일어나\n형들이 웃어 주면 더 신이 나\n작은 글러브 속에 커다란 꿈\n오늘의 막내가 내일의 히어로\n[Pre-Chorus]\n나도 될 거야 (My hero)\n[Chorus]\nMy hero 최진혁 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero 최진혁 (Oh oh)\n[Bridge]\n(진혁) 꿈꿔 (진혁) 날아\n이십오번 최진혁 My hero\n[Chorus]\nMy hero 최진혁 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero 최진혁 (Oh oh)\nMy hero 최진혁 (Oh oh)",
+  "lyrics": "[Intro]\n(My hero, {N}, oh)\n[Verse 1]\n형들이 던지는 공을 매일 바라봐\n멋진 그 모습이 나의 히어로\n언젠가 나도 저렇게 던질 거야\n작은 망토 휘날리며 오늘도 연습해\n[Pre-Chorus]\n나도 될 거야 (My hero)\n[Chorus]\nMy hero {N} 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero {N} (Oh oh)\n(오오오~)\n[Verse 2]\n넘어져도 울지 않고 툭툭 털고 일어나\n형들이 웃어 주면 더 신이 나\n작은 글러브 속에 커다란 꿈\n오늘의 막내가 내일의 히어로\n[Pre-Chorus]\n나도 될 거야 (My hero)\n[Chorus]\nMy hero {N} 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero {N} (Oh oh)\n[Bridge]\n({G}) 꿈꿔 ({G}) 날아\n이십오번 {N} My hero\n[Chorus]\nMy hero {N} 꿈을 꿔\nMy hero 이십오번 언젠가\n형들처럼 멋진 히어로가 될 거야\nMy hero {N} (Oh oh)\nMy hero {N} (Oh oh)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070057_1ektzl_0.mp3",
   "sizeBytes": 4158161
 }

@@ -1,7 +1,7 @@
 {
   "id": "26_ex7",
   "no": 26,
-  "player": "정민찬",
+  "nk": "xs",
   "grade": 5,
   "version": "추가 7",
   "title": "첫 안타 공",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 101.8,
   "highlightStartSec": 29.35,
-  "lyrics": "[Intro]\n(Ooh, ooh)\n[Verse 1]\n책상 위 작은 상자\n그 안에 공 하나 (공 하나)\n매직으로 써 둔\n날짜가 적혀 있어 (적혀 있어)\n처음 친 안타 공을\n코치님이 주셨지 (주셨지)\n[Pre-Chorus]\n가끔 꺼내 보면 (Oh)\n그날이 들려 (Oh)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, 정민찬\n[Verse 2]\n일루까지 달려가\n숨이 차올랐지 (차올랐지)\n벤치에서 들려온\n친구들 함성 (함성)\n베이스를 밟던 발\n아직도 떨려 (떨려)\n[Pre-Chorus]\n가끔 꺼내 보면 (Oh)\n그날이 들려 (Oh)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, 정민찬\n[Bridge]\n언젠가 상자 속에 (Ooh)\n공이 더 늘겠지 (Ooh)\n그래도 처음 그 공은\n제일 앞에 둘 거야 (둘 거야)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, 정민찬",
+  "lyrics": "[Intro]\n(Ooh, ooh)\n[Verse 1]\n책상 위 작은 상자\n그 안에 공 하나 (공 하나)\n매직으로 써 둔\n날짜가 적혀 있어 (적혀 있어)\n처음 친 안타 공을\n코치님이 주셨지 (주셨지)\n[Pre-Chorus]\n가끔 꺼내 보면 (Oh)\n그날이 들려 (Oh)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, {N}\n[Verse 2]\n일루까지 달려가\n숨이 차올랐지 (차올랐지)\n벤치에서 들려온\n친구들 함성 (함성)\n베이스를 밟던 발\n아직도 떨려 (떨려)\n[Pre-Chorus]\n가끔 꺼내 보면 (Oh)\n그날이 들려 (Oh)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, {N}\n[Bridge]\n언젠가 상자 속에 (Ooh)\n공이 더 늘겠지 (Ooh)\n그래도 처음 그 공은\n제일 앞에 둘 거야 (둘 거야)\n[Chorus]\n딱 소리 한 번에 (Yeah)\n세상이 달라졌어 (Yeah)\n그날부터 꿈꾸는 (Oh)\n야구 소년, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031814_9usnvr_0.mp3",
   "sizeBytes": 3261220
 }

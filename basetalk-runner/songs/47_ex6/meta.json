@@ -1,7 +1,7 @@
 {
   "id": "47_ex6",
   "no": 47,
-  "player": "류태영",
+  "nk": "40",
   "grade": 5,
   "version": "추가 6",
   "title": "분위기 올라",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.093,
   "durationSec": 155.2,
   "highlightStartSec": 11.31,
-  "lyrics": "[Intro]\n(Clap! Clap! Stomp!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, 태영이\n[Verse 1]\n마운드에 올라가면 (던져!)\n꼼꼼하게 한 개씩 (스트라이크!)\n내야에 내려오면 (잡아!)\n실수 없이 척척 (아웃!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n분위기 올라! (Yeah!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, 태영이\n[Verse 2]\n흙먼지 툭툭 털고 (씩씩!)\n모자 다시 고쳐 써 (씩씩!)\n작은 거인 등장 (최고!)\n모두 함께 외쳐 봐 (최고!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n분위기 올라! (Yeah!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, 태영이\n[Bridge]\n누구야? (태영!)\n몇 번이야? (사십칠번!)\n한 번 더 크게 (태영이!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, 태영이\n[Bridge]\n누구야? (태영!)\n몇 번이야? (사십칠번!)\n한 번 더 크게 (태영이!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, 태영이",
+  "lyrics": "[Intro]\n(Clap! Clap! Stomp!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, {G}이\n[Verse 1]\n마운드에 올라가면 (던져!)\n꼼꼼하게 한 개씩 (스트라이크!)\n내야에 내려오면 (잡아!)\n실수 없이 척척 (아웃!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n분위기 올라! (Yeah!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, {G}이\n[Verse 2]\n흙먼지 툭툭 털고 (씩씩!)\n모자 다시 고쳐 써 (씩씩!)\n작은 거인 등장 (최고!)\n모두 함께 외쳐 봐 (최고!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n분위기 올라! (Yeah!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, {G}이\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (사십칠번!)\n한 번 더 크게 ({G}이!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, {G}이\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (사십칠번!)\n한 번 더 크게 ({G}이!)\n[Chorus]\n주인공 왔다 (Hey!)\n분위기 올라 (Hey!)\n손뼉 치고 발 굴러 (Let's go!)\n힘내라, {G}이",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114040616_avjsop_0.mp3",
   "sizeBytes": 4970673
 }

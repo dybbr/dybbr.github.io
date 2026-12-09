@@ -1,7 +1,7 @@
 {
   "id": "19_ex6",
   "no": 19,
-  "player": "오지환",
+  "nk": "vd",
   "grade": 6,
   "version": "추가 6",
   "title": "잡았다 던졌다",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 146.1,
   "highlightStartSec": 74.58,
-  "lyrics": "[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, 오지환\n[Verse 1]\n날카롭게 튄 공 (왔다!)\n몸을 날려 잡아채 (잡았다!)\n흙먼지 툭 털고 (던져!)\n정확하게 일루로 (아웃!)\n[Pre-Chorus]\n다 같이! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, 오지환\n[Verse 2]\n두 명 다 잡아내는 (병살!)\n번개 같은 손놀림 (병살!)\n투수가 엄지 척 (최고!)\n모두 같이 외쳐 봐 (최고!)\n[Pre-Chorus]\n다 같이! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, 오지환\n[Bridge]\n누구야? (지환!)\n몇 번이야? (십구번!)\n한 번 더 크게 (오지환!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, 오지환\n[Bridge]\n누구야? (지환!)\n몇 번이야? (십구번!)\n한 번 더 크게 (오지환!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, 오지환",
+  "lyrics": "[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, {N}\n[Verse 1]\n날카롭게 튄 공 (왔다!)\n몸을 날려 잡아채 (잡았다!)\n흙먼지 툭 털고 (던져!)\n정확하게 일루로 (아웃!)\n[Pre-Chorus]\n다 같이! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, {N}\n[Verse 2]\n두 명 다 잡아내는 (병살!)\n번개 같은 손놀림 (병살!)\n투수가 엄지 척 (최고!)\n모두 같이 외쳐 봐 (최고!)\n[Pre-Chorus]\n다 같이! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십구번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십구번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n잡았다, 던졌다 (아웃!)\n또 잡고, 또 던졌다 (아웃!)\n내야 한가운데 (Let's go!)\n철벽 수비, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114024631_fg0cfo_0.mp3",
   "sizeBytes": 4677266
 }

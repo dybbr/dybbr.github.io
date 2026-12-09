@@ -1,7 +1,7 @@
 {
   "id": "37_ex7",
   "no": 37,
-  "player": "강도헌",
+  "nk": "3c",
   "grade": 5,
   "version": "추가 7",
   "title": "아무도 없을 때",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 130.4,
   "highlightStartSec": 69.2,
-  "lyrics": "[Intro]\n(Ooh, yeah)\n[Verse 1]\n다들 멋있다고 해\n늘 여유로워 보인대 (보인대)\n힘 하나 안 들이고\n던지는 것 같대 (같대)\n그 말에 웃기만 해\n대답은 안 해 (안 해)\n[Pre-Chorus]\n아무도 몰라 (Oh)\n그 뒤의 시간 (Oh)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 강도헌\n[Verse 2]\n모두 집에 간 뒤에\n그물망 앞에 서 (앞에 서)\n바구니 가득한 공\n다 던지고 주워 와 (주워 와)\n손바닥에 박인 굳은살\n그게 내 비밀 (비밀)\n[Pre-Chorus]\n아무도 몰라 (Oh)\n그 뒤의 시간 (Oh)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 강도헌\n[Bridge]\n내일도 경기장에선 (Ooh)\n웃으며 던지겠지 (Ooh)\n쉬워 보이는 그 공에\n내 밤이 담겨 있어 (담겨 있어)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 강도헌\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 강도헌",
+  "lyrics": "[Intro]\n(Ooh, yeah)\n[Verse 1]\n다들 멋있다고 해\n늘 여유로워 보인대 (보인대)\n힘 하나 안 들이고\n던지는 것 같대 (같대)\n그 말에 웃기만 해\n대답은 안 해 (안 해)\n[Pre-Chorus]\n아무도 몰라 (Oh)\n그 뒤의 시간 (Oh)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 {N}\n[Verse 2]\n모두 집에 간 뒤에\n그물망 앞에 서 (앞에 서)\n바구니 가득한 공\n다 던지고 주워 와 (주워 와)\n손바닥에 박인 굳은살\n그게 내 비밀 (비밀)\n[Pre-Chorus]\n아무도 몰라 (Oh)\n그 뒤의 시간 (Oh)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 {N}\n[Bridge]\n내일도 경기장에선 (Ooh)\n웃으며 던지겠지 (Ooh)\n쉬워 보이는 그 공에\n내 밤이 담겨 있어 (담겨 있어)\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 {N}\n[Chorus]\n아무도 없을 때 (Yeah)\n한 번 더 던졌어 (Yeah)\n쿨한 얼굴 뒤에 (Oh)\n땀 흘린 {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114040615_g99gtb_0.mp3",
   "sizeBytes": 4174879
 }

@@ -1,7 +1,7 @@
 {
   "id": "40_ex1",
   "no": 40,
-  "player": "사공동채",
+  "nk": "81",
   "grade": 3,
   "version": "추가 1",
   "title": "햇살 스윙",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.026,
   "durationSec": 131.3,
   "highlightStartSec": 21.6,
-  "lyrics": "[Intro]\n(웃어 봐, 동채야)\n[Verse 1]\n동그란 볼에 햇살이 앉고\n웃음이 먼저 타석에 서\n긴장한 공기 사이로\n환한 미소가 번져 가\n[Verse 2]\n투수가 크게 숨을 쉬면\n너는 씩 하고 웃어 주지\n떨림은 저 멀리 날리고\n배트를 꽉 쥐어 올려\n[Pre-Chorus]\n반짝이는 그 눈빛에\n모두 숨을 멈춘 순간\n[Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 동채야\n[Verse 3]\n헛스윙에도 고개 들고\n다시 웃는 너라서 좋아\n한 번 더 기회가 오면\n이번엔 저 멀리 보내\n[Pre-Chorus]\n반짝이는 그 눈빛에\n모두 숨을 멈춘 순간\n[Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 동채야\n[Instrumental Break]\n[Bridge]\n등번호 사십번 웃음 대장\n네가 웃으면 우리도 웃어\n흐린 날에도 너만 오면\n운동장이 환해져\n[Final Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 동채야\n[Outro]\n(웃어 봐, 동채야)",
+  "lyrics": "[Intro]\n(웃어 봐, {G}야)\n[Verse 1]\n동그란 볼에 햇살이 앉고\n웃음이 먼저 타석에 서\n긴장한 공기 사이로\n환한 미소가 번져 가\n[Verse 2]\n투수가 크게 숨을 쉬면\n너는 씩 하고 웃어 주지\n떨림은 저 멀리 날리고\n배트를 꽉 쥐어 올려\n[Pre-Chorus]\n반짝이는 그 눈빛에\n모두 숨을 멈춘 순간\n[Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 {G}야\n[Verse 3]\n헛스윙에도 고개 들고\n다시 웃는 너라서 좋아\n한 번 더 기회가 오면\n이번엔 저 멀리 보내\n[Pre-Chorus]\n반짝이는 그 눈빛에\n모두 숨을 멈춘 순간\n[Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 {G}야\n[Instrumental Break]\n[Bridge]\n등번호 사십번 웃음 대장\n네가 웃으면 우리도 웃어\n흐린 날에도 너만 오면\n운동장이 환해져\n[Final Chorus]\n햇살처럼 스윙 쭉 뻗어\n하늘 높이 날아가라\n웃음 가득 담은 그 공이\n빛이 난다 {G}야\n[Outro]\n(웃어 봐, {G}야)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205034452_wsjjiz_0.mp3",
   "sizeBytes": 4205808
 }

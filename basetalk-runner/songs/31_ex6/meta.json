@@ -1,7 +1,7 @@
 {
   "id": "31_ex6",
   "no": 31,
-  "player": "김도현",
+  "nk": "np",
   "grade": 6,
   "version": "추가 6",
   "title": "해결사",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.604,
   "durationSec": 137.0,
   "highlightStartSec": 8.8,
-  "lyrics": "[Intro]\n(Ole, ole, ole!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, 김도현\n[Verse 1]\n주자가 꽉 찼어 (괜찮아!)\n투아웃 마지막 (괜찮아!)\n모두가 떨 때 (웃는다!)\n한 사람만 웃는다 (웃는다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n해결사! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, 김도현\n[Verse 2]\n마운드가 필요하면 (던진다!)\n홈이 비어 있으면 (앉는다!)\n어디든 부르면 (간다!)\n대답은 언제나 (간다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n해결사! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, 김도현\n[Verse 2]\n마운드가 필요하면 (던진다!)\n홈이 비어 있으면 (앉는다!)\n어디든 부르면 (간다!)\n대답은 언제나 (간다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, 김도현\n[Bridge]\n누구야? (도현!)\n몇 번이야? (삼십일번!)\n한 번 더 크게 (김도현!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, 김도현",
+  "lyrics": "[Intro]\n(Ole, ole, ole!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, {N}\n[Verse 1]\n주자가 꽉 찼어 (괜찮아!)\n투아웃 마지막 (괜찮아!)\n모두가 떨 때 (웃는다!)\n한 사람만 웃는다 (웃는다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n해결사! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, {N}\n[Verse 2]\n마운드가 필요하면 (던진다!)\n홈이 비어 있으면 (앉는다!)\n어디든 부르면 (간다!)\n대답은 언제나 (간다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n해결사! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, {N}\n[Verse 2]\n마운드가 필요하면 (던진다!)\n홈이 비어 있으면 (앉는다!)\n어디든 부르면 (간다!)\n대답은 언제나 (간다!)\n[Pre-Chorus]\n다 같이 불러! (Yeah!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십일번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n해결사, 왔다 (Hey!)\n해결사, 간다 (Hey!)\n위기일수록 웃는 (Let's go!)\n우리 해결사, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025011_1pi4xq_0.mp3",
   "sizeBytes": 4387202
 }

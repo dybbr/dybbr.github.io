@@ -1,7 +1,7 @@
 {
   "id": "20_ex7",
   "no": 20,
-  "player": "박시후",
+  "nk": "bs",
   "grade": 4,
   "version": "추가 7",
   "title": "공이 커 보일 때",
@@ -11,7 +11,7 @@
   "firstBeatSec": 2.09,
   "durationSec": 144.9,
   "highlightStartSec": 81.39,
-  "lyrics": "[Verse 1]\n처음 잡은 야구공\n손보다 커 보였어 (커 보였어)\n손가락을 벌려도\n자꾸 미끄러져 (미끄러져)\n그래도 매일 밤\n공을 쥐고 잤어 (쥐고 잤어)\n[Pre-Chorus]\n손이 자라는 만큼 (Oh)\n꿈도 자랐어 (Oh)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, 박시후\n[Verse 2]\n이제는 마운드에서\n공이 손에 감겨 (감겨)\n포수 미트까지\n한 줄로 날아가 (날아가)\n처음 그날 밤이\n가끔 생각나 (생각나)\n[Pre-Chorus]\n손이 자라는 만큼 (Oh)\n꿈도 자랐어 (Oh)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, 박시후\n[Bridge]\n언젠가 내 손보다 (Ooh)\n작은 손을 만나면 (Ooh)\n이 공을 건네며\n꽉 쥐어 보라 할게 (할게)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, 박시후",
+  "lyrics": "[Verse 1]\n처음 잡은 야구공\n손보다 커 보였어 (커 보였어)\n손가락을 벌려도\n자꾸 미끄러져 (미끄러져)\n그래도 매일 밤\n공을 쥐고 잤어 (쥐고 잤어)\n[Pre-Chorus]\n손이 자라는 만큼 (Oh)\n꿈도 자랐어 (Oh)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, {N}\n[Verse 2]\n이제는 마운드에서\n공이 손에 감겨 (감겨)\n포수 미트까지\n한 줄로 날아가 (날아가)\n처음 그날 밤이\n가끔 생각나 (생각나)\n[Pre-Chorus]\n손이 자라는 만큼 (Oh)\n꿈도 자랐어 (Oh)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, {N}\n[Bridge]\n언젠가 내 손보다 (Ooh)\n작은 손을 만나면 (Ooh)\n이 공을 건네며\n꽉 쥐어 보라 할게 (할게)\n[Chorus]\n공이 커 보일 때 (Yeah)\n더 꽉 쥐었어 (Yeah)\n이제는 딱 맞는 (Oh)\n그게 나야, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114033326_u4g8bl_0.mp3",
   "sizeBytes": 4639650
 }

@@ -1,7 +1,7 @@
 {
   "id": "11_ex1",
   "no": 11,
-  "player": "김범서",
+  "nk": "rh",
   "grade": 6,
   "version": "추가 1",
   "title": "Read Me",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 131.9,
   "highlightStartSec": 16.44,
-  "lyrics": "[Intro]\n(Read me, read me, 김범서야)\n[Chorus]\n눈빛으로 읽어 다 읽어 김범서야\n마스크 뒤의 눈 십일번 김범서야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 김범서야 (Yeah)\n[Verse 1]\n무릎을 꿇고 앉은 홈 뒤 그 자리\n경기의 모든 길이 네 손끝에서 시작돼\n투수를 올려다봐 한 번의 끄덕임\n그걸로 충분해 둘은 이미 하나니까\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n[Chorus]\n눈빛으로 읽어 다 읽어 김범서야\n마스크 뒤의 눈 십일번 김범서야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 김범서야 (Yeah)\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n조용히 더 조용히 네 눈이 말해\n[Verse 2]\n듬직하다는 말보다 더 넓은 네 등\n팀 전체가 그 등 뒤에서 숨을 쉬어\n책을 읽듯 경기를 읽는 십일번\n한 페이지 한 페이지 네가 넘겨\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n[Chorus]\n눈빛으로 읽어 다 읽어 김범서야\n마스크 뒤의 눈 십일번 김범서야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 김범서야 (Yeah)\n[Bridge]\n(범서야) 읽어 줘 (범서야) 이끌어 줘 십일번\n[Chorus]\n눈빛으로 읽어 다 읽어 김범서야\n마스크 뒤의 눈 십일번 김범서야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 김범서야 (Yeah)\n[Outro]\n(Read me, 김범서야)",
+  "lyrics": "[Intro]\n(Read me, read me, {N}야)\n[Chorus]\n눈빛으로 읽어 다 읽어 {N}야\n마스크 뒤의 눈 십일번 {N}야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 {N}야 (Yeah)\n[Verse 1]\n무릎을 꿇고 앉은 홈 뒤 그 자리\n경기의 모든 길이 네 손끝에서 시작돼\n투수를 올려다봐 한 번의 끄덕임\n그걸로 충분해 둘은 이미 하나니까\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n[Chorus]\n눈빛으로 읽어 다 읽어 {N}야\n마스크 뒤의 눈 십일번 {N}야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 {N}야 (Yeah)\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n조용히 더 조용히 네 눈이 말해\n[Verse 2]\n듬직하다는 말보다 더 넓은 네 등\n팀 전체가 그 등 뒤에서 숨을 쉬어\n책을 읽듯 경기를 읽는 십일번\n한 페이지 한 페이지 네가 넘겨\n[Pre-Chorus]\n조용히 더 조용히 네 눈이 말해\n[Chorus]\n눈빛으로 읽어 다 읽어 {N}야\n마스크 뒤의 눈 십일번 {N}야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 {N}야 (Yeah)\n[Bridge]\n({G}야) 읽어 줘 ({G}야) 이끌어 줘 십일번\n[Chorus]\n눈빛으로 읽어 다 읽어 {N}야\n마스크 뒤의 눈 십일번 {N}야\nRead me read me 말 안 해도 알아\n눈빛으로 읽어 {N}야 (Yeah)\n[Outro]\n(Read me, {N}야)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064010_hdeazn_0.mp3",
   "sizeBytes": 4223362
 }

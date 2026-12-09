@@ -1,7 +1,7 @@
 {
   "id": "39_ex6",
   "no": 39,
-  "player": "킬브라이드 이든",
+  "nk": "x1",
   "grade": 4,
   "version": "추가 6",
   "title": "가자 가자",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 117.2,
   "highlightStartSec": 30.7,
-  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, 킬브라이드 이든\n[Verse 1]\n높이 뜬 공이다 (어디?)\n저기 저 하늘 (보인다!)\n쭉 뻗은 글러브 (잡았다!)\n외야 끝 슈퍼맨 (최고!)\n[Pre-Chorus]\n다 같이 소리쳐! (Yeah!)\n가자 가자! (Yeah!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, 킬브라이드 이든\n[Verse 2]\n내야로 들어오면 (잡아라!)\n땅볼도 문제없어 (잡아라!)\n일루로 쭉 던져 (아웃!)\n손뼉 한 번 짝 (아웃!)\n[Pre-Chorus]\n다 같이 소리쳐! (Yeah!)\n가자 가자! (Yeah!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, 킬브라이드 이든\n[Bridge]\n누구야? (이든!)\n몇 번이야? (삼십구번!)\n한 번 더 크게 (킬브라이드 이든!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, 킬브라이드 이든\n[Bridge]\n누구야? (이든!)\n누구야? (이든!)\n몇 번이야? (삼십구번!)\n한 번 더 크게 (킬브라이드 이든!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, 킬브라이드 이든",
+  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, {N}\n[Verse 1]\n높이 뜬 공이다 (어디?)\n저기 저 하늘 (보인다!)\n쭉 뻗은 글러브 (잡았다!)\n외야 끝 슈퍼맨 (최고!)\n[Pre-Chorus]\n다 같이 소리쳐! (Yeah!)\n가자 가자! (Yeah!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, {N}\n[Verse 2]\n내야로 들어오면 (잡아라!)\n땅볼도 문제없어 (잡아라!)\n일루로 쭉 던져 (아웃!)\n손뼉 한 번 짝 (아웃!)\n[Pre-Chorus]\n다 같이 소리쳐! (Yeah!)\n가자 가자! (Yeah!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십구번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, {N}\n[Bridge]\n누구야? ({G}!)\n누구야? ({G}!)\n몇 번이야? (삼십구번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n가자, 가자 (Hey!)\n외야로 가자 (Hey!)\n외야로 가자 (Hey!)\n바람처럼 달려가 (Let's go!)\n가자, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114033951_xcpnr8_0.mp3",
   "sizeBytes": 3753576
 }

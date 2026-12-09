@@ -1,7 +1,7 @@
 {
   "id": "32_ex1",
   "no": 32,
-  "player": "하승후",
+  "nk": "74",
   "grade": 3,
   "version": "추가 1",
   "title": "Best Friend",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 97.9,
   "highlightStartSec": 10.52,
-  "lyrics": "[Intro]\n(Best friend, 하승후, oh)\n(Oh oh oh!)\n[Verse 1]\n힘든 날엔 제일 먼저 옆에 와 앉아\n말없이 건네는 물 한 병의 다정함\n웃긴 이야기로 긴장을 풀어 주는 너\n네가 있어 연습장도 놀이터가 돼\n[Pre-Chorus]\n언제나 옆에 있을게 (Best friend)\n[Chorus]\nBest friend 하승후 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend 하승후 (Oh yeah)\n[Verse 2]\n이기는 날엔 제일 크게 박수 치고\n지는 날엔 제일 먼저 어깨를 감싸\n부드러운 미소가 팀을 하나로\n친구라는 말이 제일 잘 어울리는 너\n[Pre-Chorus]\n언제나 옆에 있을게 (Best friend)\n[Chorus]\nBest friend 하승후 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend 하승후 (Oh yeah)\n[Bridge]\n(승후) 함께 (승후) 언제나\n삼십이번 하승후 Best friend\n(Oh oh oh 하하하!)\n삼십이번 하승후 Best friend\n[Chorus]\nBest friend 하승후 (Oh yeah)\nBest friend 하승후 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend 하승후 (Oh yeah)\nBest friend 하승후 (Oh yeah)\nBest friend 하승후 (Oh yeah)\nBest friend 하승후 (Oh yeah)\n[Outro]\n(Best friend, 하승후)\n(Oh oh oh!)\n(Best friend, 하승후)",
+  "lyrics": "[Intro]\n(Best friend, {N}, oh)\n(Oh oh oh!)\n[Verse 1]\n힘든 날엔 제일 먼저 옆에 와 앉아\n말없이 건네는 물 한 병의 다정함\n웃긴 이야기로 긴장을 풀어 주는 너\n네가 있어 연습장도 놀이터가 돼\n[Pre-Chorus]\n언제나 옆에 있을게 (Best friend)\n[Chorus]\nBest friend {N} 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend {N} (Oh yeah)\n[Verse 2]\n이기는 날엔 제일 크게 박수 치고\n지는 날엔 제일 먼저 어깨를 감싸\n부드러운 미소가 팀을 하나로\n친구라는 말이 제일 잘 어울리는 너\n[Pre-Chorus]\n언제나 옆에 있을게 (Best friend)\n[Chorus]\nBest friend {N} 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend {N} (Oh yeah)\n[Bridge]\n({G}) 함께 ({G}) 언제나\n삼십이번 {N} Best friend\n(Oh oh oh 하하하!)\n삼십이번 {N} Best friend\n[Chorus]\nBest friend {N} (Oh yeah)\nBest friend {N} 다정하게\nBest friend 삼십이번 함께라면\n어떤 경기도 무섭지 않아\nBest friend {N} (Oh yeah)\nBest friend {N} (Oh yeah)\nBest friend {N} (Oh yeah)\nBest friend {N} (Oh yeah)\n[Outro]\n(Best friend, {N})\n(Oh oh oh!)\n(Best friend, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070049_trra7h_0.mp3",
   "sizeBytes": 3135833
 }

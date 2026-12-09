@@ -1,7 +1,7 @@
 {
   "id": "38_ex5",
   "no": 38,
-  "player": "하승민",
+  "nk": "fs",
   "grade": 6,
   "version": "추가 5",
   "title": "저 멀리",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 104.1,
   "highlightStartSec": 27.03,
-  "lyrics": "[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, 하승민\n[Verse 1]\n외야에서 본 하늘을\n타석에서 겨눠 (겨눠)\n잡던 공을 이번엔\n날려 보낼 차례 (차례)\n[Pre-Chorus]\n배트를 꽉 쥐고 (Oh, oh)\n하늘을 노려봐 (Hey)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, 하승민\n[Bridge]\n등번호 삼십팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (하승민!)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, 하승민\n[Bridge]\n등번호 삼십팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (하승민!)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, 하승민\n[Outro]\n(하승민!)",
+  "lyrics": "[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, {N}\n[Verse 1]\n외야에서 본 하늘을\n타석에서 겨눠 (겨눠)\n잡던 공을 이번엔\n날려 보낼 차례 (차례)\n[Pre-Chorus]\n배트를 꽉 쥐고 (Oh, oh)\n하늘을 노려봐 (Hey)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, {N}\n[Bridge]\n등번호 삼십팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, {N}\n[Bridge]\n등번호 삼십팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n저 멀리, 날려 봐 (Hey)\n더 멀리, 보내 봐 (Hey)\n담장 너머 구름까지 (Let's go)\n저 멀리, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025225_w0buzb_0.mp3",
   "sizeBytes": 3333109
 }

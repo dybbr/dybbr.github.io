@@ -1,7 +1,7 @@
 {
   "id": "20_ex4",
   "no": 20,
-  "player": "박시후",
+  "nk": "bs",
   "grade": 4,
   "version": "추가 4",
   "title": "매콤해",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.441,
   "durationSec": 145.5,
   "highlightStartSec": 69.36,
-  "lyrics": "[Intro]\n(호, 매콤해)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, 박시후\n[Verse 1]\n초록 옷을 입었다고\n순할 거라 생각했지 (아니야)\n한 입 물면 눈물 찔끔\n물 좀 줘요 소리치지 (물)\n크기 보고 고르면은\n큰일 나는 맛이야 (큰일)\n[Pre-Chorus]\n혀끝부터 올라온다 (화르르)\n땀방울이 송골송골 (Hey)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, 박시후\n[Verse 2]\n매운맛을 본 사람은\n자꾸 또 찾아오지 (또 왔어)\n작을수록 속은 꽉 차\n햇볕 먹고 익었으니 (Yeah)\n오늘의 맛 단계는요\n제일 높은 다섯 단계 (화끈)\n[Pre-Chorus]\n혀끝부터 올라온다 (화르르)\n땀방울이 송골송골 (Hey)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, 박시후\n[Bridge]\n등번호 이십번 (Hey)\n그 이름 박시후 (Hey)\n다 같이 불러 (박시후!)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, 박시후\n[Outro]\n매콤해, 박시후",
+  "lyrics": "[Intro]\n(호, 매콤해)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, {N}\n[Verse 1]\n초록 옷을 입었다고\n순할 거라 생각했지 (아니야)\n한 입 물면 눈물 찔끔\n물 좀 줘요 소리치지 (물)\n크기 보고 고르면은\n큰일 나는 맛이야 (큰일)\n[Pre-Chorus]\n혀끝부터 올라온다 (화르르)\n땀방울이 송골송골 (Hey)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, {N}\n[Verse 2]\n매운맛을 본 사람은\n자꾸 또 찾아오지 (또 왔어)\n작을수록 속은 꽉 차\n햇볕 먹고 익었으니 (Yeah)\n오늘의 맛 단계는요\n제일 높은 다섯 단계 (화끈)\n[Pre-Chorus]\n혀끝부터 올라온다 (화르르)\n땀방울이 송골송골 (Hey)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, {N}\n[Bridge]\n등번호 이십번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n매콤해, 화끈해 (호)\n매콤해, 얼얼해 (호)\n작은 고추 하나, 온 입이 불나 (Let's go)\n매콤해, {N}\n[Outro]\n매콤해, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112135133_fu9aaz_0.mp3",
   "sizeBytes": 4658876
 }

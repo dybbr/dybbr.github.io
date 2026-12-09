@@ -1,10 +1,11 @@
 // 노래방 가사 표시 + 가사 타이밍 편집기 (SPEC v9). 시간은 게임과 같은 오디오 시계 + 싱크 오프셋.
 import { parseLrc, lyricAt, fmtLrcTime, toLrc, lyricTexts, shiftWords } from './lrc.js';
+import { fillNames } from './names.js';
 
 export async function loadLrc(song) {
   try {
     const r = await fetch(`../songs/${song.id}/lyrics.lrc`, { cache: 'no-store' });
-    return r.ok ? parseLrc(await r.text(), song.durationSec * 1000) : null;
+    return r.ok ? parseLrc(fillNames(await r.text(), song), song.durationSec * 1000) : null; // 🔒 {N} {G} {F} → 이름 (names.js)
   } catch { return null; }
 }
 

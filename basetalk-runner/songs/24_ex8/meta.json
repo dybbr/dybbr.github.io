@@ -1,7 +1,7 @@
 {
   "id": "24_ex8",
   "no": 24,
-  "player": "이하성",
+  "nk": "eg",
   "grade": 4,
   "version": "추가 8",
   "title": "공이 내려오는 동안",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 175.4,
   "highlightStartSec": 81.8,
-  "lyrics": "[Intro]\n(천천히, 하성아)\n[Verse 1]\n높이 뜬 공이 하늘에 걸려\n한참을 거기 머물러 있어\n구름 사이로 작은 점 하나\n눈을 떼지 않고 따라가\n[Verse 2]\n그 짧은 사이 많은 생각이\n머릿속을 스쳐 지나가\n저녁 반찬은 무엇일까\n숙제는 다 해 놓았던가\n[Pre-Chorus]\n그래도 발은 알고 있어서\n공 떨어질 곳 찾아가지\n[Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n폭 하고 안겨 하성아\n[Verse 3]\n잡고 나서야 숨을 내쉬고\n친구들 보며 씩 웃어 보여\n별일 아니란 표정 지어도\n가슴은 아직 콩닥거리지\n[Pre-Chorus]\n그래도 발은 알고 있어서\n공 떨어질 곳 찾아가지\n[Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n폭 하고 안겨 하성아\n[Instrumental Break]\n[Bridge]\n등번호 이십사번 하늘바라기\n높은 공일수록 반가워해\n기다릴 줄 아는 그 마음이\n제일 좋은 글러브란다\n[Final Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n꿈도 안겨 와 하성아\n[Outro]\n(천천히, 하성아)",
+  "lyrics": "[Intro]\n(천천히, {G}아)\n[Verse 1]\n높이 뜬 공이 하늘에 걸려\n한참을 거기 머물러 있어\n구름 사이로 작은 점 하나\n눈을 떼지 않고 따라가\n[Verse 2]\n그 짧은 사이 많은 생각이\n머릿속을 스쳐 지나가\n저녁 반찬은 무엇일까\n숙제는 다 해 놓았던가\n[Pre-Chorus]\n그래도 발은 알고 있어서\n공 떨어질 곳 찾아가지\n[Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n폭 하고 안겨 {G}아\n[Verse 3]\n잡고 나서야 숨을 내쉬고\n친구들 보며 씩 웃어 보여\n별일 아니란 표정 지어도\n가슴은 아직 콩닥거리지\n[Pre-Chorus]\n그래도 발은 알고 있어서\n공 떨어질 곳 찾아가지\n[Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n폭 하고 안겨 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 이십사번 하늘바라기\n높은 공일수록 반가워해\n기다릴 줄 아는 그 마음이\n제일 좋은 글러브란다\n[Final Chorus]\n공이 내려오는 동안에\n세상은 잠깐 조용해져\n두 손을 모아 기다리면\n꿈도 안겨 와 {G}아\n[Outro]\n(천천히, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119110131_r0dme9_0.mp3",
   "sizeBytes": 5614330
 }

@@ -175,7 +175,7 @@ def main(KEYS=6):
                 desc = "첫 후렴과 같은 패턴(외워서 치기)"
             c0, body = chorus1
             notes.extend((i - c0 + i0, l, L) for i, l, L in body if i - c0 + i0 + L < name_from)
-            for n_, i in enumerate(range(name_from, i1, 2)):  # '마성민 오오오오~': F+J → D+K → S+L → D+K 대칭 동시치기
+            for n_, i in enumerate(range(name_from, i1, 2)):  # '마OO 오오오오~': F+J → D+K → S+L → D+K 대칭 동시치기
                 l = [2, 1, 0, 1][n_ % 4]
                 notes.extend([(i, l, 0), (i, R - l, 0)])
             desc += ", 끝 2마디 이름 줄은 F+J→D+K→S+L 대칭 동시치기"

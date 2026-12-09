@@ -1,7 +1,7 @@
 {
   "id": "03_ex7",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 7",
   "title": "가장 먼 자리",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.441,
   "durationSec": 124.2,
   "highlightStartSec": 28.21,
-  "lyrics": "[Verse 1]\n모두가 등을 보일 때\n나는 홈을 바라봐 (바라봐)\n제일 멀리 서 있어도\n제일 먼저 다 보여 (보여)\n[Pre-Chorus]\n작은 공 하나가 (Oh)\n하늘로 떠오르면 (Oh)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, 마성민\n[Verse 2]\n아무도 모르는 시간\n혼자 서 있던 오후 (오후)\n흙먼지 속 그 기다림\n오늘을 위한 거야 (거야)\n[Pre-Chorus]\n작은 공 하나가 (Oh)\n하늘로 떠오르면 (Oh)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, 마성민\n[Bridge]\n이 계절이 지나도 (Ooh)\n이 자리는 기억해 (Ooh)\n제일 먼 곳 그 끝에\n늘 네가 있었다고 (있었다고)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, 마성민",
+  "lyrics": "[Verse 1]\n모두가 등을 보일 때\n나는 홈을 바라봐 (바라봐)\n제일 멀리 서 있어도\n제일 먼저 다 보여 (보여)\n[Pre-Chorus]\n작은 공 하나가 (Oh)\n하늘로 떠오르면 (Oh)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, {N}\n[Verse 2]\n아무도 모르는 시간\n혼자 서 있던 오후 (오후)\n흙먼지 속 그 기다림\n오늘을 위한 거야 (거야)\n[Pre-Chorus]\n작은 공 하나가 (Oh)\n하늘로 떠오르면 (Oh)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, {N}\n[Bridge]\n이 계절이 지나도 (Ooh)\n이 자리는 기억해 (Ooh)\n제일 먼 곳 그 끝에\n늘 네가 있었다고 (있었다고)\n[Chorus]\n가장 먼 자리에서 (Yeah)\n가장 크게 달려가 (Yeah)\n네가 지킨 그 하늘 (Oh)\n고마워, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114023913_zinski_0.mp3",
   "sizeBytes": 3977602
 }

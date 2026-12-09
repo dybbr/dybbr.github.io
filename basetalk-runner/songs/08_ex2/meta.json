@@ -1,7 +1,7 @@
 {
   "id": "08_ex2",
   "no": 8,
-  "player": "김민준",
+  "nk": "h5",
   "grade": 5,
   "version": "추가 2",
   "title": "Comet",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 101.8,
   "highlightStartSec": 14.98,
-  "lyrics": "[Intro]\n(Comet, comet, 팔번 김민준)\n(준! 준! 준!)\n[Verse 1]\n긴 밤 하늘을 혼자 가로지르는 빛\n어두울수록 꼬리는 더 길게 빛나\n누구도 따라오지 못할 속도로 그려 가는 선\n오늘 밤 모두가 고개 들어 널 찾아\n[Pre-Chorus]\n소원을 빌어 지금 지나가 (Make a wish)\n[Chorus]\nComet 김민준 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet 김민준 (Shine)\n[Verse 2]\nYeah 새벽 다섯 시 알람 없이 눈을 떠\n남들 꿈꿀 때 넌 꿈을 던져\n땀방울이 별가루처럼 흩어져 Flow\n오늘 밤 하늘의 주인은 너 혼자\n[Pre-Chorus]\n소원을 빌어 지금 지나가 (Make a wish)\n[Chorus]\nComet 김민준 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet 김민준 (Shine)\n[Bridge]\n(민준) 날아가 (민준) 빛나\n팔번 김민준 Comet\n[Chorus]\nComet 김민준 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet 김민준 (Shine)\n[Outro]\n(Comet, 김민준!)",
+  "lyrics": "[Intro]\n(Comet, comet, 팔번 {N})\n(준! 준! 준!)\n[Verse 1]\n긴 밤 하늘을 혼자 가로지르는 빛\n어두울수록 꼬리는 더 길게 빛나\n누구도 따라오지 못할 속도로 그려 가는 선\n오늘 밤 모두가 고개 들어 널 찾아\n[Pre-Chorus]\n소원을 빌어 지금 지나가 (Make a wish)\n[Chorus]\nComet {N} 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet {N} (Shine)\n[Verse 2]\nYeah 새벽 다섯 시 알람 없이 눈을 떠\n남들 꿈꿀 때 넌 꿈을 던져\n땀방울이 별가루처럼 흩어져 Flow\n오늘 밤 하늘의 주인은 너 혼자\n[Pre-Chorus]\n소원을 빌어 지금 지나가 (Make a wish)\n[Chorus]\nComet {N} 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet {N} (Shine)\n[Bridge]\n({G}) 날아가 ({G}) 빛나\n팔번 {N} Comet\n[Chorus]\nComet {N} 하늘을 갈라\nComet 팔번 반짝 사라지지 않아\n지나간 자리마다 빛의 꼬리가 돼\nComet {N} (Shine)\n[Outro]\n(Comet, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064549_tv6sn6_0.mp3",
   "sizeBytes": 3261220
 }

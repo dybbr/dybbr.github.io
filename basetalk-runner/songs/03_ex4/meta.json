@@ -1,7 +1,7 @@
 {
   "id": "03_ex4",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 4",
   "title": "든든해",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.163,
   "durationSec": 147.1,
   "highlightStartSec": 85.77,
-  "lyrics": "[Intro]\n(Oh, 든든해)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, 마성민\n[Verse 1]\n큰 나무 그늘 아래\n우리 모두 모여들어 (모여)\n소나기가 쏟아져도\n그 아래는 젖지 않아 (않아)\n말 한마디 없었는데\n마음이 다 놓여 버려 (Yeah)\n[Pre-Chorus]\n어깨 펴고 걸어 나와 (Oh, oh)\n오늘도 널 믿어 볼게 (Hey)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, 마성민\n[Verse 2]\n넘어질 듯 흔들린 날\n네 등 보고 버텨 냈어 (버텨)\n웃음은 좀 서툴러도\n네 마음은 다 알아 (알아)\n지붕 같은 너의 이름\n비바람도 문제없어 (Yeah)\n[Pre-Chorus]\n어깨 펴고 걸어 나와 (Oh, oh)\n오늘도 널 믿어 볼게 (Hey)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, 마성민\n[Bridge]\n등번호 삼번 (Hey)\n그 이름 마성민 (Hey)\n다 같이 불러 (마성민!)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, 마성민\n[Outro]\n든든해, 마성민",
+  "lyrics": "[Intro]\n(Oh, 든든해)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, {N}\n[Verse 1]\n큰 나무 그늘 아래\n우리 모두 모여들어 (모여)\n소나기가 쏟아져도\n그 아래는 젖지 않아 (않아)\n말 한마디 없었는데\n마음이 다 놓여 버려 (Yeah)\n[Pre-Chorus]\n어깨 펴고 걸어 나와 (Oh, oh)\n오늘도 널 믿어 볼게 (Hey)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, {N}\n[Verse 2]\n넘어질 듯 흔들린 날\n네 등 보고 버텨 냈어 (버텨)\n웃음은 좀 서툴러도\n네 마음은 다 알아 (알아)\n지붕 같은 너의 이름\n비바람도 문제없어 (Yeah)\n[Pre-Chorus]\n어깨 펴고 걸어 나와 (Oh, oh)\n오늘도 널 믿어 볼게 (Hey)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, {N}\n[Bridge]\n등번호 삼번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n든든해, 네가 있어서 (Hey)\n든든해, 뒤에 있어서 (Hey)\n아무 걱정 없이, 앞만 보고 가 (Let's go)\n든든해, {N}\n[Outro]\n든든해, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132344_htbbum_0.mp3",
   "sizeBytes": 4710703
 }

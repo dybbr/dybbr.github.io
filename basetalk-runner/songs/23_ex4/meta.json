@@ -1,7 +1,7 @@
 {
   "id": "23_ex4",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 4",
   "title": "Slow Motion",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.255,
   "durationSec": 143.8,
   "highlightStartSec": 76.56,
-  "lyrics": "[Intro]\n(Slow, slow motion)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, 손지완\n[Verse 1]\n모두 바삐 돌아갈 때\n넌 화면을 멈춰 세워 (잠깐)\n떨어지는 물방울도\n하나하나 셀 수 있지 (하나, 둘)\n숨소리가 잦아들면\n길이 환히 드러나지 (보여)\n[Pre-Chorus]\n심장 소리 느려진다 (쿵, 쿵)\n지금이야, 재생 눌러 (Hey)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, 손지완\n[Verse 2]\n긴장이란 빠른 음악\n넌 볼륨을 줄여 놓지 (쉿)\n흔들리는 화면 속에\n너 혼자만 선명하지 (선명해)\n다시 보기 돌려 보면\n명장면은 늘 네 거야 (Yeah)\n[Pre-Chorus]\n심장 소리 느려진다 (쿵, 쿵)\n지금이야, 재생 눌러 (Hey)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, 손지완\n[Bridge]\n등번호 이십삼번 (Hey)\n그 이름 손지완 (Hey)\n다 같이 불러 (손지완!)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, 손지완\n[Outro]\nSlow motion, 손지완\n등번호 이십삼번 (Hey)",
+  "lyrics": "[Intro]\n(Slow, slow motion)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, {N}\n[Verse 1]\n모두 바삐 돌아갈 때\n넌 화면을 멈춰 세워 (잠깐)\n떨어지는 물방울도\n하나하나 셀 수 있지 (하나, 둘)\n숨소리가 잦아들면\n길이 환히 드러나지 (보여)\n[Pre-Chorus]\n심장 소리 느려진다 (쿵, 쿵)\n지금이야, 재생 눌러 (Hey)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, {N}\n[Verse 2]\n긴장이란 빠른 음악\n넌 볼륨을 줄여 놓지 (쉿)\n흔들리는 화면 속에\n너 혼자만 선명하지 (선명해)\n다시 보기 돌려 보면\n명장면은 늘 네 거야 (Yeah)\n[Pre-Chorus]\n심장 소리 느려진다 (쿵, 쿵)\n지금이야, 재생 눌러 (Hey)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, {N}\n[Bridge]\n등번호 이십삼번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nSlow motion, 천천히 봐 (Slow)\nSlow motion, 다 보이잖아 (Slow)\n세상이 느려져, 너만 또렷해져 (Yeah)\nSlow motion, {N}\n[Outro]\nSlow motion, {N}\n등번호 이십삼번 (Hey)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112140737_zh8mtm_0.mp3",
   "sizeBytes": 4605377
 }

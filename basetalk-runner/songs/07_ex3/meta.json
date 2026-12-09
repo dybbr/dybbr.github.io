@@ -1,7 +1,7 @@
 {
   "id": "07_ex3",
   "no": 7,
-  "player": "여승우",
+  "nk": "yo",
   "grade": 6,
   "version": "추가 3",
   "title": "Maestro",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.906,
   "durationSec": 161.1,
   "highlightStartSec": 9.03,
-  "lyrics": "[Intro]\n(Maestro, yeah)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, 여승우\n[Verse 1]\n큰 소리는 필요 없어\n지휘봉은 너의 눈빛 (Yeah)\n네가 고개 끄덕이면\n아홉 악기 숨을 맞춰 (맞춰)\n조용한 첫 박자에서\n큰 노래가 시작되지 (시작돼)\n[Pre-Chorus]\n숨을 쉬고, 하나 둘 셋 (하나, 둘)\n막이 오른다, 무대 위로 (Hey)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, 여승우\n[Verse 2]\n엇나가던 박자들도\n네 앞에선 줄을 서지 (Yeah)\n흔들리던 마음들도\n네 손짓에 잠잠해져 (잠잠해)\n마지막 곡 끝난 뒤에\n박수는 다 너의 거야 (브라보)\n[Pre-Chorus]\n숨을 쉬고, 하나 둘 셋 (하나, 둘)\n막이 오른다, 무대 위로 (Hey)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, 여승우\n[Bridge]\n등번호 칠번 (Hey)\n그 이름 여승우 (Hey)\n다 같이 불러 (여승우!)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, 여승우\n[Outro]\nMaestro, 여승우\nMaestro, 여승우\n(Maestro, 여승우)",
+  "lyrics": "[Intro]\n(Maestro, yeah)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, {N}\n[Verse 1]\n큰 소리는 필요 없어\n지휘봉은 너의 눈빛 (Yeah)\n네가 고개 끄덕이면\n아홉 악기 숨을 맞춰 (맞춰)\n조용한 첫 박자에서\n큰 노래가 시작되지 (시작돼)\n[Pre-Chorus]\n숨을 쉬고, 하나 둘 셋 (하나, 둘)\n막이 오른다, 무대 위로 (Hey)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, {N}\n[Verse 2]\n엇나가던 박자들도\n네 앞에선 줄을 서지 (Yeah)\n흔들리던 마음들도\n네 손짓에 잠잠해져 (잠잠해)\n마지막 곡 끝난 뒤에\n박수는 다 너의 거야 (브라보)\n[Pre-Chorus]\n숨을 쉬고, 하나 둘 셋 (하나, 둘)\n막이 오른다, 무대 위로 (Hey)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, {N}\n[Bridge]\n등번호 칠번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nMaestro, 손끝 하나로 (Hey)\nMaestro, 눈빛 하나로 (Hey)\n흩어진 소리를, 하나로 모아 (Let's go)\nMaestro, {N}\n[Outro]\nMaestro, {N}\nMaestro, {N}\n(Maestro, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132822_3vozxt_0.mp3",
   "sizeBytes": 5158755
 }

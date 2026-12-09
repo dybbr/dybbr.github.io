@@ -4,6 +4,7 @@ import { DL, initAudioStore, songData, download, enqueue, dequeue, removeSongs, 
 import { bgStart, bgStop, bgSong, genreHue } from './bg.js';
 import { createCapsule } from './capsule.js';
 import { loadLrc, karaokeList, lyricEditor } from './lyrics.js';
+import { withNames } from './names.js';
 import { resetFx, judgeFx, tickFx, holdSpark, holdEndFx, chordFx, drawFx, drawJudge, drawMilestone, setFxLow } from './fx.js';
 
 const $ = id => document.getElementById(id);
@@ -219,7 +220,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 async function loadSongs() {
   const ids = await (await fetch('../songs/index.json', { cache: 'no-cache' })).json(); // 곡·채보가 계속 늘어서 매번 서버에 확인 (안 바뀌었으면 304)
-  allSongs = await Promise.all(ids.map(id => fetch(`../songs/${id}/meta.json`, { cache: 'no-cache' }).then(r => r.json())));
+  allSongs = (await Promise.all(ids.map(id => fetch(`../songs/${id}/meta.json`, { cache: 'no-cache' }).then(r => r.json())))).map(withNames); // 🔒 이름은 이 기기의 대연초 앱 명단으로 채움 (names.js)
   allSongs.sort((a, b) => (a.grade || 9) - (b.grade || 9) || a.no - b.no || verOrd(a) - verOrd(b) || a.title.localeCompare(b.title, 'ko')); // 학년 → 배번 → 숏·롱·추가 순
   opt.song = allSongs.find(s => s.id === store.get('song')) || allSongs[0];
   await initAudioStore(allSongs, QS.has('web')); // ?web = 로컬 mp3가 있어도 받기 모드로 (확인용)

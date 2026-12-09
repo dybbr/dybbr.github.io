@@ -1,7 +1,7 @@
 {
   "id": "07_ex2",
   "no": 7,
-  "player": "여승우",
+  "nk": "yo",
   "grade": 6,
   "version": "추가 2",
   "title": "칠번의 밤",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.604,
   "durationSec": 138.3,
   "highlightStartSec": 20.06,
-  "lyrics": "[Intro]\n(칠번의 밤, 여승우)\n[Chorus]\n칠번의 밤 여승우 빛이 돼\n어둠을 가르는 칠번 여승우\n흔들리지 않아 끝까지 간다\n칠번의 밤 여승우 (Oh oh)\n[Verse 2]\n말보다 눈빛 소리보다 침묵\n그 고요가 팀을 하나로 묶어\n차가운 밤공기 속에 뜨거운 숨\n네가 선 자리가 오늘의 중심\n[Pre-Chorus]\n셋 둘 하나 이제 네 차례야 Go\n[Chorus]\n칠번의 밤 여승우 빛이 돼\n어둠을 가르는 칠번 여승우\n흔들리지 않아 끝까지 간다\n칠번의 밤 여승우 (Oh oh)\n[Verse 2]\n말보다 눈빛 소리보다 침묵\n그 고요가 팀을 하나로 묶어\n차가운 밤공기 속에 뜨거운 숨\n네가 선 자리가 오늘의 중심\n[Pre-Chorus]\n셋 둘 하나 이제 네 차례야 Go\n셋 둘 하나 이제 네 차례야 Go\n[Chorus]\n칠번의 밤 여승우 빛이 돼\n어둠을 가르는 칠번 여승우\n흔들리지 않아 끝까지 간다\n칠번의 밤 여승우 (Oh oh)\n[Bridge]\n(승우) 밤을 지나 (승우) 아침까지\n네가 켜 둔 불빛은 꺼지지 않아\n[Chorus]\n칠번의 밤 여승우 빛이 돼\n어둠을 가르는 칠번 여승우\n흔들리지 않아 끝까지 간다\n칠번의 밤 여승우 (Oh oh)\n칠번의 밤 여승우 (Oh oh)\n칠번의 밤 여승우 (Oh oh)",
+  "lyrics": "[Intro]\n(칠번의 밤, {N})\n[Chorus]\n칠번의 밤 {N} 빛이 돼\n어둠을 가르는 칠번 {N}\n흔들리지 않아 끝까지 간다\n칠번의 밤 {N} (Oh oh)\n[Verse 2]\n말보다 눈빛 소리보다 침묵\n그 고요가 팀을 하나로 묶어\n차가운 밤공기 속에 뜨거운 숨\n네가 선 자리가 오늘의 중심\n[Pre-Chorus]\n셋 둘 하나 이제 네 차례야 Go\n[Chorus]\n칠번의 밤 {N} 빛이 돼\n어둠을 가르는 칠번 {N}\n흔들리지 않아 끝까지 간다\n칠번의 밤 {N} (Oh oh)\n[Verse 2]\n말보다 눈빛 소리보다 침묵\n그 고요가 팀을 하나로 묶어\n차가운 밤공기 속에 뜨거운 숨\n네가 선 자리가 오늘의 중심\n[Pre-Chorus]\n셋 둘 하나 이제 네 차례야 Go\n셋 둘 하나 이제 네 차례야 Go\n[Chorus]\n칠번의 밤 {N} 빛이 돼\n어둠을 가르는 칠번 {N}\n흔들리지 않아 끝까지 간다\n칠번의 밤 {N} (Oh oh)\n[Bridge]\n({G}) 밤을 지나 ({G}) 아침까지\n네가 켜 둔 불빛은 꺼지지 않아\n[Chorus]\n칠번의 밤 {N} 빛이 돼\n어둠을 가르는 칠번 {N}\n흔들리지 않아 끝까지 간다\n칠번의 밤 {N} (Oh oh)\n칠번의 밤 {N} (Oh oh)\n칠번의 밤 {N} (Oh oh)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108063710_bq403e_0.mp3",
   "sizeBytes": 4427326
 }

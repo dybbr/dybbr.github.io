@@ -177,7 +177,7 @@
                 if (k.length > bl) { bl = k.length; best = [p]; } else if (k.length === bl && best.indexOf(p) < 0) best.push(p);
             });
         });
-        if (best.length && bl === 2) {   // v2.129.1: 성이 다르게 들림 (「김승원」 → 「김승환」 → 오승환 X) — 앞 글자가 다른 성이면 그 성의 비슷한 이름이 먼저
+        if (best.length && bl === 2) {   // v2.129.1: 성이 다르게 들림 (「홍길동」이 「공길동」으로 들리면 → 다른 성의 「공길돈」보다 「홍길동」) — 앞 글자가 다른 성이면 그 성의 비슷한 이름이 먼저
             const sur = surOf(t, best);
             if (sur) { const r = surFix(t, sur.c, sur.w); if (r) return r; best.fuzzy = 1; }
         }
@@ -185,7 +185,7 @@
             const fz = fuzzyBest(t, D.players(), p => { const nm = C(p.name); return nm.length >= 3 ? [nm, nm.slice(1)] : [nm]; });
             if (fz.length) {
                 best = fz.map(f => f.x).filter((x, i, a) => a.indexOf(x) === i);
-                if (best.length > 1) {   // 여럿이면 성까지 가장 닮은 사람 (「김승완」 → 김승원)
+                if (best.length > 1) {   // 여럿이면 성까지 가장 닮은 사람 (「홍길똥」 → 홍길동)
                     const sc = best.map(p => fuzzyDist(t, C(p.name))), m = Math.min.apply(null, sc);
                     if (sc.filter(x => x === m).length === 1 && m <= 2) best = [best[sc.indexOf(m)]];
                 }

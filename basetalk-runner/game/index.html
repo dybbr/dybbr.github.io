@@ -704,7 +704,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
 { const boot = () => {
     // ?build = 로컬에서도 배포처럼 빌드번호를 씀 (확인용)
     const local = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && !/[?&]build\b/.test(location.search), v = local || !window.BR_BUILD ? Date.now() : window.BR_BUILD, m = {};
-    for (const f of ['main', 'engine', 'title', 'bg', 'capsule', 'fx', 'lrc', 'lyrics', 'audiostore']) m['./' + f + '.js'] = './' + f + '.js?v=' + v;
+    for (const f of ['main', 'engine', 'title', 'bg', 'capsule', 'fx', 'lrc', 'lyrics', 'audiostore', 'names']) m['./' + f + '.js'] = './' + f + '.js?v=' + v;
     const im = document.createElement('script'); im.type = 'importmap'; im.textContent = JSON.stringify({ imports: m }); document.head.append(im);
     const s = document.createElement('script'); s.type = 'module'; s.textContent = "import './main.js';"; document.body.append(s);
   };

@@ -1,7 +1,7 @@
 {
   "id": "28_ex9",
   "no": 28,
-  "player": "고에이든",
+  "nk": "jl",
   "grade": 4,
   "version": "추가 9",
   "title": "주머니 속 사탕",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.017,
   "durationSec": 142.3,
   "highlightStartSec": 40.2,
-  "lyrics": "[Intro]\n(에이든, 손 내밀어 봐)\n[Verse 1]\n연습 끝나 지친 날\n손 내밀어 보라며\n주머니에서 나온\n달콤한 사탕 하나\n[Verse 2]\n별거 아닌 것 같아도\n그 작은 사탕 하나에\n무거웠던 발걸음이\n금세 가벼워졌지\n[Pre-Chorus]\n작은 것까지 챙겨 준\n그 마음이 달아요\n[Chorus]\n고마워요 그 사탕\n세상 제일 달콤해\n그 맛을 기억하며\n웃어요 에이든이가\n[Verse 3]\n내가 좋아하는 것\n하나도 안 잊고서\n시합 날 가방 속에\n몰래 넣어 둔 쪽지\n[Pre-Chorus]\n작은 것까지 챙겨 준\n그 마음이 달아요\n[Chorus]\n고마워요 그 사탕\n세상 제일 달콤해\n그 맛을 기억하며\n웃어요 에이든이가\n[Instrumental Break]\n[Bridge]\n이번엔 내 주머니에\n사탕 두 개 넣어 와\n하나씩 나눠 먹으며\n같이 웃어요\n[Final Chorus]\n고마워요 그 사탕\n사랑해요 우리 집\n오늘도 달콤하게\n하루가 지나요\n[Outro]\n(고마워, 사랑해)",
+  "lyrics": "[Intro]\n({G}, 손 내밀어 봐)\n[Verse 1]\n연습 끝나 지친 날\n손 내밀어 보라며\n주머니에서 나온\n달콤한 사탕 하나\n[Verse 2]\n별거 아닌 것 같아도\n그 작은 사탕 하나에\n무거웠던 발걸음이\n금세 가벼워졌지\n[Pre-Chorus]\n작은 것까지 챙겨 준\n그 마음이 달아요\n[Chorus]\n고마워요 그 사탕\n세상 제일 달콤해\n그 맛을 기억하며\n웃어요 {G}이가\n[Verse 3]\n내가 좋아하는 것\n하나도 안 잊고서\n시합 날 가방 속에\n몰래 넣어 둔 쪽지\n[Pre-Chorus]\n작은 것까지 챙겨 준\n그 마음이 달아요\n[Chorus]\n고마워요 그 사탕\n세상 제일 달콤해\n그 맛을 기억하며\n웃어요 {G}이가\n[Instrumental Break]\n[Bridge]\n이번엔 내 주머니에\n사탕 두 개 넣어 와\n하나씩 나눠 먹으며\n같이 웃어요\n[Final Chorus]\n고마워요 그 사탕\n사랑해요 우리 집\n오늘도 달콤하게\n하루가 지나요\n[Outro]\n(고마워, 사랑해)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064856_8vlwup_0.mp3",
   "sizeBytes": 4556894
 }

@@ -1,7 +1,7 @@
 {
   "id": "14_ex5",
   "no": 14,
-  "player": "강태원",
+  "nk": "4s",
   "grade": 5,
   "version": "추가 5",
   "title": "Jump Up",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 92.9,
   "highlightStartSec": 6.27,
-  "lyrics": "[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, 강태원\n[Verse 1]\n타석 앞에 발을 맞추고\n배트를 높이 들어 (들어)\n어디로 가든 상관없어\n힘껏 휘둘러 봐 (휘둘러 봐)\n[Pre-Chorus]\n심장이 쿵쿵 뛰어 (Oh, oh)\n지금이 바로 그때 (Hey)\n[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, 강태원\n[Bridge]\n등번호 십사번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (강태원!)\n[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, 강태원\n[Outro]\n(강태원!)",
+  "lyrics": "[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, {N}\n[Verse 1]\n타석 앞에 발을 맞추고\n배트를 높이 들어 (들어)\n어디로 가든 상관없어\n힘껏 휘둘러 봐 (휘둘러 봐)\n[Pre-Chorus]\n심장이 쿵쿵 뛰어 (Oh, oh)\n지금이 바로 그때 (Hey)\n[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, {N}\n[Bridge]\n등번호 십사번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nJump up, 높이 뛰어 (Hey)\nJump up, 더 크게 쳐 (Hey)\n햇살보다 밝게 웃어 (Let's go)\nJump up, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031129_f2aekx_0.mp3",
   "sizeBytes": 2977008
 }

@@ -1,7 +1,7 @@
 {
   "id": "47_ex3",
   "no": 47,
-  "player": "류태영",
+  "nk": "40",
   "grade": 5,
   "version": "추가 3",
   "title": "하루하루",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.418,
   "durationSec": 125.5,
   "highlightStartSec": 62.46,
-  "lyrics": "[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, 태영아\n[Verse 1]\n달력 위에 동그라미\n빠진 날이 하나 없지 (하나도)\n일기장의 글씨처럼\n반듯반듯 걸어왔지 (반듯)\n작은 물이 바위 뚫듯\n매일이 널 만들었지 (Yeah)\n[Pre-Chorus]\n알람보다 먼저 일어나 (따르릉)\n신발 끈을 묶는 아침 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, 태영아\n[Verse 2]\n티가 나지 않는 날도\n나이테는 늘어 가지 (한 줄)\n요란하게 뛰지 않고\n끝까지 걷는 사람 (끝까지)\n일 년 뒤에 돌아보면\n산 하나를 넘어 있지 (Yeah)\n[Pre-Chorus]\n알람보다 먼저 일어나 (따르릉)\n신발 끈을 묶는 아침 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, 태영아\n[Bridge]\n누구야? (태영!)\n몇 번이야? (사십칠번!)\n사십칠번, 누구야? (태영이!)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, 태영아\n[Outro]\n하루하루, 태영아",
+  "lyrics": "[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, {G}아\n[Verse 1]\n달력 위에 동그라미\n빠진 날이 하나 없지 (하나도)\n일기장의 글씨처럼\n반듯반듯 걸어왔지 (반듯)\n작은 물이 바위 뚫듯\n매일이 널 만들었지 (Yeah)\n[Pre-Chorus]\n알람보다 먼저 일어나 (따르릉)\n신발 끈을 묶는 아침 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, {G}아\n[Verse 2]\n티가 나지 않는 날도\n나이테는 늘어 가지 (한 줄)\n요란하게 뛰지 않고\n끝까지 걷는 사람 (끝까지)\n일 년 뒤에 돌아보면\n산 하나를 넘어 있지 (Yeah)\n[Pre-Chorus]\n알람보다 먼저 일어나 (따르릉)\n신발 끈을 묶는 아침 (Hey)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, {G}아\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (사십칠번!)\n사십칠번, 누구야? ({G}이!)\n[Chorus]\n하루하루, 쌓아 가 (Hey)\n하루하루, 자라 가 (Hey)\n어제보다 한 뼘, 오늘 더 커졌어 (Let's go)\n하루하루, {G}아\n[Outro]\n하루하루, {G}아",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112134728_mz821t_0.mp3",
   "sizeBytes": 4018562
 }

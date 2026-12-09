@@ -1,7 +1,7 @@
 {
   "id": "47_ex5",
   "no": 47,
-  "player": "류태영",
+  "nk": "40",
   "grade": 5,
   "version": "추가 5",
   "title": "Shine",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 80.7,
   "highlightStartSec": 6.43,
-  "lyrics": "[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, 태영이\n[Verse 1]\n마운드에서 내야까지\n어디든 빛이 나 (빛이 나)\n작은 몸에 담긴\n커다란 용기 (용기)\n[Pre-Chorus]\n모두 눈을 떼지 마 (Oh, oh)\n이제 빛날 시간 (Hey)\n[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, 태영이\n[Bridge]\n등번호 사십칠번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (태영이!)\n[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, 태영이\n[Outro]\n(태영이!)",
+  "lyrics": "[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, {G}이\n[Verse 1]\n마운드에서 내야까지\n어디든 빛이 나 (빛이 나)\n작은 몸에 담긴\n커다란 용기 (용기)\n[Pre-Chorus]\n모두 눈을 떼지 마 (Oh, oh)\n이제 빛날 시간 (Hey)\n[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, {G}이\n[Bridge]\n등번호 사십칠번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({G}이!)\n[Chorus]\nShine, 반짝반짝 (Hey)\nShine, 더 환하게 (Hey)\n그라운드를 비추는 (Let's go)\nShine, {G}이\n[Outro]\n({G}이!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114032600_1p2fin_0.mp3",
   "sizeBytes": 2584962
 }

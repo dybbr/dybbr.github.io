@@ -1,7 +1,7 @@
 {
   "id": "05_ex5",
   "no": 5,
-  "player": "박도현",
+  "nk": "c0",
   "grade": 5,
   "version": "추가 5",
   "title": "Game On",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 120.0,
   "highlightStartSec": 57.49,
-  "lyrics": "[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, 박도현\n[Verse 1]\n체스판 위의 기사처럼\n한 칸 앞서 생각해 (생각해)\n투수의 다음 공을\n이미 알고 있어 (알고 있어)\n[Pre-Chorus]\n조용히 웃는 눈빛 (Oh, oh)\n이제 끝낼 시간 (Hey)\n[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, 박도현\n[Bridge]\n등번호 오번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (박도현!)\n[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, 박도현\n[Outro]\n(박도현!)",
+  "lyrics": "[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, {N}\n[Verse 1]\n체스판 위의 기사처럼\n한 칸 앞서 생각해 (생각해)\n투수의 다음 공을\n이미 알고 있어 (알고 있어)\n[Pre-Chorus]\n조용히 웃는 눈빛 (Oh, oh)\n이제 끝낼 시간 (Hey)\n[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, {N}\n[Bridge]\n등번호 오번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nGame on, 시작이야 (Hey)\nGame on, 내 차례야 (Hey)\n판을 바꿀 한 번의 스윙 (Let's go)\nGame on, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114030054_m7mafx_0.mp3",
   "sizeBytes": 3844691
 }

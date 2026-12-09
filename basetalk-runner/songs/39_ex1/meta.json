@@ -1,7 +1,7 @@
 {
   "id": "39_ex1",
   "no": 39,
-  "player": "킬브라이드 이든",
+  "nk": "x1",
   "grade": 4,
   "version": "추가 1",
   "title": "Superstar",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 126.8,
   "highlightStartSec": 17.02,
-  "lyrics": "[Intro]\n(Superstar, 이든, whoa oh)\n[Verse 1]\n조명이 켜지고 이름이 불리면\n관중석이 일어서 너를 기다려\n집중한 눈빛 하나로 무대를 채워\n오늘 밤 이 그라운드의 주인공\n[Pre-Chorus]\n손을 흔들어 지금 (Superstar)\n[Chorus]\nSuperstar 킬브라이드 이든\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar 이든 (Whoa oh)\n[Verse 2]\n발을 굴러 다 같이 노래해\n네가 달리면 함성이 따라와\n끝까지 놓지 않는 그 집중력\n별처럼 빛나는 삼십구번\n[Pre-Chorus]\n손을 흔들어 지금 (Superstar)\n[Chorus]\nSuperstar 킬브라이드 이든\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar 이든 (Whoa oh)\n[Bridge]\n(이든!) 빛나 (이든!) 높이\n삼십구번 킬브라이드 이든 Superstar\n[Chorus]\nSuperstar 킬브라이드 이든\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar 이든 (Whoa oh)\nSuperstar 킬브라이드 이든\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar 이든 (Whoa oh)\n[Outro]\n(Superstar, 이든!)\n(이든!)",
+  "lyrics": "[Intro]\n(Superstar, {G}, whoa oh)\n[Verse 1]\n조명이 켜지고 이름이 불리면\n관중석이 일어서 너를 기다려\n집중한 눈빛 하나로 무대를 채워\n오늘 밤 이 그라운드의 주인공\n[Pre-Chorus]\n손을 흔들어 지금 (Superstar)\n[Chorus]\nSuperstar {N}\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar {G} (Whoa oh)\n[Verse 2]\n발을 굴러 다 같이 노래해\n네가 달리면 함성이 따라와\n끝까지 놓지 않는 그 집중력\n별처럼 빛나는 삼십구번\n[Pre-Chorus]\n손을 흔들어 지금 (Superstar)\n[Chorus]\nSuperstar {N}\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar {G} (Whoa oh)\n[Bridge]\n({G}!) 빛나 ({G}!) 높이\n삼십구번 {N} Superstar\n[Chorus]\nSuperstar {N}\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar {G} (Whoa oh)\nSuperstar {N}\nSuperstar 삼십구번 빛나\n모두가 부르는 너의 이름\nSuperstar {G} (Whoa oh)\n[Outro]\n(Superstar, {G}!)\n({G}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065725_ab4wkd_0.mp3",
   "sizeBytes": 4059522
 }

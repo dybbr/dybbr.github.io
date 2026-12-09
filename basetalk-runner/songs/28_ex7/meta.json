@@ -1,7 +1,7 @@
 {
   "id": "28_ex7",
   "no": 28,
-  "player": "고에이든",
+  "nk": "jl",
   "grade": 4,
   "version": "추가 7",
   "title": "야구 노트",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 116.8,
   "highlightStartSec": 32.37,
-  "lyrics": "[Intro]\n(Ooh, la la)\n[Verse 1]\n책상 서랍 안에\n낡은 노트 한 권 (한 권)\n오늘 본 투수 공을\n하나씩 적어 둬 (적어 둬)\n작은 그림도\n가끔 그려 넣어 (그려 넣어)\n[Pre-Chorus]\n틀린 것도 안 지워 (Oh)\n그것도 공부니까 (Oh)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, 고에이든\n꿈 박사, 고에이든\n[Verse 2]\n삼진 먹은 날에는\n이유를 적어 (적어)\n안타 친 날에는\n별표를 그려 (그려)\n별이 하나씩\n늘어 가는 게 좋아 (좋아)\n[Pre-Chorus]\n틀린 것도 안 지워 (Oh)\n그것도 공부니까 (Oh)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, 고에이든\n[Bridge]\n언젠가 이 노트가 (Ooh)\n열 권이 되면 (Ooh)\n첫 장을 펼쳐서\n오늘을 읽어 볼래 (읽어 볼래)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, 고에이든",
+  "lyrics": "[Intro]\n(Ooh, la la)\n[Verse 1]\n책상 서랍 안에\n낡은 노트 한 권 (한 권)\n오늘 본 투수 공을\n하나씩 적어 둬 (적어 둬)\n작은 그림도\n가끔 그려 넣어 (그려 넣어)\n[Pre-Chorus]\n틀린 것도 안 지워 (Oh)\n그것도 공부니까 (Oh)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, {N}\n꿈 박사, {N}\n[Verse 2]\n삼진 먹은 날에는\n이유를 적어 (적어)\n안타 친 날에는\n별표를 그려 (그려)\n별이 하나씩\n늘어 가는 게 좋아 (좋아)\n[Pre-Chorus]\n틀린 것도 안 지워 (Oh)\n그것도 공부니까 (Oh)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, {N}\n[Bridge]\n언젠가 이 노트가 (Ooh)\n열 권이 되면 (Ooh)\n첫 장을 펼쳐서\n오늘을 읽어 볼래 (읽어 볼래)\n[Chorus]\n한 장 한 장 쌓인 (Yeah)\n나만의 야구 (Yeah)\n노트 속에 자라는 (Oh)\n꿈 박사, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114040845_l5b2pv_0.mp3",
   "sizeBytes": 3741037
 }

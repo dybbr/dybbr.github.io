@@ -1,7 +1,7 @@
 {
   "id": "08_ex1",
   "no": 8,
-  "player": "김민준",
+  "nk": "h5",
   "grade": 5,
   "version": "추가 1",
   "title": "Blue Flame",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.395,
   "durationSec": 137.7,
   "highlightStartSec": 45.16,
-  "lyrics": "[Chorus]\nBlue flame 김민준 (Oh oh)\nBlue flame 김민준 (Oh oh)\n[Verse 1]\n겉으로는 조용해 바람 한 점 없는 호수\n그 밑에선 끓고 있어 아무도 모르는 불꽃\n가장 뜨거운 불은 빨갛지 않대 Blue\n말없이 던지는 공 끝에 네 온도가 묻어\n[Pre-Chorus]\n차갑게 보여도 속은 타올라 (Burn it up)\n[Chorus]\nBlue flame 김민준 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame 김민준 (Oh oh)\n[Verse 2]\n혼자 걷던 새벽길 발자국만 길게 남아\n아무도 안 봐도 넌 매일 불씨를 지켜 왔어\n얼음 같은 눈빛 속에 숨겨 둔 그 열기\n마운드 위에 서면 비로소 드러나 Fire\n[Pre-Chorus]\n차갑게 보여도 속은 타올라 (Burn it up)\n[Chorus]\nBlue flame 김민준 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame 김민준 (Oh oh)\n[Bridge]\n(민준) 타올라 (민준) 파랗게\n팔번 김민준 Blue flame\n[Chorus]\nBlue flame 김민준 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame 김민준 (Oh oh)\nBlue flame 김민준 (Oh oh)\n[Outro]\n(Blue flame, 김민준)\n(Blue flame, 김민준)",
+  "lyrics": "[Chorus]\nBlue flame {N} (Oh oh)\nBlue flame {N} (Oh oh)\n[Verse 1]\n겉으로는 조용해 바람 한 점 없는 호수\n그 밑에선 끓고 있어 아무도 모르는 불꽃\n가장 뜨거운 불은 빨갛지 않대 Blue\n말없이 던지는 공 끝에 네 온도가 묻어\n[Pre-Chorus]\n차갑게 보여도 속은 타올라 (Burn it up)\n[Chorus]\nBlue flame {N} 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame {N} (Oh oh)\n[Verse 2]\n혼자 걷던 새벽길 발자국만 길게 남아\n아무도 안 봐도 넌 매일 불씨를 지켜 왔어\n얼음 같은 눈빛 속에 숨겨 둔 그 열기\n마운드 위에 서면 비로소 드러나 Fire\n[Pre-Chorus]\n차갑게 보여도 속은 타올라 (Burn it up)\n[Chorus]\nBlue flame {N} 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame {N} (Oh oh)\n[Bridge]\n({G}) 타올라 ({G}) 파랗게\n팔번 {N} Blue flame\n[Chorus]\nBlue flame {N} 조용히 타올라\nBlue flame 팔번 가장 뜨거운 색\n소리 없이 번지는 불꽃 그게 너야\nBlue flame {N} (Oh oh)\nBlue flame {N} (Oh oh)\n[Outro]\n(Blue flame, {N})\n(Blue flame, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064548_8jp9pt_0.mp3",
   "sizeBytes": 4410608
 }

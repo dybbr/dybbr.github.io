@@ -1,7 +1,7 @@
 {
   "id": "26_ex1",
   "no": 26,
-  "player": "정민찬",
+  "nk": "xs",
   "grade": 5,
   "version": "추가 1",
   "title": "Wings",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 109.6,
   "highlightStartSec": 5.69,
-  "lyrics": "[Intro]\n(Wings, wings, 정민찬)\n[Verse 1]\n외야는 넓은 하늘 너는 그 위의 새\n두 팔을 펼치면 바람이 등을 밀어\n높이 뜬 공을 향해 날아오르는 그림자\n땅을 박차는 순간 날개가 돋아\n[Pre-Chorus]\n날개를 펴 지금 날아 (Wings)\n[Chorus]\nWings 정민찬 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings 정민찬 (Fly)\n[Verse 2]\n커다란 눈으로 바람을 읽고\n가장 높은 곳에서 공을 낚아채\n착지하는 순간 관중석이 일어서\n오늘 하늘의 주인은 바로 너야\n[Pre-Chorus]\n날개를 펴 지금 날아 (Wings)\n[Chorus]\nWings 정민찬 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings 정민찬 (Fly)\n[Bridge]\n(민찬!) 날아 (민찬!) 높이\n이십육번 정민찬 Wings\n(Wings! Wings!)\n[Chorus]\nWings 정민찬 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings 정민찬 (Fly)\nWings 정민찬 (Fly)\n[Outro]\n(Wings, 정민찬!)",
+  "lyrics": "[Intro]\n(Wings, wings, {N})\n[Verse 1]\n외야는 넓은 하늘 너는 그 위의 새\n두 팔을 펼치면 바람이 등을 밀어\n높이 뜬 공을 향해 날아오르는 그림자\n땅을 박차는 순간 날개가 돋아\n[Pre-Chorus]\n날개를 펴 지금 날아 (Wings)\n[Chorus]\nWings {N} 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings {N} (Fly)\n[Verse 2]\n커다란 눈으로 바람을 읽고\n가장 높은 곳에서 공을 낚아채\n착지하는 순간 관중석이 일어서\n오늘 하늘의 주인은 바로 너야\n[Pre-Chorus]\n날개를 펴 지금 날아 (Wings)\n[Chorus]\nWings {N} 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings {N} (Fly)\n[Bridge]\n({G}!) 날아 ({G}!) 높이\n이십육번 {N} Wings\n(Wings! Wings!)\n[Chorus]\nWings {N} 날아올라\nWings 이십육번 하늘을 가르며\n어디로 떨어져도 먼저 닿아\nWings {N} (Fly)\nWings {N} (Fly)\n[Outro]\n(Wings, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065108_da4ru0_0.mp3",
   "sizeBytes": 3508652
 }

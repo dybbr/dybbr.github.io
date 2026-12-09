@@ -1,7 +1,7 @@
 {
   "id": "05_ex8",
   "no": 5,
-  "player": "박도현",
+  "nk": "c0",
   "grade": 5,
   "version": "추가 8",
   "title": "진 날의 아이스크림",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 120.1,
   "highlightStartSec": 16.14,
-  "lyrics": "[Intro]\n(괜찮아, 도현아)\n[Verse 1]\n아깝게 진 날 돌아오는 길\n입술을 꾹 다물고 걸어\n분한 마음에 차오른 눈물\n모자챙 아래 숨겨 두고\n[Verse 2]\n편의점 앞에 멈춰 서서\n아이스크림 하나 골라 봐\n한 입 베어 물면 차가워서\n찡그리다 그만 웃음이 나\n[Pre-Chorus]\n이기고 싶은 그 마음이\n얼마나 예쁜지 알고 있어\n[Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n속상한 만큼 자랄 테니까\n내일은 웃자 도현아\n[Verse 3]\n누구보다 지기 싫어서\n누구보다 오래 연습하던\n그 뜨거운 마음 하나가\n너를 여기까지 데려왔어\n[Pre-Chorus]\n이기고 싶은 그 마음이\n얼마나 예쁜지 알고 있어\n[Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n속상한 만큼 자랄 테니까\n내일은 웃자 도현아\n[Instrumental Break]\n[Bridge]\n등번호 오번 작은 승부사\n지는 법도 배워 가는 중\n녹아 버린 아이스크림처럼\n속상한 마음도 녹여 보내\n[Final Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n다음엔 이기고 하나 더\n같이 먹자 도현아\n[Outro]\n(하나 더, 도현아)",
+  "lyrics": "[Intro]\n(괜찮아, {G}아)\n[Verse 1]\n아깝게 진 날 돌아오는 길\n입술을 꾹 다물고 걸어\n분한 마음에 차오른 눈물\n모자챙 아래 숨겨 두고\n[Verse 2]\n편의점 앞에 멈춰 서서\n아이스크림 하나 골라 봐\n한 입 베어 물면 차가워서\n찡그리다 그만 웃음이 나\n[Pre-Chorus]\n이기고 싶은 그 마음이\n얼마나 예쁜지 알고 있어\n[Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n속상한 만큼 자랄 테니까\n내일은 웃자 {G}아\n[Verse 3]\n누구보다 지기 싫어서\n누구보다 오래 연습하던\n그 뜨거운 마음 하나가\n너를 여기까지 데려왔어\n[Pre-Chorus]\n이기고 싶은 그 마음이\n얼마나 예쁜지 알고 있어\n[Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n속상한 만큼 자랄 테니까\n내일은 웃자 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 오번 작은 승부사\n지는 법도 배워 가는 중\n녹아 버린 아이스크림처럼\n속상한 마음도 녹여 보내\n[Final Chorus]\n진 날의 아이스크림은\n이긴 날보다 더 달콤해\n다음엔 이기고 하나 더\n같이 먹자 {G}아\n[Outro]\n(하나 더, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119105550_69mrov_0.mp3",
   "sizeBytes": 3845527
 }

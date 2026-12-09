@@ -1,7 +1,7 @@
 {
   "id": "32_ex7",
   "no": 32,
-  "player": "하승후",
+  "nk": "74",
   "grade": 3,
   "version": "추가 7",
   "title": "반창고",
@@ -11,7 +11,7 @@
   "firstBeatSec": 3.413,
   "durationSec": 117.8,
   "highlightStartSec": 55.22,
-  "lyrics": "[Verse 1]\n내 가방 앞주머니\n반창고가 가득 (가득)\n넘어진 친구 무릎에\n하나씩 붙여 줘 (붙여 줘)\n공룡 그림, 별 그림\n골라 붙여 줘 (골라 줘)\n[Pre-Chorus]\n아프지 말라고 (Oh)\n후 불어 줘 (Oh)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, 하승후\n[Verse 2]\n오늘은 내가\n슬라이딩하다 긁혔어 (긁혔어)\n친구들이 달려와\n반창고를 꺼내 (꺼내)\n내가 준 그 반창고\n다시 돌아왔어 (돌아왔어)\n[Pre-Chorus]\n아프지 말라고 (Oh)\n후 불어 줘 (Oh)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, 하승후\n[Bridge]\n주고받은 마음이 (Ooh)\n팀을 만드나 봐 (Ooh)\n오늘 붙인 별 하나\n오래 빛날 거야 (빛날 거야)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, 하승후",
+  "lyrics": "[Verse 1]\n내 가방 앞주머니\n반창고가 가득 (가득)\n넘어진 친구 무릎에\n하나씩 붙여 줘 (붙여 줘)\n공룡 그림, 별 그림\n골라 붙여 줘 (골라 줘)\n[Pre-Chorus]\n아프지 말라고 (Oh)\n후 불어 줘 (Oh)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, {N}\n[Verse 2]\n오늘은 내가\n슬라이딩하다 긁혔어 (긁혔어)\n친구들이 달려와\n반창고를 꺼내 (꺼내)\n내가 준 그 반창고\n다시 돌아왔어 (돌아왔어)\n[Pre-Chorus]\n아프지 말라고 (Oh)\n후 불어 줘 (Oh)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, {N}\n[Bridge]\n주고받은 마음이 (Ooh)\n팀을 만드나 봐 (Ooh)\n오늘 붙인 별 하나\n오래 빛날 거야 (빛날 거야)\n[Chorus]\n작은 반창고 하나 (Yeah)\n큰 힘이 돼 (Yeah)\n모두를 웃게 하는 (Oh)\n우리 친구, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114041130_hvppwb_0.mp3",
   "sizeBytes": 3773638
 }

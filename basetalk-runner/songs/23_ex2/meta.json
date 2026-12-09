@@ -1,7 +1,7 @@
 {
   "id": "23_ex2",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 2",
   "title": "Easy",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 115.7,
   "highlightStartSec": 19.11,
-  "lyrics": "[Intro]\n(Easy, easy, 손지완 oh)\n[Verse 1]\n다들 긴장해서 어깨가 굳을 때\n넌 모자를 고쳐 쓰고 씩 웃어 보여\n바람이 불면 부는 대로 몸을 맡겨\n제일 편한 자세에서 제일 멀리 날아가\n[Pre-Chorus]\n힘을 빼 봐 그게 진짜 힘이야 (Easy)\n[Chorus]\nEasy 손지완 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy 손지완 (Yeah)\n[Verse 2]\n느리다고 했지 근데 그건 여유야\n제일 정확한 건 제일 차분한 마음\n흔들리는 공 앞에서 숨 한 번 쉬고\n툭 하고 밀어 낸 공이 담장을 넘어\n[Pre-Chorus]\n힘을 빼 봐 그게 진짜 힘이야 (Easy)\n[Chorus]\nEasy 손지완 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy 손지완 (Yeah)\n[Bridge]\n(지완) 가볍게 (지완) 편하게\n이십삼번 손지완 Easy\n(지완) 가볍게 (지완) 편하게\n이십삼번 손지완 Easy\n[Chorus]\nEasy 손지완 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy 손지완 (Yeah)\n[Bridge]\n(지완) 가볍게 (지완) 편하게\n이십삼번 손지완 Easy\n(지완) 가볍게 (지완) 편하게\n이십삼번 손지완 Easy\n[Outro]\n(Easy, 손지완)\n(Easy, 손지완)",
+  "lyrics": "[Intro]\n(Easy, easy, {N} oh)\n[Verse 1]\n다들 긴장해서 어깨가 굳을 때\n넌 모자를 고쳐 쓰고 씩 웃어 보여\n바람이 불면 부는 대로 몸을 맡겨\n제일 편한 자세에서 제일 멀리 날아가\n[Pre-Chorus]\n힘을 빼 봐 그게 진짜 힘이야 (Easy)\n[Chorus]\nEasy {N} 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy {N} (Yeah)\n[Verse 2]\n느리다고 했지 근데 그건 여유야\n제일 정확한 건 제일 차분한 마음\n흔들리는 공 앞에서 숨 한 번 쉬고\n툭 하고 밀어 낸 공이 담장을 넘어\n[Pre-Chorus]\n힘을 빼 봐 그게 진짜 힘이야 (Easy)\n[Chorus]\nEasy {N} 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy {N} (Yeah)\n[Bridge]\n({G}) 가볍게 ({G}) 편하게\n이십삼번 {N} Easy\n({G}) 가볍게 ({G}) 편하게\n이십삼번 {N} Easy\n[Chorus]\nEasy {N} 가볍게 쳐\nEasy 이십삼번 멀리멀리 가\n애쓰지 않아도 공은 날아가\nEasy {N} (Yeah)\n[Bridge]\n({G}) 가볍게 ({G}) 편하게\n이십삼번 {N} Easy\n({G}) 가볍게 ({G}) 편하게\n이십삼번 {N} Easy\n[Outro]\n(Easy, {N})\n(Easy, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065107_p5oo8n_0.mp3",
   "sizeBytes": 3704257
 }

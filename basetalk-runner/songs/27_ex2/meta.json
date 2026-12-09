@@ -1,7 +1,7 @@
 {
   "id": "27_ex2",
   "no": 27,
-  "player": "김서준",
+  "nk": "4p",
   "grade": 6,
   "version": "추가 2",
   "title": "Call My Name",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 141.4,
   "highlightStartSec": 6.15,
-  "lyrics": "[Intro]\n(Call my name, 김서준!)\n(Hey! Hey!)\n[Chorus]\n이름을 불러 김서준 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name 서준 서준\n이름을 불러 김서준 (Hey)\n[Verse 1]\n벤치에서 제일 먼저 친구 이름을 부르던 너\n그 목소리가 여섯 번의 봄을 지켜 왔어\n이제는 우리 차례 네 이름을 부를게\n순한 눈빛 뒤에 숨은 뜨거운 심장을 위해\n[Pre-Chorus]\n하나 둘 셋 넷 준비됐어 Say it loud\n[Chorus]\n이름을 불러 김서준 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name 서준 서준\n이름을 불러 김서준 (Hey)\n[Verse 2]\n모자챙 아래 미소가 운동장을 밝혀\n조용한 응원이 제일 오래 남는 거야\n누군가를 부르던 아이가 이제 불리는 이름\n이십칠번 김서준 그 이름이 울려\n[Pre-Chorus]\n하나 둘 셋 넷 준비됐어 Say it loud\n[Chorus]\n이름을 불러 김서준 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name 서준 서준\n이름을 불러 김서준 (Hey)\n[Bridge]\n(서준!) 서준! (서준!) 서준! 이십칠번\n(서준!) 서준! (서준!) 서준! 이십칠번\n[Chorus]\n이름을 불러 김서준 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name 서준 서준\n이름을 불러 김서준 (Hey)\n(Hey! Hey! 김서준! 서준! 이름을 불러!)\n이름을 불러 김서준 (Hey)",
+  "lyrics": "[Intro]\n(Call my name, {N}!)\n(Hey! Hey!)\n[Chorus]\n이름을 불러 {N} 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name {G} {G}\n이름을 불러 {N} (Hey)\n[Verse 1]\n벤치에서 제일 먼저 친구 이름을 부르던 너\n그 목소리가 여섯 번의 봄을 지켜 왔어\n이제는 우리 차례 네 이름을 부를게\n순한 눈빛 뒤에 숨은 뜨거운 심장을 위해\n[Pre-Chorus]\n하나 둘 셋 넷 준비됐어 Say it loud\n[Chorus]\n이름을 불러 {N} 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name {G} {G}\n이름을 불러 {N} (Hey)\n[Verse 2]\n모자챙 아래 미소가 운동장을 밝혀\n조용한 응원이 제일 오래 남는 거야\n누군가를 부르던 아이가 이제 불리는 이름\n이십칠번 {N} 그 이름이 울려\n[Pre-Chorus]\n하나 둘 셋 넷 준비됐어 Say it loud\n[Chorus]\n이름을 불러 {N} 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name {G} {G}\n이름을 불러 {N} (Hey)\n[Bridge]\n({G}!) {G}! ({G}!) {G}! 이십칠번\n({G}!) {G}! ({G}!) {G}! 이십칠번\n[Chorus]\n이름을 불러 {N} 더 크게 불러\n이름을 불러 이십칠번 다 같이 불러\nCall my name call my name {G} {G}\n이름을 불러 {N} (Hey)\n(Hey! Hey! {N}! {G}! 이름을 불러!)\n이름을 불러 {N} (Hey)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064258_t4op2c_0.mp3",
   "sizeBytes": 4526801
 }

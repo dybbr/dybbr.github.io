@@ -1,7 +1,7 @@
 {
   "id": "16_ex6",
   "no": 16,
-  "player": "정서현",
+  "nk": "l4",
   "grade": 3,
   "version": "추가 6",
   "title": "똑 부러지게",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 109.5,
   "highlightStartSec": 7.48,
-  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, 정서현\n[Verse 1]\n땅볼이 굴러오면 (잡아!)\n두 손 모아 (쏙!)\n일루로 던지면 (아웃!)\n실수는 없어 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, 정서현\n[Verse 2]\n마운드에 올라도 (던져!)\n침착하게 하나씩 (스트라이크!)\n타석에 들어가도 (쳐라!)\n왼손으로 딱 (안타!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, 정서현\n[Verse 2]\n마운드에 올라도 (던져!)\n침착하게 하나씩 (스트라이크!)\n타석에 들어가도 (쳐라!)\n왼손으로 딱 (안타!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, 정서현",
+  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, {N}\n[Verse 1]\n땅볼이 굴러오면 (잡아!)\n두 손 모아 (쏙!)\n일루로 던지면 (아웃!)\n실수는 없어 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, {N}\n[Verse 2]\n마운드에 올라도 (던져!)\n침착하게 하나씩 (스트라이크!)\n타석에 들어가도 (쳐라!)\n왼손으로 딱 (안타!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, {N}\n[Verse 2]\n마운드에 올라도 (던져!)\n침착하게 하나씩 (스트라이크!)\n타석에 들어가도 (쳐라!)\n왼손으로 딱 (안타!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n똑 부러지게! (Yeah!)\n똑 부러지게! (Yeah!)\n[Chorus]\n똑 부러지게 (Hey!)\n야무지게 (Hey!)\n내야를 지키는 (Let's go!)\n야무진, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114034259_ila5ix_0.mp3",
   "sizeBytes": 3506144
 }

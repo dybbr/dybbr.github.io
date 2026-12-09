@@ -1,7 +1,7 @@
 {
   "id": "12_ex1",
   "no": 12,
-  "player": "조정린",
+  "nk": "kg",
   "grade": 6,
   "version": "추가 1",
   "title": "Over The Wall",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 140.3,
   "highlightStartSec": 8.43,
-  "lyrics": "[Intro]\n(Over the wall, 조정린)\n(Hey! Hey!)\n[Chorus]\nOver the wall 조정린 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall 조정린 (Oh)\n[Verse 1]\n연습이 끝난 운동장 혼자 남은 그림자\n담장 너머 하늘을 올려다보는 눈\n은은한 미소 뒤에 숨긴 커다란 꿈\n바람이 묻지 어디까지 갈 거냐고\n[Pre-Chorus]\n조금만 더 조금만 더 높이 Fly\n[Chorus]\nOver the wall 조정린 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall 조정린 (Oh)\n[Verse 2]\n외야의 잔디 위에 조용히 선 너\n소리치지 않아도 바람이 네 편이야\n부드러운 눈매 속에 단단한 결심\n언젠가 그 담장 너머 네 이름이 뜰 거야\n[Pre-Chorus]\n조금만 더 조금만 더 높이 Fly\n[Chorus]\nOver the wall 조정린 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall 조정린 (Oh)\n[Bridge]\n(정린) 더 멀리 (정린) 더 높이 담장 너머로\n[Chorus]\nOver the wall 조정린 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall 조정린 (Oh)\nOver the wall 조정린 (Oh)\n(Hey! Hey!)\nOver the wall 조정린 (Oh)",
+  "lyrics": "[Intro]\n(Over the wall, {N})\n(Hey! Hey!)\n[Chorus]\nOver the wall {N} 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall {N} (Oh)\n[Verse 1]\n연습이 끝난 운동장 혼자 남은 그림자\n담장 너머 하늘을 올려다보는 눈\n은은한 미소 뒤에 숨긴 커다란 꿈\n바람이 묻지 어디까지 갈 거냐고\n[Pre-Chorus]\n조금만 더 조금만 더 높이 Fly\n[Chorus]\nOver the wall {N} 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall {N} (Oh)\n[Verse 2]\n외야의 잔디 위에 조용히 선 너\n소리치지 않아도 바람이 네 편이야\n부드러운 눈매 속에 단단한 결심\n언젠가 그 담장 너머 네 이름이 뜰 거야\n[Pre-Chorus]\n조금만 더 조금만 더 높이 Fly\n[Chorus]\nOver the wall {N} 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall {N} (Oh)\n[Bridge]\n({G}) 더 멀리 ({G}) 더 높이 담장 너머로\n[Chorus]\nOver the wall {N} 담장을 넘어\nOver the wall 십이번 하늘을 넘어\n네 눈이 닿는 곳까지 공은 날아가\nOver the wall {N} (Oh)\nOver the wall {N} (Oh)\n(Hey! Hey!)\nOver the wall {N} (Oh)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064012_w2jajx_0.mp3",
   "sizeBytes": 4492528
 }

@@ -1,7 +1,7 @@
 {
   "id": "33_ex2",
   "no": 33,
-  "player": "이주원",
+  "nk": "l9",
   "grade": 3,
   "version": "추가 2",
   "title": "Rocket",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 124.8,
   "highlightStartSec": 63.32,
-  "lyrics": "[Intro]\n(Rocket, 이주원, three two one)\n(Hey! Hey!)\n[Verse 1]\n카운트다운이 시작되면 엔진이 울려\n작은 몸에 실린 커다란 꿈\n외야 끝까지 불꽃을 뿜으며 날아\n첫 시즌의 하늘을 힘차게 뚫어\n[Pre-Chorus]\n삼 이 일 발사 (Rocket)\n[Chorus]\nRocket 이주원 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket 이주원 (Blast off)\n[Verse 2]\n처음엔 땅에서 조금 떴을 뿐이지만\n매일매일 연료를 채워 넣었어\n달리고 또 달려 구름을 지나\n오늘 밤 제일 높이 나는 건 너야\n[Pre-Chorus]\n삼 이 일 발사 (Rocket)\n[Chorus]\nRocket 이주원 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket 이주원 (Blast off)\n[Bridge]\n(주원) 발사 (주원) 날아\n삼십삼번 이주원 Rocket\n[Chorus]\nRocket 이주원 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket 이주원 (Blast off)\n[Outro]\n(Rocket, 이주원!)\n(Rocket, 이주원!)\n(Rocket, 이주원!)\n(Rocket, 이주원!)",
+  "lyrics": "[Intro]\n(Rocket, {N}, three two one)\n(Hey! Hey!)\n[Verse 1]\n카운트다운이 시작되면 엔진이 울려\n작은 몸에 실린 커다란 꿈\n외야 끝까지 불꽃을 뿜으며 날아\n첫 시즌의 하늘을 힘차게 뚫어\n[Pre-Chorus]\n삼 이 일 발사 (Rocket)\n[Chorus]\nRocket {N} 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket {N} (Blast off)\n[Verse 2]\n처음엔 땅에서 조금 떴을 뿐이지만\n매일매일 연료를 채워 넣었어\n달리고 또 달려 구름을 지나\n오늘 밤 제일 높이 나는 건 너야\n[Pre-Chorus]\n삼 이 일 발사 (Rocket)\n[Chorus]\nRocket {N} 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket {N} (Blast off)\n[Bridge]\n({G}) 발사 ({G}) 날아\n삼십삼번 {N} Rocket\n[Chorus]\nRocket {N} 날아올라\nRocket 삼십삼번 더 높이\n하늘 끝까지 슝 하고 가\nRocket {N} (Blast off)\n[Outro]\n(Rocket, {N}!)\n(Rocket, {N}!)\n(Rocket, {N}!)\n(Rocket, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070052_2hu4vt_0.mp3",
   "sizeBytes": 3996828
 }

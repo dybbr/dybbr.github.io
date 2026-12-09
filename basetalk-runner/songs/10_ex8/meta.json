@@ -1,7 +1,7 @@
 {
   "id": "10_ex8",
   "no": 10,
-  "player": "김재백",
+  "nk": "08",
   "grade": 5,
   "version": "추가 8",
   "title": "장비 가방",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 128.0,
   "highlightStartSec": 35.55,
-  "lyrics": "[Intro]\n(영차영차, 재백아)\n[Verse 1]\n제 몸만 한 가방을 메고\n뒤뚱뒤뚱 걸어오는 아이\n마스크에 보호대 미트까지\n하나라도 빠지면 안 되지\n[Verse 2]\n무겁지 않냐 물어보면\n씩 웃으며 괜찮다고 해\n이게 다 있어야 우리 팀을\n지킬 수 있다고 말하지\n[Pre-Chorus]\n가방을 열고 하나씩 꺼내\n든든한 포수로 변신해\n[Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n무거울수록 힘이 나는\n우리 팀 대들보 재백아\n[Verse 3]\n경기 끝나면 다시 하나씩\n정성껏 닦아 넣어 두고\n지퍼를 잠그며 하는 말\n오늘도 잘 버텼다 고마워\n[Pre-Chorus]\n가방을 열고 하나씩 꺼내\n든든한 포수로 변신해\n[Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n무거울수록 힘이 나는\n우리 팀 대들보 재백아\n[Instrumental Break]\n[Bridge]\n등번호 십번 넓은 어깨에\n가방끈 자국이 남아 있어\n그 자국이 바로 훈장이야\n아무나 가질 수 없는 거야\n[Final Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n내일도 그 가방 메고서\n씩씩하게 와 줘 재백아\n[Outro]\n(영차영차, 재백아)",
+  "lyrics": "[Intro]\n(영차영차, {G}아)\n[Verse 1]\n제 몸만 한 가방을 메고\n뒤뚱뒤뚱 걸어오는 아이\n마스크에 보호대 미트까지\n하나라도 빠지면 안 되지\n[Verse 2]\n무겁지 않냐 물어보면\n씩 웃으며 괜찮다고 해\n이게 다 있어야 우리 팀을\n지킬 수 있다고 말하지\n[Pre-Chorus]\n가방을 열고 하나씩 꺼내\n든든한 포수로 변신해\n[Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n무거울수록 힘이 나는\n우리 팀 대들보 {G}아\n[Verse 3]\n경기 끝나면 다시 하나씩\n정성껏 닦아 넣어 두고\n지퍼를 잠그며 하는 말\n오늘도 잘 버텼다 고마워\n[Pre-Chorus]\n가방을 열고 하나씩 꺼내\n든든한 포수로 변신해\n[Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n무거울수록 힘이 나는\n우리 팀 대들보 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 십번 넓은 어깨에\n가방끈 자국이 남아 있어\n그 자국이 바로 훈장이야\n아무나 가질 수 없는 거야\n[Final Chorus]\n장비 가방 속엔 뭐가 있나\n용기 하나 믿음 하나\n내일도 그 가방 메고서\n씩씩하게 와 줘 {G}아\n[Outro]\n(영차영차, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119105552_vsusiq_0.mp3",
   "sizeBytes": 4098810
 }

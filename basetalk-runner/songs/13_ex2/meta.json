@@ -1,7 +1,7 @@
 {
   "id": "13_ex2",
   "no": 13,
-  "player": "박세훈",
+  "nk": "sg",
   "grade": 5,
   "version": "추가 2",
   "title": "Spark",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.093,
   "durationSec": 113.0,
   "highlightStartSec": 13.44,
-  "lyrics": "[Intro]\n(Spark, spark, 박세훈)\n[Verse 1]\n작은 불씨 하나 손바닥 위에 올려\n바람이 불어도 꺼지지 않게 감싸\n아무도 모르게 매일 조금씩 키워 온\n그 불씨가 오늘 반짝 튀어 올라\n[Pre-Chorus]\n반짝 하고 튀어 올라 (Spark)\n[Chorus]\nSpark 박세훈 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark 박세훈 (Oh)\n[Verse 2]\n포기하고 싶던 날도 불씨는 살아 있었어\n다음 날 다시 와서 그 불을 지폈지\n끈기라는 장작 위에 피어난 불꽃\n이제는 누구도 끌 수 없어\n[Pre-Chorus]\n반짝 하고 튀어 올라 (Spark)\n[Chorus]\nSpark 박세훈 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark 박세훈 (Oh)\n[Bridge]\n(세훈) 반짝 (세훈) 타올라\n십삼번 박세훈 Spark\n[Chorus]\nSpark 박세훈 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark 박세훈 (Oh)\n[Outro]\n(Spark, 박세훈)",
+  "lyrics": "[Intro]\n(Spark, spark, {N})\n[Verse 1]\n작은 불씨 하나 손바닥 위에 올려\n바람이 불어도 꺼지지 않게 감싸\n아무도 모르게 매일 조금씩 키워 온\n그 불씨가 오늘 반짝 튀어 올라\n[Pre-Chorus]\n반짝 하고 튀어 올라 (Spark)\n[Chorus]\nSpark {N} 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark {N} (Oh)\n[Verse 2]\n포기하고 싶던 날도 불씨는 살아 있었어\n다음 날 다시 와서 그 불을 지폈지\n끈기라는 장작 위에 피어난 불꽃\n이제는 누구도 끌 수 없어\n[Pre-Chorus]\n반짝 하고 튀어 올라 (Spark)\n[Chorus]\nSpark {N} 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark {N} (Oh)\n[Bridge]\n({G}) 반짝 ({G}) 타올라\n십삼번 {N} Spark\n[Chorus]\nSpark {N} 반짝반짝\nSpark 십삼번 불꽃처럼\n작은 빛이 모여서 큰불이 돼\nSpark {N} (Oh)\n[Outro]\n(Spark, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064829_eoy4f6_0.mp3",
   "sizeBytes": 3618993
 }

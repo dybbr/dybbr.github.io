@@ -1,7 +1,7 @@
 {
   "id": "36_ex7",
   "no": 36,
-  "player": "이하준",
+  "nk": "s9",
   "grade": 4,
   "version": "추가 7",
   "title": "얼음주머니",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 145.9,
   "highlightStartSec": 0.65,
-  "lyrics": "[Verse 1]\n경기가 끝난 뒤\n벤치에 앉아서 (앉아서)\n어깨 위에 올린\n차가운 얼음주머니 (얼음주머니)\n뜨거웠던 하루가\n천천히 식어 가 (식어 가)\n[Pre-Chorus]\n오늘 던진 공들이 (Oh)\n하나씩 떠올라 (Oh)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, 이하준\n[Verse 2]\n맞은 공 하나는\n조금 아팠지만 (아팠지만)\n잡은 삼진 셋은\n오래 기억할래 (기억할래)\n엄마가 건넨 물병\n한 번에 다 마셔 (다 마셔)\n[Pre-Chorus]\n오늘 던진 공들이 (Oh)\n하나씩 떠올라 (Oh)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, 이하준\n[Bridge]\n얼음이 다 녹으면 (Ooh)\n다시 공을 쥘 거야 (Ooh)\n식은 어깨 위에\n새 불을 켜 (켜)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, 이하준",
+  "lyrics": "[Verse 1]\n경기가 끝난 뒤\n벤치에 앉아서 (앉아서)\n어깨 위에 올린\n차가운 얼음주머니 (얼음주머니)\n뜨거웠던 하루가\n천천히 식어 가 (식어 가)\n[Pre-Chorus]\n오늘 던진 공들이 (Oh)\n하나씩 떠올라 (Oh)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, {N}\n[Verse 2]\n맞은 공 하나는\n조금 아팠지만 (아팠지만)\n잡은 삼진 셋은\n오래 기억할래 (기억할래)\n엄마가 건넨 물병\n한 번에 다 마셔 (다 마셔)\n[Pre-Chorus]\n오늘 던진 공들이 (Oh)\n하나씩 떠올라 (Oh)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, {N}\n[Bridge]\n얼음이 다 녹으면 (Ooh)\n다시 공을 쥘 거야 (Ooh)\n식은 어깨 위에\n새 불을 켜 (켜)\n[Chorus]\n얼음처럼 차분히 (Yeah)\n불처럼 다시 (Yeah)\n내일을 준비하는 (Oh)\n우리 투수, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114033813_ofpz6y_0.mp3",
   "sizeBytes": 4672250
 }

@@ -1,7 +1,7 @@
 {
   "id": "30_entry",
   "no": 30,
-  "player": "김승원",
+  "nk": "sc",
   "grade": 5,
   "version": "숏(등장곡)",
   "title": "철벽 삼십번",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 94.7,
   "highlightStartSec": 31.07,
-  "lyrics": "[Intro]\n(오오오오~ 한 번 더!)\n(Hey! Hey! Hey! 워어~)\n[Verse 1]\n내야에 서면 공이 사라진다 철벽이라 부르는 작은 수비수\n화려하지 않아도 알짜 같은 안타 팀이 필요할 때 나타난다\n[Verse 2]\n넘어져 흙투성이가 되어도 가장 먼저 일어나 달리는 아이\n그 뒷모습을 보면 알아 포기라는 말을 모르는구나\n[Pre-Chorus]\n한 번 더 한 번 더 끝까지 달려\n[Chorus]\n질풍처럼 달려라 더 멀리 베이스를 넘어\n철벽처럼 지켜라 끝까지 우리의 내야를\n김승원 오오오오~\n[Bridge]\n네가 지키는 그 자리에서 우리는 다시 시작해\n[Chorus]\n질풍처럼 달려라 더 멀리 베이스를 넘어\n철벽처럼 지켜라 끝까지 우리의 내야를\n김승원 오오오오~\n(Hey! Hey! Hey!)\n[Outro]\n(한 번 더! 김승원!)",
+  "lyrics": "[Intro]\n(오오오오~ 한 번 더!)\n(Hey! Hey! Hey! 워어~)\n[Verse 1]\n내야에 서면 공이 사라진다 철벽이라 부르는 작은 수비수\n화려하지 않아도 알짜 같은 안타 팀이 필요할 때 나타난다\n[Verse 2]\n넘어져 흙투성이가 되어도 가장 먼저 일어나 달리는 아이\n그 뒷모습을 보면 알아 포기라는 말을 모르는구나\n[Pre-Chorus]\n한 번 더 한 번 더 끝까지 달려\n[Chorus]\n질풍처럼 달려라 더 멀리 베이스를 넘어\n철벽처럼 지켜라 끝까지 우리의 내야를\n{N} 오오오오~\n[Bridge]\n네가 지키는 그 자리에서 우리는 다시 시작해\n[Chorus]\n질풍처럼 달려라 더 멀리 베이스를 넘어\n철벽처럼 지켜라 끝까지 우리의 내야를\n{N} 오오오오~\n(Hey! Hey! Hey!)\n[Outro]\n(한 번 더! {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025151901_5oqjxw_0.mp3",
   "sizeBytes": 3034686
 }

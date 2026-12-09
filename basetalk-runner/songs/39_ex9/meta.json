@@ -1,7 +1,7 @@
 {
   "id": "39_ex9",
   "no": 39,
-  "player": "킬브라이드 이든",
+  "nk": "x1",
   "grade": 4,
   "version": "추가 9",
   "title": "하얀 유니폼",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.232,
   "durationSec": 120.9,
   "highlightStartSec": 28.7,
-  "lyrics": "[Intro]\n(이든아, 옷 내놔)\n[Verse 1]\n흙탕물에 뒹군\n하얀 유니폼 하나\n바구니에 던져 놓고\n쿨쿨 잠든 밤\n[Verse 2]\n아침에 눈을 뜨면\n새것처럼 하얗게\n햇볕 냄새 가득\n개켜진 내 옷\n[Pre-Chorus]\n밤새 누가 몰래\n마법을 부렸을까\n[Chorus]\n고마워요 그 마법\n날마다 새로운 옷\n오늘도 하얀 옷에\n힘을 내요 이든이가\n[Verse 3]\n무릎에 난 구멍도\n단추 떨어진 자리도\n꼼꼼하게 꿰매 준\n그 손이 고마워요\n[Pre-Chorus]\n밤새 누가 몰래\n마법을 부렸을까\n[Chorus]\n고마워요 그 마법\n날마다 새로운 옷\n오늘도 하얀 옷에\n힘을 내요 이든이가\n[Instrumental Break]\n[Bridge]\n이번 주말엔 내가\n빨래 개기 도울게\n서툴러도 웃어 줘요\n마음은 진짜니까\n[Final Chorus]\n고마워요 그 마법\n사랑해요 우리 집\n하얀 옷 입을 때마다\n생각할게요\n[Outro]\n(깨끗하다, 이든아)",
+  "lyrics": "[Intro]\n({G}아, 옷 내놔)\n[Verse 1]\n흙탕물에 뒹군\n하얀 유니폼 하나\n바구니에 던져 놓고\n쿨쿨 잠든 밤\n[Verse 2]\n아침에 눈을 뜨면\n새것처럼 하얗게\n햇볕 냄새 가득\n개켜진 내 옷\n[Pre-Chorus]\n밤새 누가 몰래\n마법을 부렸을까\n[Chorus]\n고마워요 그 마법\n날마다 새로운 옷\n오늘도 하얀 옷에\n힘을 내요 {G}이가\n[Verse 3]\n무릎에 난 구멍도\n단추 떨어진 자리도\n꼼꼼하게 꿰매 준\n그 손이 고마워요\n[Pre-Chorus]\n밤새 누가 몰래\n마법을 부렸을까\n[Chorus]\n고마워요 그 마법\n날마다 새로운 옷\n오늘도 하얀 옷에\n힘을 내요 {G}이가\n[Instrumental Break]\n[Bridge]\n이번 주말엔 내가\n빨래 개기 도울게\n서툴러도 웃어 줘요\n마음은 진짜니까\n[Final Chorus]\n고마워요 그 마법\n사랑해요 우리 집\n하얀 옷 입을 때마다\n생각할게요\n[Outro]\n(깨끗하다, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064859_hh5dzt_0.mp3",
   "sizeBytes": 3871441
 }

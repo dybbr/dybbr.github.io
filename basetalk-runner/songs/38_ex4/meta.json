@@ -1,7 +1,7 @@
 {
   "id": "38_ex4",
   "no": 38,
-  "player": "하승민",
+  "nk": "fs",
   "grade": 6,
   "version": "추가 4",
   "title": "종이비행기",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 187.5,
   "highlightStartSec": 124.02,
-  "lyrics": "[Intro]\n(날아라, yeah)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, 하승민\n[Verse 1]\n교실 창가 맨 뒷자리\n공책 한 장 찢어 접어 (쓱싹)\n날개 끝을 살짝 세워\n입김 한 번 불어 주면 (호)\n운동장을 가로질러\n담장 밖을 구경하지 (Yeah)\n[Pre-Chorus]\n바람 온다, 팔을 뒤로 (하나, 둘)\n지금이야, 힘껏 날려 (Hey)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, 하승민\n[Verse 2]\n떨어져도 걱정 없어\n다시 접어 날리면 돼 (다시)\n웃으면서 던진 것이\n제일 멀리 날아가지 (멀리)\n언젠가는 진짜 날개\n달고 하늘 건너겠지 (Yeah)\n[Pre-Chorus]\n바람 온다, 팔을 뒤로 (하나, 둘)\n지금이야, 힘껏 날려 (Hey)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, 하승민\n[Bridge]\n등번호 삼십팔번 (Hey)\n그 이름 하승민 (Hey)\n다 같이 불러 (하승민!)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, 하승민\n[Bridge]\n등번호 삼십팔번 (Hey)\n그 이름 하승민 (Hey)\n다 같이 불러 (하승민!)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, 하승민\n[Outro]\n(날아라, 하승민)",
+  "lyrics": "[Intro]\n(날아라, yeah)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, {N}\n[Verse 1]\n교실 창가 맨 뒷자리\n공책 한 장 찢어 접어 (쓱싹)\n날개 끝을 살짝 세워\n입김 한 번 불어 주면 (호)\n운동장을 가로질러\n담장 밖을 구경하지 (Yeah)\n[Pre-Chorus]\n바람 온다, 팔을 뒤로 (하나, 둘)\n지금이야, 힘껏 날려 (Hey)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, {N}\n[Verse 2]\n떨어져도 걱정 없어\n다시 접어 날리면 돼 (다시)\n웃으면서 던진 것이\n제일 멀리 날아가지 (멀리)\n언젠가는 진짜 날개\n달고 하늘 건너겠지 (Yeah)\n[Pre-Chorus]\n바람 온다, 팔을 뒤로 (하나, 둘)\n지금이야, 힘껏 날려 (Hey)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, {N}\n[Bridge]\n등번호 삼십팔번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, {N}\n[Bridge]\n등번호 삼십팔번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n날아라, 종이비행기 (Hey)\n날아라, 구름 너머로 (Hey)\n꾹꾹 눌러 접은, 꿈을 싣고 가 (Let's go)\n날아라, {N}\n[Outro]\n(날아라, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112133553_69zyu0_0.mp3",
   "sizeBytes": 6003033
 }

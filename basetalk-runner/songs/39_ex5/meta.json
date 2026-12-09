@@ -1,7 +1,7 @@
 {
   "id": "39_ex5",
   "no": 39,
-  "player": "킬브라이드 이든",
+  "nk": "x1",
   "grade": 4,
   "version": "추가 5",
   "title": "Wings",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.348,
   "durationSec": 110.6,
   "highlightStartSec": 48.79,
-  "lyrics": "[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, 킬브라이드 이든\n[Verse 1]\n긴 다리로 성큼성큼\n그라운드를 가로질러 (가로질러)\n공이 떠오르는 순간\n벌써 저기 있어 (저기 있어)\n[Pre-Chorus]\n바람이 등을 밀어 (Oh, oh)\n이제 날아올라 (Hey)\n[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, 킬브라이드 이든\n[Bridge]\n등번호 삼십구번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (킬브라이드 이든!)\n[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, 킬브라이드 이든\n[Outro]\n(킬브라이드 이든!)",
+  "lyrics": "[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, {N}\n[Verse 1]\n긴 다리로 성큼성큼\n그라운드를 가로질러 (가로질러)\n공이 떠오르는 순간\n벌써 저기 있어 (저기 있어)\n[Pre-Chorus]\n바람이 등을 밀어 (Oh, oh)\n이제 날아올라 (Hey)\n[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, {N}\n[Bridge]\n등번호 삼십구번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nWings, 날개를 펴 (Hey)\nWings, 바람을 타 (Hey)\n외야 끝에서 끝까지 (Let's go)\nWings, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114033950_ry9nxa_0.mp3",
   "sizeBytes": 3543761
 }

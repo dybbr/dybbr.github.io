@@ -1,7 +1,7 @@
 {
   "id": "09_ex3",
   "no": 9,
-  "player": "강건승",
+  "nk": "zh",
   "grade": 6,
   "version": "추가 3",
   "title": "기대도 돼",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 151.8,
   "highlightStartSec": 16.07,
-  "lyrics": "[Intro]\n(Oh, 기대도 돼)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, 강건승\n[Verse 1]\n동생들이 울먹이면\n말도 없이 옆에 앉아 (옆에)\n커다란 손 툭 올리면\n눈물이 쏙 들어가 (쏙)\n형이라는 두 글자가\n이렇게나 따뜻했나 (따뜻해)\n[Pre-Chorus]\n해가 지는 운동장에 (Oh, oh)\n긴 그림자, 우산이 돼 (Hey)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, 강건승\n[Verse 2]\n가방까지 들어 주던\n그 뒷모습 기억할게 (기억해)\n큰 소리는 한 번 없이\n모두를 다 이끌었지 (Yeah)\n졸업하는 그날에도\n그 어깨는 우리 자랑 (자랑)\n[Pre-Chorus]\n해가 지는 운동장에 (Oh, oh)\n긴 그림자, 우산이 돼 (Hey)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, 강건승\n[Bridge]\n등번호 구번 (Hey)\n그 이름 강건승 (Hey)\n다 같이 불러 (강건승!)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, 강건승\n[Outro]\n기대도 돼, 강건승\n기대도 돼, 강건승",
+  "lyrics": "[Intro]\n(Oh, 기대도 돼)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, {N}\n[Verse 1]\n동생들이 울먹이면\n말도 없이 옆에 앉아 (옆에)\n커다란 손 툭 올리면\n눈물이 쏙 들어가 (쏙)\n형이라는 두 글자가\n이렇게나 따뜻했나 (따뜻해)\n[Pre-Chorus]\n해가 지는 운동장에 (Oh, oh)\n긴 그림자, 우산이 돼 (Hey)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, {N}\n[Verse 2]\n가방까지 들어 주던\n그 뒷모습 기억할게 (기억해)\n큰 소리는 한 번 없이\n모두를 다 이끌었지 (Yeah)\n졸업하는 그날에도\n그 어깨는 우리 자랑 (자랑)\n[Pre-Chorus]\n해가 지는 운동장에 (Oh, oh)\n긴 그림자, 우산이 돼 (Hey)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, {N}\n[Bridge]\n등번호 구번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n기대도 돼, 그 어깨에 (Oh)\n기대도 돼, 힘이 들 땐 (Oh)\n무거운 하루도, 가벼워지니까 (Yeah)\n기대도 돼, {N}\n[Outro]\n기대도 돼, {N}\n기대도 돼, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132825_4nba83_0.mp3",
   "sizeBytes": 4861168
 }

@@ -1,0 +1,35 @@
+# ==========================================================
+# 🔒 공개 파일 이름 검사 (v2.217.0 개인정보 A안)
+# ==========================================================
+# - 곡 목록 · 리듬게임 곡 정보 · 안내 방송 · 영상 목록에 아이 이름(name · player 칸)이 다시 들어오면 빨간 X 로 알려 줌
+# - 고치는 법: 저장소 맨 위에서 python3 tools/strip-names.py 를 돌려 다시 올리기 (name → nk, 가사 속 이름 → {N} {G} {F})
+# - 사이트 배포를 막지는 않음 (알림용)
+name: 공개 파일 이름 검사
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cheer-songs.json'
+      - 'player-videos.json'
+      - 'announce/list.json'
+      - 'basetalk-runner/songs/**'
+      - 'tools/strip-names.py'
+  pull_request:
+    paths:
+      - 'cheer-songs.json'
+      - 'player-videos.json'
+      - 'announce/list.json'
+      - 'basetalk-runner/songs/**'
+      - 'tools/strip-names.py'
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 이름이 남았는지 검사
+        run: python3 tools/strip-names.py --check

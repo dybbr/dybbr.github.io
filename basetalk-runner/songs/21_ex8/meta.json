@@ -1,7 +1,7 @@
 {
   "id": "21_ex8",
   "no": 21,
-  "player": "남시윤",
+  "nk": "b9",
   "grade": 5,
   "version": "추가 8",
   "title": "여기로 던져",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 116.9,
   "highlightStartSec": 14.84,
-  "lyrics": "[Intro]\n(여기야, 시윤아)\n[Verse 1]\n미트를 활짝 펴서 내밀고\n여기로 던져 하고 말해\n어떤 공이든 다 받아 줄게\n걱정 말고 힘껏 던져\n[Verse 2]\n높은 공은 벌떡 일어나고\n낮은 공은 몸으로 막아\n흙먼지 툭툭 털어 내면서\n좋았어 한 번 더 외쳐\n[Pre-Chorus]\n그 말을 듣고 있으면\n마음까지 받아 주는 것 같아\n[Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n마스크 속에 숨은 웃음이\n제일 든든해 시윤아\n[Verse 3]\n친구가 속상해할 때도\n가만히 옆에 앉아서\n하고 싶은 말 다 들어 주는\n마음의 포수이기도 해\n[Pre-Chorus]\n그 말을 듣고 있으면\n마음까지 받아 주는 것 같아\n[Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n마스크 속에 숨은 웃음이\n제일 든든해 시윤아\n[Instrumental Break]\n[Bridge]\n등번호 이십일번 그 자리에\n네가 앉으면 마음이 놓여\n우리가 던진 수많은 공을\n한 번도 피한 적 없으니까\n[Final Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n언젠간 네가 던지는 마음\n우리가 받을게 시윤아\n[Outro]\n(여기야, 시윤아)",
+  "lyrics": "[Intro]\n(여기야, {G}아)\n[Verse 1]\n미트를 활짝 펴서 내밀고\n여기로 던져 하고 말해\n어떤 공이든 다 받아 줄게\n걱정 말고 힘껏 던져\n[Verse 2]\n높은 공은 벌떡 일어나고\n낮은 공은 몸으로 막아\n흙먼지 툭툭 털어 내면서\n좋았어 한 번 더 외쳐\n[Pre-Chorus]\n그 말을 듣고 있으면\n마음까지 받아 주는 것 같아\n[Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n마스크 속에 숨은 웃음이\n제일 든든해 {G}아\n[Verse 3]\n친구가 속상해할 때도\n가만히 옆에 앉아서\n하고 싶은 말 다 들어 주는\n마음의 포수이기도 해\n[Pre-Chorus]\n그 말을 듣고 있으면\n마음까지 받아 주는 것 같아\n[Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n마스크 속에 숨은 웃음이\n제일 든든해 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 이십일번 그 자리에\n네가 앉으면 마음이 놓여\n우리가 던진 수많은 공을\n한 번도 피한 적 없으니까\n[Final Chorus]\n여기로 던져 내가 있잖아\n무엇이든 받아 줄 테니\n언젠간 네가 던지는 마음\n우리가 받을게 {G}아\n[Outro]\n(여기야, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119105556_gkt484_0.mp3",
   "sizeBytes": 3745217
 }

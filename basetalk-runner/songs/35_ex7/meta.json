@@ -1,7 +1,7 @@
 {
   "id": "35_ex7",
   "no": 35,
-  "player": "김수현",
+  "nk": "3t",
   "grade": 6,
   "version": "추가 7",
   "title": "키 재기",
@@ -11,7 +11,7 @@
   "firstBeatSec": 1.068,
   "durationSec": 102.2,
   "highlightStartSec": 19.34,
-  "lyrics": "[Intro]\n(Oh, oh, oh)\n[Verse 1]\n방문 옆 하얀 벽에\n연필로 그은 줄 (그은 줄)\n작년보다 조금 더\n위에 그었어 (그었어)\n손가락 하나만큼\n자란 것 같아 (같아)\n[Pre-Chorus]\n키는 천천히 커도 (Oh)\n마음은 빨리 커 (Oh)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, 김수현\n[Verse 2]\n큰 형들 사이에서\n제일 먼저 뛰었지 (뛰었지)\n땀 흘린 그만큼\n줄이 올라가 (올라가)\n넘어져도 일어나\n다시 또 달렸지 (달렸지)\n[Pre-Chorus]\n키는 천천히 커도 (Oh)\n마음은 빨리 커 (Oh)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, 김수현\n[Bridge]\n언젠가 저 벽 끝에 (Ooh)\n줄이 닿을 때 (Ooh)\n오늘의 이 노래를\n기억해 줄래 (줄래)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, 김수현",
+  "lyrics": "[Intro]\n(Oh, oh, oh)\n[Verse 1]\n방문 옆 하얀 벽에\n연필로 그은 줄 (그은 줄)\n작년보다 조금 더\n위에 그었어 (그었어)\n손가락 하나만큼\n자란 것 같아 (같아)\n[Pre-Chorus]\n키는 천천히 커도 (Oh)\n마음은 빨리 커 (Oh)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, {N}\n[Verse 2]\n큰 형들 사이에서\n제일 먼저 뛰었지 (뛰었지)\n땀 흘린 그만큼\n줄이 올라가 (올라가)\n넘어져도 일어나\n다시 또 달렸지 (달렸지)\n[Pre-Chorus]\n키는 천천히 커도 (Oh)\n마음은 빨리 커 (Oh)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, {N}\n[Bridge]\n언젠가 저 벽 끝에 (Ooh)\n줄이 닿을 때 (Ooh)\n오늘의 이 노래를\n기억해 줄래 (줄래)\n[Chorus]\n한 뼘씩 자라는 꿈 (Yeah)\n아무도 못 막아 (Yeah)\n작아도 제일 빠른 (Oh)\n우리 별, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025223_c5a27n_0.mp3",
   "sizeBytes": 3272923
 }

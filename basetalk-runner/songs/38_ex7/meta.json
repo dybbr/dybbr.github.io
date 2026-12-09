@@ -1,7 +1,7 @@
 {
   "id": "38_ex7",
   "no": 38,
-  "player": "하승민",
+  "nk": "fs",
   "grade": 6,
   "version": "추가 7",
   "title": "구름 친구",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.929,
   "durationSec": 114.3,
   "highlightStartSec": 18.04,
-  "lyrics": "[Verse 1]\n공이 안 오는 시간\n하늘을 올려다봐 (올려다봐)\n사자 모양 구름이\n천천히 지나가 (지나가)\n글러브를 툭툭 치며\n혼잣말을 해 (혼잣말을 해)\n[Pre-Chorus]\n그래도 귀는 열고 (Oh)\n눈은 홈을 향해 (Oh)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, 하승민\n[Verse 2]\n기다림도 실력이야\n이제는 알 것 같아 (알 것 같아)\n한 번 올 그 공을 위해\n백 번을 준비해 (준비해)\n땀방울 떨어지는\n잔디 위의 오후 (오후)\n[Pre-Chorus]\n그래도 귀는 열고 (Oh)\n눈은 홈을 향해 (Oh)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, 하승민\n[Bridge]\n해 질 녘 구름들이 (Ooh)\n붉게 물들 때 (Ooh)\n오늘도 끝까지\n잘 지켰다고 말해 (말해)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, 하승민",
+  "lyrics": "[Verse 1]\n공이 안 오는 시간\n하늘을 올려다봐 (올려다봐)\n사자 모양 구름이\n천천히 지나가 (지나가)\n글러브를 툭툭 치며\n혼잣말을 해 (혼잣말을 해)\n[Pre-Chorus]\n그래도 귀는 열고 (Oh)\n눈은 홈을 향해 (Oh)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, {N}\n[Verse 2]\n기다림도 실력이야\n이제는 알 것 같아 (알 것 같아)\n한 번 올 그 공을 위해\n백 번을 준비해 (준비해)\n땀방울 떨어지는\n잔디 위의 오후 (오후)\n[Pre-Chorus]\n그래도 귀는 열고 (Oh)\n눈은 홈을 향해 (Oh)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, {N}\n[Bridge]\n해 질 녘 구름들이 (Ooh)\n붉게 물들 때 (Ooh)\n오늘도 끝까지\n잘 지켰다고 말해 (말해)\n[Chorus]\n구름이 친구가 되는 (Yeah)\n외야의 오후 (Yeah)\n딱 소리 한 번이면 (Oh)\n번개처럼, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025428_lgj1ql_0.mp3",
   "sizeBytes": 3660789
 }

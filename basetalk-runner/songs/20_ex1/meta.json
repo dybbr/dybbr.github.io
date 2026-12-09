@@ -1,7 +1,7 @@
 {
   "id": "20_ex1",
   "no": 20,
-  "player": "박시후",
+  "nk": "bs",
   "grade": 4,
   "version": "추가 1",
   "title": "Fearless",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 124.9,
   "highlightStartSec": 19.23,
-  "lyrics": "[Intro]\n(Fearless, 박시후, hey)\n[Verse 1]\n타석에 선 형들이 커 보여도 괜찮아\n겁먹은 쪽은 내가 아니라 저쪽이야\n똘망똘망한 눈으로 미트만 바라봐\n당찬 그 손끝이 바람을 갈라\n[Pre-Chorus]\n겁 없이 던져 지금 (Fearless)\n[Chorus]\nFearless 박시후 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless 박시후 (Hey)\n[Verse 2]\nYeah 키 재기는 그만 이제 실력을 재 봐\n공 하나에 담은 마음 무게는 누구보다 커\n흔들림 없는 와인드업 숨을 크게 쉬어\n삼진 콜이 울리면 함성이 터져\n[Pre-Chorus]\n겁 없이 던져 지금 (Fearless)\n[Chorus]\nFearless 박시후 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless 박시후 (Hey)\n[Bridge]\n(시후!) 던져 (시후!) 당차게\n이십번 박시후 Fearless\n[Chorus]\nFearless 박시후 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless 박시후 (Hey)\nFearless 박시후 (Hey)\nFearless 박시후 (Hey)\nFearless 박시후 (Hey)",
+  "lyrics": "[Intro]\n(Fearless, {N}, hey)\n[Verse 1]\n타석에 선 형들이 커 보여도 괜찮아\n겁먹은 쪽은 내가 아니라 저쪽이야\n똘망똘망한 눈으로 미트만 바라봐\n당찬 그 손끝이 바람을 갈라\n[Pre-Chorus]\n겁 없이 던져 지금 (Fearless)\n[Chorus]\nFearless {N} 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless {N} (Hey)\n[Verse 2]\nYeah 키 재기는 그만 이제 실력을 재 봐\n공 하나에 담은 마음 무게는 누구보다 커\n흔들림 없는 와인드업 숨을 크게 쉬어\n삼진 콜이 울리면 함성이 터져\n[Pre-Chorus]\n겁 없이 던져 지금 (Fearless)\n[Chorus]\nFearless {N} 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless {N} (Hey)\n[Bridge]\n({G}!) 던져 ({G}!) 당차게\n이십번 {N} Fearless\n[Chorus]\nFearless {N} 겁 없이\nFearless 이십번 당차게\n떨림은 공에 실어 날려 보내\nFearless {N} (Hey)\nFearless {N} (Hey)\nFearless {N} (Hey)\nFearless {N} (Hey)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065351_12ibth_0.mp3",
   "sizeBytes": 3999336
 }

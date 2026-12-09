@@ -1,7 +1,7 @@
 {
   "id": "06_ex3",
   "no": 6,
-  "player": "이지윤",
+  "nk": "ol",
   "grade": 6,
   "version": "추가 3",
   "title": "Lemonade",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 148.2,
   "highlightStartSec": 86.59,
-  "lyrics": "[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, 이지윤\n[Verse 1]\n더운 날 운동장에\n얼음 동동 한 잔처럼 (시원해)\n찡그렸던 얼굴들이\n너를 보면 다 풀려 (풀려)\n시큼한 날 있더라도\n끝맛은 늘 달콤해 (달콤해)\n[Pre-Chorus]\n빨대 꽂고 준비해 봐 (톡, 톡)\n오늘도 넌 가득 차 있어 (Hey)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, 이지윤\n[Verse 2]\n축 처진 어깨 위에\n레몬 한 조각 올려 줘 (올려 줘)\n노란 웃음 번져 가면\n벤치가 다 환해져 (환해져)\n여름이 다 지나가도\n네 웃음은 안 식어 (Yeah)\n[Pre-Chorus]\n빨대 꽂고 준비해 봐 (톡, 톡)\n오늘도 넌 가득 차 있어 (Hey)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, 이지윤\n[Bridge]\n등번호 육번 (Hey)\n그 이름 이지윤 (Hey)\n다 같이 불러 (이지윤!)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, 이지윤\n[Outro]\n(Lemonade, 이지윤)",
+  "lyrics": "[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, {N}\n[Verse 1]\n더운 날 운동장에\n얼음 동동 한 잔처럼 (시원해)\n찡그렸던 얼굴들이\n너를 보면 다 풀려 (풀려)\n시큼한 날 있더라도\n끝맛은 늘 달콤해 (달콤해)\n[Pre-Chorus]\n빨대 꽂고 준비해 봐 (톡, 톡)\n오늘도 넌 가득 차 있어 (Hey)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, {N}\n[Verse 2]\n축 처진 어깨 위에\n레몬 한 조각 올려 줘 (올려 줘)\n노란 웃음 번져 가면\n벤치가 다 환해져 (환해져)\n여름이 다 지나가도\n네 웃음은 안 식어 (Yeah)\n[Pre-Chorus]\n빨대 꽂고 준비해 봐 (톡, 톡)\n오늘도 넌 가득 차 있어 (Hey)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, {N}\n[Bridge]\n등번호 육번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nLemonade, 톡 쏘는 너 (Hey)\nLemonade, 상큼한 너 (Hey)\n한 모금에 다, 기분이 좋아져 (Let's go)\nLemonade, {N}\n[Outro]\n(Lemonade, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112140214_usq21c_0.mp3",
   "sizeBytes": 4746647
 }

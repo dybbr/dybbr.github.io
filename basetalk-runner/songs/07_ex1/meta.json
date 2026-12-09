@@ -1,7 +1,7 @@
 {
   "id": "07_ex1",
   "no": 7,
-  "player": "여승우",
+  "nk": "yo",
   "grade": 6,
   "version": "추가 1",
   "title": "Silent King",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 114.8,
   "highlightStartSec": 11.24,
-  "lyrics": "[Intro]\n(Silent king, 여승우)\n[Chorus]\n말이 없어도 왕은 왕이야 여승우\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 여승우 (Yeah)\n[Verse 1]\n단정한 앞머리 아래 폭풍이 숨어 있어\n조용한 호수 밑에 깊은 물이 흐르듯이\n구회 말 투 아웃 숨소리까지 들릴 때\n제일 차분한 건 언제나 너 여승우\n[Pre-Chorus]\n소리 내지 마 그 눈이 말해 Watch him go\n[Chorus]\n말이 없어도 왕은 왕이야 여승우\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 여승우 (Yeah)\n[Verse 2]\n시끄러운 건 바람이지 산은 조용해\n네가 서면 운동장은 저절로 고요해\n칠번이 던지는 건 공이 아니라 분위기\n관중석도 숨을 멈춰 그게 네 카리스마\n[Pre-Chorus]\n소리 내지 마 그 눈이 말해 Watch him go\n[Chorus]\n말이 없어도 왕은 왕이야 여승우\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 여승우 (Yeah)\n[Bridge]\n(승우) 조용히 (승우) 깊게 폭풍 전의 고요\n(승우) 조용히 (승우) 깊게 폭풍 전의 고요\n[Chorus]\n말이 없어도 왕은 왕이야 여승우\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 여승우 (Yeah)\n(조용히~ Yeah 승우! 승우! 조용히~)",
+  "lyrics": "[Intro]\n(Silent king, {N})\n[Chorus]\n말이 없어도 왕은 왕이야 {N}\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 {N} (Yeah)\n[Verse 1]\n단정한 앞머리 아래 폭풍이 숨어 있어\n조용한 호수 밑에 깊은 물이 흐르듯이\n구회 말 투 아웃 숨소리까지 들릴 때\n제일 차분한 건 언제나 너 {N}\n[Pre-Chorus]\n소리 내지 마 그 눈이 말해 Watch him go\n[Chorus]\n말이 없어도 왕은 왕이야 {N}\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 {N} (Yeah)\n[Verse 2]\n시끄러운 건 바람이지 산은 조용해\n네가 서면 운동장은 저절로 고요해\n칠번이 던지는 건 공이 아니라 분위기\n관중석도 숨을 멈춰 그게 네 카리스마\n[Pre-Chorus]\n소리 내지 마 그 눈이 말해 Watch him go\n[Chorus]\n말이 없어도 왕은 왕이야 {N}\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 {N} (Yeah)\n[Bridge]\n({G}) 조용히 ({G}) 깊게 폭풍 전의 고요\n({G}) 조용히 ({G}) 깊게 폭풍 전의 고요\n[Chorus]\n말이 없어도 왕은 왕이야 {N}\n눈빛 하나로 길을 열어 칠번\nSilent king silent king 모두가 따라가\n말이 없어도 {N} (Yeah)\n(조용히~ Yeah {G}! {G}! 조용히~)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108063709_pd30dr_0.mp3",
   "sizeBytes": 3675000
 }

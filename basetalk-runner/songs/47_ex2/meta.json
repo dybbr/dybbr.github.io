@@ -1,7 +1,7 @@
 {
   "id": "47_ex2",
   "no": 47,
-  "player": "류태영",
+  "nk": "40",
   "grade": 5,
   "version": "추가 2",
   "title": "Steady",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 137.8,
   "highlightStartSec": 64.04,
-  "lyrics": "[Intro]\n(Steady, steady, 태영이)\n[Verse 1]\n바람이 세게 불어도 똑바로 걸어가\n남들이 뛸 때 넌 한 걸음씩 정확히\n빠르진 않아도 멈춘 적은 한 번도 없어\n시계추처럼 한결같은 너의 하루\n[Pre-Chorus]\n흔들리지 마 그대로 가 (Steady)\n[Chorus]\nSteady 태영이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady 태영이 (Hey)\n[Verse 2]\n운동장 문이 열리면 언제나 거기 있어\n단정하게 맨 신발 끈 반듯한 모자\n작은 습관들이 모여 큰 힘이 됐어\n묵묵한 발걸음이 제일 큰 소리를 내\n[Pre-Chorus]\n흔들리지 마 그대로 가 (Steady)\n[Chorus]\nSteady 태영이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady 태영이 (Hey)\n[Bridge]\n(태영!) 그대로 (태영!) 끝까지\n사십칠번 태영이 Steady\n[Chorus]\nSteady 태영이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady 태영이 (Hey)\n[Bridge]\n(태영!) 그대로 (태영!) 끝까지\n사십칠번 태영이 Steady\n[Chorus]\nSteady 태영이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady 태영이 (Hey)\n[Outro]\n(Steady, 태영이!)",
+  "lyrics": "[Intro]\n(Steady, steady, {G}이)\n[Verse 1]\n바람이 세게 불어도 똑바로 걸어가\n남들이 뛸 때 넌 한 걸음씩 정확히\n빠르진 않아도 멈춘 적은 한 번도 없어\n시계추처럼 한결같은 너의 하루\n[Pre-Chorus]\n흔들리지 마 그대로 가 (Steady)\n[Chorus]\nSteady {G}이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady {G}이 (Hey)\n[Verse 2]\n운동장 문이 열리면 언제나 거기 있어\n단정하게 맨 신발 끈 반듯한 모자\n작은 습관들이 모여 큰 힘이 됐어\n묵묵한 발걸음이 제일 큰 소리를 내\n[Pre-Chorus]\n흔들리지 마 그대로 가 (Steady)\n[Chorus]\nSteady {G}이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady {G}이 (Hey)\n[Bridge]\n({G}!) 그대로 ({G}!) 끝까지\n사십칠번 {G}이 Steady\n[Chorus]\nSteady {G}이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady {G}이 (Hey)\n[Bridge]\n({G}!) 그대로 ({G}!) 끝까지\n사십칠번 {G}이 Steady\n[Chorus]\nSteady {G}이 한결같이\nSteady 사십칠번 똑바로 가\n오늘도 어제처럼 내일도 오늘처럼\nSteady {G}이 (Hey)\n[Outro]\n(Steady, {G}이!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261116032452_refp02_0.mp3",
   "sizeBytes": 4413116
 }
