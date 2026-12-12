@@ -1,7 +1,7 @@
 {
   "id": "23_ex9",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 9",
   "title": "캐치볼",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.197,
   "durationSec": 130.1,
   "highlightStartSec": 25.6,
-  "lyrics": "[Intro]\n(던져 봐, 지완아)\n[Verse 1]\n아파트 앞 놀이터\n처음 공을 주고받던\n삐뚤게 날아가도\n다 잡아 주던 손\n[Verse 2]\n해가 지는 줄 모르고\n한 번만 더 졸랐지\n팔 아프다 하면서도\n끝까지 받아 줬어\n[Pre-Chorus]\n내 공이 어디로 가도\n거기 있던 사람\n[Chorus]\n고마워요 그 캐치볼\n나를 키운 그 시간\n이제는 더 멀리서\n던질게요 지완이가\n[Verse 3]\n외야 끝 먼 곳에서\n공을 잡을 때마다\n그날의 놀이터가\n생각나서 웃어요\n[Pre-Chorus]\n내 공이 어디로 가도\n거기 있던 사람\n[Chorus]\n고마워요 그 캐치볼\n나를 키운 그 시간\n이제는 더 멀리서\n던질게요 지완이가\n[Instrumental Break]\n[Bridge]\n언젠가 내가 크면\n같은 놀이터에서\n이번엔 내가 받을게\n마음껏 던져요\n[Final Chorus]\n고마워요 그 캐치볼\n오늘도 사랑해요\n우리 사이 오가는\n그 공 하나처럼\n[Outro]\n(잘 잡았다, 지완아)",
+  "lyrics": "[Intro]\n(던져 봐, {G}아)\n[Verse 1]\n아파트 앞 놀이터\n처음 공을 주고받던\n삐뚤게 날아가도\n다 잡아 주던 손\n[Verse 2]\n해가 지는 줄 모르고\n한 번만 더 졸랐지\n팔 아프다 하면서도\n끝까지 받아 줬어\n[Pre-Chorus]\n내 공이 어디로 가도\n거기 있던 사람\n[Chorus]\n고마워요 그 캐치볼\n나를 키운 그 시간\n이제는 더 멀리서\n던질게요 {G}이가\n[Verse 3]\n외야 끝 먼 곳에서\n공을 잡을 때마다\n그날의 놀이터가\n생각나서 웃어요\n[Pre-Chorus]\n내 공이 어디로 가도\n거기 있던 사람\n[Chorus]\n고마워요 그 캐치볼\n나를 키운 그 시간\n이제는 더 멀리서\n던질게요 {G}이가\n[Instrumental Break]\n[Bridge]\n언젠가 내가 크면\n같은 놀이터에서\n이번엔 내가 받을게\n마음껏 던져요\n[Final Chorus]\n고마워요 그 캐치볼\n오늘도 사랑해요\n우리 사이 오가는\n그 공 하나처럼\n[Outro]\n(잘 잡았다, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064714_00scrd_0.mp3",
   "sizeBytes": 4165684
 }

@@ -2,9 +2,9 @@
 import sys, csv, json, shutil, os, openpyxl
 sys.stdout.reconfigure(encoding='utf-8')
 SRC = 'D:/클로드/대연초_응원곡'; DST = 'D:/클로드/base-runner/songs'
-PICK = {'03_marsungmin_jiljoo': '03_마성민_숏(등장곡)_질주.mp3',
-        '02_ohseunghwan_dawn': '02_오승환_롱_새벽의 공.mp3',
-        '07_yeoseungwoo_strikeout': '07_여승우_추가 6_삼진 콜.mp3'}
+PICK = {'03_sample_a': '03_마OO_숏(등장곡)_질주.mp3',
+        '02_sample_b': '02_오OO_롱_새벽의 공.mp3',
+        '07_sample_c': '07_여OO_추가 6_삼진 콜.mp3'}
 ana = {r['파일']: r for r in csv.DictReader(open(f'{SRC}/_분석/곡분석.csv', encoding='utf-8-sig'))}
 rows = list(openpyxl.load_workbook(f'{SRC}/응원곡_목록.xlsx', read_only=True).active.iter_rows(values_only=True))
 xl = {r[12]: dict(zip(rows[0], r)) for r in rows[1:] if r[12]}

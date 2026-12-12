@@ -1,7 +1,7 @@
 {
   "id": "30_ex5",
   "no": 30,
-  "player": "김승원",
+  "nk": "sc",
   "grade": 5,
   "version": "추가 5",
   "title": "하나 둘 아웃",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.093,
   "durationSec": 112.6,
   "highlightStartSec": 20.57,
-  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, 김승원\n[Verse 1]\n낮게 굴러오는 공 (왔다!)\n무릎 굽혀 잡아내 (잡았다!)\n발을 딛고 몸을 틀어 (던져!)\n일루수 미트로 쾅 (아웃!)\n[Pre-Chorus]\n다 같이 세어 봐! (Yeah!)\n하나 둘 아웃! (Yeah!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, 김승원\n[Verse 2]\n높이 뜬 공 올라가 (내 거야!)\n손을 들어 외쳐 (내 거야!)\n두 손 모아 쏙 잡고 (아웃!)\n씩 웃는 내야수 (최고!)\n[Pre-Chorus]\n다 같이 세어 봐! (Yeah!)\n하나 둘 아웃! (Yeah!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, 김승원\n[Bridge]\n누구야? (승원!)\n몇 번이야? (삼십번!)\n한 번 더 크게 (김승원!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, 김승원\n[Bridge]\n누구야? (승원!)\n몇 번이야? (삼십번!)\n한 번 더 크게 (김승원!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, 김승원",
+  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, {N}\n[Verse 1]\n낮게 굴러오는 공 (왔다!)\n무릎 굽혀 잡아내 (잡았다!)\n발을 딛고 몸을 틀어 (던져!)\n일루수 미트로 쾅 (아웃!)\n[Pre-Chorus]\n다 같이 세어 봐! (Yeah!)\n하나 둘 아웃! (Yeah!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, {N}\n[Verse 2]\n높이 뜬 공 올라가 (내 거야!)\n손을 들어 외쳐 (내 거야!)\n두 손 모아 쏙 잡고 (아웃!)\n씩 웃는 내야수 (최고!)\n[Pre-Chorus]\n다 같이 세어 봐! (Yeah!)\n하나 둘 아웃! (Yeah!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼십번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n하나, 잡고 (Hey!)\n둘, 던지고 (Hey!)\n셋, 아웃 카운트 (Let's go!)\n내야 지킴이, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114032233_x7bfu2_0.mp3",
   "sizeBytes": 3606455
 }

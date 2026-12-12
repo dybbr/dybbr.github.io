@@ -1,7 +1,7 @@
 {
   "id": "19_ex3",
   "no": 19,
-  "player": "오지환",
+  "nk": "vd",
   "grade": 6,
   "version": "추가 3",
   "title": "Magnet",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 164.4,
   "highlightStartSec": 6.8,
-  "lyrics": "[Intro]\n(Magnet, 착)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, 오지환\nMagnet, 오지환\n[Verse 1]\n도망가는 하얀 점\n어디 가도 소용없어 (없어)\n끌어당기는 힘이\n네 손끝에 숨어 있지 (Yeah)\n멀리 있어도 딸깍\n가까이 오면 찰싹 (찰싹)\n[Pre-Chorus]\n자석과 쇠붙이처럼 (끌려)\n우린 서로 알아보지 (Hey)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, 오지환\nMagnet, 오지환\n[Verse 2]\n정신없이 구르던 것\n네 앞에선 얌전해져 (얌전)\n눈을 떼지 않는 사람\n그게 바로 비결이지 (비결)\n한 번 붙으면 안 놓쳐\n그 손은 믿어도 돼 (믿어)\n[Pre-Chorus]\n자석과 쇠붙이처럼 (끌려)\n우린 서로 알아보지 (Hey)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, 오지환\nMagnet, 오지환\n[Bridge]\n누구야? (지환!)\n몇 번이야? (십구번!)\n십구번, 누구야? (오지환!)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, 오지환\nMagnet, 오지환\n[Bridge]\n누구야? (지환!)\n몇 번이야? (십구번!)\n십구번, 누구야? (오지환!)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, 오지환\n[Outro]\nMagnet, 오지환\nMagnet, 오지환\n(Magnet, 오지환)",
+  "lyrics": "[Intro]\n(Magnet, 착)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, {N}\nMagnet, {N}\n[Verse 1]\n도망가는 하얀 점\n어디 가도 소용없어 (없어)\n끌어당기는 힘이\n네 손끝에 숨어 있지 (Yeah)\n멀리 있어도 딸깍\n가까이 오면 찰싹 (찰싹)\n[Pre-Chorus]\n자석과 쇠붙이처럼 (끌려)\n우린 서로 알아보지 (Hey)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, {N}\nMagnet, {N}\n[Verse 2]\n정신없이 구르던 것\n네 앞에선 얌전해져 (얌전)\n눈을 떼지 않는 사람\n그게 바로 비결이지 (비결)\n한 번 붙으면 안 놓쳐\n그 손은 믿어도 돼 (믿어)\n[Pre-Chorus]\n자석과 쇠붙이처럼 (끌려)\n우린 서로 알아보지 (Hey)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, {N}\nMagnet, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십구번!)\n십구번, 누구야? ({N}!)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, {N}\nMagnet, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십구번!)\n십구번, 누구야? ({N}!)\n[Chorus]\nMagnet, 착 달라붙어 (착)\nMagnet, 전부 끌려와 (착)\n어디로 튀어도, 결국 네 손안에 (Let's go)\nMagnet, {N}\n[Outro]\nMagnet, {N}\nMagnet, {N}\n(Magnet, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132945_jiiejo_0.mp3",
   "sizeBytes": 5263245
 }

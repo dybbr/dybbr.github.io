@@ -1,7 +1,7 @@
 {
   "id": "05_entry",
   "no": 5,
-  "player": "박도현",
+  "nk": "c0",
   "grade": 5,
   "version": "숏(등장곡)",
   "title": "승부사",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.836,
   "durationSec": 91.6,
   "highlightStartSec": 16.02,
-  "lyrics": "[Intro]\n(헤이! 헤이!)\n[Verse 1]\n꾹 다문 입술 흔들림 없는 눈 아무 말 없이 글러브를 조인다\n마운드 내야 안방까지 어디에 서든 그곳이 그의 자리\n[Verse 2]\n질 때마다 더 단단해졌다 땀으로 적은 오번 그 이름\n구회 말 마지막 공 앞에서 떨리는 건 상대편뿐\n[Pre-Chorus]\n물러서지 마 고개 들어 지금이 바로 그 순간\n[Chorus]\n때려라 운명을 두 손으로 부서지는 밤을 넘어\n승부사의 심장으로 승리를 가져와\n박도현 오오오~ 헤이!\n[Bridge]\n두려움은 없어 우리가 네 뒤에 서 있으니까\n[Chorus]\n때려라 운명을 두 손으로 부서지는 밤을 넘어\n승부사의 심장으로 승리를 가져와\n박도현 오오오~ 헤이!\n[Outro]\n(헤이! 헤이! 박도현!)\n(Hey! Hey! Hey! 박도현! Hey! Hey! 박도현!)",
+  "lyrics": "[Intro]\n(헤이! 헤이!)\n[Verse 1]\n꾹 다문 입술 흔들림 없는 눈 아무 말 없이 글러브를 조인다\n마운드 내야 안방까지 어디에 서든 그곳이 그의 자리\n[Verse 2]\n질 때마다 더 단단해졌다 땀으로 적은 오번 그 이름\n구회 말 마지막 공 앞에서 떨리는 건 상대편뿐\n[Pre-Chorus]\n물러서지 마 고개 들어 지금이 바로 그 순간\n[Chorus]\n때려라 운명을 두 손으로 부서지는 밤을 넘어\n승부사의 심장으로 승리를 가져와\n{N} 오오오~ 헤이!\n[Bridge]\n두려움은 없어 우리가 네 뒤에 서 있으니까\n[Chorus]\n때려라 운명을 두 손으로 부서지는 밤을 넘어\n승부사의 심장으로 승리를 가져와\n{N} 오오오~ 헤이!\n[Outro]\n(헤이! 헤이! {N}!)\n(Hey! Hey! Hey! {N}! Hey! Hey! {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108034902_xsk4pw_0.mp3",
   "sizeBytes": 2935212
 }

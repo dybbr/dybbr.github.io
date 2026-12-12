@@ -1,7 +1,7 @@
 {
   "id": "28_ex1",
   "no": 28,
-  "player": "고에이든",
+  "nk": "jl",
   "grade": 4,
   "version": "추가 1",
   "title": "Popcorn",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 125.3,
   "highlightStartSec": 15.26,
-  "lyrics": "[Intro]\n(Popcorn 고에이든! Hey! Popcorn! Hey!)\n[Verse 1]\n톡톡 튀는 땅볼이 이리저리 달아나\n작은 박사님의 발이 먼저 달려가\n팝콘처럼 튀어 오르는 공을 낚아채\n글러브 속에서 고소한 소리가 나\n[Pre-Chorus]\n톡톡 튀어 올라 (Popcorn)\n[Chorus]\nPopcorn 고에이든 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn 고에이든 (Pop pop)\n[Verse 2]\n안경을 쓱 올리고 자세를 낮춰\n어디로 튈지 머릿속에 다 있어\n가볍게 통통 발끝으로 리듬 타\n내야 위에 터지는 팝콘 같은 플레이\n[Pre-Chorus]\n톡톡 튀어 올라 (Popcorn)\n[Chorus]\nPopcorn 고에이든 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn 고에이든 (Pop pop)\n[Bridge]\n(에이든!) 톡톡 (Hey!) 톡톡 (Hey!) 톡톡\n[Chorus]\nPopcorn 고에이든 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn 고에이든 (Pop pop)\n[Bridge]\n(에이든!) 톡톡톡톡 팡팡\n이십팔번 고에이든 Popcorn\n[Chorus]\nPopcorn 고에이든 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn 고에이든 (Pop pop)\n[Outro]\n(에이든!) 톡톡 (Hey!) 톡톡 (Hey!) 톡톡",
+  "lyrics": "[Intro]\n(Popcorn {N}! Hey! Popcorn! Hey!)\n[Verse 1]\n톡톡 튀는 땅볼이 이리저리 달아나\n작은 박사님의 발이 먼저 달려가\n팝콘처럼 튀어 오르는 공을 낚아채\n글러브 속에서 고소한 소리가 나\n[Pre-Chorus]\n톡톡 튀어 올라 (Popcorn)\n[Chorus]\nPopcorn {N} 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn {N} (Pop pop)\n[Verse 2]\n안경을 쓱 올리고 자세를 낮춰\n어디로 튈지 머릿속에 다 있어\n가볍게 통통 발끝으로 리듬 타\n내야 위에 터지는 팝콘 같은 플레이\n[Pre-Chorus]\n톡톡 튀어 올라 (Popcorn)\n[Chorus]\nPopcorn {N} 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn {N} (Pop pop)\n[Bridge]\n({G}!) 톡톡 (Hey!) 톡톡 (Hey!) 톡톡\n[Chorus]\nPopcorn {N} 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn {N} (Pop pop)\n[Bridge]\n({G}!) 톡톡톡톡 팡팡\n이십팔번 {N} Popcorn\n[Chorus]\nPopcorn {N} 톡톡\nPopcorn 이십팔번 팡팡\n튀는 공도 웃으며 잡아 내\nPopcorn {N} (Pop pop)\n[Outro]\n({G}!) 톡톡 (Hey!) 톡톡 (Hey!) 톡톡",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065721_hb6out_0.mp3",
   "sizeBytes": 4011875
 }

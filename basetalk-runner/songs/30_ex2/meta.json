@@ -1,7 +1,7 @@
 {
   "id": "30_ex2",
   "no": 30,
-  "player": "김승원",
+  "nk": "sc",
   "grade": 5,
   "version": "추가 2",
   "title": "Go Go",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 187.8,
   "highlightStartSec": 59.72,
-  "lyrics": "[Intro]\n(Go, go, yeah)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, 김승원\n(Let's go, 김승원!)\n[Verse 1]\n작다고 했지, 근데 봐\n다들 고개 들고 날 봐 (Yeah)\n흙 묻은 유니폼, 내 명품\n어디서도 살 수 없어 (없어)\n넘어지면, 또 일어나\n그게 내 공식, 내 방식 (Uh)\n멈출 생각 없어, Non-stop\n다음 베이스까지, 직진 (Let's go)\n[Pre-Chorus]\n심장이 뛰어, 북소리처럼 (둥, 둥)\n운동장은 내 무대 (Hey)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, 김승원\n(김승원!)\n[Verse 2]\n철벽이라 불러, 내 자리\n공이 오면 다 내 거야 (Yeah)\n작은 키, 큰 꿈, 그 사이\n매일의 땀으로 채워 (채워)\n말보다 플레이, 그게 나\n소리보다 결과, 승원 (Uh)\n등 뒤에 적힌 내 이름\n전광판에 걸릴 거야 (Let's go)\n[Pre-Chorus]\n심장이 뛰어, 북소리처럼 (둥, 둥)\n운동장은 내 무대 (Hey)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, 김승원\n[Bridge]\n(삼십) 누구? (승원)\n(삼십) 몇 번? (삼십번!)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, 김승원\n[Bridge]\n(삼십) 누구? (승원)\n(삼십) 몇 번? (삼십번!)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, 김승원\n[Outro]\n(Go, go, 김승원!)",
+  "lyrics": "[Intro]\n(Go, go, yeah)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, {N}\n(Let's go, {N}!)\n[Verse 1]\n작다고 했지, 근데 봐\n다들 고개 들고 날 봐 (Yeah)\n흙 묻은 유니폼, 내 명품\n어디서도 살 수 없어 (없어)\n넘어지면, 또 일어나\n그게 내 공식, 내 방식 (Uh)\n멈출 생각 없어, Non-stop\n다음 베이스까지, 직진 (Let's go)\n[Pre-Chorus]\n심장이 뛰어, 북소리처럼 (둥, 둥)\n운동장은 내 무대 (Hey)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, {N}\n({N}!)\n[Verse 2]\n철벽이라 불러, 내 자리\n공이 오면 다 내 거야 (Yeah)\n작은 키, 큰 꿈, 그 사이\n매일의 땀으로 채워 (채워)\n말보다 플레이, 그게 나\n소리보다 결과, {G} (Uh)\n등 뒤에 적힌 내 이름\n전광판에 걸릴 거야 (Let's go)\n[Pre-Chorus]\n심장이 뛰어, 북소리처럼 (둥, 둥)\n운동장은 내 무대 (Hey)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, {N}\n[Bridge]\n(삼십) 누구? ({G})\n(삼십) 몇 번? (삼십번!)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, {N}\n[Bridge]\n(삼십) 누구? ({G})\n(삼십) 몇 번? (삼십번!)\n[Chorus]\nGo go, 멈추지 마 (Hey)\nGo go, 길을 비켜라 (Hey)\n누가 뭐래도, 내 길을 가 (Let's go)\nGo go, {N}\n[Outro]\n(Go, go, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112125345_oxi59e_0.mp3",
   "sizeBytes": 6013064
 }

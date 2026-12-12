@@ -1,7 +1,7 @@
 {
   "id": "18_ex6",
   "no": 18,
-  "player": "염성우",
+  "nk": "zs",
   "grade": 5,
   "version": "추가 6",
   "title": "삼진 아웃",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.743,
   "durationSec": 122.1,
   "highlightStartSec": 9.68,
-  "lyrics": "[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, 염성우\n[Verse 1]\n첫 번째 공은 빠르게 (스트라이크!)\n두 번째 공은 낮게 (스트라이크!)\n마지막 공은 높게 (헛스윙!)\n타자는 고개 갸웃 (삼진!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, 염성우\n[Verse 2]\n외야로 자리 옮기면 (달려라!)\n뜬공 쫓아 쭉쭉 (달려라!)\n글러브 끝 하얀 공 (잡았다!)\n투수도 외야도 척척 (최고!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, 염성우\n[Bridge]\n누구야? (성우!)\n몇 번이야? (십팔번!)\n한 번 더 크게 (염성우!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, 염성우\n[Bridge]\n누구야? (성우!)\n누구야? (성우!)\n몇 번이야? (십팔번!)\n몇 번이야? (십팔번!)\n한 번 더 크게 (염성우!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, 염성우",
+  "lyrics": "[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, {N}\n[Verse 1]\n첫 번째 공은 빠르게 (스트라이크!)\n두 번째 공은 낮게 (스트라이크!)\n마지막 공은 높게 (헛스윙!)\n타자는 고개 갸웃 (삼진!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, {N}\n[Verse 2]\n외야로 자리 옮기면 (달려라!)\n뜬공 쫓아 쭉쭉 (달려라!)\n글러브 끝 하얀 공 (잡았다!)\n투수도 외야도 척척 (최고!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n삼진 아웃! (Yeah!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십팔번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, {N}\n[Bridge]\n누구야? ({G}!)\n누구야? ({G}!)\n몇 번이야? (십팔번!)\n몇 번이야? (십팔번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n삼진 아웃, 하나 (Hey!)\n삼진 아웃, 또 하나 (Hey!)\n마운드 위 우리 대장 (Let's go!)\n던져라, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031313_xocasq_0.mp3",
   "sizeBytes": 3911565
 }

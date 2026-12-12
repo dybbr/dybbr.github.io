@@ -1,7 +1,7 @@
 {
   "id": "29_ex1",
   "no": 29,
-  "player": "고준서",
+  "nk": "mx",
   "grade": 5,
   "version": "추가 1",
   "title": "Boom Boom",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.766,
   "durationSec": 131.8,
   "highlightStartSec": 71.82,
-  "lyrics": "[Intro]\n(Boom boom, 고준서, boom)\n(붐붐붐! 고준서 쿵! 고준서 쿵! 고준서 쿵!)\n[Verse 1]\n웃는 얼굴로 걸어 들어와 아무도 몰라\n그 미소 뒤에 숨어 있는 천둥 같은 소리\n왼쪽 타석에 서면 공기가 무거워져\n가볍게 웃다가 한순간 쿵 하고 울려\n[Pre-Chorus]\n하나 둘 셋 쿵 하고 울려 (Boom)\n[Chorus]\nBoom boom 고준서 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom 고준서 (Boom)\n[Verse 2]\n장난스러운 눈빛에 속지 마 다들\n배트를 쥐는 순간 장난은 끝나\n왼손에서 터지는 소리가 담장을 넘어\n관중석 바닥까지 울리는 베이스\n[Pre-Chorus]\n하나 둘 셋 쿵 하고 울려 (Boom)\n[Chorus]\nBoom boom 고준서 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom 고준서 (Boom)\n[Bridge]\n(Boom! 준서! Boom! 준서! Boom boom boom!)\n[Chorus]\nBoom boom 고준서 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom 고준서 (Boom)\n[Outro]\n(Boom boom, 고준서!)",
+  "lyrics": "[Intro]\n(Boom boom, {N}, boom)\n(붐붐붐! {N} 쿵! {N} 쿵! {N} 쿵!)\n[Verse 1]\n웃는 얼굴로 걸어 들어와 아무도 몰라\n그 미소 뒤에 숨어 있는 천둥 같은 소리\n왼쪽 타석에 서면 공기가 무거워져\n가볍게 웃다가 한순간 쿵 하고 울려\n[Pre-Chorus]\n하나 둘 셋 쿵 하고 울려 (Boom)\n[Chorus]\nBoom boom {N} 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom {N} (Boom)\n[Verse 2]\n장난스러운 눈빛에 속지 마 다들\n배트를 쥐는 순간 장난은 끝나\n왼손에서 터지는 소리가 담장을 넘어\n관중석 바닥까지 울리는 베이스\n[Pre-Chorus]\n하나 둘 셋 쿵 하고 울려 (Boom)\n[Chorus]\nBoom boom {N} 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom {N} (Boom)\n[Bridge]\n(Boom! {G}! Boom! {G}! Boom boom boom!)\n[Chorus]\nBoom boom {N} 쿵 쿵\nBoom boom 이십구번 흔들어\n웃음 뒤에 숨겨 둔 묵직한 한 방\nBoom boom {N} (Boom)\n[Outro]\n(Boom boom, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065110_66v3ud_0.mp3",
   "sizeBytes": 4222526
 }

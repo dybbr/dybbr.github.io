@@ -1,7 +1,7 @@
 {
   "id": "15_ex4",
   "no": 15,
-  "player": "김민준",
+  "nk": "h5",
   "grade": 3,
   "version": "추가 4",
   "title": "Lucky",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.186,
   "durationSec": 164.4,
   "highlightStartSec": 83.48,
-  "lyrics": "[Intro]\n(Lucky, yeah)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, 김민준\n[Verse 1]\n세 잎 사이 숨어 있는\n하나뿐인 초록 잎 (찾았다)\n찾으려고 애쓴 애보다\n웃는 애가 먼저 찾지 (Yeah)\n주머니에 넣어 두면\n하루 종일 든든하지 (든든)\n[Pre-Chorus]\n무당벌레 날아와 앉아 (톡)\n오늘은 좋은 일 생겨 (Hey)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, 김민준\n[Verse 2]\n행운이란 별거 아냐\n매일 나온 발자국들 (하나, 둘)\n여유롭게 걷는 길에\n꽃이 먼저 인사하지 (안녕)\n들판 가득 클로버가\n전부 네 잎으로 보여 (Lucky)\n[Pre-Chorus]\n무당벌레 날아와 앉아 (톡)\n오늘은 좋은 일 생겨 (Hey)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, 김민준\n[Bridge]\n등번호 십오번 (Hey)\n그 이름 김민준 (Hey)\n다 같이 불러 (김민준!)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, 김민준\n[Outro]\nLucky, 김민준",
+  "lyrics": "[Intro]\n(Lucky, yeah)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, {N}\n[Verse 1]\n세 잎 사이 숨어 있는\n하나뿐인 초록 잎 (찾았다)\n찾으려고 애쓴 애보다\n웃는 애가 먼저 찾지 (Yeah)\n주머니에 넣어 두면\n하루 종일 든든하지 (든든)\n[Pre-Chorus]\n무당벌레 날아와 앉아 (톡)\n오늘은 좋은 일 생겨 (Hey)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, {N}\n[Verse 2]\n행운이란 별거 아냐\n매일 나온 발자국들 (하나, 둘)\n여유롭게 걷는 길에\n꽃이 먼저 인사하지 (안녕)\n들판 가득 클로버가\n전부 네 잎으로 보여 (Lucky)\n[Pre-Chorus]\n무당벌레 날아와 앉아 (톡)\n오늘은 좋은 일 생겨 (Hey)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, {N}\n[Bridge]\n등번호 십오번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nLucky, 행운이 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\nLucky, 웃으면 온다 (Hey)\n네잎클로버가, 네 왼손에 있어 (Let's go)\nLucky, {N}\n[Outro]\nLucky, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112135455_hm3msn_0.mp3",
   "sizeBytes": 5262409
 }

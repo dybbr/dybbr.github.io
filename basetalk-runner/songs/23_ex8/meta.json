@@ -1,7 +1,7 @@
 {
   "id": "23_ex8",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 8",
   "title": "천천히 와도 돼",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.673,
   "durationSec": 121.5,
   "highlightStartSec": 53.52,
-  "lyrics": "[Intro]\n(천천히, 지완아)\n[Verse 1]\n다들 서둘러 뛰어갈 때\n혼자 하늘을 올려다봐\n구름이 어디로 흘러가나\n바람은 어디서 불어오나\n[Verse 2]\n느린 게 아니라 깊은 거야\n하나씩 눈에 담는 거야\n그래서 높이 뜬 공 하나도\n제일 편안하게 잡아내지\n[Pre-Chorus]\n빨리 가는 것만이\n잘하는 건 아니니까\n[Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n기다리는 시간마저도\n즐거운 아이 지완아\n[Verse 3]\n서두르다 놓친 것들을\n너는 하나도 놓치지 않아\n풀잎에 맺힌 이슬 하나도\n친구의 작은 한숨까지도\n[Pre-Chorus]\n빨리 가는 것만이\n잘하는 건 아니니까\n[Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n기다리는 시간마저도\n즐거운 아이 지완아\n[Instrumental Break]\n[Bridge]\n등번호 이십삼번 느긋하게\n외야 한가운데 서 있으면\n급하던 우리 마음까지도\n어느새 차분해져\n[Final Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n멀리 가는 길은 그런 거야\n끝까지 함께 가 지완아\n[Outro]\n(천천히, 지완아)",
+  "lyrics": "[Intro]\n(천천히, {G}아)\n[Verse 1]\n다들 서둘러 뛰어갈 때\n혼자 하늘을 올려다봐\n구름이 어디로 흘러가나\n바람은 어디서 불어오나\n[Verse 2]\n느린 게 아니라 깊은 거야\n하나씩 눈에 담는 거야\n그래서 높이 뜬 공 하나도\n제일 편안하게 잡아내지\n[Pre-Chorus]\n빨리 가는 것만이\n잘하는 건 아니니까\n[Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n기다리는 시간마저도\n즐거운 아이 {G}아\n[Verse 3]\n서두르다 놓친 것들을\n너는 하나도 놓치지 않아\n풀잎에 맺힌 이슬 하나도\n친구의 작은 한숨까지도\n[Pre-Chorus]\n빨리 가는 것만이\n잘하는 건 아니니까\n[Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n기다리는 시간마저도\n즐거운 아이 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 이십삼번 느긋하게\n외야 한가운데 서 있으면\n급하던 우리 마음까지도\n어느새 차분해져\n[Final Chorus]\n천천히 와도 돼 괜찮아\n네 걸음이 제일 예뻐\n멀리 가는 길은 그런 거야\n끝까지 함께 가 {G}아\n[Outro]\n(천천히, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119105835_4p13lm_0.mp3",
   "sizeBytes": 3890667
 }

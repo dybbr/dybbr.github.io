@@ -1,7 +1,7 @@
 {
   "id": "04_ex9",
   "no": 4,
-  "player": "김주원",
+  "nk": "2h",
   "grade": 4,
   "version": "추가 9",
   "title": "별 따라 집으로",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.097,
   "durationSec": 128.4,
   "highlightStartSec": 35.0,
-  "lyrics": "[Intro]\n(집에 가자, 주원아)\n[Verse 1]\n늦게 끝난 경기 뒤\n깜깜한 밤길 위로\n뒷자리 창밖에는\n별이 따라와요\n[Verse 2]\n졸린 눈 감기면\n음악 소리 줄이고\n조용히 덮어 주던\n따뜻한 겉옷\n[Pre-Chorus]\n깨어 보면 언제나\n우리 집 앞이었죠\n[Chorus]\n고마워요 그 밤길\n별처럼 날 지켜 준\n오늘도 그 품에서\n잠들어요 주원이가\n[Verse 3]\n이긴 날도 진 날도\n같은 길을 달리며\n오늘 정말 멋졌다\n말해 주던 목소리\n[Pre-Chorus]\n깨어 보면 언제나\n우리 집 앞이었죠\n[Chorus]\n고마워요 그 밤길\n별처럼 날 지켜 준\n오늘도 그 품에서\n잠들어요 주원이가\n[Instrumental Break]\n[Bridge]\n언젠가 내가 커서\n별 보러 함께 가요\n그날엔 내가 먼저\n겉옷 덮어 드릴게\n[Final Chorus]\n고마워요 그 밤길\n사랑해요 우리 가족\n하늘의 별만큼\n고마워요\n[Outro]\n(잘 자, 주원아)",
+  "lyrics": "[Intro]\n(집에 가자, {G}아)\n[Verse 1]\n늦게 끝난 경기 뒤\n깜깜한 밤길 위로\n뒷자리 창밖에는\n별이 따라와요\n[Verse 2]\n졸린 눈 감기면\n음악 소리 줄이고\n조용히 덮어 주던\n따뜻한 겉옷\n[Pre-Chorus]\n깨어 보면 언제나\n우리 집 앞이었죠\n[Chorus]\n고마워요 그 밤길\n별처럼 날 지켜 준\n오늘도 그 품에서\n잠들어요 {G}이가\n[Verse 3]\n이긴 날도 진 날도\n같은 길을 달리며\n오늘 정말 멋졌다\n말해 주던 목소리\n[Pre-Chorus]\n깨어 보면 언제나\n우리 집 앞이었죠\n[Chorus]\n고마워요 그 밤길\n별처럼 날 지켜 준\n오늘도 그 품에서\n잠들어요 {G}이가\n[Instrumental Break]\n[Bridge]\n언젠가 내가 커서\n별 보러 함께 가요\n그날엔 내가 먼저\n겉옷 덮어 드릴게\n[Final Chorus]\n고마워요 그 밤길\n사랑해요 우리 가족\n하늘의 별만큼\n고마워요\n[Outro]\n(잘 자, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064853_dkto1b_0.mp3",
   "sizeBytes": 4110513
 }

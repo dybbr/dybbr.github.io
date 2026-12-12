@@ -1,7 +1,7 @@
 {
   "id": "10_ex7",
   "no": 10,
-  "player": "김재백",
+  "nk": "08",
   "grade": 5,
   "version": "추가 7",
   "title": "낮은 곳에서",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 154.5,
   "highlightStartSec": 90.09,
-  "lyrics": "[Verse 1]\n하루에 몇 번이나\n앉았다 일어설까 (일어설까)\n무릎에 묻은 흙이\n오늘을 말해 줘 (말해 줘)\n아무도 세지 않는\n그 숫자들 (숫자들)\n[Pre-Chorus]\n그래도 괜찮아 (Oh)\n투수가 웃으니까 (Oh)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, 재백아\n[Verse 2]\n땀에 젖은 마스크\n벗으면 웃는 얼굴 (얼굴)\n마운드 위 친구에게\n엄지를 들어 (들어)\n그 손짓 하나에\n모두가 힘을 내 (힘을 내)\n[Pre-Chorus]\n그래도 괜찮아 (Oh)\n투수가 웃으니까 (Oh)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, 재백아\n[Bridge]\n언젠가 너도 (Ooh)\n알게 될 거야 (Ooh)\n낮게 앉은 시간이\n너를 키웠다고 (키웠다고)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, 재백아\n[Bridge]\n언젠가 너도 (Ooh)\n알게 될 거야 (Ooh)\n낮게 앉은 시간이\n너를 키웠다고 (키웠다고)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, 재백아",
+  "lyrics": "[Verse 1]\n하루에 몇 번이나\n앉았다 일어설까 (일어설까)\n무릎에 묻은 흙이\n오늘을 말해 줘 (말해 줘)\n아무도 세지 않는\n그 숫자들 (숫자들)\n[Pre-Chorus]\n그래도 괜찮아 (Oh)\n투수가 웃으니까 (Oh)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, {G}아\n[Verse 2]\n땀에 젖은 마스크\n벗으면 웃는 얼굴 (얼굴)\n마운드 위 친구에게\n엄지를 들어 (들어)\n그 손짓 하나에\n모두가 힘을 내 (힘을 내)\n[Pre-Chorus]\n그래도 괜찮아 (Oh)\n투수가 웃으니까 (Oh)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, {G}아\n[Bridge]\n언젠가 너도 (Ooh)\n알게 될 거야 (Ooh)\n낮게 앉은 시간이\n너를 키웠다고 (키웠다고)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, {G}아\n[Bridge]\n언젠가 너도 (Ooh)\n알게 될 거야 (Ooh)\n낮게 앉은 시간이\n너를 키웠다고 (키웠다고)\n[Chorus]\n낮은 곳에서 (Yeah)\n제일 높은 꿈을 꿔 (Yeah)\n모두를 받쳐 주는 (Oh)\n우리 기둥, {G}아",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114030422_zai6sp_0.mp3",
   "sizeBytes": 4948104
 }

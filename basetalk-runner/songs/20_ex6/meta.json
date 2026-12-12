@@ -1,7 +1,7 @@
 {
   "id": "20_ex6",
   "no": 20,
-  "player": "박시후",
+  "nk": "bs",
   "grade": 4,
   "version": "추가 6",
   "title": "또 잡았다",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.975,
   "durationSec": 137.7,
   "highlightStartSec": 29.42,
-  "lyrics": "[Intro]\n(Ole, ole, ole!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, 박시후\n[Verse 1]\n첫 번째 타자 (삼진!)\n두 번째 타자 (땅볼!)\n세 번째 타자 (뜬공!)\n이닝이 끝났다 (아웃!)\n[Pre-Chorus]\n다 같이 박수! (Yeah!)\n또 잡았다! (Yeah!)\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, 박시후\n[Verse 2]\n내야로 굴러오면 (내 거야!)\n몸을 낮춰 잡아 (잡았다!)\n일루로 쭉 뻗어 (아웃!)\n엄지 척 올려 (최고!)\n[Pre-Chorus]\n다 같이 박수! (Yeah!)\n또 잡았다! (Yeah!)\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, 박시후\n[Bridge]\n누구야? (시후!)\n몇 번이야? (이십번!)\n한 번 더 크게 (박시후!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, 박시후\n[Bridge]\n누구야? (시후!)\n몇 번이야? (이십번!)\n한 번 더 크게 (박시후!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, 박시후\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n[Pre-Chorus]\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)",
+  "lyrics": "[Intro]\n(Ole, ole, ole!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, {N}\n[Verse 1]\n첫 번째 타자 (삼진!)\n두 번째 타자 (땅볼!)\n세 번째 타자 (뜬공!)\n이닝이 끝났다 (아웃!)\n[Pre-Chorus]\n다 같이 박수! (Yeah!)\n또 잡았다! (Yeah!)\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, {N}\n[Verse 2]\n내야로 굴러오면 (내 거야!)\n몸을 낮춰 잡아 (잡았다!)\n일루로 쭉 뻗어 (아웃!)\n엄지 척 올려 (최고!)\n[Pre-Chorus]\n다 같이 박수! (Yeah!)\n또 잡았다! (Yeah!)\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n작은 투수 큰 함성 (Let's go!)\n최고야, {N}\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)\n[Pre-Chorus]\n또 잡았다! (Yeah!)\n[Chorus]\n또 잡았다 (Hey!)\n또 잡았다 (Hey!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114033325_wudl31_0.mp3",
   "sizeBytes": 4410608
 }

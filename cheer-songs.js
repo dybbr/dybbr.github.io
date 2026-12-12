@@ -1,15 +1,17 @@
 // ==========================================================
 // 🎵 선수별 주제곡 도우미 (v2.92.0) — 명단 이미지형 카드의 🎵 표시 · 선수 상세의 「주제곡 듣기」 · 가사 · 🎤 노래방 줄 강조(v2.94.0) · 숏 · 롱 두 버전(v2.101.0) · 추가 곡 탭(v2.102.0) · 제목 붙은 플레이리스트(v2.103.0)
 // ==========================================================
-// 곡 목록(배번 · 이름 · MP3 주소 · 가사)은 cheer-songs.json 에 있음 → 곡 추가 · 수정은 그 파일만 고치면 됨 (이 파일 · 앱 버전은 그대로)
+// 곡 목록(배번 · 이름 확인 글자 · MP3 주소 · 가사)은 cheer-songs.json 에 있음 (아이 이름은 없음, v2.217.0~) → 곡 추가 · 수정은 그 파일만 고치면 됨 (이 파일 · 앱 버전은 그대로)
 //   · 구글 서버 · 시트에는 묻지 않음 (GitHub 에서 바로 받음 → 학부모님이 동시에 많이 써도 서버 호출이 안 늘어남)
 //   · 화면을 열 때마다 「바뀌었는지」 확인하고 받음 → 파일을 고쳐 올리면 1~2분 뒤 반영 · 인터넷이 끊기면 마지막으로 받은 목록
 //   · 파일이 깨졌거나(쉼표 빠짐 등) 못 받으면 주제곡만 조용히 안 보이고 나머지 화면은 그대로
-// 짝 맞추기: 배번(no) + 이름(name)이 둘 다 같아야 그 선수 곡 → 김민준 2명(5학년 8번 · 3학년 15번)처럼 이름이 같아도 안 섞이고,
-//   배번이 새 선수에게 넘어가도 안 붙음 · 학년(grade)은 메모용 (새 학기에 학년이 올라가도 그대로 따라감)
+// 짝 맞추기 (v2.217.0~ 개인정보 A안): 배번(no)이 같고, nk(이름 확인 글자 2개)가 명단 이름과 맞아야 그 선수 곡
+//   → 배번이 새 선수에게 넘어가도 옛 곡이 안 붙음 · 학년(grade)은 메모용 (새 학기에 학년이 올라가도 그대로 따라감)
+//   공개 파일에는 아이 이름이 없음: 가사 · 제목의 {N}(이름) · {G}(성 뺀 이름) · {F}(성)를 로그인 뒤 받은 명단 이름으로 채움
+//   (예전 형식 name 이 남은 곡도 그대로 됨 — 그때는 배번 + 이름이 둘 다 같아야 함)
 // 이 파일을 고치면 index.html · player.html 의 cheer-songs.js?v=… 숫자도 같이 올리기
 (function () {
-    let SONGS = [], loading = null;
+    let SONGS = [], loading = null, FILLED = new WeakMap();
 
     const SECTION_NAMES = {
         'intro': '인트로', 'verse 1': '1절', 'verse 2': '2절', 'verse 3': '3절', 'verse': '절',
@@ -22,7 +24,7 @@
         if (!loading) {
             loading = fetch('cheer-songs.json', { cache: 'no-cache' })
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(j => { SONGS = (j && Array.isArray(j.songs)) ? j.songs.filter(s => s && s.no && s.name && s.src) : []; return SONGS.length; })
+                .then(j => { SONGS = (j && Array.isArray(j.songs)) ? j.songs.filter(s => s && s.no && (s.nk || s.name) && s.src) : []; FILLED = new WeakMap(); return SONGS.length; })
                 .catch(e => { console.warn('주제곡 목록을 못 받음:', e); SONGS = []; return 0; });
         }
         return loading;
@@ -31,8 +33,55 @@
     // 이 선수의 주제곡 (없거나 아직 못 받았으면 null) — p 는 명단의 선수 { no, name, ... }
     function cheerSongFor(p) {
         if (!p || !p.no || !p.name) return null;
-        const no = String(p.no), name = String(p.name).trim();
-        return SONGS.find(s => String(s.no) === no && String(s.name).trim() === name) || null;
+        const no = String(p.no), name = String(p.name).trim(), nk = cheerNameKey(name);
+        const s = SONGS.find(x => String(x.no) === no && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
+        return s ? cheerFilled(s, name) : null;
+    }
+
+    // 🔒 v2.217.0: 이름 확인 글자 2개 (tools/strip-names.py · basetalk-runner/game/names.js 와 같은 계산)
+    //   1296 가지뿐이라 이것만으로는 이름을 알 수 없고, 같은 배번의 다른 아이와는 거의 늘 달라서 짝 확인에 씀
+    function cheerNameKey(name) {
+        const s = String(name || '').replace(/\s+/g, '');
+        let h = 5381;
+        for (let i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0;
+        const n = h % 1296, d = '0123456789abcdefghijklmnopqrstuvwxyz';
+        return d[Math.floor(n / 36)] + d[n % 36];
+    }
+    // 이름 자리 표시 채우기: {N} 이름 · {G} 성 뺀 이름 · {F} 성 (띄어 쓴 이름은 앞 · 뒤 낱말)
+    function cheerNameParts(name) {
+        const n = String(name || '').trim(), sp = n.split(/\s+/);
+        if (sp.length > 1) return { N: n, F: sp[0], G: sp[sp.length - 1] };
+        const two = /^(남궁|제갈|선우|황보|독고|사공|서문|동방|어금|망절|강전|소봉)/.test(n) && n.length >= 4;
+        return { N: n, F: n.slice(0, two ? 2 : 1), G: n.length >= 3 ? n.slice(two ? 2 : 1) : n };
+    }
+    function cheerFillNames(text, name) {
+        if (typeof text !== 'string' || text.indexOf('{') < 0) return text;
+        const parts = cheerNameParts(name);
+        return text.replace(/\{([NGF])\}/g, (m, k) => parts[k] || m);
+    }
+    function fillDeep(o, name) {
+        if (typeof o === 'string') return cheerFillNames(o, name);
+        if (Array.isArray(o)) return o.map(x => fillDeep(x, name));
+        if (o && typeof o === 'object') { const r = {}; Object.keys(o).forEach(k => { r[k] = k === 'src' ? o[k] : fillDeep(o[k], name); }); return r; }
+        return o;
+    }
+    // 곡 덩어리 → 이 선수 이름을 채운 복사본 (같은 곡 · 같은 이름이면 늘 같은 덩어리를 돌려줌)
+    function cheerFilled(s, name) {
+        let m = FILLED.get(s); if (!m) { m = new Map(); FILLED.set(s, m); }
+        let f = m.get(name);
+        if (!f) { f = fillDeep(s, name); f.name = name; m.set(name, f); }
+        return f;
+    }
+
+    // 🔒 v2.217.0: 우리 가족 노래(family-songs.json) — 공개 파일엔 이름이 없음 → 서버(action=famSongs)가 준 { 키: 이름 } 으로 채운 복사본
+    //   그 아이 이름 {N} {G} {F} · 다른 가족 이름 {f2.N} {f2.G} 꼴 · 이름을 못 받은 아이는 null (목록에서 빠짐)
+    function cheerFamFill(sib, names) {
+        const nm = sib && names && typeof names[sib.key] === 'string' ? names[sib.key].trim() : '';
+        if (!nm) return null;
+        const one = s => (typeof s !== 'string' || s.indexOf('{') < 0) ? s : s.replace(/\{(\w+)\.([NGF])\}/g, (m, k, x) => typeof names[k] === 'string' && names[k].trim() ? (cheerNameParts(names[k])[x] || m) : m);
+        const deep = o => typeof o === 'string' ? one(o) : Array.isArray(o) ? o.map(deep) : (o && typeof o === 'object') ? Object.keys(o).reduce((r, k) => { r[k] = k === 'src' ? o[k] : deep(o[k]); return r; }, {}) : o;
+        const f = fillDeep(deep(sib), nm); f.name = nm;
+        return f;
     }
 
     // 가사 → [{ label: '1절', lines: ['…', '…'] }, …] (lyrics 는 한 줄씩 목록 · 한 덩어리 글자 둘 다 됨)
@@ -216,7 +265,10 @@
     window.cheerHiddenKeys = cheerHiddenKeys;
     window.loadCheerSongs = loadCheerSongs;
     window.cheerVersions = cheerVersions;
+    window.cheerFamFill = cheerFamFill;   // 🔒 v2.217.0
     window.cheerSongFor = cheerSongFor;
+    window.cheerNameKey = cheerNameKey;
+    window.cheerFillNames = cheerFillNames;
     window.cheerLyricBlocks = cheerLyricBlocks;
     window.cheerLineTimes = cheerLineTimes;
     window.cheerFoldView = cheerFoldView;

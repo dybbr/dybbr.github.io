@@ -1,7 +1,7 @@
 {
   "id": "03_ex1",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 1",
   "title": "Unbreakable",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 156.9,
   "highlightStartSec": 93.95,
-  "lyrics": "[Intro]\n(Unbreakable, yeah, 마성민)\n[Verse 1]\n바람이 불어도 그 눈은 안 흔들려 바위처럼 서 있는 너\n소리치지 않아도 알아 모두가 알아 네 이름이 무거운 걸\n첫 유니폼 소매를 접던 그 봄이 지나 이제는 딱 맞아 Fit\n삼번 등 뒤에 새긴 그 숫자 하나로 벤치가 믿어 Yeah\n[Pre-Chorus]\n흔들려도 괜찮아 넌 다시 돌아와 그 자리로 (Right now)\n[Chorus]\nUnbreakable 마성민 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable 마성민 (Oh oh oh)\n[Verse 2]\n땀은 비처럼 흘러도 그 눈빛은 마른 적 없어\n누가 뭐래도 네 길은 똑바로 앞만 봐 Straight\n어깨에 얹힌 시간들 그게 다 네 힘이 됐어\n작은 소년은 어느새 팀을 지키는 기둥이 됐어\n[Pre-Chorus]\n흔들려도 괜찮아 넌 다시 돌아와 그 자리로 (Right now)\n[Chorus]\nUnbreakable 마성민 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable 마성민 (Oh oh oh)\n[Bridge]\n(성민!) 바위처럼 (성민!) 바람 속에\n끝까지 서 있는 너 그게 삼번\n[Chorus]\nUnbreakable 마성민 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable 마성민 (Oh oh oh)\n[Bridge]\n(성민!) 바위처럼 (성민!) 바람 속에\n끝까지 서 있는 너 그게 삼번\n[Chorus]\nUnbreakable 마성민 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable 마성민 (Oh oh oh)\n[Outro]\n(Unbreakable, 마성민!)",
+  "lyrics": "[Intro]\n(Unbreakable, yeah, {N})\n[Verse 1]\n바람이 불어도 그 눈은 안 흔들려 바위처럼 서 있는 너\n소리치지 않아도 알아 모두가 알아 네 이름이 무거운 걸\n첫 유니폼 소매를 접던 그 봄이 지나 이제는 딱 맞아 Fit\n삼번 등 뒤에 새긴 그 숫자 하나로 벤치가 믿어 Yeah\n[Pre-Chorus]\n흔들려도 괜찮아 넌 다시 돌아와 그 자리로 (Right now)\n[Chorus]\nUnbreakable {N} 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable {N} (Oh oh oh)\n[Verse 2]\n땀은 비처럼 흘러도 그 눈빛은 마른 적 없어\n누가 뭐래도 네 길은 똑바로 앞만 봐 Straight\n어깨에 얹힌 시간들 그게 다 네 힘이 됐어\n작은 소년은 어느새 팀을 지키는 기둥이 됐어\n[Pre-Chorus]\n흔들려도 괜찮아 넌 다시 돌아와 그 자리로 (Right now)\n[Chorus]\nUnbreakable {N} 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable {N} (Oh oh oh)\n[Bridge]\n({G}!) 바위처럼 ({G}!) 바람 속에\n끝까지 서 있는 너 그게 삼번\n[Chorus]\nUnbreakable {N} 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable {N} (Oh oh oh)\n[Bridge]\n({G}!) 바위처럼 ({G}!) 바람 속에\n끝까지 서 있는 너 그게 삼번\n[Chorus]\nUnbreakable {N} 꺾이지 않아\nUnbreakable 삼번 무너지지 않아\n천 번을 던져 봐 천 번을 서 있어\nUnbreakable {N} (Oh oh oh)\n[Outro]\n(Unbreakable, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108063705_smhwvz_0.mp3",
   "sizeBytes": 5024172
 }

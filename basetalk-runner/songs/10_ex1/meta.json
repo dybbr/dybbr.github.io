@@ -1,7 +1,7 @@
 {
   "id": "10_ex1",
   "no": 10,
-  "player": "김재백",
+  "nk": "08",
   "grade": 5,
   "version": "추가 1",
   "title": "Big Bang",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 130.9,
   "highlightStartSec": 53.31,
-  "lyrics": "[Intro]\n(Big bang, big bang, 김재백, boom)\n[Verse 1]\n조용한 우주에 터지는 첫 번째 소리\n모든 게 시작되는 그 순간 그 이름은 Big bang\n헬멧 아래 숨긴 힘 지금 깨어나는 Engine\n배트 끝에 모아 둔 별들이 폭발해 Bang\n[Pre-Chorus]\n카운트다운 쓰리 투 원 (Big bang)\n[Chorus]\nBig bang 김재백 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang 김재백 (Boom)\n[Verse 2]\n안방에선 벽이었다가 타석에선 화산이 돼\n두 얼굴의 사나이 근데 둘 다 진짜야\n담장이 멀어 보여도 넌 별까지 노려\n공이 사라진 하늘에 이름만 남아 Bang\n[Pre-Chorus]\n카운트다운 쓰리 투 원 (Big bang)\n[Chorus]\nBig bang 김재백 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang 김재백 (Boom)\n[Bridge]\n(재백!) 터뜨려 (재백!) 날려 버려\n십번 김재백 Big bang\n[Chorus]\nBig bang 김재백 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang 김재백 (Boom)\nBig bang 김재백 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang 김재백 (Boom)\n[Outro]\n(Big bang, 김재백!)",
+  "lyrics": "[Intro]\n(Big bang, big bang, {N}, boom)\n[Verse 1]\n조용한 우주에 터지는 첫 번째 소리\n모든 게 시작되는 그 순간 그 이름은 Big bang\n헬멧 아래 숨긴 힘 지금 깨어나는 Engine\n배트 끝에 모아 둔 별들이 폭발해 Bang\n[Pre-Chorus]\n카운트다운 쓰리 투 원 (Big bang)\n[Chorus]\nBig bang {N} 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang {N} (Boom)\n[Verse 2]\n안방에선 벽이었다가 타석에선 화산이 돼\n두 얼굴의 사나이 근데 둘 다 진짜야\n담장이 멀어 보여도 넌 별까지 노려\n공이 사라진 하늘에 이름만 남아 Bang\n[Pre-Chorus]\n카운트다운 쓰리 투 원 (Big bang)\n[Chorus]\nBig bang {N} 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang {N} (Boom)\n[Bridge]\n({G}!) 터뜨려 ({G}!) 날려 버려\n십번 {N} Big bang\n[Chorus]\nBig bang {N} 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang {N} (Boom)\nBig bang {N} 하늘이 터져\nBig bang 십번 밤하늘을 열어\n한 방이면 충분해 새 우주가 생겨\nBig bang {N} (Boom)\n[Outro]\n(Big bang, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064825_w8nqts_0.mp3",
   "sizeBytes": 4192433
 }

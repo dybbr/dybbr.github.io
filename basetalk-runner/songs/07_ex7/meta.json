@@ -1,7 +1,7 @@
 {
   "id": "07_ex7",
   "no": 7,
-  "player": "여승우",
+  "nk": "yo",
   "grade": 6,
   "version": "추가 7",
   "title": "어디에 서도",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.882,
   "durationSec": 150.1,
   "highlightStartSec": 22.5,
-  "lyrics": "[Verse 1]\n오늘은 마운드 위\n내일은 외야 끝 (끝)\n감독님이 부르면\n대답은 늘 하나 (하나)\n[Pre-Chorus]\n자리는 바뀌어도 (Oh)\n마음은 그대로 (Oh)\n[Chorus]\n어디에 서 있어도 (Yeah)\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 여승우\n[Verse 2]\n투수의 마음으로\n내야를 지키고 (지키고)\n외야의 하늘 보며\n마운드를 꿈꿔 (꿈꿔)\n[Pre-Chorus]\n자리는 바뀌어도 (Oh)\n마음은 그대로 (Oh)\n[Chorus]\n어디에 서 있어도 (Yeah)\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 여승우\n[Bridge]\n누군가 물어보면 (Ooh)\n웃으며 말할게 (Ooh)\n팀이 필요한 곳\n거기가 내 자리 (내 자리)\n[Chorus]\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 여승우\n[Bridge]\n누군가 물어보면 (Ooh)\n웃으며 말할게 (Ooh)\n팀이 필요한 곳\n거기가 내 자리 (내 자리)\n[Chorus]\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 여승우",
+  "lyrics": "[Verse 1]\n오늘은 마운드 위\n내일은 외야 끝 (끝)\n감독님이 부르면\n대답은 늘 하나 (하나)\n[Pre-Chorus]\n자리는 바뀌어도 (Oh)\n마음은 그대로 (Oh)\n[Chorus]\n어디에 서 있어도 (Yeah)\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 {N}\n[Verse 2]\n투수의 마음으로\n내야를 지키고 (지키고)\n외야의 하늘 보며\n마운드를 꿈꿔 (꿈꿔)\n[Pre-Chorus]\n자리는 바뀌어도 (Oh)\n마음은 그대로 (Oh)\n[Chorus]\n어디에 서 있어도 (Yeah)\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 {N}\n[Bridge]\n누군가 물어보면 (Ooh)\n웃으며 말할게 (Ooh)\n팀이 필요한 곳\n거기가 내 자리 (내 자리)\n[Chorus]\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 {N}\n[Bridge]\n누군가 물어보면 (Ooh)\n웃으며 말할게 (Ooh)\n팀이 필요한 곳\n거기가 내 자리 (내 자리)\n[Chorus]\n너는 너인 걸 (Yeah)\n조용히 빛나는 별 (Oh)\n그게 바로 {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114024024_rl4lfb_0.mp3",
   "sizeBytes": 4805162
 }

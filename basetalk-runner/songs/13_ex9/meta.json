@@ -1,7 +1,7 @@
 {
   "id": "13_ex9",
   "no": 13,
-  "player": "박세훈",
+  "nk": "sg",
   "grade": 5,
   "version": "추가 9",
   "title": "작은 편지",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.131,
   "durationSec": 138.8,
   "highlightStartSec": 33.3,
-  "lyrics": "[Intro]\n(엄마 아빠께)\n[Verse 1]\n연필로 꾹꾹 눌러\n처음 쓰는 편지\n하고 싶은 말은 많은데\n첫 줄이 어려워\n[Verse 2]\n연습 끝난 저녁에\n파스 붙여 준 손\n땀에 젖은 모자를\n빨아 널던 뒷모습\n[Pre-Chorus]\n쑥스러워 말 못 한 걸\n여기 적어 볼게요\n[Chorus]\n고마워요 사랑해요\n이 두 마디면 될까\n편지 끝에 꾹 눌러\n적어요 세훈이가\n[Verse 3]\n시합에 나가던 날\n떨리던 내 손 잡고\n할 수 있어 해 주던\n그 말 아직 들려요\n[Pre-Chorus]\n쑥스러워 말 못 한 걸\n여기 적어 볼게요\n[Chorus]\n고마워요 사랑해요\n이 두 마디면 될까\n편지 끝에 꾹 눌러\n적어요 세훈이가\n[Instrumental Break]\n[Bridge]\n이 편지 다 읽으면\n살짝 웃어 주세요\n다음엔 내가 먼저\n꼭 안아 드릴게요\n[Final Chorus]\n고마워요 사랑해요\n이 두 마디 안에\n내 마음 전부 담아\n보내 드려요\n[Outro]\n(세훈이 올림)",
+  "lyrics": "[Intro]\n(엄마 아빠께)\n[Verse 1]\n연필로 꾹꾹 눌러\n처음 쓰는 편지\n하고 싶은 말은 많은데\n첫 줄이 어려워\n[Verse 2]\n연습 끝난 저녁에\n파스 붙여 준 손\n땀에 젖은 모자를\n빨아 널던 뒷모습\n[Pre-Chorus]\n쑥스러워 말 못 한 걸\n여기 적어 볼게요\n[Chorus]\n고마워요 사랑해요\n이 두 마디면 될까\n편지 끝에 꾹 눌러\n적어요 {G}이가\n[Verse 3]\n시합에 나가던 날\n떨리던 내 손 잡고\n할 수 있어 해 주던\n그 말 아직 들려요\n[Pre-Chorus]\n쑥스러워 말 못 한 걸\n여기 적어 볼게요\n[Chorus]\n고마워요 사랑해요\n이 두 마디면 될까\n편지 끝에 꾹 눌러\n적어요 {G}이가\n[Instrumental Break]\n[Bridge]\n이 편지 다 읽으면\n살짝 웃어 주세요\n다음엔 내가 먼저\n꼭 안아 드릴게요\n[Final Chorus]\n고마워요 사랑해요\n이 두 마디 안에\n내 마음 전부 담아\n보내 드려요\n[Outro]\n({G}이 올림)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064612_8inspc_0.mp3",
   "sizeBytes": 4444881
 }

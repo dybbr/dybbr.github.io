@@ -1,7 +1,7 @@
 {
   "id": "16_ex5",
   "no": 16,
-  "player": "정서현",
+  "nk": "l4",
   "grade": 3,
   "version": "추가 5",
   "title": "Ready",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 82.5,
   "highlightStartSec": 18.85,
-  "lyrics": "[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, 정서현\n[Verse 1]\n왼쪽 타석 들어서면\n바람이 멈춰 (멈춰)\n차근차근 모은 힘\n지금 꺼내 볼게 (꺼내 볼게)\n[Pre-Chorus]\n숨을 크게 쉬고 (Oh, oh)\n자신 있게 쳐 (Hey)\n[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, 정서현\nReady, 정서현\n[Bridge]\n등번호 십육번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (정서현!)\n[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, 정서현\n[Outro]\nReady, 정서현\n(정서현!)",
+  "lyrics": "[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, {N}\n[Verse 1]\n왼쪽 타석 들어서면\n바람이 멈춰 (멈춰)\n차근차근 모은 힘\n지금 꺼내 볼게 (꺼내 볼게)\n[Pre-Chorus]\n숨을 크게 쉬고 (Oh, oh)\n자신 있게 쳐 (Hey)\n[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, {N}\nReady, {N}\n[Bridge]\n등번호 십육번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nReady, 준비 끝 (Hey)\nReady, 시작해 (Hey)\n눈빛 하나로 말해 (Let's go)\nReady, {N}\n[Outro]\nReady, {N}\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114034258_arx0qi_0.mp3",
   "sizeBytes": 2641805
 }

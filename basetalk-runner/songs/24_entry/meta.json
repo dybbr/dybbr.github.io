@@ -1,7 +1,7 @@
 {
   "id": "24_entry",
   "no": 24,
-  "player": "이하성",
+  "nk": "eg",
   "grade": 4,
   "version": "숏(등장곡)",
   "title": "외야를 지키는 눈",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.952,
   "durationSec": 106.7,
   "highlightStartSec": 43.86,
-  "lyrics": "[Intro]\n(오오오~ 오오오~)\n(오오오오~)\n[Verse 1]\n앞머리를 내리고 또렷하게 보는 눈 차분하고 침착한 똘똘이\n외야 끝에서 타구를 읽는다 공이 갈 곳을 먼저 알고 있다\n[Verse 2]\n크게 소리치지 않아도 괜찮아 정확하게 한 발 먼저 움직인다\n똘똘한 그 눈 하나로 사학년 외야를 든든하게 지킨다\n[Pre-Chorus]\n읽어라 그리고 달려라\n[Chorus]\n잡아라 똘똘하게 공보다 한 발 먼저\n네 눈이 외야를 지킨다\n이하성 오오오오~\n[Bridge]\n조용한 그 눈빛이 가장 빠른 발이 돼\n[Chorus]\n잡아라 똘똘하게 공보다 한 발 먼저\n네 눈이 외야를 지킨다\n이하성 오오오오~\n(오오오오~)\n[Outro]\n(오오오~ 이하성~)",
+  "lyrics": "[Intro]\n(오오오~ 오오오~)\n(오오오오~)\n[Verse 1]\n앞머리를 내리고 또렷하게 보는 눈 차분하고 침착한 똘똘이\n외야 끝에서 타구를 읽는다 공이 갈 곳을 먼저 알고 있다\n[Verse 2]\n크게 소리치지 않아도 괜찮아 정확하게 한 발 먼저 움직인다\n똘똘한 그 눈 하나로 사학년 외야를 든든하게 지킨다\n[Pre-Chorus]\n읽어라 그리고 달려라\n[Chorus]\n잡아라 똘똘하게 공보다 한 발 먼저\n네 눈이 외야를 지킨다\n{N} 오오오오~\n[Bridge]\n조용한 그 눈빛이 가장 빠른 발이 돼\n[Chorus]\n잡아라 똘똘하게 공보다 한 발 먼저\n네 눈이 외야를 지킨다\n{N} 오오오오~\n(오오오오~)\n[Outro]\n(오오오~ {N}~)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025164356_fw4adq_0.mp3",
   "sizeBytes": 3417537
 }

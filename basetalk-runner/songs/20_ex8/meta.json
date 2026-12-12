@@ -1,7 +1,7 @@
 {
   "id": "20_ex8",
   "no": 20,
-  "player": "박시후",
+  "nk": "bs",
   "grade": 4,
   "version": "추가 8",
   "title": "한 발 앞으로",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 143.8,
   "highlightStartSec": 42.61,
-  "lyrics": "[Intro]\n(한 발 더, 시후야)\n[Verse 1]\n공이 무서워 뒤로 물러선\n지난여름의 내가 생각나\n눈을 질끈 감아 버렸던\n그날의 나는 이제 없어\n[Verse 2]\n코치님 말씀 귀에 맴돌아\n무서울수록 앞으로 가라\n떨리는 다리 꾹 눌러 놓고\n글러브를 쭉 내밀어 봤어\n[Pre-Chorus]\n탁 하고 손에 들어온 순간\n세상이 조금 달라 보였어\n[Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n어제의 너를 넘어가는 건\n그 한 발이야 시후야\n[Verse 3]\n지금도 가끔 겁이 나지만\n물러서지는 않기로 했어\n빠른 공 앞에 눈을 뜨고서\n끝까지 보고 끝까지 잡아\n[Pre-Chorus]\n탁 하고 손에 들어온 순간\n세상이 조금 달라 보였어\n[Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n어제의 너를 넘어가는 건\n그 한 발이야 시후야\n[Instrumental Break]\n[Bridge]\n등번호 이십번 용감한 아이\n처음부터 용감한 건 아냐\n무서운 만큼 걸어 나가서\n조금씩 조금씩 커진 거야\n[Final Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n내일의 너를 만나러 가는\n그 한 발이야 시후야\n[Outro]\n(한 발 더, 시후야)",
+  "lyrics": "[Intro]\n(한 발 더, {G}야)\n[Verse 1]\n공이 무서워 뒤로 물러선\n지난여름의 내가 생각나\n눈을 질끈 감아 버렸던\n그날의 나는 이제 없어\n[Verse 2]\n코치님 말씀 귀에 맴돌아\n무서울수록 앞으로 가라\n떨리는 다리 꾹 눌러 놓고\n글러브를 쭉 내밀어 봤어\n[Pre-Chorus]\n탁 하고 손에 들어온 순간\n세상이 조금 달라 보였어\n[Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n어제의 너를 넘어가는 건\n그 한 발이야 {G}야\n[Verse 3]\n지금도 가끔 겁이 나지만\n물러서지는 않기로 했어\n빠른 공 앞에 눈을 뜨고서\n끝까지 보고 끝까지 잡아\n[Pre-Chorus]\n탁 하고 손에 들어온 순간\n세상이 조금 달라 보였어\n[Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n어제의 너를 넘어가는 건\n그 한 발이야 {G}야\n[Instrumental Break]\n[Bridge]\n등번호 이십번 용감한 아이\n처음부터 용감한 건 아냐\n무서운 만큼 걸어 나가서\n조금씩 조금씩 커진 거야\n[Final Chorus]\n한 발 앞으로 딱 한 발만\n겁이 날 때는 그것만 해\n내일의 너를 만나러 가는\n그 한 발이야 {G}야\n[Outro]\n(한 발 더, {G}야)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119110130_miuowu_0.mp3",
   "sizeBytes": 4605377
 }

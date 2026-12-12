@@ -1,7 +1,7 @@
 {
   "id": "37_ex2",
   "no": 37,
-  "player": "강도헌",
+  "nk": "3c",
   "grade": 5,
   "version": "추가 2",
   "title": "Vibe",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.557,
   "durationSec": 115.1,
   "highlightStartSec": 50.74,
-  "lyrics": "[Intro]\n(Vibe, vibe, 강도헌, 도헌아)\n[Verse 1]\n벤치 분위기가 무거워질 때\n네가 웃으면 공기가 춤추기 시작해\n누구도 따라 할 수 없는 너만의 박자\n도헌이 있는 곳엔 늘 음악이 흘러\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Chorus]\nVibe 강도헌 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe 도헌아 (Oh yeah)\n[Verse 2]\n볼륨을 올려 봐 웃음소리를 크게\n너만의 플레이리스트가 벤치에 흘러\n큰 경기도 작은 경기도 똑같이 웃는 얼굴\n그 여유가 팀 전체를 움직이게 해\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Verse 2]\n그 여유가 팀 전체를 움직이게 해\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Chorus]\nVibe 강도헌 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe 도헌아 (Oh yeah)\n(도헌아! Oh yeah)\n[Bridge]\n(도헌아) 흔들어 (도헌아) 느껴 봐\n삼십칠번 강도헌 Vibe\n[Chorus]\nVibe 강도헌 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe 도헌아 (Oh yeah)\n(도헌아! Oh yeah Vibe)\n[Outro]\n(Vibe, 강도헌)",
+  "lyrics": "[Intro]\n(Vibe, vibe, {N}, {G}아)\n[Verse 1]\n벤치 분위기가 무거워질 때\n네가 웃으면 공기가 춤추기 시작해\n누구도 따라 할 수 없는 너만의 박자\n{G}이 있는 곳엔 늘 음악이 흘러\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Chorus]\nVibe {N} 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe {G}아 (Oh yeah)\n[Verse 2]\n볼륨을 올려 봐 웃음소리를 크게\n너만의 플레이리스트가 벤치에 흘러\n큰 경기도 작은 경기도 똑같이 웃는 얼굴\n그 여유가 팀 전체를 움직이게 해\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Verse 2]\n그 여유가 팀 전체를 움직이게 해\n[Pre-Chorus]\n어깨를 흔들어 다 같이 (Feel the vibe)\n[Chorus]\nVibe {N} 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe {G}아 (Oh yeah)\n({G}아! Oh yeah)\n[Bridge]\n({G}아) 흔들어 ({G}아) 느껴 봐\n삼십칠번 {N} Vibe\n[Chorus]\nVibe {N} 분위기를 바꿔\nVibe 삼십칠번 웃음을 틀어\n긴장은 녹고 리듬만 남아\nVibe {G}아 (Oh yeah)\n({G}아! Oh yeah Vibe)\n[Outro]\n(Vibe, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065346_y9l4lm_0.mp3",
   "sizeBytes": 3687539
 }

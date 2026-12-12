@@ -1,7 +1,7 @@
 {
   "id": "05_ex2",
   "no": 5,
-  "player": "박도현",
+  "nk": "c0",
   "grade": 5,
   "version": "추가 2",
   "title": "Fire Starter",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.372,
   "durationSec": 129.2,
   "highlightStartSec": 8.78,
-  "lyrics": "[Intro]\n[Verse 1]\n조용한 벤치에 작은 불씨 하나\n네가 박수를 치면 불꽃이 번져\n하나둘 일어나 모두가 뜨거워져\n팀에 불을 붙이는 사람 그게 너야\n[Pre-Chorus]\n불을 붙여 지금 (Fire starter)\n[Chorus]\nFire starter 박도현 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter 박도현 (Woo)\n[Verse 2]\n지고 있어도 꺼지지 않는 그 눈빛\n작은 안타 하나가 큰 불이 되는 걸 알아\n소리 질러 외쳐 다시 한 번 가자\n네 한마디에 경기장이 달아올라\n[Pre-Chorus]\n불을 붙여 지금 (Fire starter)\n[Chorus]\nFire starter 박도현 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter 박도현 (Woo)\n[Bridge]\n(도현) 불을 (도현) 붙여\n오번 박도현 Fire starter\n[Chorus]\nFire starter 박도현 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter 박도현 (Woo)\n[Outro]\n(Fire starter, 박도현!)\n(Fire starter, 박도현!)\n(Fire starter, 박도현!)\n(Fire starter, 박도현!)",
+  "lyrics": "[Intro]\n[Verse 1]\n조용한 벤치에 작은 불씨 하나\n네가 박수를 치면 불꽃이 번져\n하나둘 일어나 모두가 뜨거워져\n팀에 불을 붙이는 사람 그게 너야\n[Pre-Chorus]\n불을 붙여 지금 (Fire starter)\n[Chorus]\nFire starter {N} 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter {N} (Woo)\n[Verse 2]\n지고 있어도 꺼지지 않는 그 눈빛\n작은 안타 하나가 큰 불이 되는 걸 알아\n소리 질러 외쳐 다시 한 번 가자\n네 한마디에 경기장이 달아올라\n[Pre-Chorus]\n불을 붙여 지금 (Fire starter)\n[Chorus]\nFire starter {N} 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter {N} (Woo)\n[Bridge]\n({G}) 불을 ({G}) 붙여\n오번 {N} Fire starter\n[Chorus]\nFire starter {N} 불을 붙여\nFire starter 오번 뜨겁게\n네가 시작하면 모두가 타올라\nFire starter {N} (Woo)\n[Outro]\n(Fire starter, {N}!)\n(Fire starter, {N}!)\n(Fire starter, {N}!)\n(Fire starter, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064547_4n7oh6_0.mp3",
   "sizeBytes": 4136427
 }

@@ -1,7 +1,7 @@
 {
   "id": "15_ex9",
   "no": 15,
-  "player": "김민준",
+  "nk": "h5",
   "grade": 3,
   "version": "추가 9",
   "title": "꼭 맞는 글러브",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.017,
   "durationSec": 110.3,
   "highlightStartSec": 26.3,
-  "lyrics": "[Intro]\n(민준아, 껴 봐)\n[Verse 1]\n처음 받은 글러브\n내 손보다 컸어요\n헐렁헐렁 하다고\n투덜투덜 했는데\n[Verse 2]\n금방 맞을 거라며\n웃어 주던 그 말처럼\n어느새 내 손에\n꼭 맞게 되었어요\n[Pre-Chorus]\n글러브는 그대로\n내가 자란 거래요\n[Chorus]\n고마워요 그 선물\n내 손에 꼭 맞는 꿈\n이 글러브 끼고서\n잡을게요 민준이가\n[Verse 3]\n기름칠 하는 법도\n끈 묶는 법도\n하나하나 알려 준\n그 저녁이 좋았어\n[Pre-Chorus]\n글러브는 그대로\n내가 자란 거래요\n[Chorus]\n고마워요 그 선물\n내 손에 꼭 맞는 꿈\n이 글러브 끼고서\n잡을게요 민준이가\n[Instrumental Break]\n[Bridge]\n다음 글러브는\n더 클지도 몰라요\n그때도 옆에서\n웃어 주세요\n[Final Chorus]\n고마워요 그 선물\n사랑해요 우리 가족\n내 손이 커질수록\n고마움도 커져요\n[Outro]\n(꼭 맞네, 민준아)",
+  "lyrics": "[Intro]\n({G}아, 껴 봐)\n[Verse 1]\n처음 받은 글러브\n내 손보다 컸어요\n헐렁헐렁 하다고\n투덜투덜 했는데\n[Verse 2]\n금방 맞을 거라며\n웃어 주던 그 말처럼\n어느새 내 손에\n꼭 맞게 되었어요\n[Pre-Chorus]\n글러브는 그대로\n내가 자란 거래요\n[Chorus]\n고마워요 그 선물\n내 손에 꼭 맞는 꿈\n이 글러브 끼고서\n잡을게요 {G}이가\n[Verse 3]\n기름칠 하는 법도\n끈 묶는 법도\n하나하나 알려 준\n그 저녁이 좋았어\n[Pre-Chorus]\n글러브는 그대로\n내가 자란 거래요\n[Chorus]\n고마워요 그 선물\n내 손에 꼭 맞는 꿈\n이 글러브 끼고서\n잡을게요 {G}이가\n[Instrumental Break]\n[Bridge]\n다음 글러브는\n더 클지도 몰라요\n그때도 옆에서\n웃어 주세요\n[Final Chorus]\n고마워요 그 선물\n사랑해요 우리 가족\n내 손이 커질수록\n고마움도 커져요\n[Outro]\n(꼭 맞네, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205065043_9y9w95_0.mp3",
   "sizeBytes": 3532894
 }

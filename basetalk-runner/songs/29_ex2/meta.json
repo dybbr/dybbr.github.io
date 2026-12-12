@@ -1,7 +1,7 @@
 {
   "id": "29_ex2",
   "no": 29,
-  "player": "고준서",
+  "nk": "mx",
   "grade": 5,
   "version": "추가 2",
   "title": "Groove",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.697,
   "durationSec": 148.8,
   "highlightStartSec": 52.29,
-  "lyrics": "[Intro]\n(Whoo! Groove 고준서!)\n(Yeah yeah yeah yeah!)\n[Verse 1]\n타석에 들어서며 어깨를 살짝 흔들어\n발끝으로 박자를 맞추는 너만의 리듬\n웃는 얼굴로 투수를 바라보며\n공이 오는 박자에 배트가 춤을 춰\n[Pre-Chorus]\n리듬을 타 봐 지금 (Groove)\n[Chorus]\nGroove 고준서 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove 고준서 (Ow)\n(아오 아오 아오~)\n[Verse 2]\n연습장에선 음악처럼 반복한 스윙\n백 번 천 번 몸에 새긴 그 박자\n왼쪽 타석에서 울리는 묵직한 베이스\n관중석도 같이 고개를 끄덕여\n[Pre-Chorus]\n리듬을 타 봐 지금 (Groove)\n[Chorus]\nGroove 고준서 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove 고준서 (Ow)\n(아오 아오 아오~)\n[Bridge]\n(준서) 리듬 (준서) 흔들어\n이십구번 고준서 Groove\n[Chorus]\nGroove 고준서 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove 고준서 (Ow)\n(아오 아오 아오~ Yeah!)\n[Bridge]\n(준서) 리듬 (준서) 흔들어\n이십구번 고준서 Groove\n[Chorus]\nGroove 고준서 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove 고준서 (Ow)\n[Outro]\n(아오 아오 아오~ Groove! Groove 고준서!)",
+  "lyrics": "[Intro]\n(Whoo! Groove {N}!)\n(Yeah yeah yeah yeah!)\n[Verse 1]\n타석에 들어서며 어깨를 살짝 흔들어\n발끝으로 박자를 맞추는 너만의 리듬\n웃는 얼굴로 투수를 바라보며\n공이 오는 박자에 배트가 춤을 춰\n[Pre-Chorus]\n리듬을 타 봐 지금 (Groove)\n[Chorus]\nGroove {N} 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove {N} (Ow)\n(아오 아오 아오~)\n[Verse 2]\n연습장에선 음악처럼 반복한 스윙\n백 번 천 번 몸에 새긴 그 박자\n왼쪽 타석에서 울리는 묵직한 베이스\n관중석도 같이 고개를 끄덕여\n[Pre-Chorus]\n리듬을 타 봐 지금 (Groove)\n[Chorus]\nGroove {N} 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove {N} (Ow)\n(아오 아오 아오~)\n[Bridge]\n({G}) 리듬 ({G}) 흔들어\n이십구번 {N} Groove\n[Chorus]\nGroove {N} 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove {N} (Ow)\n(아오 아오 아오~ Yeah!)\n[Bridge]\n({G}) 리듬 ({G}) 흔들어\n이십구번 {N} Groove\n[Chorus]\nGroove {N} 리듬을 타\nGroove 이십구번 흔들어 봐\n박자에 맞춰 날아가는 공\nGroove {N} (Ow)\n[Outro]\n(아오 아오 아오~ Groove! Groove {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065112_cygy4d_0.mp3",
   "sizeBytes": 4764202
 }

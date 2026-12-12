@@ -1,7 +1,7 @@
 {
   "id": "23_ex5",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 5",
   "title": "Lock On",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 110.1,
   "highlightStartSec": 11.66,
-  "lyrics": "[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, 손지완\n[Verse 1]\n외야에서 단련한 눈\n타석에서도 똑같아 (똑같아)\n공이 오는 길이 보여\n기다리면 돼 (기다리면 돼)\n[Pre-Chorus]\n지금이야, 당겨 (Oh, oh)\n과녁 한가운데 (Hey)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, 손지완\n[Bridge]\n등번호 이십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (손지완!)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, 손지완\n[Bridge]\n등번호 이십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (손지완!)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, 손지완\n[Outro]\n(손지완!)",
+  "lyrics": "[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, {N}\n[Verse 1]\n외야에서 단련한 눈\n타석에서도 똑같아 (똑같아)\n공이 오는 길이 보여\n기다리면 돼 (기다리면 돼)\n[Pre-Chorus]\n지금이야, 당겨 (Oh, oh)\n과녁 한가운데 (Hey)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, {N}\n[Bridge]\n등번호 이십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, {N}\n[Bridge]\n등번호 이십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nLock on, 조준 완료 (Hey)\nLock on, 놓치지 마 (Hey)\n날아오는 공 하나에 (Let's go)\nLock on, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031630_7ff43d_0.mp3",
   "sizeBytes": 3527042
 }

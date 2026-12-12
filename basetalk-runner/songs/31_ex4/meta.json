@@ -1,7 +1,7 @@
 {
   "id": "31_ex4",
   "no": 31,
-  "player": "김도현",
+  "nk": "np",
   "grade": 6,
   "version": "추가 4",
   "title": "Finish Line",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.673,
   "durationSec": 157.6,
   "highlightStartSec": 7.92,
-  "lyrics": "[Intro]\n(Finish line, yeah)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, 김도현\n[Verse 1]\n숨이 차던 오르막도\n돌아보니 추억이네 (Yeah)\n운동화가 닳는 만큼\n우린 훌쩍 자라 있지 (자랐지)\n마지막 한 바퀴엔\n제일 크게 웃어 보자 (Ha ha)\n[Pre-Chorus]\n리본이 저 앞에 있어 (조금만)\n가슴으로 끊고 가자 (Hey)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, 김도현\n[Verse 2]\n여기까지 온 걸음을\n누가 대신 걸었겠어 (바로 너)\n결승선을 넘는 순간\n새 출발선 그려지지 (Yeah)\n다음 길이 어디든지\n넌 또 해낼 사람이야 (해낼 거야)\n[Pre-Chorus]\n리본이 저 앞에 있어 (조금만)\n가슴으로 끊고 가자 (Hey)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, 김도현\n[Bridge]\n등번호 삼십일번 (Hey)\n그 이름 김도현 (Hey)\n다 같이 불러 (김도현!)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, 김도현\n[Outro]\nFinish line, 김도현",
+  "lyrics": "[Intro]\n(Finish line, yeah)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, {N}\n[Verse 1]\n숨이 차던 오르막도\n돌아보니 추억이네 (Yeah)\n운동화가 닳는 만큼\n우린 훌쩍 자라 있지 (자랐지)\n마지막 한 바퀴엔\n제일 크게 웃어 보자 (Ha ha)\n[Pre-Chorus]\n리본이 저 앞에 있어 (조금만)\n가슴으로 끊고 가자 (Hey)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, {N}\n[Verse 2]\n여기까지 온 걸음을\n누가 대신 걸었겠어 (바로 너)\n결승선을 넘는 순간\n새 출발선 그려지지 (Yeah)\n다음 길이 어디든지\n넌 또 해낼 사람이야 (해낼 거야)\n[Pre-Chorus]\n리본이 저 앞에 있어 (조금만)\n가슴으로 끊고 가자 (Hey)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, {N}\n[Bridge]\n등번호 삼십일번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nFinish line, 저기 보여 (Hey)\nFinish line, 팔을 벌려 (Hey)\n끝이라고 쓰고, 시작이라 읽어 (Let's go)\nFinish line, {N}\n[Outro]\nFinish line, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112133202_yclkng_0.mp3",
   "sizeBytes": 5046742
 }

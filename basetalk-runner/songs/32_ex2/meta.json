@@ -1,7 +1,7 @@
 {
   "id": "32_ex2",
   "no": 32,
-  "player": "하승후",
+  "nk": "74",
   "grade": 3,
   "version": "추가 2",
   "title": "Feather",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 146.7,
   "highlightStartSec": 81.2,
-  "lyrics": "[Intro]\n(Feather, feather, 하승후)\n(Feather, feather, 하승후)\n(Feather, feather, 하승후)\n(Feather, feather, 하승후)\n[Verse 1]\n바람이 살랑 공이 둥실\n깃털처럼 가볍게 두 손을 펼쳐\n부드럽게 착 하고 글러브에 쏙\n춤추듯 가볍게 공을 잡아 내\n[Pre-Chorus]\n깃털처럼 가볍게 (Feather)\n[Chorus]\nFeather 하승후 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather 하승후 (Woo)\n(우우우~)\n[Verse 2]\n발끝으로 리듬 타며 공을 따라가\n바람이 부는 대로 몸을 맡겨 봐\n부드러운 미소에 경쾌한 발걸음\n너의 플레이는 한 편의 춤 같아\n[Pre-Chorus]\n깃털처럼 가볍게 (Feather)\n[Chorus]\nFeather 하승후 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather 하승후 (Woo)\n[Bridge]\n(승후) 살랑 (승후) 착\n삼십이번 하승후 Feather\n[Chorus]\nFeather 하승후 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather 하승후 (Woo)\n(우우우~)\nFeather 하승후 (Woo)\n[Bridge]\n(승후) 살랑 (승후) 착\n삼십이번 하승후 Feather\n[Chorus]\nFeather 하승후 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather 하승후 (Woo)\n(우우우~)\n[Outro]\n(Feather, 하승후!)\n(Feather, 하승후!)\n(Feather, 하승후!)",
+  "lyrics": "[Intro]\n(Feather, feather, {N})\n(Feather, feather, {N})\n(Feather, feather, {N})\n(Feather, feather, {N})\n[Verse 1]\n바람이 살랑 공이 둥실\n깃털처럼 가볍게 두 손을 펼쳐\n부드럽게 착 하고 글러브에 쏙\n춤추듯 가볍게 공을 잡아 내\n[Pre-Chorus]\n깃털처럼 가볍게 (Feather)\n[Chorus]\nFeather {N} 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather {N} (Woo)\n(우우우~)\n[Verse 2]\n발끝으로 리듬 타며 공을 따라가\n바람이 부는 대로 몸을 맡겨 봐\n부드러운 미소에 경쾌한 발걸음\n너의 플레이는 한 편의 춤 같아\n[Pre-Chorus]\n깃털처럼 가볍게 (Feather)\n[Chorus]\nFeather {N} 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather {N} (Woo)\n[Bridge]\n({G}) 살랑 ({G}) 착\n삼십이번 {N} Feather\n[Chorus]\nFeather {N} 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather {N} (Woo)\n(우우우~)\nFeather {N} (Woo)\n[Bridge]\n({G}) 살랑 ({G}) 착\n삼십이번 {N} Feather\n[Chorus]\nFeather {N} 살랑살랑\nFeather 삼십이번 착 하고 쏙\n하늘에서 떨어진 선물을 잡아\nFeather {N} (Woo)\n(우우우~)\n[Outro]\n(Feather, {N}!)\n(Feather, {N}!)\n(Feather, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070050_ujdw35_0.mp3",
   "sizeBytes": 4696492
 }

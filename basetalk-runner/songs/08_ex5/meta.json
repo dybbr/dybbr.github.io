@@ -1,7 +1,7 @@
 {
   "id": "08_ex5",
   "no": 8,
-  "player": "김민준",
+  "nk": "h5",
   "grade": 5,
   "version": "추가 5",
   "title": "Ace",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 96.7,
   "highlightStartSec": 10.73,
-  "lyrics": "[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, 김민준\n[Verse 1]\n모자 챙을 내리고\n천천히 걸어 나와 (걸어 나와)\n관중석이 술렁이면\n그게 내 신호야 (신호야)\n[Pre-Chorus]\n불꽃처럼 뜨겁게 (Oh, oh)\n얼음처럼 차갑게 (Hey)\n[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, 김민준\n[Bridge]\n등번호 팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (김민준!)\n[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, 김민준\n[Outro]\n(김민준!)",
+  "lyrics": "[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, {N}\n[Verse 1]\n모자 챙을 내리고\n천천히 걸어 나와 (걸어 나와)\n관중석이 술렁이면\n그게 내 신호야 (신호야)\n[Pre-Chorus]\n불꽃처럼 뜨겁게 (Oh, oh)\n얼음처럼 차갑게 (Hey)\n[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, {N}\n[Bridge]\n등번호 팔번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nAce, 마운드의 주인 (Hey)\nAce, 오늘도 맡겨 (Hey)\n마지막 공까지 책임질게 (Let's go)\nAce, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114030236_qbet33_0.mp3",
   "sizeBytes": 3099052
 }

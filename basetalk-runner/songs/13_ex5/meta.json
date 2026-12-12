@@ -1,7 +1,7 @@
 {
   "id": "13_ex5",
   "no": 13,
-  "player": "박세훈",
+  "nk": "sg",
   "grade": 5,
   "version": "추가 5",
   "title": "Rise",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 135.9,
   "highlightStartSec": 69.94,
-  "lyrics": "[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, 박세훈\n[Verse 1]\n어제의 삼진 하나\n주머니에 넣어 둬 (넣어 둬)\n오늘은 새로운 날\n새로운 스윙 (스윙)\n[Pre-Chorus]\n흙을 털고 일어서 (Oh, oh)\n다시 시작이야 (Hey)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, 박세훈\n[Bridge]\n등번호 십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (박세훈!)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, 박세훈\n[Bridge]\n등번호 십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (박세훈!)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, 박세훈\n[Outro]\n(박세훈!)",
+  "lyrics": "[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, {N}\n[Verse 1]\n어제의 삼진 하나\n주머니에 넣어 둬 (넣어 둬)\n오늘은 새로운 날\n새로운 스윙 (스윙)\n[Pre-Chorus]\n흙을 털고 일어서 (Oh, oh)\n다시 시작이야 (Hey)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, {N}\n[Bridge]\n등번호 십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, {N}\n[Bridge]\n등번호 십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nRise, 다시 일어나 (Hey)\nRise, 더 높이 날아 (Hey)\n넘어진 만큼 더 세게 (Let's go)\nRise, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114030555_97ygjm_0.mp3",
   "sizeBytes": 4352094
 }

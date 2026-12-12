@@ -1,7 +1,7 @@
 {
   "id": "25_ex7",
   "no": 25,
-  "player": "최진혁",
+  "nk": "r0",
   "grade": 2,
   "version": "추가 7",
   "title": "형 따라",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 134.7,
   "highlightStartSec": 11.03,
-  "lyrics": "[Verse 1]\n처음 운동장에 온 날\n형들이 커 보였어 (커 보였어)\n공 던지는 소리에\n깜짝 놀랐지 (놀랐지)\n엄마 손을 꼭 잡고\n벤치에 앉았어 (앉았어)\n[Pre-Chorus]\n형 하나가 다가와 (Oh)\n글러브를 건넸어 (Oh)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, 진혁아\n[Verse 2]\n캐치볼 하는 법\n형이 알려 줬어 (알려 줬어)\n넘어지면 일어나는 법\n형이 보여 줬어 (보여 줬어)\n언젠가 내 뒤에도\n동생이 오겠지 (오겠지)\n[Pre-Chorus]\n형 하나가 다가와 (Oh)\n글러브를 건넸어 (Oh)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, 진혁아\n[Bridge]\n그날의 그 형처럼 (Ooh)\n나도 다가가서 (Ooh)\n내 글러브 건네며\n같이 하자 말할래 (말할래)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, 진혁아",
+  "lyrics": "[Verse 1]\n처음 운동장에 온 날\n형들이 커 보였어 (커 보였어)\n공 던지는 소리에\n깜짝 놀랐지 (놀랐지)\n엄마 손을 꼭 잡고\n벤치에 앉았어 (앉았어)\n[Pre-Chorus]\n형 하나가 다가와 (Oh)\n글러브를 건넸어 (Oh)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, {G}아\n[Verse 2]\n캐치볼 하는 법\n형이 알려 줬어 (알려 줬어)\n넘어지면 일어나는 법\n형이 보여 줬어 (보여 줬어)\n언젠가 내 뒤에도\n동생이 오겠지 (오겠지)\n[Pre-Chorus]\n형 하나가 다가와 (Oh)\n글러브를 건넸어 (Oh)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, {G}아\n[Bridge]\n그날의 그 형처럼 (Ooh)\n나도 다가가서 (Ooh)\n내 글러브 건네며\n같이 하자 말할래 (말할래)\n[Chorus]\n형 따라 한 걸음 (Yeah)\n형 따라 한 번 더 (Yeah)\n어느새 운동장이 (Oh)\n내 집이 됐어, {G}아",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114035006_vcu4dg_0.mp3",
   "sizeBytes": 4314477
 }

@@ -1,7 +1,7 @@
 {
   "id": "11_ex3",
   "no": 11,
-  "player": "김범서",
+  "nk": "rh",
   "grade": 6,
   "version": "추가 3",
   "title": "Welcome Home",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.534,
   "durationSec": 172.6,
   "highlightStartSec": 110.46,
-  "lyrics": "[Intro]\n(Welcome home, yeah)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, 범서야\n[Verse 1]\n모두 멀리 떠났다가\n돌아오는 단 한 곳 (Home)\n불 켜 놓고 기다리는\n우리 집의 문지기 (문지기)\n흙먼지를 뒤집어써도\n웃으면서 맞아 주지 (Yeah)\n[Pre-Chorus]\n현관 불이 켜져 있어 (반짝)\n이제 다 왔어, 조금만 더 (Hey)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, 범서야\n[Verse 2]\n길을 잃고 헤맬 때도\n네 목소리 들려오면 (여기야)\n돌아갈 곳 있다는 게\n이렇게나 든든하지 (든든해)\n세상 어디 가더라도\n우리 집은 네가 있는 곳 (Home)\n[Pre-Chorus]\n현관 불이 켜져 있어 (반짝)\n이제 다 왔어, 조금만 더 (Hey)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, 범서야\n[Bridge]\n누구야? (범서!)\n몇 번이야? (십일번!)\n십일번, 누구야? (범서야!)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, 범서야\n[Outro]\nWelcome home, 범서야",
+  "lyrics": "[Intro]\n(Welcome home, yeah)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, {G}야\n[Verse 1]\n모두 멀리 떠났다가\n돌아오는 단 한 곳 (Home)\n불 켜 놓고 기다리는\n우리 집의 문지기 (문지기)\n흙먼지를 뒤집어써도\n웃으면서 맞아 주지 (Yeah)\n[Pre-Chorus]\n현관 불이 켜져 있어 (반짝)\n이제 다 왔어, 조금만 더 (Hey)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, {G}야\n[Verse 2]\n길을 잃고 헤맬 때도\n네 목소리 들려오면 (여기야)\n돌아갈 곳 있다는 게\n이렇게나 든든하지 (든든해)\n세상 어디 가더라도\n우리 집은 네가 있는 곳 (Home)\n[Pre-Chorus]\n현관 불이 켜져 있어 (반짝)\n이제 다 왔어, 조금만 더 (Hey)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, {G}야\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십일번!)\n십일번, 누구야? ({G}야!)\n[Chorus]\nWelcome home, 어서 와 (Hey)\nWelcome home, 다 왔어 (Hey)\n문 앞엔 언제나, 네가 있으니까 (Let's go)\nWelcome home, {G}야\n[Outro]\nWelcome home, {G}야",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132828_3gwetj_0.mp3",
   "sizeBytes": 5527395
 }

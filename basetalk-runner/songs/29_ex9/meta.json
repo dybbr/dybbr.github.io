@@ -1,7 +1,7 @@
 {
   "id": "29_ex9",
   "no": 29,
-  "player": "고준서",
+  "nk": "mx",
   "grade": 5,
   "version": "추가 9",
   "title": "괜찮아 한마디",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.061,
   "durationSec": 121.3,
   "highlightStartSec": 32.5,
-  "lyrics": "[Intro]\n(괜찮아, 준서야)\n[Verse 1]\n볼넷을 내준 날\n고개 숙인 마운드\n아무 말 못 하고\n혼자 걸어 나왔어\n[Verse 2]\n차에 타자마자\n눈물이 터졌는데\n창밖을 보던 얼굴이\n가만히 웃어 줬어\n[Pre-Chorus]\n다그치지 않고\n기다려 준 그 마음\n[Chorus]\n고마워요 그 한마디\n괜찮아 잘했어\n그 말 덕분에 다시\n공을 쥐어요 준서가\n[Verse 3]\n다음 날 아침에는\n좋아하는 반찬에\n어제 일은 다 잊고\n밥 먹자 웃던 식탁\n[Pre-Chorus]\n다그치지 않고\n기다려 준 그 마음\n[Chorus]\n고마워요 그 한마디\n괜찮아 잘했어\n그 말 덕분에 다시\n공을 쥐어요 준서가\n[Instrumental Break]\n[Bridge]\n이제 내가 말할게\n힘든 날이 오면\n괜찮아 잘했어\n내가 먼저 안아 줄게\n[Final Chorus]\n고마워요 그 한마디\n괜찮아 사랑해\n넘어져도 우리는\n다시 일어나요\n[Outro]\n(괜찮아, 다 괜찮아)",
+  "lyrics": "[Intro]\n(괜찮아, {G}야)\n[Verse 1]\n볼넷을 내준 날\n고개 숙인 마운드\n아무 말 못 하고\n혼자 걸어 나왔어\n[Verse 2]\n차에 타자마자\n눈물이 터졌는데\n창밖을 보던 얼굴이\n가만히 웃어 줬어\n[Pre-Chorus]\n다그치지 않고\n기다려 준 그 마음\n[Chorus]\n고마워요 그 한마디\n괜찮아 잘했어\n그 말 덕분에 다시\n공을 쥐어요 {G}가\n[Verse 3]\n다음 날 아침에는\n좋아하는 반찬에\n어제 일은 다 잊고\n밥 먹자 웃던 식탁\n[Pre-Chorus]\n다그치지 않고\n기다려 준 그 마음\n[Chorus]\n고마워요 그 한마디\n괜찮아 잘했어\n그 말 덕분에 다시\n공을 쥐어요 {G}가\n[Instrumental Break]\n[Bridge]\n이제 내가 말할게\n힘든 날이 오면\n괜찮아 잘했어\n내가 먼저 안아 줄게\n[Final Chorus]\n고마워요 그 한마디\n괜찮아 사랑해\n넘어져도 우리는\n다시 일어나요\n[Outro]\n(괜찮아, 다 괜찮아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064756_ndhq2m_0.mp3",
   "sizeBytes": 3885651
 }

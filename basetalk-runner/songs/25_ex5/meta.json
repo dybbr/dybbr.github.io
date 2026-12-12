@@ -1,7 +1,7 @@
 {
   "id": "25_ex5",
   "no": 25,
-  "player": "최진혁",
+  "nk": "r0",
   "grade": 2,
   "version": "추가 5",
   "title": "Rookie",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 74.0,
   "highlightStartSec": 2.39,
-  "lyrics": "[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, 최진혁\n[Verse 1]\n제일 작은 유니폼\n소매를 걷고 (걷고)\n제일 큰 목소리로\n파이팅 외쳐 (외쳐)\n[Pre-Chorus]\n작아도 매운 공 (Oh, oh)\n이제 보여 줄게 (Hey)\n[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, 최진혁\n[Bridge]\n등번호 이십오번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (최진혁!)\n[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, 최진혁\n[Outro]\n(최진혁!)",
+  "lyrics": "[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, {N}\n[Verse 1]\n제일 작은 유니폼\n소매를 걷고 (걷고)\n제일 큰 목소리로\n파이팅 외쳐 (외쳐)\n[Pre-Chorus]\n작아도 매운 공 (Oh, oh)\n이제 보여 줄게 (Hey)\n[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, {N}\n[Bridge]\n등번호 이십오번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nRookie, 막내지만 (Hey)\nRookie, 겁 안 나 (Hey)\n형들 사이 당당하게 (Let's go)\nRookie, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114035000_uiyziy_0.mp3",
   "sizeBytes": 2370131
 }

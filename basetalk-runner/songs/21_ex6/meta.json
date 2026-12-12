@@ -1,7 +1,7 @@
 {
   "id": "21_ex6",
   "no": 21,
-  "player": "남시윤",
+  "nk": "b9",
   "grade": 5,
   "version": "추가 6",
   "title": "도루 저지",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 138.1,
   "highlightStartSec": 6.55,
-  "lyrics": "[Intro]\n(Hey! Ho! Hey!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, 남시윤\n[Verse 1]\n일루 주자 발이 들썩 (온다!)\n투수 공이 들어와 (받았다!)\n일어나며 힘껏 던져 (쭉!)\n유격수 글러브 쏙 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n도루 저지! (Yeah!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, 남시윤\n[Verse 2]\n주자들이 고개 저어 (못 뛰어!)\n홈 뒤에 앉아 있으면 (못 뛰어!)\n무릎에 묻은 흙 털고 (씩!)\n마스크 다시 내려써 (좋아!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n도루 저지! (Yeah!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, 남시윤\n[Bridge]\n누구야? (시윤!)\n몇 번이야? (이십일번!)\n한 번 더 크게 (남시윤!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, 남시윤\n[Bridge]\n누구야? (시윤!)\n몇 번이야? (이십일번!)\n한 번 더 크게 (남시윤!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, 남시윤",
+  "lyrics": "[Intro]\n(Hey! Ho! Hey!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, {N}\n[Verse 1]\n일루 주자 발이 들썩 (온다!)\n투수 공이 들어와 (받았다!)\n일어나며 힘껏 던져 (쭉!)\n유격수 글러브 쏙 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n도루 저지! (Yeah!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, {N}\n[Verse 2]\n주자들이 고개 저어 (못 뛰어!)\n홈 뒤에 앉아 있으면 (못 뛰어!)\n무릎에 묻은 흙 털고 (씩!)\n마스크 다시 내려써 (좋아!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n도루 저지! (Yeah!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십일번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십일번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n뛰어 봐, 어림없지 (아웃!)\n던져라, 이루까지 (아웃!)\n홈 뒤에서 쏘는 화살 (Let's go!)\n막아라, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031454_f4on9k_0.mp3",
   "sizeBytes": 4422311
 }

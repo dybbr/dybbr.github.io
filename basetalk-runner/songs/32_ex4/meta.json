@@ -1,7 +1,7 @@
 {
   "id": "32_ex4",
   "no": 32,
-  "player": "하승후",
+  "nk": "74",
   "grade": 3,
   "version": "추가 4",
   "title": "어깨동무",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 165.4,
   "highlightStartSec": 102.7,
-  "lyrics": "[Intro]\n(어깨동무, yeah)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, 하승후\n[Verse 1]\n혼자 걷는 친구 보면\n슬쩍 옆에 다가가지 (슬쩍)\n팔 하나를 척 올리면\n둘이 금세 넷이 되지 (넷)\n골목길이 좁아져도\n줄은 끊어지지 않아 (않아)\n[Pre-Chorus]\n왼발 먼저, 오른발 다음 (하나, 둘)\n노래하며 걸어가자 (Hey)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, 하승후\n[Verse 2]\n이긴 날엔 흔들흔들\n진 날에는 꼭 붙어서 (꼭)\n내 어깨가 낮아지면\n네 어깨가 받쳐 주지 (Yeah)\n해 질 녘의 긴 그림자\n한 줄로 이어져 있지 (한 줄)\n[Pre-Chorus]\n왼발 먼저, 오른발 다음 (하나, 둘)\n노래하며 걸어가자 (Hey)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, 하승후\n[Bridge]\n등번호 삼십이번 (Hey)\n그 이름 하승후 (Hey)\n다 같이 불러 (하승후!)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, 하승후\n[Outro]\n어깨동무, 하승후\n(어깨동무, 하승후)",
+  "lyrics": "[Intro]\n(어깨동무, yeah)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, {N}\n[Verse 1]\n혼자 걷는 친구 보면\n슬쩍 옆에 다가가지 (슬쩍)\n팔 하나를 척 올리면\n둘이 금세 넷이 되지 (넷)\n골목길이 좁아져도\n줄은 끊어지지 않아 (않아)\n[Pre-Chorus]\n왼발 먼저, 오른발 다음 (하나, 둘)\n노래하며 걸어가자 (Hey)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, {N}\n[Verse 2]\n이긴 날엔 흔들흔들\n진 날에는 꼭 붙어서 (꼭)\n내 어깨가 낮아지면\n네 어깨가 받쳐 주지 (Yeah)\n해 질 녘의 긴 그림자\n한 줄로 이어져 있지 (한 줄)\n[Pre-Chorus]\n왼발 먼저, 오른발 다음 (하나, 둘)\n노래하며 걸어가자 (Hey)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, {N}\n[Bridge]\n등번호 삼십이번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n어깨동무, 같이 가자 (Hey)\n어깨동무, 나란히 가자 (Hey)\n네 걸음 내 걸음, 하나로 맞춰 (Let's go)\n어깨동무, {N}\n[Outro]\n어깨동무, {N}\n(어깨동무, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112135808_o6qy15_0.mp3",
   "sizeBytes": 5296682
 }

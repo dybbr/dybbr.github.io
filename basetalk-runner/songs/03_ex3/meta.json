@@ -1,7 +1,7 @@
 {
   "id": "03_ex3",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 3",
   "title": "One Way",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 144.1,
   "highlightStartSec": 64.3,
-  "lyrics": "[Intro]\n(One way, yeah)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, 마성민\n[Verse 1]\n지도는 필요 없어\n가는 길은 하나뿐 (One way)\n신호등은 전부 초록\n멈출 이유 하나 없지 (없지)\n듬직한 그 어깨 뒤로\n우리 모두 줄을 서지 (Yeah)\n[Pre-Chorus]\n발소리가 커져 온다 (쿵, 쿵)\n이제 네가 나올 차례 (Hey)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, 마성민\n[Verse 2]\n비가 와도 그 자리에\n해가 져도 그 자리에 (그 자리)\n말보다 먼저 가는 발\n그게 바로 너의 대답 (대답)\n졸업해도 잊지 않아\n네가 닦아 놓은 그 길 (One way)\n[Pre-Chorus]\n발소리가 커져 온다 (쿵, 쿵)\n이제 네가 나올 차례 (Hey)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, 마성민\n[Bridge]\n등번호 삼번 (Hey)\n그 이름 마성민 (Hey)\n다 같이 불러 (마성민!)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, 마성민\n[Outro]\nOne way, 마성민",
+  "lyrics": "[Intro]\n(One way, yeah)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, {N}\n[Verse 1]\n지도는 필요 없어\n가는 길은 하나뿐 (One way)\n신호등은 전부 초록\n멈출 이유 하나 없지 (없지)\n듬직한 그 어깨 뒤로\n우리 모두 줄을 서지 (Yeah)\n[Pre-Chorus]\n발소리가 커져 온다 (쿵, 쿵)\n이제 네가 나올 차례 (Hey)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, {N}\n[Verse 2]\n비가 와도 그 자리에\n해가 져도 그 자리에 (그 자리)\n말보다 먼저 가는 발\n그게 바로 너의 대답 (대답)\n졸업해도 잊지 않아\n네가 닦아 놓은 그 길 (One way)\n[Pre-Chorus]\n발소리가 커져 온다 (쿵, 쿵)\n이제 네가 나올 차례 (Hey)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, {N}\n[Bridge]\n등번호 삼번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nOne way, 돌아보지 마 (Hey)\nOne way, 흔들리지 마 (Hey)\n한길만 보고, 끝까지 달려 (Let's go)\nOne way, {N}\n[Outro]\nOne way, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132306_syvcb4_0.mp3",
   "sizeBytes": 4613736
 }

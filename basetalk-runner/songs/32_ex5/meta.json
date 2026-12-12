@@ -1,7 +1,7 @@
 {
   "id": "32_ex5",
   "no": 32,
-  "player": "하승후",
+  "nk": "74",
   "grade": 3,
   "version": "추가 5",
   "title": "Smile",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.139,
   "durationSec": 113.5,
   "highlightStartSec": 14.54,
-  "lyrics": "[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, 하승후\n[Verse 1]\n긴장한 친구에게\n먼저 웃어 줘 (웃어 줘)\n그 웃음 그대로\n타석에 들어가 (들어가)\n[Pre-Chorus]\n어깨 힘을 빼고 (Oh, oh)\n기분 좋게 쳐 (Hey)\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, 하승후\n[Bridge]\n등번호 삼십이번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (하승후!)\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, 하승후\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, 하승후\n[Outro]\n(하승후!)",
+  "lyrics": "[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, {N}\n[Verse 1]\n긴장한 친구에게\n먼저 웃어 줘 (웃어 줘)\n그 웃음 그대로\n타석에 들어가 (들어가)\n[Pre-Chorus]\n어깨 힘을 빼고 (Oh, oh)\n기분 좋게 쳐 (Hey)\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, {N}\n[Bridge]\n등번호 삼십이번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, {N}\n[Chorus]\nSmile, 웃으면서 (Hey)\nSmile, 가볍게 (Hey)\n웃는 얼굴로 한 방 (Let's go)\nSmile, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114034524_rowo01_0.mp3",
   "sizeBytes": 3635712
 }

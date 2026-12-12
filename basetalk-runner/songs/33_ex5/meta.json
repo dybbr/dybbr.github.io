@@ -1,7 +1,7 @@
 {
   "id": "33_ex5",
   "no": 33,
-  "player": "이주원",
+  "nk": "l9",
   "grade": 3,
   "version": "추가 5",
   "title": "Sunny",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 102.0,
   "highlightStartSec": 39.59,
-  "lyrics": "[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, 이주원\n[Verse 1]\n외야 잔디 위에서\n제일 밝은 미소 (미소)\n타석에 들어서면\n해가 하나 더 떠 (더 떠)\n[Pre-Chorus]\n모자를 고쳐 쓰고 (Oh, oh)\n힘차게 휘둘러 (Hey)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, 이주원\n[Bridge]\n등번호 삼십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (이주원!)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, 이주원\n[Bridge]\n등번호 삼십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (이주원!)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, 이주원\n[Outro]\n(이주원!)",
+  "lyrics": "[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, {N}\n[Verse 1]\n외야 잔디 위에서\n제일 밝은 미소 (미소)\n타석에 들어서면\n해가 하나 더 떠 (더 떠)\n[Pre-Chorus]\n모자를 고쳐 쓰고 (Oh, oh)\n힘차게 휘둘러 (Hey)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, {N}\n[Bridge]\n등번호 삼십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, {N}\n[Bridge]\n등번호 삼십삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\nSunny, 햇살처럼 (Hey)\nSunny, 환하게 (Hey)\n운동장을 밝혀 줘 (Let's go)\nSunny, {N}\n[Outro]\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114034655_hxo9j4_0.mp3",
   "sizeBytes": 3266236
 }

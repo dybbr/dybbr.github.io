@@ -1,7 +1,7 @@
 {
   "id": "17_ex6",
   "no": 17,
-  "player": "박태이",
+  "nk": "48",
   "grade": 6,
   "version": "추가 6",
   "title": "따라 해",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 140.7,
   "highlightStartSec": 43.0,
-  "lyrics": "[Intro]\n(One, two, three, four!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이\n[Verse 1]\n왼손이 번쩍 올라 (우와!)\n공이 휘어 들어가 (우와!)\n타자는 눈만 깜빡 (삼진!)\n벤치는 펄쩍 뛰어 (삼진!)\n[Pre-Chorus]\n준비됐으면! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이\n[Verse 2]\n배트 들고 들어선 곳 (왼쪽!)\n남들과는 반대쪽 (왼쪽!)\n날카로운 한 번의 스윙 (안타!)\n다 같이 소리 질러 (안타!)\n[Pre-Chorus]\n준비됐으면! (Yeah!)\n더 크게! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이\n[Bridge]\n누구야? (태이!)\n몇 번이야? (십칠번!)\n한 번 더 크게 (박태이!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, 박태이",
+  "lyrics": "[Intro]\n(One, two, three, four!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}\n[Verse 1]\n왼손이 번쩍 올라 (우와!)\n공이 휘어 들어가 (우와!)\n타자는 눈만 깜빡 (삼진!)\n벤치는 펄쩍 뛰어 (삼진!)\n[Pre-Chorus]\n준비됐으면! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}\n[Verse 2]\n배트 들고 들어선 곳 (왼쪽!)\n남들과는 반대쪽 (왼쪽!)\n날카로운 한 번의 스윙 (안타!)\n다 같이 소리 질러 (안타!)\n[Pre-Chorus]\n준비됐으면! (Yeah!)\n더 크게! (Yeah!)\n더 크게! (Yeah!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십칠번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n따라 해, 박수 두 번 (짝짝!)\n따라 해, 발을 쿵쿵 (쿵쿵!)\n마운드 위 왼손에게 (Let's go!)\n힘을 줘, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114024510_4gf5vc_0.mp3",
   "sizeBytes": 4504231
 }

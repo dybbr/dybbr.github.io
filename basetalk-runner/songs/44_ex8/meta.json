@@ -1,7 +1,7 @@
 {
   "id": "44_ex8",
   "no": 44,
-  "player": "김민찬",
+  "nk": "39",
   "grade": 3,
   "version": "추가 8",
   "title": "쿵쿵 발소리",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.743,
   "durationSec": 115.9,
   "highlightStartSec": 7.87,
-  "lyrics": "[Intro]\n(왔구나, 민찬아)\n[Verse 1]\n멀리서부터 들려오는\n쿵쿵쿵 힘찬 발소리에\n안 봐도 알아 누가 오는지\n운동장이 먼저 반겨 주네\n[Verse 2]\n가방을 던져 놓기도 전에\n글러브부터 손에 끼우고\n형들 사이로 뛰어 들어가\n나도 끼워 줘 큰 소리 내\n[Pre-Chorus]\n목소리 하나 발소리 하나\n작은 몸에서 크게 울려\n[Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n오늘도 왔구나 민찬아\n[Verse 3]\n넘어져서 무릎이 깨져도\n툭툭 털고서 다시 일어나\n아프단 말은 삼켜 버리고\n한 번 더 할게요 외치지\n[Pre-Chorus]\n목소리 하나 발소리 하나\n작은 몸에서 크게 울려\n[Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n오늘도 왔구나 민찬아\n[Instrumental Break]\n[Bridge]\n등번호 사십사번 씩씩한 아이\n발소리만큼 마음도 커서\n지고 온 날도 고개를 들고\n내일 또 올게요 인사해\n[Final Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n내일도 오너라 민찬아\n[Outro]\n(왔구나, 민찬아)",
+  "lyrics": "[Intro]\n(왔구나, {G}아)\n[Verse 1]\n멀리서부터 들려오는\n쿵쿵쿵 힘찬 발소리에\n안 봐도 알아 누가 오는지\n운동장이 먼저 반겨 주네\n[Verse 2]\n가방을 던져 놓기도 전에\n글러브부터 손에 끼우고\n형들 사이로 뛰어 들어가\n나도 끼워 줘 큰 소리 내\n[Pre-Chorus]\n목소리 하나 발소리 하나\n작은 몸에서 크게 울려\n[Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n오늘도 왔구나 {G}아\n[Verse 3]\n넘어져서 무릎이 깨져도\n툭툭 털고서 다시 일어나\n아프단 말은 삼켜 버리고\n한 번 더 할게요 외치지\n[Pre-Chorus]\n목소리 하나 발소리 하나\n작은 몸에서 크게 울려\n[Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n오늘도 왔구나 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 사십사번 씩씩한 아이\n발소리만큼 마음도 커서\n지고 온 날도 고개를 들고\n내일 또 올게요 인사해\n[Final Chorus]\n쿵쿵 발소리 들려오면\n우리 모두 다 기운이 나\n제일 신나게 제일 힘차게\n내일도 오너라 {G}아\n[Outro]\n(왔구나, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261119110310_n0vxlm_0.mp3",
   "sizeBytes": 3710944
 }

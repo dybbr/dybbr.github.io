@@ -1,7 +1,7 @@
 {
   "id": "02_ex3",
   "no": 2,
-  "player": "오승환",
+  "nk": "f4",
   "grade": 5,
   "version": "추가 3",
   "title": "배달 왔어요",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.627,
   "durationSec": 164.5,
   "highlightStartSec": 82.08,
-  "lyrics": "[Intro]\n(띵동, 띵동)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, 오승환\n[Verse 1]\n주소는 딱 한 군데\n골목 끝의 작은 문 (거기)\n헷갈릴 일 하나 없지\n매일 다니는 길이니까 (Yeah)\n상자 안엔 뭐가 들었나\n열어 보면 깜짝 놀라 (깜짝)\n[Pre-Chorus]\n오토바이 시동 걸어 (부릉)\n오늘 주문 밀려 있어 (Hey)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, 오승환\n[Verse 2]\n비가 오나 눈이 오나\n늦는 법이 없는 사람 (정시 도착)\n받는 사람 싱글벙글\n도장 꾹 찍어 주지 (꾹)\n마지막 한 상자까지\n정성 가득 담아 보내 (Yeah)\n[Pre-Chorus]\n오토바이 시동 걸어 (부릉)\n오늘 주문 밀려 있어 (Hey)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, 오승환\n[Bridge]\n등번호 이번 (Hey)\n그 이름 오승환 (Hey)\n다 같이 불러 (오승환!)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, 오승환\n[Outro]\n띵동, 오승환\n띵동, 오승환\n띵동, 오승환\n띵동, 오승환",
+  "lyrics": "[Intro]\n(띵동, 띵동)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, {N}\n[Verse 1]\n주소는 딱 한 군데\n골목 끝의 작은 문 (거기)\n헷갈릴 일 하나 없지\n매일 다니는 길이니까 (Yeah)\n상자 안엔 뭐가 들었나\n열어 보면 깜짝 놀라 (깜짝)\n[Pre-Chorus]\n오토바이 시동 걸어 (부릉)\n오늘 주문 밀려 있어 (Hey)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, {N}\n[Verse 2]\n비가 오나 눈이 오나\n늦는 법이 없는 사람 (정시 도착)\n받는 사람 싱글벙글\n도장 꾹 찍어 주지 (꾹)\n마지막 한 상자까지\n정성 가득 담아 보내 (Yeah)\n[Pre-Chorus]\n오토바이 시동 걸어 (부릉)\n오늘 주문 밀려 있어 (Hey)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, {N}\n[Bridge]\n등번호 이번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\n띵동, 배달 왔어요 (띵동)\n띵동, 문을 열어요 (띵동)\n빠른 걸로 하나, 한가운데로 (Let's go)\n띵동, {N}\n[Outro]\n띵동, {N}\n띵동, {N}\n띵동, {N}\n띵동, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112134351_mvhv0l_0.mp3",
   "sizeBytes": 5267424
 }

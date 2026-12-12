@@ -1,7 +1,7 @@
 {
   "id": "30_ex3",
   "no": 30,
-  "player": "김승원",
+  "nk": "sc",
   "grade": 5,
   "version": "추가 3",
   "title": "Run With Me",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.093,
   "durationSec": 136.5,
   "highlightStartSec": 69.68,
-  "lyrics": "[Intro]\n(Run run run, hey!)\n(Hey! Hey! Hey! Hey!)\n[Verse 1]\n아침보다 먼저 깨어난 발소리 운동장 끝에 번지는 햇살\n작은 어깨에 얹힌 커다란 꿈 오늘도 흔들림 없이 걸어가\n[Pre-Chorus]\n바람이 불어도 비가 와도 우리 가는 길은 하나야\n[Chorus]\nRun run run 달려 승원 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 김승원 우리의 Shooting star\nRun run run 달려 승원 (Hey!)\n(Hey! Hey! Hey!)\n[Verse 2]\n넘어진 자리에 핀 꽃처럼 다시 웃으며 일어나는 너\n그 미소 하나로 벤치가 들썩 운동장이 콘서트가 돼\n[Pre-Chorus]\n바람이 불어도 비가 와도 우리 가는 길은 하나야\n[Chorus]\nRun run run 달려 승원 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 김승원 우리의 Shooting star\nRun run run 달려 승원 (Hey!)\n[Bridge]\n(달려) 승원 (달려) 승원 끝까지 같이 가\n(Hey! Hey! Hey!)\n[Chorus]\nRun run run 달려 승원 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 김승원 우리의 Shooting star\nRun run run 달려 승원 (Hey!)\n(Hey! Hey! Hey! 오오오~ Hey! Hey! 오오오~ Hey! Hey!)\n[Outro]\n(Run run run 김승원!)",
+  "lyrics": "[Intro]\n(Run run run, hey!)\n(Hey! Hey! Hey! Hey!)\n[Verse 1]\n아침보다 먼저 깨어난 발소리 운동장 끝에 번지는 햇살\n작은 어깨에 얹힌 커다란 꿈 오늘도 흔들림 없이 걸어가\n[Pre-Chorus]\n바람이 불어도 비가 와도 우리 가는 길은 하나야\n[Chorus]\nRun run run 달려 {G} 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 {N} 우리의 Shooting star\nRun run run 달려 {G} (Hey!)\n(Hey! Hey! Hey!)\n[Verse 2]\n넘어진 자리에 핀 꽃처럼 다시 웃으며 일어나는 너\n그 미소 하나로 벤치가 들썩 운동장이 콘서트가 돼\n[Pre-Chorus]\n바람이 불어도 비가 와도 우리 가는 길은 하나야\n[Chorus]\nRun run run 달려 {G} 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 {N} 우리의 Shooting star\nRun run run 달려 {G} (Hey!)\n[Bridge]\n(달려) {G} (달려) {G} 끝까지 같이 가\n(Hey! Hey! Hey!)\n[Chorus]\nRun run run 달려 {G} 멈추지 마\nRun run run 하늘 끝까지 가\n삼십번 {N} 우리의 Shooting star\nRun run run 달려 {G} (Hey!)\n(Hey! Hey! Hey! 오오오~ Hey! Hey! 오오오~ Hey! Hey!)\n[Outro]\n(Run run run {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108054622_6s81v2_0.mp3",
   "sizeBytes": 4369648
 }

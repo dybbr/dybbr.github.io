@@ -177,7 +177,7 @@
                 if (k.length > bl) { bl = k.length; best = [p]; } else if (k.length === bl && best.indexOf(p) < 0) best.push(p);
             });
         });
-        if (best.length && bl === 2) {   // v2.129.1: 성이 다르게 들림 (「김승원」 → 「김승환」 → 오승환 X) — 앞 글자가 다른 성이면 그 성의 비슷한 이름이 먼저
+        if (best.length && bl === 2) {   // v2.129.1: 성이 다르게 들림 (「홍길동」이 「공길동」으로 들리면 → 다른 성의 「공길돈」보다 「홍길동」) — 앞 글자가 다른 성이면 그 성의 비슷한 이름이 먼저
             const sur = surOf(t, best);
             if (sur) { const r = surFix(t, sur.c, sur.w); if (r) return r; best.fuzzy = 1; }
         }
@@ -185,7 +185,7 @@
             const fz = fuzzyBest(t, D.players(), p => { const nm = C(p.name); return nm.length >= 3 ? [nm, nm.slice(1)] : [nm]; });
             if (fz.length) {
                 best = fz.map(f => f.x).filter((x, i, a) => a.indexOf(x) === i);
-                if (best.length > 1) {   // 여럿이면 성까지 가장 닮은 사람 (「김승완」 → 김승원)
+                if (best.length > 1) {   // 여럿이면 성까지 가장 닮은 사람 (「홍길똥」 → 홍길동)
                     const sc = best.map(p => fuzzyDist(t, C(p.name))), m = Math.min.apply(null, sc);
                     if (sc.filter(x => x === m).length === 1 && m <= 2) best = [best[sc.indexOf(m)]];
                 }
@@ -866,23 +866,38 @@
     }
 
     // ----- 가족 (하코 요청 · 본인이 공개 선택 2026-11-13) -----
-    const FAM = { dev: { name: '김동욱', b: [1983, 8, 11] }, wife: { name: '김나현', b: [1985, 1, 16] }, son1: { name: '김승원', grade: 5, no: 30 }, kids: [{ name: '김원우', age: 7, y: 2026, ord: '둘째' }, { name: '김우진', age: 3, y: 2026, ord: '셋째' }] };
+    //   🔒 v2.217.0: 이름 · 생일은 공개 파일에 두지 않음 → 로그인 뒤 서버(bootstrap 의 devFam, 스크립트 속성 DEV_FAMILY)가 준 것만 씀
+    //   받기 전 · 일반 열람자 · 속성이 비어 있으면 가족 답변은 쉬고 「누가 만들었어?」에는 짧게만 답함
+    const FAM0 = { dev: { name: '', b: [0, 0, 0] }, wife: { name: '', b: [0, 0, 0] }, son1: { name: '', grade: 0, no: 0 }, kids: [] };
+    let FAM = FAM0, famSrc = null;
+    function famSync() {
+        const f = window.DEV_FAM;
+        if (f !== famSrc) {
+            famSrc = f;
+            const ok = f && f.dev && f.dev.name && Array.isArray(f.dev.b);
+            FAM = ok ? { dev: f.dev, wife: (f.wife && f.wife.name && Array.isArray(f.wife.b)) ? f.wife : FAM0.wife, son1: (f.son1 && f.son1.name) ? f.son1 : FAM0.son1,
+                kids: (Array.isArray(f.kids) ? f.kids : []).filter(k => k && k.name) } : FAM0;
+        }
+        return FAM !== FAM0;
+    }
     const ageOf = b => { const d = new Date(); let a = d.getFullYear() - b[0]; if (d.getMonth() + 1 < b[1] || (d.getMonth() + 1 === b[1] && d.getDate() < b[2])) a--; return a; };
     const kidAge = k => k.age + (new Date().getFullYear() - k.y);
-    const isSon1 = p => p && p.name === FAM.son1.name && +p.no === FAM.son1.no;
+    const isSon1 = p => famSync() && !!FAM.son1.name && p && p.name === FAM.son1.name && +p.no === FAM.son1.no;
     function famToday() {
         const d = new Date(), m = d.getMonth() + 1, dd = d.getDate(), out = [];
+        if (!famSync()) return out;
         if (FAM.dev.b[1] === m && FAM.dev.b[2] === dd) out.push('부캉이를 만든 ' + FAM.dev.name + ' 개발자님');
         if (FAM.wife.b[1] === m && FAM.wife.b[2] === dd) out.push('개발자님의 아내 ' + FAM.wife.name + ' 님');
         return out;
     }
     function family(s, t) {
+        if (!famSync()) return /누가만들|누가만든|만든사람|만든분|개발자|제작자|누가개발/.test(t) ? { h: '🛠 부캉이를 만든 사람', l: ['대연초 야구부 학부모 개발자님이 만들었어요'], say: '대연초 야구부 학부모 개발자님이 만들었어요.' } : null;
         const inRoster = nm => D.players().some(p => p.name === nm && !isSon1(p));
         const rp = findPlayers(t), hit = rp.length && !rp.fuzzy;   // 명단에 같은 이름 선수가 있으면 그 선수가 먼저
-        const has = nm => t.indexOf(nm) >= 0 || (!hit && t.indexOf(nm.slice(1)) >= 0);
+        const has = nm => !!nm && (t.indexOf(nm) >= 0 || (!hit && t.indexOf(nm.slice(1)) >= 0));   // 🔒 v2.217.0: 이름이 빈 칸이면 안 맞음
         const kid = FAM.kids.find(k => has(k.name) && !inRoster(k.name));
         if (kid) return { h: `👦 ${kid.name}`, l: [`부캉이를 만든 개발자님의 ${kid.ord} 아들이에요`, `${kidAge(kid)}살이에요`], say: `${jo(kid.name, '은', '는')} 개발자님의 ${kid.ord} 아들, ${kidAge(kid)}살이에요.` };
-        if (t.indexOf(FAM.son1.name) >= 0 && !hit) return { no: FAM.son1.no, h: FAM.son1.name, l: [`${FAM.son1.grade}학년 · ${FAM.son1.no}번`, '🛠 부캉이를 만든 개발자님의 첫째 아들이에요'], say: `${jo(FAM.son1.name, '은', '는')} ${FAM.son1.grade}학년 ${FAM.son1.no}번 선수예요. 부캉이를 만든 개발자님의 첫째 아들이에요.` };
+        if (FAM.son1.name && t.indexOf(FAM.son1.name) >= 0 && !hit) return { no: FAM.son1.no, h: FAM.son1.name, l: [`${FAM.son1.grade}학년 · ${FAM.son1.no}번`, '🛠 부캉이를 만든 개발자님의 첫째 아들이에요'], say: `${jo(FAM.son1.name, '은', '는')} ${FAM.son1.grade}학년 ${FAM.son1.no}번 선수예요. 부캉이를 만든 개발자님의 첫째 아들이에요.` };
         if ((has(FAM.wife.name) && !inRoster(FAM.wife.name)) || (/아내|와이프|부인|사모님/.test(t) && /개발자|만든|하코/.test(t)))
             return { h: `💐 ${FAM.wife.name} 님`, l: ['부캉이를 만든 개발자님의 아내예요', `생일은 ${FAM.wife.b[1]}월 ${FAM.wife.b[2]}일이에요`], say: `${FAM.wife.name} 님은 개발자님의 아내예요. 생일은 ${FAM.wife.b[1]}월 ${FAM.wife.b[2]}일이에요.` };
         const devName = has(FAM.dev.name) && !inRoster(FAM.dev.name);
@@ -892,7 +907,7 @@
             return { h: '👨‍👩‍👦‍👦 개발자님 가족', l: [`아빠 ${FAM.dev.name} · 엄마 ${FAM.wife.name}`, `첫째 ${FAM.son1.name} (${FAM.son1.grade}학년 ${FAM.son1.no}번)`].concat(FAM.kids.map(k => `${k.ord} ${k.name} (${kidAge(k)}살)`)), say: `개발자님 가족은 다섯 명이에요. 첫째 ${FAM.son1.name}, 둘째 ${FAM.kids[0].name}, 셋째 ${jo(FAM.kids[1].name, '이', '가')} 있어요.` };
         if (/생일/.test(t)) return { h: `🎂 ${FAM.dev.name} 개발자님 생일`, l: [`${FAM.dev.b[1]}월 ${FAM.dev.b[2]}일이에요`], say: `개발자님 생일은 ${FAM.dev.b[1]}월 ${FAM.dev.b[2]}일이에요.` };
         if (/몇살|나이/.test(t)) return { h: `${FAM.dev.name} 개발자님은 ${ageOf(FAM.dev.b)}살`, l: [`${FAM.dev.b[0]}년생이에요`], say: `개발자님은 ${ageOf(FAM.dev.b)}살이에요.` };
-        return { h: '🛠 부캉이를 만든 사람', l: [`${FAM.son1.grade}학년 ${FAM.son1.no}번 ${FAM.son1.name} 선수 아버님, ${FAM.dev.name} 개발자님이에요`, `첫째 ${FAM.son1.name} · 둘째 ${FAM.kids[0].name}(${kidAge(FAM.kids[0])}살) · 셋째 ${FAM.kids[1].name}(${kidAge(FAM.kids[1])}살)`], say: `${FAM.son1.grade}학년 ${FAM.son1.no}번 ${FAM.son1.name} 선수 아버님, ${FAM.dev.name} 개발자님이 만들었어요.` };
+        return { h: '🛠 부캉이를 만든 사람', l: [`${FAM.son1.grade}학년 ${FAM.son1.no}번 ${FAM.son1.name} 선수 아버님, ${FAM.dev.name} 개발자님이에요`, [`첫째 ${FAM.son1.name}`].concat(FAM.kids.map(k => `${k.ord} ${k.name}(${kidAge(k)}살)`)).join(' · ')], say: `${FAM.son1.grade}학년 ${FAM.son1.no}번 ${FAM.son1.name} 선수 아버님, ${FAM.dev.name} 개발자님이 만들었어요.` };
     }
 
     // ----- 시간 · 날짜 · 계산 · 생일 축하 (다른 뜻과 헷갈리기 전에 먼저) -----

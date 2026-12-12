@@ -1,7 +1,7 @@
 {
   "id": "12_ex7",
   "no": 12,
-  "player": "조정린",
+  "nk": "kg",
   "grade": 6,
   "version": "추가 7",
   "title": "놓친 공",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.627,
   "durationSec": 105.1,
   "highlightStartSec": 14.74,
-  "lyrics": "[Intro]\n(Oh, oh)\n[Verse 1]\n그날 놓친 공 하나\n아직도 생각나 (생각나)\n머리 위로 넘어간\n하얀 줄 한 개 (한 개)\n[Pre-Chorus]\n그래서 오늘은 (Oh)\n한 발 먼저 뛰어 (Oh)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, 조정린\n[Verse 2]\n해 질 녘 운동장에서\n수백 번 뒤로 뛰어 (뛰어)\n글러브 끝 닿는 소리\n점점 커져 가 (커져 가)\n[Pre-Chorus]\n그래서 오늘은 (Oh)\n한 발 먼저 뛰어 (Oh)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, 조정린\n[Bridge]\n이제는 안 무서워 (Ooh)\n하늘이 넓어도 (Ooh)\n놓친 날의 나에게\n고맙다고 말해 (말해)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, 조정린",
+  "lyrics": "[Intro]\n(Oh, oh)\n[Verse 1]\n그날 놓친 공 하나\n아직도 생각나 (생각나)\n머리 위로 넘어간\n하얀 줄 한 개 (한 개)\n[Pre-Chorus]\n그래서 오늘은 (Oh)\n한 발 먼저 뛰어 (Oh)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, {N}\n[Verse 2]\n해 질 녘 운동장에서\n수백 번 뒤로 뛰어 (뛰어)\n글러브 끝 닿는 소리\n점점 커져 가 (커져 가)\n[Pre-Chorus]\n그래서 오늘은 (Oh)\n한 발 먼저 뛰어 (Oh)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, {N}\n[Bridge]\n이제는 안 무서워 (Ooh)\n하늘이 넓어도 (Ooh)\n놓친 날의 나에게\n고맙다고 말해 (말해)\n[Chorus]\n놓친 공이 알려 줬어 (Yeah)\n더 멀리 가는 법 (Yeah)\n넘어지면 다시 뻗어 (Oh)\n잡아낼 거야, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114024256_2me3g0_0.mp3",
   "sizeBytes": 3367382
 }

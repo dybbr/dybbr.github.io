@@ -1,7 +1,7 @@
 {
   "id": "24_ex9",
   "no": 24,
-  "player": "이하성",
+  "nk": "eg",
   "grade": 4,
   "version": "추가 9",
   "title": "어깨 위의 하늘",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.3,
   "durationSec": 122.0,
   "highlightStartSec": 25.6,
-  "lyrics": "[Intro]\n(높이 올라가, 하성아)\n[Verse 1]\n아주 어렸을 적에\n높은 어깨 위에서\n세상이 다 보였어\n하늘이 가까웠어\n[Verse 2]\n무섭다고 꼭 잡으면\n내 발목을 감싸고\n괜찮아 안 떨어져\n웃어 주던 목소리\n[Pre-Chorus]\n그 어깨 위에서\n꿈을 처음 봤어요\n[Chorus]\n고마워요 그 어깨\n나를 높이 들어 준\n그 위에서 본 꿈을\n따라가요 하성이가\n[Verse 3]\n지금은 운동장에\n내 두 발로 서 있지만\n높이 뜬 공을 보면\n그 하늘이 떠올라\n[Pre-Chorus]\n그 어깨 위에서\n꿈을 처음 봤어요\n[Chorus]\n고마워요 그 어깨\n나를 높이 들어 준\n그 위에서 본 꿈을\n따라가요 하성이가\n[Instrumental Break]\n[Bridge]\n언젠가 내 어깨가\n넓고 튼튼해지면\n이번엔 내가 업고\n세상 보여 드릴게\n[Final Chorus]\n고마워요 그 어깨\n사랑해요 정말로\n그 위에서 본 하늘\n잊지 않을게요\n[Outro]\n(높이 올라가)",
+  "lyrics": "[Intro]\n(높이 올라가, {G}아)\n[Verse 1]\n아주 어렸을 적에\n높은 어깨 위에서\n세상이 다 보였어\n하늘이 가까웠어\n[Verse 2]\n무섭다고 꼭 잡으면\n내 발목을 감싸고\n괜찮아 안 떨어져\n웃어 주던 목소리\n[Pre-Chorus]\n그 어깨 위에서\n꿈을 처음 봤어요\n[Chorus]\n고마워요 그 어깨\n나를 높이 들어 준\n그 위에서 본 꿈을\n따라가요 {G}이가\n[Verse 3]\n지금은 운동장에\n내 두 발로 서 있지만\n높이 뜬 공을 보면\n그 하늘이 떠올라\n[Pre-Chorus]\n그 어깨 위에서\n꿈을 처음 봤어요\n[Chorus]\n고마워요 그 어깨\n나를 높이 들어 준\n그 위에서 본 꿈을\n따라가요 {G}이가\n[Instrumental Break]\n[Bridge]\n언젠가 내 어깨가\n넓고 튼튼해지면\n이번엔 내가 업고\n세상 보여 드릴게\n[Final Chorus]\n고마워요 그 어깨\n사랑해요 정말로\n그 위에서 본 하늘\n잊지 않을게요\n[Outro]\n(높이 올라가)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064855_3jw5ua_0.mp3",
   "sizeBytes": 3907385
 }

@@ -1,7 +1,7 @@
 {
   "id": "44_ex1",
   "no": 44,
-  "player": "김민찬",
+  "nk": "39",
   "grade": 3,
   "version": "추가 1",
   "title": "Dino Power",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.488,
   "durationSec": 109.1,
   "highlightStartSec": 45.88,
-  "lyrics": "[Intro]\n(Dino power, 김민찬, roar)\n[Verse 1]\n쿵쿵 땅이 울리는 커다란 발소리\n운동장에 공룡이 나타났다\n던지고 잡고 달리는 힘이 넘쳐\n크아앙 소리에 모두가 깜짝 놀라\n[Pre-Chorus]\n쿵쿵 힘을 보여 줘 (Dino power)\n[Chorus]\nDino power 김민찬 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power 김민찬 (Roar)\n[Verse 2]\n작은 몸에 숨어 있는 거대한 공룡\n한 번 달리기 시작하면 아무도 못 막아\n마지막 이닝에도 첫 이닝처럼\n김민찬의 발소리는 멈추지 않아\n[Pre-Chorus]\n쿵쿵 힘을 보여 줘 (Dino power)\n[Chorus]\nDino power 김민찬 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power 김민찬 (Roar)\n[Bridge]\n(민찬!) 쿵쿵 (민찬!) 크아앙\n사십사번 김민찬 Dino power\n[Chorus]\nDino power 김민찬 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power 김민찬 (Roar)\n[Outro]\n(Dino power, 김민찬!)\n(Dino power, 김민찬!)",
+  "lyrics": "[Intro]\n(Dino power, {N}, roar)\n[Verse 1]\n쿵쿵 땅이 울리는 커다란 발소리\n운동장에 공룡이 나타났다\n던지고 잡고 달리는 힘이 넘쳐\n크아앙 소리에 모두가 깜짝 놀라\n[Pre-Chorus]\n쿵쿵 힘을 보여 줘 (Dino power)\n[Chorus]\nDino power {N} 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power {N} (Roar)\n[Verse 2]\n작은 몸에 숨어 있는 거대한 공룡\n한 번 달리기 시작하면 아무도 못 막아\n마지막 이닝에도 첫 이닝처럼\n{N}의 발소리는 멈추지 않아\n[Pre-Chorus]\n쿵쿵 힘을 보여 줘 (Dino power)\n[Chorus]\nDino power {N} 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power {N} (Roar)\n[Bridge]\n({G}!) 쿵쿵 ({G}!) 크아앙\n사십사번 {N} Dino power\n[Chorus]\nDino power {N} 쿵쿵\nDino power 사십사번 크아앙\n지치지 않는 공룡의 힘\nDino power {N} (Roar)\n[Outro]\n(Dino power, {N}!)\n(Dino power, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070054_kivdxv_0.mp3",
   "sizeBytes": 3493606
 }

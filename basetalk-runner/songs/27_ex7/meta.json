@@ -1,7 +1,7 @@
 {
   "id": "27_ex7",
   "no": 27,
-  "player": "김서준",
+  "nk": "4p",
   "grade": 6,
   "version": "추가 7",
   "title": "첫 마운드",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.906,
   "durationSec": 106.9,
   "highlightStartSec": 41.15,
-  "lyrics": "[Verse 1]\n처음 오른 그 언덕\n생각보다 높았지 (높았지)\n다리가 떨려 와도\n모자를 꾹 눌러써 (눌러써)\n관중석의 목소리가\n멀리서 웅웅거려 (웅웅거려)\n[Pre-Chorus]\n포수 미트 하나만 (Oh)\n그것만 바라봐 (Oh)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, 김서준\n[Verse 2]\n볼넷 하나 내주고\n고개를 숙였을 때 (숙였을 때)\n내야에서 들려온\n괜찮아 한마디 (한마디)\n그 말이 등을 밀어\n다시 공을 쥐었어 (쥐었어)\n[Pre-Chorus]\n포수 미트 하나만 (Oh)\n그것만 바라봐 (Oh)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, 김서준\n[Bridge]\n이제는 웃으며 (Ooh)\n그 언덕에 올라 (Ooh)\n떨리는 동생에게\n괜찮아 말해 줄게 (말해 줄게)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, 김서준",
+  "lyrics": "[Verse 1]\n처음 오른 그 언덕\n생각보다 높았지 (높았지)\n다리가 떨려 와도\n모자를 꾹 눌러써 (눌러써)\n관중석의 목소리가\n멀리서 웅웅거려 (웅웅거려)\n[Pre-Chorus]\n포수 미트 하나만 (Oh)\n그것만 바라봐 (Oh)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, {N}\n[Verse 2]\n볼넷 하나 내주고\n고개를 숙였을 때 (숙였을 때)\n내야에서 들려온\n괜찮아 한마디 (한마디)\n그 말이 등을 밀어\n다시 공을 쥐었어 (쥐었어)\n[Pre-Chorus]\n포수 미트 하나만 (Oh)\n그것만 바라봐 (Oh)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, {N}\n[Bridge]\n이제는 웃으며 (Ooh)\n그 언덕에 올라 (Ooh)\n떨리는 동생에게\n괜찮아 말해 줄게 (말해 줄게)\n[Chorus]\n첫 마운드 위에서 (Yeah)\n배운 건 단 하나 (Yeah)\n무서워도 던지는 것 (Oh)\n그게 용기야, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114025008_zdyasm_0.mp3",
   "sizeBytes": 3424224
 }

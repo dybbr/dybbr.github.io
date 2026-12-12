@@ -1,7 +1,7 @@
 {
   "id": "04_entry",
   "no": 4,
-  "player": "김주원",
+  "nk": "2h",
   "grade": 4,
   "version": "숏(등장곡)",
   "title": "침착하게 힘차게",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.697,
   "durationSec": 81.2,
   "highlightStartSec": 15.95,
-  "lyrics": "[Intro]\n(오오오오~ 가자!)\n[Verse 1]\n또렷한 눈으로 조용히 바라보는 단정하고 침착한 얼굴\n마스크를 쓰고 홈을 지키다가 마운드에도 내야에도 선다\n[Verse 2]\n살짝 올라간 입꼬리 그 여유 어떤 자리든 침착하게 해낸다\n사학년의 어깨 위에 실린 믿음 형들도 인정하는 든든함\n[Pre-Chorus]\n침착하게 그리고 힘차게\n[Chorus]\n지켜라 그리고 던져라 어디서든 침착하게\n네가 있어 우리는 든든해\n김주원 오오오오~\n[Bridge]\n조용한 눈빛 뒤에 숨은 뜨거운 마음\n[Chorus]\n지켜라 그리고 던져라 어디서든 침착하게\n네가 있어 우리는 든든해\n김주원 오오오오~\n[Outro]\n(오오오오~ 김주원!)",
+  "lyrics": "[Intro]\n(오오오오~ 가자!)\n[Verse 1]\n또렷한 눈으로 조용히 바라보는 단정하고 침착한 얼굴\n마스크를 쓰고 홈을 지키다가 마운드에도 내야에도 선다\n[Verse 2]\n살짝 올라간 입꼬리 그 여유 어떤 자리든 침착하게 해낸다\n사학년의 어깨 위에 실린 믿음 형들도 인정하는 든든함\n[Pre-Chorus]\n침착하게 그리고 힘차게\n[Chorus]\n지켜라 그리고 던져라 어디서든 침착하게\n네가 있어 우리는 든든해\n{N} 오오오오~\n[Bridge]\n조용한 눈빛 뒤에 숨은 뜨거운 마음\n[Chorus]\n지켜라 그리고 던져라 어디서든 침착하게\n네가 있어 우리는 든든해\n{N} 오오오오~\n[Outro]\n(오오오오~ {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261025164335_uq3yyv_0.mp3",
   "sizeBytes": 2601681
 }

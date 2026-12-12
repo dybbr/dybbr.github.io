@@ -1,7 +1,7 @@
 {
   "id": "26_ex6",
   "no": 26,
-  "player": "정민찬",
+  "nk": "xs",
   "grade": 5,
   "version": "추가 6",
   "title": "다이빙 캐치",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 124.6,
   "highlightStartSec": 15.16,
-  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, 정민찬\n[Verse 1]\n짧게 떨어지는 공 (앞으로!)\n힘껏 달려 나가 (앞으로!)\n잔디 위로 쭉 미끄러져 (슝!)\n글러브 끝에 쏙 (잡았다!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n다이빙 캐치! (Yeah!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, 정민찬\n[Verse 2]\n유니폼이 다 더러워져도 (괜찮아!)\n무릎에 풀물 들어도 (괜찮아!)\n번쩍 공을 들어 올려 (우와!)\n관중석이 들썩여 (우와!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n다이빙 캐치! (Yeah!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, 정민찬\n[Bridge]\n누구야? (민찬!)\n몇 번이야? (이십육번!)\n한 번 더 크게 (정민찬!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, 정민찬\n[Bridge]\n누구야? (민찬!)\n몇 번이야? (이십육번!)\n한 번 더 크게 (정민찬!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, 정민찬",
+  "lyrics": "[Intro]\n(Ready, go!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, {N}\n[Verse 1]\n짧게 떨어지는 공 (앞으로!)\n힘껏 달려 나가 (앞으로!)\n잔디 위로 쭉 미끄러져 (슝!)\n글러브 끝에 쏙 (잡았다!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n다이빙 캐치! (Yeah!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, {N}\n[Verse 2]\n유니폼이 다 더러워져도 (괜찮아!)\n무릎에 풀물 들어도 (괜찮아!)\n번쩍 공을 들어 올려 (우와!)\n관중석이 들썩여 (우와!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n다이빙 캐치! (Yeah!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십육번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십육번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n다이빙, 다이빙 (Hey!)\n몸을 날려 잡아 (Hey!)\n땅에 닿기 직전에 (Let's go!)\n잡았다, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114041928_b09kud_0.mp3",
   "sizeBytes": 3990141
 }

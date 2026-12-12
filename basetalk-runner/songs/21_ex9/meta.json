@@ -1,7 +1,7 @@
 {
   "id": "21_ex9",
   "no": 21,
-  "player": "남시윤",
+  "nk": "b9",
   "grade": 5,
   "version": "추가 9",
   "title": "손난로",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.65,
   "durationSec": 115.2,
   "highlightStartSec": 26.4,
-  "lyrics": "[Intro]\n(춥지 않니, 시윤아)\n[Verse 1]\n입김 나는 겨울 아침\n주머니 속 손난로\n장갑 위에 하나 더\n꼭 쥐여 준 온기\n[Verse 2]\n손 시린 연습 끝에\n차 문을 열었을 때\n미리 켜 둔 히터처럼\n날 기다린 사람\n[Pre-Chorus]\n추운 날이 오면\n그 손이 먼저 떠올라\n[Chorus]\n고마워요 내 손난로\n언제나 따뜻해서\n이 겨울 다 지나도\n기억할게 시윤이가\n[Verse 3]\n감기 걸린 밤에는\n이마에 얹은 손\n잠들 때까지 옆에서\n지켜 주던 그 숨\n[Pre-Chorus]\n추운 날이 오면\n그 손이 먼저 떠올라\n[Chorus]\n고마워요 내 손난로\n언제나 따뜻해서\n이 겨울 다 지나도\n기억할게 시윤이가\n[Instrumental Break]\n[Bridge]\n봄이 오면 내가\n꽃 한 송이 들고\n고맙다는 이 말을\n꼭 전해 드릴게\n[Final Chorus]\n고마워요 내 손난로\n사랑해요 정말로\n어떤 겨울이 와도\n우린 따뜻해\n[Outro]\n(따뜻하다, 우리 집)",
+  "lyrics": "[Intro]\n(춥지 않니, {G}아)\n[Verse 1]\n입김 나는 겨울 아침\n주머니 속 손난로\n장갑 위에 하나 더\n꼭 쥐여 준 온기\n[Verse 2]\n손 시린 연습 끝에\n차 문을 열었을 때\n미리 켜 둔 히터처럼\n날 기다린 사람\n[Pre-Chorus]\n추운 날이 오면\n그 손이 먼저 떠올라\n[Chorus]\n고마워요 내 손난로\n언제나 따뜻해서\n이 겨울 다 지나도\n기억할게 {G}이가\n[Verse 3]\n감기 걸린 밤에는\n이마에 얹은 손\n잠들 때까지 옆에서\n지켜 주던 그 숨\n[Pre-Chorus]\n추운 날이 오면\n그 손이 먼저 떠올라\n[Chorus]\n고마워요 내 손난로\n언제나 따뜻해서\n이 겨울 다 지나도\n기억할게 {G}이가\n[Instrumental Break]\n[Bridge]\n봄이 오면 내가\n꽃 한 송이 들고\n고맙다는 이 말을\n꼭 전해 드릴게\n[Final Chorus]\n고마워요 내 손난로\n사랑해요 정말로\n어떤 겨울이 와도\n우린 따뜻해\n[Outro]\n(따뜻하다, 우리 집)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064713_fetgib_0.mp3",
   "sizeBytes": 3690882
 }

@@ -33,7 +33,7 @@
     ];
     const SND_FADE_MS = 1200;
     // 📢 장내 아나운서 — 「일번 타자, 유격수, 이름.」을 조각(필재 목소리)으로 이어 튼 뒤 등장곡 · 조각을 바꾸면 ANN_V 를 올린다
-    //   조각 목록 announce/list.json (slot: 1~9번 타자 · pos: 포지션 · pinch: 대타 · name: 선수 이름 → 파일) · 쉼은 파일 끝에 들어 있음
+    //   조각 목록 announce/list.json (slot: 1~9번 타자 · pos: 포지션 · pinch: 대타 · name: 배번 → 이름 파일 · nk: 배번 → 이름 확인 글자, v2.217.0~ 이름 없음) · 쉼은 파일 끝에 들어 있음
     //   v2.113.0: full: 이름 → {"1"~"15": 「N번 타자, 이름.」, "0": 「대타, 이름.」} 문장 통째 파일(announce/f/) — 있으면 조각 대신 이것 한 파일 · 16~30번은 slot 조각 + 이름 조각(v2.113.1)
     const ANN_DIR = 'announce/', ANN_V = 3;
     const ANN_POS = [['p', '투수', /^(투수|P)$/i], ['c', '포수', /^(포수|C)$/i], ['1b', '1루수', /^(1루수|일루수|1B)$/i], ['2b', '2루수', /^(2루수|이루수|2B)$/i], ['3b', '3루수', /^(3루수|삼루수|3B)$/i],
@@ -122,17 +122,19 @@
 
     // ---------------- 👨‍👩‍👦 v2.176.0: 우리 가족 노래 (하코 D5-01 B안) ----------------
     //   개발자 로그인 · 음악 듣기 전용 코드로 들어왔을 때만 family-songs.json 을 받음 (학부모 · 운영진 화면엔 목록이 안 내려감)
-    //   음악 탭 맨 위 큰 카드: 형(승원 · 선수 주제곡) · 동생 원우 · 우진 · 사촌 해린 → 누르면 그 아이 노래를 이어서 재생
+    //   음악 탭 맨 위 큰 카드: 형(선수 주제곡) · 동생 · 사촌 → 누르면 그 아이 노래를 이어서 재생
+    //   🔒 v2.217.0: family-songs.json 에는 이름이 없음 → 서버 action=famSongs(개발자 · 음악 듣기만)가 준 이름으로 채움 (cheerFamFill)
     //   가족 곡은 「전체 · 인기순 · 학년」 목록에는 안 섞이고 재생 통계에도 안 셈 (byId 에만 넣음)
     let fam = [], famBro = null, famReq = null;
     function famOn() { try { return currentRole === 'dev' || !!(window.dyMusicMode && window.dyMusicMode()); } catch (e) { return false; } }
     function famLoad() {
         if (!famOn()) { if (fam.length) { fam = []; famBro = null; famReq = null; famDrop(); } return; }
         if (famReq) return;
-        famReq = fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+        const names = typeof apiGetJson === 'function' ? apiGetJson('action=famSongs').then(r => r && r.result === 'success' && r.names ? r.names : {}).catch(() => ({})) : Promise.resolve({});
+        famReq = Promise.all([fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null), names]).then(([j, nm]) => {
             if (!j || !famOn()) return;
             famBro = j.brother || null;
-            fam = (Array.isArray(j.siblings) ? j.siblings : []).filter(x => x && x.key && x.name && x.src).map(sb => {
+            fam = (Array.isArray(j.siblings) ? j.siblings : []).map(x => window.cheerFamFill ? window.cheerFamFill(x, nm) : null).filter(x => x && x.key && x.name && x.src).map(sb => {
                 const vers = window.cheerVersions ? window.cheerVersions(sb) : [];
                 return { key: sb.key, name: sb.name, rel: sb.rel || '동생', ico: sb.ico || '♪', color: /^#[0-9a-f]{6}$/i.test(sb.color || '') ? sb.color : '#2f62d6',
                     tracks: vers.map(v => ({ id: 'fam/' + sb.key + '/' + v.key, pid: 'fam/' + sb.key, fam: true, rel: sb.rel || '동생', ico: sb.ico || '♪', color: sb.color || '#2f62d6', no: 0, name: sb.name, g: 0, key: v.key,
@@ -150,7 +152,7 @@
         base = base.filter(id => byId.has(id)); order = order.filter(id => byId.has(id));
         if (built) renderAll();
     }
-    function famBroPerson() { return famBro ? people.find(p => p.no === famBro.no && p.name === String(famBro.name).trim()) || null : null; }
+    function famBroPerson() { return famBro ? people.find(p => p.no === famBro.no && (famBro.nk ? window.cheerNameKey && window.cheerNameKey(p.name) === famBro.nk : p.name === String(famBro.name).trim())) || null : null; }   // 🔒 v2.217.0: 형은 nk 로
     function famIds(k) {
         if (k === 'bro') { const b = famBroPerson(); return b ? b.tracks.map(t => t.id).filter(i => !isOff(i)) : []; }
         const f = fam.find(x => x.key === k); return f ? f.tracks.map(t => t.id) : [];
@@ -552,13 +554,16 @@
     const ANN_NUM = ['', '일', '이', '삼', '사', '오', '육', '칠', '팔', '구'];
     function annPieces(person, slot) {   // slot: 1~ 타순 · 0 대타 · -1 타순 밖 (조각이 없으면 null → 안내 없이 곡만)
         const m = annMan;
-        if (!m || !m.name || !m.name[person.name]) return null;
-        const fu = m.full && m.full[person.name] && m.full[person.name][slot];   // v2.113.0: 「N번 타자, 이름.」 문장 통째 녹음이 있으면 그 한 파일
+        // 🔒 v2.217.0: 공개 목록은 배번으로 찾음 (이름 없음) · nk(이름 확인 글자)가 다르면 배번을 물려받은 다른 아이라 안내 없이 곡만
+        const k = m && m.nk ? String(person.no || '') : person.name;
+        if (!m || !m.name || !k || !m.name[k]) return null;
+        if (m.nk && m.nk[k] && window.cheerNameKey && m.nk[k] !== window.cheerNameKey(person.name)) return null;
+        const fu = m.full && m.full[k] && m.full[k][slot];   // v2.113.0: 「N번 타자, 이름.」 문장 통째 녹음이 있으면 그 한 파일
         if (fu) return { files: [annUrl(fu)], text: (slot === 0 ? '대타' : slot + '번 타자') + ', ' + person.name };
         const q = [], says = [];
         if (slot === 0) { if (m.pinch) { q.push(m.pinch); says.push('대타'); } }
         else if (slot >= 1 && m.slot && m.slot[slot]) { q.push(m.slot[slot]); says.push(slot + '번 타자'); }
-        q.push(m.name[person.name]); says.push(person.name);   // v2.113.1: 포지션은 부르지 않음 (문장 통째와 맞춤)
+        q.push(m.name[k]); says.push(person.name);   // v2.113.1: 포지션은 부르지 않음 (문장 통째와 맞춤)
         return { files: q.map(annUrl), text: says.join(', ') };
     }
     function annStart(a, done) {

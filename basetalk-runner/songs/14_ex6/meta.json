@@ -1,7 +1,7 @@
 {
   "id": "14_ex6",
   "no": 14,
-  "player": "강태원",
+  "nk": "4s",
   "grade": 5,
   "version": "추가 6",
   "title": "어디든 오케이",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.789,
   "durationSec": 136.0,
   "highlightStartSec": 4.99,
-  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Verse 1]\n외야 끝에 세워 두면 (달려!)\n높은 공도 다 잡아 (잡았다!)\n내야 한가운데 두면 (막아!)\n땅볼도 척척 잡아 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n어디든 오케이! (Yeah!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Verse 2]\n감독님이 손짓하면 (네!)\n글러브 들고 뛰어가 (뛰어!)\n어느 자리에 서도 (최고!)\n웃는 얼굴 그대로 (최고!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n어디든 오케이! (Yeah!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Bridge]\n누구야? (태원!)\n몇 번이야? (십사번!)\n한 번 더 크게 (강태원!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원\n[Bridge]\n누구야? (태원!)\n몇 번이야? (십사번!)\n한 번 더 크게 (강태원!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, 강태원",
+  "lyrics": "[Intro]\n(Ole! Ole!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Verse 1]\n외야 끝에 세워 두면 (달려!)\n높은 공도 다 잡아 (잡았다!)\n내야 한가운데 두면 (막아!)\n땅볼도 척척 잡아 (아웃!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n어디든 오케이! (Yeah!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Verse 2]\n감독님이 손짓하면 (네!)\n글러브 들고 뛰어가 (뛰어!)\n어느 자리에 서도 (최고!)\n웃는 얼굴 그대로 (최고!)\n[Pre-Chorus]\n다 같이 외쳐! (Yeah!)\n어디든 오케이! (Yeah!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십사번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십사번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n어디든 오케이 (Hey!)\n맡겨만 줘, 오케이 (Hey!)\n외야든 내야든 (Let's go!)\n만능 선수, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031131_kgml5p_0.mp3",
   "sizeBytes": 4355437
 }

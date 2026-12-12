@@ -1,7 +1,7 @@
 {
   "id": "04_ex2",
   "no": 4,
-  "player": "김주원",
+  "nk": "2h",
   "grade": 4,
   "version": "추가 2",
   "title": "Shine Bright",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 104.7,
   "highlightStartSec": 40.94,
-  "lyrics": "[Intro]\n(Shine bright, 김주원, oh)\n[Verse 1]\n아침 햇살이 운동장에 쏟아질 때\n제일 먼저 반짝이는 하얀 유니폼\n웃음 반 땀방울 반 섞인 너의 하루\n작은 별 하나가 오늘 크게 빛나\n[Pre-Chorus]\n고개를 들어 봐 빛이 나 (Shine bright)\n[Chorus]\nShine bright 사번 더 크게\nShine bright 김주원 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright 김주원 (Oh oh)\n[Verse 2]\n사학년의 이름으로 큰 무대에 서\n형들처럼 되고 싶던 꿈이 가까워\n두 팔을 활짝 펴고 소리쳐 봐\n오늘의 주인공은 바로 너야\n[Pre-Chorus]\n고개를 들어 봐 빛이 나 (Shine bright)\n[Chorus]\nShine bright 사번 더 크게\nShine bright 김주원 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright 김주원 (Oh oh)\n[Bridge]\n(주원) 반짝 (주원) 빛나\n사번 김주원 Shine bright\n[Chorus]\nShine bright 김주원 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright 김주원 (Oh oh)\n[Outro]\n(Shine bright, 김주원!)\n(Shine bright, 김주원!)\n(Shine bright, 김주원!)",
+  "lyrics": "[Intro]\n(Shine bright, {N}, oh)\n[Verse 1]\n아침 햇살이 운동장에 쏟아질 때\n제일 먼저 반짝이는 하얀 유니폼\n웃음 반 땀방울 반 섞인 너의 하루\n작은 별 하나가 오늘 크게 빛나\n[Pre-Chorus]\n고개를 들어 봐 빛이 나 (Shine bright)\n[Chorus]\nShine bright 사번 더 크게\nShine bright {N} 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright {N} (Oh oh)\n[Verse 2]\n사학년의 이름으로 큰 무대에 서\n형들처럼 되고 싶던 꿈이 가까워\n두 팔을 활짝 펴고 소리쳐 봐\n오늘의 주인공은 바로 너야\n[Pre-Chorus]\n고개를 들어 봐 빛이 나 (Shine bright)\n[Chorus]\nShine bright 사번 더 크게\nShine bright {N} 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright {N} (Oh oh)\n[Bridge]\n({G}) 반짝 ({G}) 빛나\n사번 {N} Shine bright\n[Chorus]\nShine bright {N} 반짝반짝\nShine bright 사번 더 크게\n당당한 어깨 위로 빛이 쏟아져\nShine bright {N} (Oh oh)\n[Outro]\n(Shine bright, {N}!)\n(Shine bright, {N}!)\n(Shine bright, {N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065350_1y9uq7_0.mp3",
   "sizeBytes": 3353171
 }

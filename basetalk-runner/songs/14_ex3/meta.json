@@ -1,7 +1,7 @@
 {
   "id": "14_ex3",
   "no": 14,
-  "player": "강태원",
+  "nk": "4s",
   "grade": 5,
   "version": "추가 3",
   "title": "Vitamin",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 180.8,
   "highlightStartSec": 15.16,
-  "lyrics": "[Intro]\n(Vitamin, yeah)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, 강태원\n[Verse 1]\n졸린 눈을 비비던 팀\n네가 오면 눈이 번쩍 (번쩍)\n오렌지빛 그 웃음이\n아침 해를 닮아 있지 (Yeah)\n처방전은 필요 없어\n네 농담이면 다 나아 (다 나아)\n[Pre-Chorus]\n물 한 컵을 준비하고 (꿀꺽)\n오늘 치를 삼켜 보자 (Hey)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, 강태원\n[Verse 2]\n지친 다리 풀린 어깨\n한 알이면 다시 뛰지 (다시)\n부작용은 딱 한 가지\n자꾸 웃음 새어 나와 (Ha ha)\n매일매일 챙겨 먹자\n유통기한 없는 웃음 (Yeah)\n[Pre-Chorus]\n물 한 컵을 준비하고 (꿀꺽)\n오늘 치를 삼켜 보자 (Hey)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, 강태원\n[Bridge]\n누구야? (태원!)\n몇 번이야? (십사번!)\n십사번, 누구야? (강태원!)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, 강태원\n[Outro]\nVitamin, 강태원",
+  "lyrics": "[Intro]\n(Vitamin, yeah)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, {N}\n[Verse 1]\n졸린 눈을 비비던 팀\n네가 오면 눈이 번쩍 (번쩍)\n오렌지빛 그 웃음이\n아침 해를 닮아 있지 (Yeah)\n처방전은 필요 없어\n네 농담이면 다 나아 (다 나아)\n[Pre-Chorus]\n물 한 컵을 준비하고 (꿀꺽)\n오늘 치를 삼켜 보자 (Hey)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, {N}\n[Verse 2]\n지친 다리 풀린 어깨\n한 알이면 다시 뛰지 (다시)\n부작용은 딱 한 가지\n자꾸 웃음 새어 나와 (Ha ha)\n매일매일 챙겨 먹자\n유통기한 없는 웃음 (Yeah)\n[Pre-Chorus]\n물 한 컵을 준비하고 (꿀꺽)\n오늘 치를 삼켜 보자 (Hey)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십사번!)\n십사번, 누구야? ({N}!)\n[Chorus]\nVitamin, 하루 한 알 (Hey)\nVitamin, 웃음 한 알 (Hey)\n너를 보면 힘이 나, 기운이 솟아 (Let's go)\nVitamin, {N}\n[Outro]\nVitamin, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112134130_q22zpg_0.mp3",
   "sizeBytes": 5789873
 }

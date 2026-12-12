@@ -1,7 +1,7 @@
 {
   "id": "03_ex6",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 6",
   "title": "외쳐 봐",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.395,
   "durationSec": 139.2,
   "highlightStartSec": 4.41,
-  "lyrics": "[Intro]\n(Hey! Hey!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, 마성민\n[Verse 1]\n멀리 뜬 공 하나 (잡았다!)\n펜스 앞에 딱 서서 (잡았다!)\n바람 불어 흔들려도 (괜찮아!)\n두 발은 꼭 그 자리 (괜찮아!)\n[Pre-Chorus]\n준비됐니? (Yeah!)\n목소리 더! (Yeah!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, 마성민\n[Verse 2]\n한 걸음 더 앞으로 (달려라!)\n한 뼘 더 높이 뛰어 (날아라!)\n땀방울이 반짝이면 (빛난다!)\n우리 모두 다 같이 (소리쳐!)\n[Pre-Chorus]\n준비됐니? (Yeah!)\n목소리 더! (Yeah!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, 마성민\n[Bridge]\n누구야? (성민!)\n몇 번이야? (삼번!)\n한 번 더 크게 (마성민!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, 마성민\n[Bridge]\n누구야? (성민!)\n몇 번이야? (삼번!)\n한 번 더 크게 (마성민!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, 마성민",
+  "lyrics": "[Intro]\n(Hey! Hey!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, {N}\n[Verse 1]\n멀리 뜬 공 하나 (잡았다!)\n펜스 앞에 딱 서서 (잡았다!)\n바람 불어 흔들려도 (괜찮아!)\n두 발은 꼭 그 자리 (괜찮아!)\n[Pre-Chorus]\n준비됐니? (Yeah!)\n목소리 더! (Yeah!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, {N}\n[Verse 2]\n한 걸음 더 앞으로 (달려라!)\n한 뼘 더 높이 뛰어 (날아라!)\n땀방울이 반짝이면 (빛난다!)\n우리 모두 다 같이 (소리쳐!)\n[Pre-Chorus]\n준비됐니? (Yeah!)\n목소리 더! (Yeah!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n외쳐 봐, 더 크게 (Hey!)\n들려 줘, 더 멀리 (Hey!)\n온 동네가 다 알게 (Let's go!)\n외쳐 봐, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114023912_a2b3c0_0.mp3",
   "sizeBytes": 4456584
 }

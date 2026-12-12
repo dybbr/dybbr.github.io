@@ -1,7 +1,7 @@
 {
   "id": "25_ex1",
   "no": 25,
-  "player": "최진혁",
+  "nk": "r0",
   "grade": 2,
   "version": "추가 1",
   "title": "Mini Monster",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.116,
   "durationSec": 105.2,
   "highlightStartSec": 18.83,
-  "lyrics": "[Intro]\n(Mini monster, 최진혁, yeah)\n[Verse 1]\n팀에서 제일 작은 손 근데 힘은 장난 아냐\n마운드에 오르면 작은 괴물이 깨어나\n모자를 푹 눌러쓰고 크앙 하고 던져\n형들도 깜짝 놀라 눈이 동그래져\n[Pre-Chorus]\n작은 괴물이 나타났다 (Mini monster)\n[Chorus]\nMini monster 최진혁 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster 최진혁 (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\n[Verse 2]\n오늘도 형들 따라 공을 던지고\n집에 가서 거울 앞에서 폼을 연습해\n언젠가 저 형들처럼 크게 될 거야\n그날까지 작은 괴물은 쑥쑥 자라\n[Pre-Chorus]\n작은 괴물이 나타났다 (Mini monster)\n[Chorus]\nMini monster 최진혁 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster 최진혁 (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\n[Bridge]\n(진혁!) 크앙 (진혁!) 던져\n이십오번 최진혁 Mini monster\n[Chorus]\nMini monster 최진혁 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster 최진혁 (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인",
+  "lyrics": "[Intro]\n(Mini monster, {N}, yeah)\n[Verse 1]\n팀에서 제일 작은 손 근데 힘은 장난 아냐\n마운드에 오르면 작은 괴물이 깨어나\n모자를 푹 눌러쓰고 크앙 하고 던져\n형들도 깜짝 놀라 눈이 동그래져\n[Pre-Chorus]\n작은 괴물이 나타났다 (Mini monster)\n[Chorus]\nMini monster {N} 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster {N} (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\n[Verse 2]\n오늘도 형들 따라 공을 던지고\n집에 가서 거울 앞에서 폼을 연습해\n언젠가 저 형들처럼 크게 될 거야\n그날까지 작은 괴물은 쑥쑥 자라\n[Pre-Chorus]\n작은 괴물이 나타났다 (Mini monster)\n[Chorus]\nMini monster {N} 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster {N} (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\n[Bridge]\n({G}!) 크앙 ({G}!) 던져\n이십오번 {N} Mini monster\n[Chorus]\nMini monster {N} 크앙\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인\nMini monster {N} (Hey)\nMini monster 이십오번 씩씩하게\n작아도 괜찮아 힘은 거인",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108070056_j0vyqp_0.mp3",
   "sizeBytes": 3369890
 }

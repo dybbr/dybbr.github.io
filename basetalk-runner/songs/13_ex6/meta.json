@@ -1,7 +1,7 @@
 {
   "id": "13_ex6",
   "no": 13,
-  "player": "박세훈",
+  "nk": "sg",
   "grade": 5,
   "version": "추가 6",
   "title": "파이팅",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.604,
   "durationSec": 125.2,
   "highlightStartSec": 32.09,
-  "lyrics": "[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, 박세훈\n[Verse 1]\n마운드에 올라서면 (파이팅!)\n첫 공부터 힘차게 (파이팅!)\n떨려도 괜찮아 (괜찮아!)\n우리가 있잖아 (괜찮아!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n목소리 크게! (Yeah!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, 박세훈\n[Verse 2]\n땅볼이 굴러오면 (잡아라!)\n두 손 모아 받쳐서 (잡아라!)\n일루로 쭉 던지면 (아웃!)\n다 같이 손뼉 쳐 (아웃!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n목소리 크게! (Yeah!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, 박세훈\n[Bridge]\n누구야? (세훈!)\n몇 번이야? (십삼번!)\n한 번 더 크게 (박세훈!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, 박세훈\n[Bridge]\n누구야? (세훈!)\n몇 번이야? (십삼번!)\n한 번 더 크게 (박세훈!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, 박세훈",
+  "lyrics": "[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, {N}\n[Verse 1]\n마운드에 올라서면 (파이팅!)\n첫 공부터 힘차게 (파이팅!)\n떨려도 괜찮아 (괜찮아!)\n우리가 있잖아 (괜찮아!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n목소리 크게! (Yeah!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, {N}\n[Verse 2]\n땅볼이 굴러오면 (잡아라!)\n두 손 모아 받쳐서 (잡아라!)\n일루로 쭉 던지면 (아웃!)\n다 같이 손뼉 쳐 (아웃!)\n[Pre-Chorus]\n다 같이 일어나! (Yeah!)\n목소리 크게! (Yeah!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (십삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n파이팅, 파이팅 (Hey!)\n할 수 있어, 파이팅 (Hey!)\n우리 목소리 받아 (Let's go!)\n파이팅, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114030557_xfon12_0.mp3",
   "sizeBytes": 4008531
 }

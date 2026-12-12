@@ -1,7 +1,7 @@
 {
   "id": "16_ex7",
   "no": 16,
-  "player": "정서현",
+  "nk": "l4",
   "grade": 3,
   "version": "추가 7",
   "title": "이단 뛰기",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.07,
   "durationSec": 108.1,
   "highlightStartSec": 45.74,
-  "lyrics": "[Intro]\n(Ooh)\n[Verse 1]\n아파트 앞마당에서\n줄넘기를 했어 (했어)\n이단 뛰기 열 번이\n처음엔 어려웠지 (어려웠지)\n줄에 걸린 발목이\n빨갛게 됐어 (됐어)\n[Pre-Chorus]\n그래도 다시 (Oh)\n줄을 돌렸어 (Oh)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 서현이\n[Verse 2]\n이제는 내야에서\n발이 가벼워 (가벼워)\n공이 튀어 올라도\n먼저 뛰어올라 (뛰어올라)\n줄넘기 덕분인 걸\n나만 알고 있어 (알고 있어)\n[Pre-Chorus]\n그래도 다시 (Oh)\n줄을 돌렸어 (Oh)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 서현이\n[Bridge]\n오늘 밤도 앞마당에 (Ooh)\n줄 소리가 나면 (Ooh)\n그건 내일을 위해\n뛰는 소리야 (소리야)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 서현이",
+  "lyrics": "[Intro]\n(Ooh)\n[Verse 1]\n아파트 앞마당에서\n줄넘기를 했어 (했어)\n이단 뛰기 열 번이\n처음엔 어려웠지 (어려웠지)\n줄에 걸린 발목이\n빨갛게 됐어 (됐어)\n[Pre-Chorus]\n그래도 다시 (Oh)\n줄을 돌렸어 (Oh)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 {G}이\n[Verse 2]\n이제는 내야에서\n발이 가벼워 (가벼워)\n공이 튀어 올라도\n먼저 뛰어올라 (뛰어올라)\n줄넘기 덕분인 걸\n나만 알고 있어 (알고 있어)\n[Pre-Chorus]\n그래도 다시 (Oh)\n줄을 돌렸어 (Oh)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 {G}이\n[Bridge]\n오늘 밤도 앞마당에 (Ooh)\n줄 소리가 나면 (Ooh)\n그건 내일을 위해\n뛰는 소리야 (소리야)\n[Chorus]\n한 번 두 번 넘다 보면 (Yeah)\n하늘에 닿을 것 같아 (Yeah)\n가볍게 뛰어오르는 (Oh)\n우리 {G}이",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114034300_uzzvpe_0.mp3",
   "sizeBytes": 3462677
 }

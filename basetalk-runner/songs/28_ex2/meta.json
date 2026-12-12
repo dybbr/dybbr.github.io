@@ -1,7 +1,7 @@
 {
   "id": "28_ex2",
   "no": 28,
-  "player": "고에이든",
+  "nk": "jl",
   "grade": 4,
   "version": "추가 2",
   "title": "Puzzle",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.906,
   "durationSec": 120.0,
   "highlightStartSec": 23.17,
-  "lyrics": "[Intro]\n(Puzzle, 고에이든, click)\n(Click! Click 고에이든! Click click click~ 고에이든!)\n[Verse 1]\n아홉 개의 조각이 모여야 완성되는 그림\n그중에 딱 맞는 조각 하나가 바로 너\n모서리도 가운데도 어디든 꼭 맞아\n네가 들어가면 그림이 선명해져\n[Pre-Chorus]\n딸깍 하고 맞춰 봐 (Puzzle)\n[Chorus]\nPuzzle 고에이든 딱 맞아\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle 고에이든 (Click)\n[Verse 2]\n처음엔 어디에 맞을지 몰랐던 조각\n하루하루 연습하며 자리를 찾았어\n안경 너머 반짝이는 꿈의 그림\n오늘 한 조각 더 맞춰 가는 중\n[Pre-Chorus]\n딸깍 하고 맞춰 봐 (Puzzle)\n[Chorus]\nPuzzle 고에이든 딱 맞아\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle 고에이든 (Click)\n[Bridge]\n(에이든) 딸깍 (에이든) 완성\n이십팔번 고에이든 Puzzle\n(Puzzle 고에이든! Click click click~ 퍼즐 퍼즐!)\n(퍼즐 퍼즐 고에이든! Click click click~)\n[Bridge]\n(에이든) 딸깍 (에이든) 완성\n[Chorus]\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle 고에이든 (Click)\n[Outro]\n(고에이든! Click click click~)",
+  "lyrics": "[Intro]\n(Puzzle, {N}, click)\n(Click! Click {N}! Click click click~ {N}!)\n[Verse 1]\n아홉 개의 조각이 모여야 완성되는 그림\n그중에 딱 맞는 조각 하나가 바로 너\n모서리도 가운데도 어디든 꼭 맞아\n네가 들어가면 그림이 선명해져\n[Pre-Chorus]\n딸깍 하고 맞춰 봐 (Puzzle)\n[Chorus]\nPuzzle {N} 딱 맞아\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle {N} (Click)\n[Verse 2]\n처음엔 어디에 맞을지 몰랐던 조각\n하루하루 연습하며 자리를 찾았어\n안경 너머 반짝이는 꿈의 그림\n오늘 한 조각 더 맞춰 가는 중\n[Pre-Chorus]\n딸깍 하고 맞춰 봐 (Puzzle)\n[Chorus]\nPuzzle {N} 딱 맞아\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle {N} (Click)\n[Bridge]\n({G}) 딸깍 ({G}) 완성\n이십팔번 {N} Puzzle\n(Puzzle {N}! Click click click~ 퍼즐 퍼즐!)\n(퍼즐 퍼즐 {N}! Click click click~)\n[Bridge]\n({G}) 딸깍 ({G}) 완성\n[Chorus]\nPuzzle 이십팔번 마지막 조각\n네가 있어야 그림이 완성돼\nPuzzle {N} (Click)\n[Outro]\n({N}! Click click click~)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108065722_7swb01_0.mp3",
   "sizeBytes": 3843019
 }

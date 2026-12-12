@@ -1,7 +1,7 @@
 {
   "id": "05_ex9",
   "no": 5,
-  "player": "박도현",
+  "nk": "c0",
   "grade": 5,
   "version": "추가 9",
   "title": "밥 냄새",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.604,
   "durationSec": 151.4,
   "highlightStartSec": 40.1,
-  "lyrics": "[Intro]\n(다녀왔습니다)\n[Verse 1]\n해 질 녘 골목 끝에\n불 켜진 우리 집 창\n현관문 열기 전에\n벌써 나는 밥 냄새\n[Verse 2]\n흙투성이 운동화\n아무 데나 벗어도\n잔소리 한 번 하고\n또 씻어 놓는 손\n[Pre-Chorus]\n배고픈 내 마음까지\n어떻게 다 알았을까\n[Chorus]\n고마워요 우리 집\n따뜻한 밥 한 그릇\n그 힘으로 내일도\n달릴게요 도현이가\n[Verse 3]\n경기에 진 날에는\n말없이 숟가락에\n반찬 하나 올려 주던\n그 마음 알았어요\n[Pre-Chorus]\n배고픈 내 마음까지\n어떻게 다 알았을까\n[Chorus]\n고마워요 우리 집\n따뜻한 밥 한 그릇\n그 힘으로 내일도\n달릴게요 도현이가\n[Instrumental Break]\n[Bridge]\n나중에 내가 크면\n맛있는 밥 지어서\n식탁에 마주 앉아\n오늘 얘기 할게요\n[Final Chorus]\n고마워요 우리 집\n세상 제일 맛있는\n그 냄새 맡으면서\n나는 자라요\n[Outro]\n(잘 먹겠습니다)",
+  "lyrics": "[Intro]\n(다녀왔습니다)\n[Verse 1]\n해 질 녘 골목 끝에\n불 켜진 우리 집 창\n현관문 열기 전에\n벌써 나는 밥 냄새\n[Verse 2]\n흙투성이 운동화\n아무 데나 벗어도\n잔소리 한 번 하고\n또 씻어 놓는 손\n[Pre-Chorus]\n배고픈 내 마음까지\n어떻게 다 알았을까\n[Chorus]\n고마워요 우리 집\n따뜻한 밥 한 그릇\n그 힘으로 내일도\n달릴게요 {G}이가\n[Verse 3]\n경기에 진 날에는\n말없이 숟가락에\n반찬 하나 올려 주던\n그 마음 알았어요\n[Pre-Chorus]\n배고픈 내 마음까지\n어떻게 다 알았을까\n[Chorus]\n고마워요 우리 집\n따뜻한 밥 한 그릇\n그 힘으로 내일도\n달릴게요 {G}이가\n[Instrumental Break]\n[Bridge]\n나중에 내가 크면\n맛있는 밥 지어서\n식탁에 마주 앉아\n오늘 얘기 할게요\n[Final Chorus]\n고마워요 우리 집\n세상 제일 맛있는\n그 냄새 맡으면서\n나는 자라요\n[Outro]\n(잘 먹겠습니다)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205064608_ux9kuy_0.mp3",
   "sizeBytes": 4847793
 }

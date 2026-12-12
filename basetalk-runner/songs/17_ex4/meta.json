@@ -1,7 +1,7 @@
 {
   "id": "17_ex4",
   "no": 17,
-  "player": "박태이",
+  "nk": "48",
   "grade": 6,
   "version": "추가 4",
   "title": "다르게 가",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.511,
   "durationSec": 170.3,
   "highlightStartSec": 97.04,
-  "lyrics": "[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, 박태이\n[Verse 1]\n똑같은 건 재미없어\n넌 반대로 그려 가 (Yeah)\n거울 속에 비친 세상\n거기가 네 놀이터 (놀이터)\n남들 모두 줄 설 때\n넌 새 길을 만들어 (만들어)\n[Pre-Chorus]\n지도에는 없는 골목 (Oh, oh)\n왼쪽으로 꺾어 들어가 (Hey)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, 박태이\n[Verse 2]\n특별하단 말보다는\n너답다는 말이 좋아 (좋아)\n하나뿐인 왼손 사인\n세상에 딱 한 장뿐 (한 장)\n다른 것은 틀린 게 아냐\n다른 것은 빛나는 거야 (빛나)\n[Pre-Chorus]\n지도에는 없는 골목 (Oh, oh)\n왼쪽으로 꺾어 들어가 (Hey)\n왼쪽으로 꺾어 들어가 (Hey)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, 박태이\n[Bridge]\n등번호 십칠번 (Hey)\n그 이름 박태이 (Hey)\n다 같이 불러 (박태이!)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, 박태이\n[Outro]\nLeft, left, 박태이\n(Left, left, 박태이)",
+  "lyrics": "[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, {N}\n[Verse 1]\n똑같은 건 재미없어\n넌 반대로 그려 가 (Yeah)\n거울 속에 비친 세상\n거기가 네 놀이터 (놀이터)\n남들 모두 줄 설 때\n넌 새 길을 만들어 (만들어)\n[Pre-Chorus]\n지도에는 없는 골목 (Oh, oh)\n왼쪽으로 꺾어 들어가 (Hey)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, {N}\n[Verse 2]\n특별하단 말보다는\n너답다는 말이 좋아 (좋아)\n하나뿐인 왼손 사인\n세상에 딱 한 장뿐 (한 장)\n다른 것은 틀린 게 아냐\n다른 것은 빛나는 거야 (빛나)\n[Pre-Chorus]\n지도에는 없는 골목 (Oh, oh)\n왼쪽으로 꺾어 들어가 (Hey)\n왼쪽으로 꺾어 들어가 (Hey)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, {N}\n[Bridge]\n등번호 십칠번 (Hey)\n그 이름 {N} (Hey)\n다 같이 불러 ({N}!)\n[Chorus]\nLeft, left, 다르게 가 (Hey)\nLeft, left, 나답게 가 (Hey)\n모두 오른쪽 볼 때, 넌 왼쪽을 봐 (Let's go)\nLeft, left, {N}\n[Outro]\nLeft, left, {N}\n(Left, left, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112132943_wobzx1_0.mp3",
   "sizeBytes": 5452162
 }

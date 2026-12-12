@@ -1,7 +1,7 @@
 {
   "id": "03_ex5",
   "no": 3,
-  "player": "마성민",
+  "nk": "ts",
   "grade": 6,
   "version": "추가 5",
   "title": "하늘을 잡아",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.673,
   "durationSec": 132.2,
   "highlightStartSec": 68.22,
-  "lyrics": "[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, 마성민\n[Verse 1]\n바람이 먼저 속삭여\n공이 갈 길을 미리 (미리)\n초록 잔디 끝에 서면\n온 하늘이 내 무대 (무대)\n[Pre-Chorus]\n심장이 쿵 울린다 (Oh, oh)\n이제 네가 날 차례 (Hey)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, 마성민\n[Bridge]\n등번호 삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (마성민!)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, 마성민\n[Bridge]\n등번호 삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 (마성민!)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, 마성민",
+  "lyrics": "[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, {N}\n[Verse 1]\n바람이 먼저 속삭여\n공이 갈 길을 미리 (미리)\n초록 잔디 끝에 서면\n온 하늘이 내 무대 (무대)\n[Pre-Chorus]\n심장이 쿵 울린다 (Oh, oh)\n이제 네가 날 차례 (Hey)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, {N}\n[Bridge]\n등번호 삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, {N}\n[Bridge]\n등번호 삼번 (Hey)\n모두 일어나 (Hey)\n그 이름 불러 ({N}!)\n[Chorus]\n하늘을 잡아, 더 높이 높이 (Hey)\n두 손 뻗으면, 다 닿을 거야 (Hey)\n멀리 날아도, 끝까지 간다 (Let's go)\n하늘을 잡아, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114023824_d2mlsh_0.mp3",
   "sizeBytes": 4233393
 }

@@ -1,7 +1,7 @@
 {
   "id": "16_ex9",
   "no": 16,
-  "player": "정서현",
+  "nk": "l4",
   "grade": 3,
   "version": "추가 9",
   "title": "내가 불러 줄게",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.068,
   "durationSec": 128.4,
   "highlightStartSec": 32.4,
-  "lyrics": "[Intro]\n(서현이가 불러요)\n[Verse 1]\n아기였던 나에게\n불러 주던 자장가\n가사는 잊었는데\n그 목소리는 남아\n[Verse 2]\n지금은 운동장에서\n내 이름 불러 주는\n그 목소리 들으면\n마음이 포근해요\n[Pre-Chorus]\n이번엔 내 차례예요\n들어 주실래요\n[Chorus]\n고마워요 이 노래로\n마음을 전할게요\n자장가를 받은 만큼\n불러요 서현이가\n[Verse 3]\n서툰 목소리라도\n음정이 틀려도\n끝까지 들어 주면\n그걸로 충분해요\n[Pre-Chorus]\n이번엔 내 차례예요\n들어 주실래요\n[Chorus]\n고마워요 이 노래로\n마음을 전할게요\n자장가를 받은 만큼\n불러요 서현이가\n[Instrumental Break]\n[Bridge]\n오늘 밤엔 내가\n자장가 불러 줄게\n하루 동안 고생한\n우리 가족 위해서\n[Final Chorus]\n고마워요 이 노래로\n사랑해요 정말로\n오늘도 포근하게\n잘 자요 우리 집\n[Outro]\n(잘 자요, 사랑해요)",
+  "lyrics": "[Intro]\n({G}이가 불러요)\n[Verse 1]\n아기였던 나에게\n불러 주던 자장가\n가사는 잊었는데\n그 목소리는 남아\n[Verse 2]\n지금은 운동장에서\n내 이름 불러 주는\n그 목소리 들으면\n마음이 포근해요\n[Pre-Chorus]\n이번엔 내 차례예요\n들어 주실래요\n[Chorus]\n고마워요 이 노래로\n마음을 전할게요\n자장가를 받은 만큼\n불러요 {G}이가\n[Verse 3]\n서툰 목소리라도\n음정이 틀려도\n끝까지 들어 주면\n그걸로 충분해요\n[Pre-Chorus]\n이번엔 내 차례예요\n들어 주실래요\n[Chorus]\n고마워요 이 노래로\n마음을 전할게요\n자장가를 받은 만큼\n불러요 {G}이가\n[Instrumental Break]\n[Bridge]\n오늘 밤엔 내가\n자장가 불러 줄게\n하루 동안 고생한\n우리 가족 위해서\n[Final Chorus]\n고마워요 이 노래로\n사랑해요 정말로\n오늘도 포근하게\n잘 자요 우리 집\n[Outro]\n(잘 자요, 사랑해요)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205065045_u7uhrk_0.mp3",
   "sizeBytes": 4113021
 }

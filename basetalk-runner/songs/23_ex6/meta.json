@@ -1,7 +1,7 @@
 {
   "id": "23_ex6",
   "no": 23,
-  "player": "손지완",
+  "nk": "8x",
   "grade": 5,
   "version": "추가 6",
   "title": "외야 끝까지",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.255,
   "durationSec": 121.1,
   "highlightStartSec": 53.08,
-  "lyrics": "[Intro]\n(Stomp! Stomp! Clap!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, 손지완\n[Verse 1]\n딱 소리가 울리면 (출발!)\n등 뒤로 뛰어가 (출발!)\n고개 들어 공을 보고 (거기!)\n두 팔 쭉 뻗어 (잡았다!)\n[Pre-Chorus]\n다 같이 발 굴러! (Yeah!)\n외야 끝까지! (Yeah!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, 손지완\n[Verse 2]\n바람이 불어와도 (괜찮아!)\n해가 눈부셔도 (괜찮아!)\n글러브 속에 쏙 (아웃!)\n모두 함께 박수 (아웃!)\n[Pre-Chorus]\n다 같이 발 굴러! (Yeah!)\n외야 끝까지! (Yeah!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, 손지완\n[Bridge]\n누구야? (지완!)\n몇 번이야? (이십삼번!)\n한 번 더 크게 (손지완!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, 손지완\n[Bridge]\n누구야? (지완!)\n몇 번이야? (이십삼번!)\n한 번 더 크게 (손지완!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, 손지완",
+  "lyrics": "[Intro]\n(Stomp! Stomp! Clap!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, {N}\n[Verse 1]\n딱 소리가 울리면 (출발!)\n등 뒤로 뛰어가 (출발!)\n고개 들어 공을 보고 (거기!)\n두 팔 쭉 뻗어 (잡았다!)\n[Pre-Chorus]\n다 같이 발 굴러! (Yeah!)\n외야 끝까지! (Yeah!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, {N}\n[Verse 2]\n바람이 불어와도 (괜찮아!)\n해가 눈부셔도 (괜찮아!)\n글러브 속에 쏙 (아웃!)\n모두 함께 박수 (아웃!)\n[Pre-Chorus]\n다 같이 발 굴러! (Yeah!)\n외야 끝까지! (Yeah!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십삼번!)\n한 번 더 크게 ({N}!)\n[Chorus]\n외야 끝까지 (달려!)\n담장 앞까지 (달려!)\n떨어지기 전에 (Let's go!)\n잡아라, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114041926_xmiazc_0.mp3",
   "sizeBytes": 3878128
 }

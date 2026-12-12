@@ -1,7 +1,7 @@
 {
   "id": "38_ex2",
   "no": 38,
-  "player": "하승민",
+  "nk": "fs",
   "grade": 6,
   "version": "추가 2",
   "title": "Moonshot",
@@ -11,7 +11,7 @@
   "firstBeatSec": 1.463,
   "durationSec": 113.0,
   "highlightStartSec": 7.31,
-  "lyrics": "[Intro]\n(Moonshot, 하승민, fly)\n[Verse 1]\n담장은 너무 낮아 목표는 저 달\n힘껏 휘두른 배트가 밤하늘을 그어\n하얀 공이 점이 되어 별 사이로 사라져\n모두가 고개 들어 달을 바라봐\n[Pre-Chorus]\n달까지 날려 보내 (Moonshot)\n[Chorus]\nMoonshot 하승민 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot 하승민 (Fly)\n[Verse 2]\n마지막 여름밤의 커다란 보름달\n그 달에 닿을 만큼 크게 꿈꿔 봐\n친구들의 함성이 로켓처럼 밀어 줘\n하늘 끝에 새겨 둘 너의 이름\n[Pre-Chorus]\n달까지 날려 보내 (Moonshot)\n[Chorus]\nMoonshot 하승민 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot 하승민 (Fly)\n[Bridge]\n(승민) 날아 (승민) 달까지\n삼십팔번 하승민 Moonshot\n[Chorus]\nMoonshot 하승민 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot 하승민 (Fly)\n[Outro]\n(Moonshot, 하승민!)\n(하승민!)",
+  "lyrics": "[Intro]\n(Moonshot, {N}, fly)\n[Verse 1]\n담장은 너무 낮아 목표는 저 달\n힘껏 휘두른 배트가 밤하늘을 그어\n하얀 공이 점이 되어 별 사이로 사라져\n모두가 고개 들어 달을 바라봐\n[Pre-Chorus]\n달까지 날려 보내 (Moonshot)\n[Chorus]\nMoonshot {N} 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot {N} (Fly)\n[Verse 2]\n마지막 여름밤의 커다란 보름달\n그 달에 닿을 만큼 크게 꿈꿔 봐\n친구들의 함성이 로켓처럼 밀어 줘\n하늘 끝에 새겨 둘 너의 이름\n[Pre-Chorus]\n달까지 날려 보내 (Moonshot)\n[Chorus]\nMoonshot {N} 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot {N} (Fly)\n[Bridge]\n({G}) 날아 ({G}) 달까지\n삼십팔번 {N} Moonshot\n[Chorus]\nMoonshot {N} 달까지\nMoonshot 삼십팔번 더 높이\n웃으며 날린 공이 하늘을 넘어\nMoonshot {N} (Fly)\n[Outro]\n(Moonshot, {N}!)\n({N}!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064543_a21akp_0.mp3",
   "sizeBytes": 3617322
 }

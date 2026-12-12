@@ -1,7 +1,7 @@
 {
   "id": "29_ex7",
   "no": 29,
-  "player": "고준서",
+  "nk": "mx",
   "grade": 5,
   "version": "추가 7",
   "title": "거울 앞에서",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.673,
   "durationSec": 120.0,
   "highlightStartSec": 58.93,
-  "lyrics": "[Verse 1]\n모두 잠든 밤에\n거울 앞에 서 (앞에 서)\n수건 하나 손에 쥐고\n투구 폼을 해 (폼을 해)\n왼발을 들고 멈춰\n천천히 내디뎌 (내디뎌)\n[Pre-Chorus]\n공은 없어도 (Oh)\n마음은 마운드 (Oh)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, 고준서\n[Verse 2]\n수건 끝이 휙 하고\n바람을 가를 때 (가를 때)\n엄마가 문을 열고\n그만 자라 웃어 (웃어)\n조금만 더 하고\n금방 잘게요 (잘게요)\n[Pre-Chorus]\n공은 없어도 (Oh)\n마음은 마운드 (Oh)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, 고준서\n[Bridge]\n언젠가 큰 구장 (Ooh)\n마운드에 서면 (Ooh)\n이 밤의 거울을\n떠올릴 거야 (떠올릴 거야)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, 고준서",
+  "lyrics": "[Verse 1]\n모두 잠든 밤에\n거울 앞에 서 (앞에 서)\n수건 하나 손에 쥐고\n투구 폼을 해 (폼을 해)\n왼발을 들고 멈춰\n천천히 내디뎌 (내디뎌)\n[Pre-Chorus]\n공은 없어도 (Oh)\n마음은 마운드 (Oh)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, {N}\n[Verse 2]\n수건 끝이 휙 하고\n바람을 가를 때 (가를 때)\n엄마가 문을 열고\n그만 자라 웃어 (웃어)\n조금만 더 하고\n금방 잘게요 (잘게요)\n[Pre-Chorus]\n공은 없어도 (Oh)\n마음은 마운드 (Oh)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, {N}\n[Bridge]\n언젠가 큰 구장 (Ooh)\n마운드에 서면 (Ooh)\n이 밤의 거울을\n떠올릴 거야 (떠올릴 거야)\n[Chorus]\n거울 속의 나에게 (Yeah)\n오늘도 약속해 (Yeah)\n내일은 더 멀리 (Oh)\n던질 거야, {N}",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261114031948_v0q7b9_0.mp3",
   "sizeBytes": 3844691
 }

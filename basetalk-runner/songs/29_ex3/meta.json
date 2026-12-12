@@ -1,7 +1,7 @@
 {
   "id": "29_ex3",
   "no": 29,
-  "player": "고준서",
+  "nk": "mx",
   "grade": 5,
   "version": "추가 3",
   "title": "Surprise",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.209,
   "durationSec": 141.7,
   "highlightStartSec": 2.32,
-  "lyrics": "[Intro]\n(Surprise, 깜짝)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, 고준서\n[Verse 1]\n리본 묶인 상자 하나\n조용하게 놓여 있지 (뭘까?)\n흔들어도 소리 없고\n들어 보면 꽤 묵직해 (묵직)\n뚜껑 여는 그 순간에\n폭죽들이 터져 나와 (펑)\n[Pre-Chorus]\n셋을 세면 열어 보자 (하나, 둘)\n눈 감으면 안 되는 거야 (셋)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, 고준서\n[Verse 2]\n장난스레 웃는 얼굴\n그 뒤에 뭘 숨겼을까 (비밀)\n왼손에서 나온 것이\n매번 다른 선물이지 (선물)\n파티는 안 끝났어요\n상자 아직 남았어요 (하나 더)\n[Pre-Chorus]\n셋을 세면 열어 보자 (하나, 둘)\n눈 감으면 안 되는 거야 (셋)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, 고준서\n[Bridge]\n누구야? (준서!)\n몇 번이야? (이십구번!)\n이십구번, 누구야? (고준서!)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, 고준서\n[Bridge]\n누구야? (준서!)\n몇 번이야? (이십구번!)\n이십구번, 누구야? (고준서!)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, 고준서\n[Outro]\n(Surprise, 고준서)",
+  "lyrics": "[Intro]\n(Surprise, 깜짝)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, {N}\n[Verse 1]\n리본 묶인 상자 하나\n조용하게 놓여 있지 (뭘까?)\n흔들어도 소리 없고\n들어 보면 꽤 묵직해 (묵직)\n뚜껑 여는 그 순간에\n폭죽들이 터져 나와 (펑)\n[Pre-Chorus]\n셋을 세면 열어 보자 (하나, 둘)\n눈 감으면 안 되는 거야 (셋)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, {N}\n[Verse 2]\n장난스레 웃는 얼굴\n그 뒤에 뭘 숨겼을까 (비밀)\n왼손에서 나온 것이\n매번 다른 선물이지 (선물)\n파티는 안 끝났어요\n상자 아직 남았어요 (하나 더)\n[Pre-Chorus]\n셋을 세면 열어 보자 (하나, 둘)\n눈 감으면 안 되는 거야 (셋)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십구번!)\n이십구번, 누구야? ({N}!)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, {N}\n[Bridge]\n누구야? ({G}!)\n몇 번이야? (이십구번!)\n이십구번, 누구야? ({N}!)\n[Chorus]\nSurprise, 깜짝이야 (깜짝)\nSurprise, 또 놀랐지 (깜짝)\n선물 상자 열면, 네가 튀어나와 (Let's go)\nSurprise, {N}\n[Outro]\n(Surprise, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261112140825_07wra7_0.mp3",
   "sizeBytes": 4536832
 }

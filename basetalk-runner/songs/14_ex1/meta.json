@@ -1,7 +1,7 @@
 {
   "id": "14_ex1",
   "no": 14,
-  "player": "강태원",
+  "nk": "4s",
   "grade": 5,
   "version": "추가 1",
   "title": "Golden Hour",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.72,
   "durationSec": 140.0,
   "highlightStartSec": 63.37,
-  "lyrics": "[Intro]\n(Golden hour, golden hour, 강태원)\n[Verse 1]\n해가 기울 때 운동장은 금빛이 돼\n그 빛 한가운데 달려가는 너의 그림자\n외야의 끝까지 번지는 따뜻한 오렌지\n하루 중 제일 예쁜 시간 그게 너야\n[Pre-Chorus]\n지금 이 순간을 기억해 (Golden hour)\n[Chorus]\nGolden hour 강태원 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour 강태원 (Ooh)\n[Verse 2]\n웃음이 많은 아이 햇살을 닮은 아이\n네가 뛰면 바람도 노래를 불러\n땀방울마저 반짝이는 이 시간\n해가 지기 전에 한 번 더 날아올라\n[Pre-Chorus]\n지금 이 순간을 기억해 (Golden hour)\n[Chorus]\nGolden hour 강태원 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour 강태원 (Ooh)\n[Bridge]\n(태원) 빛나 (태원) 금빛으로\n십사번 강태원 Golden hour\n[Chorus]\nGolden hour 강태원 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour 강태원 (Ooh)\n[Outro]\n(Golden hour, 강태원)",
+  "lyrics": "[Intro]\n(Golden hour, golden hour, {N})\n[Verse 1]\n해가 기울 때 운동장은 금빛이 돼\n그 빛 한가운데 달려가는 너의 그림자\n외야의 끝까지 번지는 따뜻한 오렌지\n하루 중 제일 예쁜 시간 그게 너야\n[Pre-Chorus]\n지금 이 순간을 기억해 (Golden hour)\n[Chorus]\nGolden hour {N} 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour {N} (Ooh)\n[Verse 2]\n웃음이 많은 아이 햇살을 닮은 아이\n네가 뛰면 바람도 노래를 불러\n땀방울마저 반짝이는 이 시간\n해가 지기 전에 한 번 더 날아올라\n[Pre-Chorus]\n지금 이 순간을 기억해 (Golden hour)\n[Chorus]\nGolden hour {N} 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour {N} (Ooh)\n[Bridge]\n({G}) 빛나 ({G}) 금빛으로\n십사번 {N} Golden hour\n[Chorus]\nGolden hour {N} 반짝여\nGolden hour 십사번 금빛으로\n하늘 끝까지 달려 공을 잡아\nGolden hour {N} (Ooh)\n[Outro]\n(Golden hour, {N})",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064830_ptst9b_0.mp3",
   "sizeBytes": 4483333
 }

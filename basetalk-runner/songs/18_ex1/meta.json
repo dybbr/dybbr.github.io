@@ -1,7 +1,7 @@
 {
   "id": "18_ex1",
   "no": 18,
-  "player": "염성우",
+  "nk": "zs",
   "grade": 5,
   "version": "추가 1",
   "title": "Captain",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.464,
   "durationSec": 128.5,
   "highlightStartSec": 66.55,
-  "lyrics": "[Intro]\n(Hey! Captain! 염성우!)\n(Hey! Captain! 염성우!)\n[Verse 1]\n폭풍이 몰려오면 모두가 뒤를 봐\n그때 앞으로 나서는 작은 깃발 하나\n큰소리치지 않아도 다 따라오게 돼\n네가 먼저 걸으면 길이 생기니까\n[Pre-Chorus]\n닻을 올려 다 같이 가자 (Hey)\n[Chorus]\nCaptain 염성우 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain 염성우 (Hey hey)\n(Hey! Hey!)\n[Verse 2]\n흔들리는 배 위에서도 키를 놓지 않아\n친구가 지칠 때면 제일 먼저 손을 내밀어\n멀리 보이는 등대보다 네 등이 더 밝아\n십팔번이 서 있는 곳이 우리의 방향\n[Pre-Chorus]\n닻을 올려 다 같이 가자 (Hey)\n[Chorus]\nCaptain 염성우 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain 염성우 (Hey hey)\n[Bridge]\n(성우!) 따라가 (성우!) 끝까지\n십팔번 염성우 Captain\n(Hey! Hey!)\n[Chorus]\nCaptain 염성우 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain 염성우 (Hey hey)\n(Hey! Hey!)\nCaptain 염성우 (Hey hey)\n(Hey! Hey!)",
+  "lyrics": "[Intro]\n(Hey! Captain! {N}!)\n(Hey! Captain! {N}!)\n[Verse 1]\n폭풍이 몰려오면 모두가 뒤를 봐\n그때 앞으로 나서는 작은 깃발 하나\n큰소리치지 않아도 다 따라오게 돼\n네가 먼저 걸으면 길이 생기니까\n[Pre-Chorus]\n닻을 올려 다 같이 가자 (Hey)\n[Chorus]\nCaptain {N} 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain {N} (Hey hey)\n(Hey! Hey!)\n[Verse 2]\n흔들리는 배 위에서도 키를 놓지 않아\n친구가 지칠 때면 제일 먼저 손을 내밀어\n멀리 보이는 등대보다 네 등이 더 밝아\n십팔번이 서 있는 곳이 우리의 방향\n[Pre-Chorus]\n닻을 올려 다 같이 가자 (Hey)\n[Chorus]\nCaptain {N} 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain {N} (Hey hey)\n[Bridge]\n({G}!) 따라가 ({G}!) 끝까지\n십팔번 {N} Captain\n(Hey! Hey!)\n[Chorus]\nCaptain {N} 앞으로 가\nCaptain 십팔번 깃발을 들어\n파도가 높아도 우린 안 무서워\nCaptain {N} (Hey hey)\n(Hey! Hey!)\nCaptain {N} (Hey hey)\n(Hey! Hey!)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261108064832_q6j65g_0.mp3",
   "sizeBytes": 4115529
 }

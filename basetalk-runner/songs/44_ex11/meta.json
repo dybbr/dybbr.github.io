@@ -1,7 +1,7 @@
 {
   "id": "44_ex11",
   "no": 44,
-  "player": "김민찬",
+  "nk": "39",
   "grade": 3,
   "version": "추가 11",
   "title": "초록불",
@@ -11,7 +11,7 @@
   "firstBeatSec": 0.077,
   "durationSec": 130.1,
   "highlightStartSec": 32.8,
-  "lyrics": "[Intro]\n(초록불이다, 민찬아)\n[Verse 1]\n신호등이 바뀌는 순간\n엔진처럼 심장이 뛰어\n멈춰 있던 발끝에 힘을\n꽉 모아서 출발선에 서\n[Verse 2]\n일루 지나 이루 앞에서\n바람보다 빨리 달려가\n먼지 날린 운동장 위로\n너만의 길이 열리지\n[Pre-Chorus]\n하나 둘 숨을 고르고\n셋에 힘껏 밟아 봐\n[Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n끝까지 쭉 뻗은 길 위로\n날아가라 민찬아\n[Verse 3]\n넘어져도 다시 일어나\n툭툭 털고 또 출발해\n빨간불은 잠깐 쉬는 것\n포기하라는 게 아니야\n[Pre-Chorus]\n하나 둘 숨을 고르고\n셋에 힘껏 밟아 봐\n[Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n끝까지 쭉 뻗은 길 위로\n날아가라 민찬아\n[Instrumental Break]\n[Bridge]\n등번호 사십사번 엔진 소리\n오늘도 힘차게 울려라\n홈까지 남은 거리 조금\n이제 마지막 코너야\n[Final Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n홈 플레이트 그 끝까지\n날아가라 민찬아\n[Outro]\n(초록불이다, 민찬아)",
+  "lyrics": "[Intro]\n(초록불이다, {G}아)\n[Verse 1]\n신호등이 바뀌는 순간\n엔진처럼 심장이 뛰어\n멈춰 있던 발끝에 힘을\n꽉 모아서 출발선에 서\n[Verse 2]\n일루 지나 이루 앞에서\n바람보다 빨리 달려가\n먼지 날린 운동장 위로\n너만의 길이 열리지\n[Pre-Chorus]\n하나 둘 숨을 고르고\n셋에 힘껏 밟아 봐\n[Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n끝까지 쭉 뻗은 길 위로\n날아가라 {G}아\n[Verse 3]\n넘어져도 다시 일어나\n툭툭 털고 또 출발해\n빨간불은 잠깐 쉬는 것\n포기하라는 게 아니야\n[Pre-Chorus]\n하나 둘 숨을 고르고\n셋에 힘껏 밟아 봐\n[Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n끝까지 쭉 뻗은 길 위로\n날아가라 {G}아\n[Instrumental Break]\n[Bridge]\n등번호 사십사번 엔진 소리\n오늘도 힘차게 울려라\n홈까지 남은 거리 조금\n이제 마지막 코너야\n[Final Chorus]\n초록불이 켜졌어\n멈추지 말고 달려\n홈 플레이트 그 끝까지\n날아가라 {G}아\n[Outro]\n(초록불이다, {G}아)",
   "audioUrl": "https://cdn.abocado.ai/ai/audio/google_a7d80a06/mcp_google_a7d80a06_20261205061122_j6xbaz_0.mp3",
   "sizeBytes": 4165684
 }
