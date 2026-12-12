@@ -30,7 +30,7 @@
         //    (명단/연락망/일정/공지 등은 서버가 토큰의 역할을 보고 걸러서 내려준다 — 시트를 비공개로 두어도 동작)
         function getToken() { try { return localStorage.getItem('daeyeon_token') || ''; } catch (e) { return ''; } }
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
-        function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} }
+        function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
         const APP_VERSION = "v2.217.0 · 공개 파일에서 아이 이름 빼기";
 
@@ -135,7 +135,7 @@
     <script src="playlist.js?v=2.217.0"></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
-    <script src="bukang-ai.js?v=2.133.1"></script>
+    <script src="bukang-ai.js?v=2.217.0"></script>
     <!-- 🦈 부캉이 그림 (v2.98.0: 따로 뺌 — 그림을 바꿀 때만 아래 ?v= 숫자 올리기) -->
     <link rel="stylesheet" href="bk-img.css?v=2.171.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
@@ -12561,6 +12561,7 @@
                 showLost((res && res.message) || '명단을 불러오지 못했어요. 잠시 뒤 다시 시도해 주세요.');
                 return;
             }
+            window.DEV_FAM = res.devFam || null; delete res.devFam;   // 🔒 v2.217.0: 부캉이 가족 답변 (서버 속성 DEV_FAMILY) — 기기 저장본에는 안 남김
             snapSave(res, res.ver);   // 💾 다음에 바로 보여 줄 저장본 (🔢 묶음 번호도)
             try { if (res.bka) localStorage.setItem('daeyeon_bka_srv', '1'); } catch (e) {}   // 🦉 v2.126.0: 서버가 「부캉이 못 알아들은 말 받기」를 아는지 (bukang-ai.js 가 읽음)
             applyRosterRes(res);

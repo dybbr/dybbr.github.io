@@ -122,17 +122,19 @@
 
     // ---------------- 👨‍👩‍👦 v2.176.0: 우리 가족 노래 (하코 D5-01 B안) ----------------
     //   개발자 로그인 · 음악 듣기 전용 코드로 들어왔을 때만 family-songs.json 을 받음 (학부모 · 운영진 화면엔 목록이 안 내려감)
-    //   음악 탭 맨 위 큰 카드: 형(승원 · 선수 주제곡) · 동생 원우 · 우진 · 사촌 해린 → 누르면 그 아이 노래를 이어서 재생
+    //   음악 탭 맨 위 큰 카드: 형(선수 주제곡) · 동생 · 사촌 → 누르면 그 아이 노래를 이어서 재생
+    //   🔒 v2.217.0: family-songs.json 에는 이름이 없음 → 서버 action=famSongs(개발자 · 음악 듣기만)가 준 이름으로 채움 (cheerFamFill)
     //   가족 곡은 「전체 · 인기순 · 학년」 목록에는 안 섞이고 재생 통계에도 안 셈 (byId 에만 넣음)
     let fam = [], famBro = null, famReq = null;
     function famOn() { try { return currentRole === 'dev' || !!(window.dyMusicMode && window.dyMusicMode()); } catch (e) { return false; } }
     function famLoad() {
         if (!famOn()) { if (fam.length) { fam = []; famBro = null; famReq = null; famDrop(); } return; }
         if (famReq) return;
-        famReq = fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).then(j => {
+        const names = typeof apiGetJson === 'function' ? apiGetJson('action=famSongs').then(r => r && r.result === 'success' && r.names ? r.names : {}).catch(() => ({})) : Promise.resolve({});
+        famReq = Promise.all([fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null), names]).then(([j, nm]) => {
             if (!j || !famOn()) return;
             famBro = j.brother || null;
-            fam = (Array.isArray(j.siblings) ? j.siblings : []).filter(x => x && x.key && x.name && x.src).map(sb => {
+            fam = (Array.isArray(j.siblings) ? j.siblings : []).map(x => window.cheerFamFill ? window.cheerFamFill(x, nm) : null).filter(x => x && x.key && x.name && x.src).map(sb => {
                 const vers = window.cheerVersions ? window.cheerVersions(sb) : [];
                 return { key: sb.key, name: sb.name, rel: sb.rel || '동생', ico: sb.ico || '♪', color: /^#[0-9a-f]{6}$/i.test(sb.color || '') ? sb.color : '#2f62d6',
                     tracks: vers.map(v => ({ id: 'fam/' + sb.key + '/' + v.key, pid: 'fam/' + sb.key, fam: true, rel: sb.rel || '동생', ico: sb.ico || '♪', color: sb.color || '#2f62d6', no: 0, name: sb.name, g: 0, key: v.key,

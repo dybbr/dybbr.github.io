@@ -73,6 +73,17 @@
         return f;
     }
 
+    // 🔒 v2.217.0: 우리 가족 노래(family-songs.json) — 공개 파일엔 이름이 없음 → 서버(action=famSongs)가 준 { 키: 이름 } 으로 채운 복사본
+    //   그 아이 이름 {N} {G} {F} · 다른 가족 이름 {f2.N} {f2.G} 꼴 · 이름을 못 받은 아이는 null (목록에서 빠짐)
+    function cheerFamFill(sib, names) {
+        const nm = sib && names && typeof names[sib.key] === 'string' ? names[sib.key].trim() : '';
+        if (!nm) return null;
+        const one = s => (typeof s !== 'string' || s.indexOf('{') < 0) ? s : s.replace(/\{(\w+)\.([NGF])\}/g, (m, k, x) => typeof names[k] === 'string' && names[k].trim() ? (cheerNameParts(names[k])[x] || m) : m);
+        const deep = o => typeof o === 'string' ? one(o) : Array.isArray(o) ? o.map(deep) : (o && typeof o === 'object') ? Object.keys(o).reduce((r, k) => { r[k] = k === 'src' ? o[k] : deep(o[k]); return r; }, {}) : o;
+        const f = fillDeep(deep(sib), nm); f.name = nm;
+        return f;
+    }
+
     // 가사 → [{ label: '1절', lines: ['…', '…'] }, …] (lyrics 는 한 줄씩 목록 · 한 덩어리 글자 둘 다 됨)
     function cheerLyricBlocks(song) {
         const raw = song && song.lyrics;
@@ -254,6 +265,7 @@
     window.cheerHiddenKeys = cheerHiddenKeys;
     window.loadCheerSongs = loadCheerSongs;
     window.cheerVersions = cheerVersions;
+    window.cheerFamFill = cheerFamFill;   // 🔒 v2.217.0
     window.cheerSongFor = cheerSongFor;
     window.cheerNameKey = cheerNameKey;
     window.cheerFillNames = cheerFillNames;

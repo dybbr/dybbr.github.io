@@ -17,6 +17,9 @@ GitHub Pages 에 올라가는 곡 파일에는 아이 이름을 두지 않습니
   · player-videos.json    선수 덩어리의 name → nk
   · announce/list.json    이름으로 찾던 안내 방송 파일 → 배번으로 찾게 (nk 함께)
   · basetalk-runner/songs/*/meta.json · lyrics.lrc   player → nk, 가사의 이름 → 표시
+  · family-songs.json     (v2.217.0) 우리 가족 노래: name 줄을 빼고, 그 아이 이름 → {N} {G}, 다른 가족 이름 → {f2.N} {f2.G} 꼴
+                          빠진 이름은 키 → 이름으로 화면에 찍어 줌 → 스크립트 속성 DEV_FAMILY 의 songs 에 넣기 (저장소에는 안 올림)
+                          새 가족 곡의 key 는 f1 · f2 … 처럼 이름과 상관없는 글자로
 이름 목록 파일을 따로 주면(--names 파일, 한 줄에 한 명) 그 이름이 어디든 남았는지도 검사합니다.
 그 파일은 저장소에 올리지 마세요.
 """
@@ -125,6 +128,29 @@ def strip_song(s):
     return out, True
 
 
+def strip_family(t, names):
+    """family-songs.json 글자: 「"key": "f1", "name": "이름",」 덩어리마다 name 줄을 빼고 이름 → 표시 (줄 모양 그대로)
+    돌려주는 값: (새 글자, {키: 이름})"""
+    head = r'^( *)"key": "([^"]*)",\n\1"name": "([^"]*)",\n'
+    ms = list(re.finditer(head, t, re.M))
+    if not ms:
+        return t, {}
+    got = {m.group(2): m.group(3).strip() for m in ms}
+    names.update(got.values())
+    out = [t[:ms[0].start()]]
+    for i, m in enumerate(ms):
+        end = ms[i + 1].start() if i + 1 < len(ms) else len(t)
+        k, nm = m.group(2), m.group(3).strip()
+        al = list(aliases(nm))
+        for k2, nm2 in got.items():
+            if k2 != k:
+                al += [(a, '{' + k2 + '.' + tok[1:]) for a, tok in aliases(nm2)]
+        al.sort(key=lambda a: -len(a[0]))
+        out.append(m.group(1) + '"key": "' + k + '",\n')
+        out.append(tok_json_text(t[m.end():end], al))
+    return ''.join(out), got
+
+
 def main():
     check = '--check' in sys.argv
     extra = []
@@ -212,11 +238,23 @@ def main():
                 with open(p, 'w', encoding='utf-8', newline='\n') as f:
                     json.dump(j, f, ensure_ascii=False, separators=(',', ':'))
 
+    # 4-1) family-songs.json (v2.217.0 우리 가족 노래)
+    p = 'family-songs.json'
+    if os.path.exists(p):
+        t = open(p, encoding='utf-8').read()
+        t2, got = strip_family(t, names)
+        if t2 != t:
+            changed.append(p)
+            if not check:
+                open(p, 'w', encoding='utf-8', newline='').write(t2)
+                print('🔑 스크립트 속성 DEV_FAMILY 의 songs 에 넣을 이름 (저장소에 올리지 마세요):')
+                print('   ' + json.dumps(got, ensure_ascii=False))
+
     # 5) 남은 이름 검사 (공개 곡 파일 전체)
     left = []
     if names:
         pat = re.compile('|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True)))
-        files = ['cheer-songs.json', 'player-videos.json', 'announce/list.json']
+        files = ['cheer-songs.json', 'player-videos.json', 'announce/list.json', 'family-songs.json']
         files += glob.glob('basetalk-runner/songs/*/meta.json') + glob.glob('basetalk-runner/songs/*/lyrics.lrc')
         for f in files:
             if os.path.exists(f) and pat.search(open(f, encoding='utf-8').read()):

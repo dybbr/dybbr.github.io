@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.61.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.62.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -223,6 +223,25 @@ function devPassword() { return PropertiesService.getScriptProperties().getPrope
 //   · 정하기 · 바꾸기 · 끄기는 개발자만 (action=musicCode)
 function musicCode() { return PropertiesService.getScriptProperties().getProperty("MUSIC_CODE") || ""; }
 function musicVer() { return PropertiesService.getScriptProperties().getProperty("MUSIC_VER") || "0"; }
+// 🔒 v2.62.0 (사이트 v2.217.0): 개발자 가족 이름 · 생일 — 공개 저장소 · 사이트 파일에 두지 않고 스크립트 속성 「DEV_FAMILY」(JSON)에만
+//   { "dev": { "name", "b": [년, 월, 일] }, "wife": { 같은 꼴 }, "son1": { "name", "grade", "no" },
+//     "kids": [{ "name", "age", "y", "ord" }, …], "songs": { "f1": "이름", … } }   ← songs 는 family-songs.json 의 가족 곡 키 → 이름
+//   · 부캉이 가족 답변(dev · wife · son1 · kids): 로그인한 보호자 · 운영진에게 bootstrap 으로 (일반 열람자 · 음악 듣기에는 안 보냄)
+//   · 우리 가족 노래 이름(songs): 개발자 · 음악 듣기 전용 코드로 들어온 사람에게만 (action=famSongs)
+//   · 속성이 비어 있으면 둘 다 안 보냄 → 사이트는 가족 답변 · 가족 노래 카드를 안 보여 줌
+function devFamily() {
+  try { var o = JSON.parse(PropertiesService.getScriptProperties().getProperty("DEV_FAMILY") || "null"); return o && typeof o === "object" ? o : null; } catch (e) { return null; }
+}
+function devFamPublic(role) {
+  if (!canSeeBoard(role)) return null;
+  var f = devFamily(); if (!f || !f.dev) return null;
+  return { dev: f.dev, wife: f.wife || null, son1: f.son1 || null, kids: Array.isArray(f.kids) ? f.kids : [] };
+}
+function handleFamSongs(session) {
+  if (!session || !(session.role === "dev" || session.music)) return json({ result: "error", message: "개발자만 볼 수 있어요." });
+  var f = devFamily();
+  return json({ result: "success", names: (f && f.songs && typeof f.songs === "object") ? f.songs : {} });
+}
 function musicTicketRole() { return "music" + musicVer(); }   // 확인표 아이디 「rmusicN」
 function handleMusicCode(role, p) {
   if (role !== "dev") return json({ result: "error", message: "개발자만 바꿀 수 있어요." });
@@ -1926,6 +1945,7 @@ function doGet(e) {
 
     // 🎵 v2.53.0: 음악 듣기 전용 코드 — 개발자만 (켜짐 여부만 알려 주고 값은 안 보냄)
     if (p.action === "musicCode") return handleMusicCode(role, p);
+    if (p.action === "famSongs") return handleFamSongs(session);   // 🔒 v2.62.0: 우리 가족 노래 이름 (개발자 · 음악 듣기만)
 
     // [0-1b] 현재 관리자 비밀번호 보기 — 로그인 토큰의 역할을 서버가 확인
     //   개발자: 대표님·코치진·총무님·부대표님·부총무님 전부 / 대표님: 대표님 빼고 전부 / 그 외: 불가
@@ -1970,6 +1990,7 @@ function doGet(e) {
       }
       try { bo.pop = songPopList(ss); } catch (eB5) {}   // 📊 v2.44.0: 학부모 화면 인기곡 (곡 id 순서만)
       try { if (canSeeBoard(role)) { bo.gameRecs = gameRecIds(); bo.gameRecVer = PropertiesService.getScriptProperties().getProperty("GAME_REC_VER") || ""; } } catch (eB6) {}   // v2.47.0: 기록이 바뀌면 번호가 바뀜 → 사이트가 선수 기록을 다시 받음   // ⚾ v2.46.0: 기록표가 있는 경기(일정 ID) 목록 — 시트 안 읽음(속성 한 칸)
+      try { var dfm = devFamPublic(role); if (dfm) bo.devFam = dfm; } catch (eB8) {}   // 🔒 v2.62.0: 부캉이 가족 답변 (속성 DEV_FAMILY · 보호자 · 운영진만)
       bo.bka = 1;   // 🦉 v2.45.0: 「못 알아들은 말 받기(bkaMiss)」를 아는 서버라는 표시 → 사이트가 이걸 본 뒤에만 보냄
       return json(bo);
     }

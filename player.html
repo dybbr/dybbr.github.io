@@ -522,7 +522,7 @@
         .cpl-shedit .cpl-shgo { display: none; } .cpl-shedit .cpl-shgo.done { display: block; }
         .cpl-off { flex: 0 0 auto; font-size: 11px; font-weight: 800; line-height: 18px; padding: 0 6px; border-radius: 6px; background: #94a3b8; color: #ffffff; }
         .cpl-item.on .cpl-no, .cpl-item.on .cpl-t b, .cpl-item.on .cpl-len { color: var(--kbo-red); }
-        /* 👦 v2.142.0 B안: 승원이 동생 노래 (개발자만) — 플레이어 위 이름 칩으로 형 · 동생 곡 바꾸기, 아이마다 색 */
+        /* 👦 v2.142.0 B안: OO이 동생 노래 (개발자만) — 플레이어 위 이름 칩으로 형 · 동생 곡 바꾸기, 아이마다 색 */
         .fam-chips { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .fam-chip { font: inherit; font-size: 13px; font-weight: 900; min-height: 36px; padding: 4px 11px; border-radius: 999px; border: 2px solid rgba(255,255,255,.55); background: transparent; color: #ffffff; cursor: pointer; white-space: nowrap; -webkit-tap-highlight-color: transparent; }
         .fam-chip i { font-style: normal; font-weight: 700; opacity: .8; margin-left: 3px; }
@@ -1625,13 +1625,18 @@
             famMount(p);
         });
     }
-    // 👦 v2.142.0 B안: 승원이 동생 노래 (하코 요청 「둘째 · 셋째 노래를 첫째 형 밑에 동생으로, 개발자만」)
+    // 👦 v2.142.0 B안: 형 선수 화면 밑에 동생 노래 (하코 요청 「둘째 · 셋째 노래를 첫째 형 밑에 동생으로, 개발자만」)
     //   개발자로 로그인했을 때만 family-songs.json 을 받음 (학부모 기기에는 목록이 아예 안 내려감)
-    //   형(brother) 선수 화면의 플레이어 위에 [⚾ 형 승원] [👦 동생 원우] [👶 동생 우진] 칩 → 누르면 그 아이 곡으로 플레이어를 다시 그림
+    //   형(brother) 선수 화면의 플레이어 위에 [⚾ 형] [👦 동생] [👶 동생] 칩 → 누르면 그 아이 곡으로 플레이어를 다시 그림
+    //   🔒 v2.217.0: family-songs.json 에는 이름이 없음 → 서버 action=famSongs(개발자만)가 준 이름으로 채움 (cheerFamFill)
     //   동생 곡은 재생 통계 · 숨기기 · 음악 탭과 상관없음 (가사 보기 · MP3 저장 · 이어 듣기 · 정렬은 그대로)
     let famLoad = null;
     function famData() {
-        if (!famLoad) famLoad = fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null).catch(() => null);
+        if (!famLoad) famLoad = Promise.all([fetch('family-songs.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : null), apiGetJson('action=famSongs').then(r => r && r.result === 'success' && r.names ? r.names : {}).catch(() => ({}))]).then(([j, nm]) => {
+            if (!j) return null;
+            j.siblings = (Array.isArray(j.siblings) ? j.siblings : []).map(x => window.cheerFamFill ? window.cheerFamFill(x, nm) : null).filter(Boolean);   // 🔒 v2.217.0: 이름 채우기
+            return j;
+        }).catch(() => null);
         return famLoad;
     }
     function famMount(p) {
@@ -1646,7 +1651,7 @@
     function famChips(owner, cur) {
         const box = document.getElementById('cheerBox'); if (!box || !owner._sibs) return;
         const top = box.querySelector('.cpl-top'); if (!top || top.querySelector('.fam-chips')) return;
-        const short = n => String(n).trim().slice(1);   // 김원우 → 원우
+        const short = n => String(n).trim().slice(1);   // 김OO → OO
         const n0 = cheerVersionsFor(owner, true).length;
         const chip = (k, txt, n) => `<button type="button" class="fam-chip${k === cur ? ' on' : ''}" data-k="${escapeHtml(k)}" aria-pressed="${k === cur ? 'true' : 'false'}">${txt}<i>${n}</i></button>`;
         top.insertAdjacentHTML('afterbegin', `<div class="fam-chips" role="group" aria-label="형 · 동생 · 사촌 노래 고르기">${chip('', '⚾ 형 ' + escapeHtml(short(owner.name)), n0)}${owner._sibs.map(s => chip(s.key, escapeHtml((s.ico || '') + ' ' + (s.rel || '동생') + ' ' + short(s.name)), (Array.isArray(s.more) ? s.more.filter(m => m && m.src).length : 0) + 1 + (s.long && s.long.src ? 1 : 0))).join('')}</div>`);
