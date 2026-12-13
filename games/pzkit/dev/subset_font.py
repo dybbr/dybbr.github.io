@@ -1,10 +1,14 @@
-# [D35-02] 퍼즐 3종(숫자야구 추리왕 · 주루 한붓그리기 · 전광판 합 만들기) 글꼴을 화면에 나오는 글자만 담아 작게 만든다.
+# [D35-02] 퍼즐 · 두뇌 게임 글꼴을 화면에 나오는 글자만 담아 작게 만든다.
 #   제목: Black Han Sans · 글: Jua (둘 다 OFL — fonts/*-OFL.txt)
+#   [D39-01] 시안 2탄(retro/brain2) 글자도 함께. 새 게임을 pzkit 로 만들면 GAMES 에 폴더 이름을 더하기
 # 쓰는 법: python3 games/pzkit/dev/subset_font.py <BlackHanSans-Regular.ttf> <Jua-Regular.ttf>   (화면 글자를 바꾸면 다시 돌리기)
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in ('numbase', 'basepath', 'sumball') for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
+GAMES = ('numbase', 'basepath', 'sumball')
+files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
+files += [games / 'retro' / 'brain2.html', games / 'retro' / 'brain2.js']
+files = [f for f in files if f.exists()]
 txt = ''.join(f.read_text(encoding='utf-8') for f in files)
 chars = sorted(set(c for c in txt if ord(c) > 0x7f)) + [chr(c) for c in range(0x20, 0x7f)]
 for src, name in zip(sys.argv[1:3], ('bhs-pz', 'jua-pz')):
