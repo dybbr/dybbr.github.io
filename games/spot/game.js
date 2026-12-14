@@ -1,6 +1,6 @@
 // [D45-02] 틀린 그림 찾기 (games/spot/game.js) — 공통 퍼즐 틀 games/pzkit + 그림 엔진 scene.js
 //   📖 그림 도감 64장: 5장(맑은 낮 · 라커룸 책상 · 노을 · 밤 · 불꽃 축제) × 8그림. 다른 곳 5 → 6 → 7곳.
-//      + 🔥 고수 3장 × 8그림(처음부터 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 깃발 한 칸, 7 · 8곳. 🔍 크게 보기(2배, 끌어서 이동)
+//      + 🔥 고수 3장 × 8그림(불꽃 축제에서 4그림 → 고수 1 → 2 → 3 차례로 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 깃발 한 칸, 7 · 8곳. 🔍 크게 보기(2배, 끌어서 이동)
 //      같은 그림도 다시 하면 다른 곳이 바뀜. 앞 장에서 4그림을 모으면 다음 장이 열림.
 //      별 = 3 − (헛누름 3번마다 1) − 힌트, 최소 1. 시간 제한 없음.
 //   ⏱ 3판 기록 도전(팀 순위): 매번 새로 짠 그림 3장, 3분. 헛누름 −3초. 점수 = 찾은 곳 × 100 + (다 찾으면) 남은 초 × 10
@@ -17,7 +17,7 @@
   const ST = PZ.stage, $ = s => ST.querySelector(s), $$ = s => [...ST.querySelectorAll(s)];
   const stars = () => PZ.get('st', {});
   const chCleared = (ci, a) => STAGES.filter(s => s.ch === ci && a[s.id] > 0).length;
-  const chOpen = (ci, a) => ci === 0 || CH[ci].pro || chCleared(ci - 1, a) >= (CH[ci].need || 4);   // 🔥 고수 장은 처음부터 열림
+  const chOpen = (ci, a) => ci === 0 || chCleared(ci, a) > 0 || chCleared(ci - 1, a) >= (CH[ci].need || 4);   // 앞 장에서 4그림 → 다음 장 (🔥 고수도 불꽃 축제 다음으로 이어짐). 이미 한 장은 계속 열림
   const chip = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   const dots = (n, k) => '<i class="on"></i>'.repeat(k) + '<i></i>'.repeat(Math.max(0, n - k));
 
@@ -137,7 +137,7 @@
     L.innerHTML = `<div class="pz-top"><button class="pz-ib" data-a="selBack" aria-label="처음 화면">‹</button><div class="tt"><small>PICTURE BOOK</small><b>그림 도감</b></div>
         <div class="pz-chip"><small>찾은 그림</small><b>${got}/${STAGES.length}</b></div><div class="pz-chip"><small>별</small><b>★${tot}</b></div></div>
       <div class="sc">${CH.map((C, ci) => { const open = chOpen(ci, a), n = chCleared(ci, a);
-        return `${C.pro && !CH[ci - 1].pro ? '<div class="proh">🔥 고수 그림 <small>처음부터 열려 있어요 · 아주 조금만 바뀜</small></div>' : ''}<div class="ch pz-glass${open ? '' : ' lock'}${C.pro ? ' pro' : ''}"><div class="hd"><i>${C.icon}</i><div><b>${C.name}</b><small>${open ? C.sub : `앞 장에서 ${C.need || 4}그림을 찾으면 열려요`}</small></div><span>${n}<small>/8</small></span></div>
+        return `${C.pro && !CH[ci - 1].pro ? '<div class="proh">🔥 고수 그림 <small>불꽃 축제 다음 · 아주 조금만 바뀜</small></div>' : ''}<div class="ch pz-glass${open ? '' : ' lock'}${C.pro ? ' pro' : ''}"><div class="hd"><i>${C.icon}</i><div><b>${C.name}</b><small>${open ? C.sub : `앞 장에서 ${C.need || 4}그림을 찾으면 열려요`}</small></div><span>${n}<small>/8</small></span></div>
           <div class="g">${STAGES.filter(s => s.ch === ci).map(s => { const v = a[s.id] | 0;
             return `<button class="s${open ? '' : ' lock'}${s === cur ? ' cur' : ''}" data-a="selGo" data-id="${s.id}"><div class="th">${open ? '' : '<b>🔒</b>'}</div><em>${s.no}</em><i class="st">${v ? '★'.repeat(v) + '☆'.repeat(3 - v) : ''}</i></button>`; }).join('')}</div></div>`; }).join('')}
       <p class="foot">별은 이 기기에만 저장돼요. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요</p></div>
@@ -288,7 +288,7 @@
   }
 
   // ---------- 처음 화면 · 멈춤 ----------
-  const HOW = ['위 · 아래 두 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요.', '숨기기 · 색 · 표정 · 좌우 뒤집기 · 크기 · 전광판 숫자 · 깃발 한 칸… 무엇이든 바뀌어요.', '📖 <b>도감 64장</b>: 5곳 → 6곳 → 7곳, 🔥 고수는 7 · 8곳. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요.', '마구 누르면 별이 줄어요. 막히면 <b>💡 힌트</b>. 작은 곳은 <b>🔍 크게</b> 보고 끌어서 움직여요.', '🔥 <b>고수 그림</b>은 처음부터 열려 있어요: 살짝 다른 색 · 크기, 조금 옮긴 물건, 깃발 한 칸처럼 아주 조금만 바뀌어요.', '⏱ <b>3판 기록 도전</b>으로 팀 순위, 🤝 친구랑 같은 그림 대결, 👫 폰 한 대로 마주 보고 둘이!'];
+  const HOW = ['위 · 아래 두 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요.', '숨기기 · 색 · 표정 · 좌우 뒤집기 · 크기 · 전광판 숫자 · 깃발 한 칸… 무엇이든 바뀌어요.', '📖 <b>도감 64장</b>: 5곳 → 6곳 → 7곳, 🔥 고수는 7 · 8곳. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요.', '마구 누르면 별이 줄어요. 막히면 <b>💡 힌트</b>. 작은 곳은 <b>🔍 크게</b> 보고 끌어서 움직여요.', '🔥 <b>고수 그림</b>은 불꽃 축제 다음에 열려요: 살짝 다른 색 · 크기, 조금 옮긴 물건, 깃발 한 칸처럼 아주 조금만 바뀌어요.', '⏱ <b>3판 기록 도전</b>으로 팀 순위, 🤝 친구랑 같은 그림 대결, 👫 폰 한 대로 마주 보고 둘이!'];
   function home() {
     const g = game(); if (g) g.style.display = 'none'; const d = $('#duo'); if (d) d.remove(); closeSel(); S = null; PZ.close(); PZ.coachOff(); PZ.awake(false); PZ.race.bar();
     const b = PZ.get('best', 0), a = stars(), got = STAGES.filter(s => a[s.id] > 0).length;
