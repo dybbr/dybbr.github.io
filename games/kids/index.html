@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>꼬마 놀이터 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#5bb8f5">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=4">
+<style>
+/* [D40-02] 꼬마 놀이터 — 3~4세 동생용 미니게임 5가지 모음 (games/kids/)
+   시안(games/retro/kids.html)에서 완성. 공 톡톡 · 색깔 바구니 · 부캉이 까꿍 · 뻥! 홈런 · 그림자 짝꿍
+   유아용 약속: 글 없이 그림 · 목소리, 큰 터치, 실패 · 시간 제한 · 점수 · 순위 없음, 🏠는 어른이 길게, 10분마다 쉬는 화면
+   그림은 다른 게임 것을 고치지 않고 불러 씀 (부캉이 · 너구리 투수 · 색 야구공 · 야구 물건 · 낮 구장) */
+
+/* 밝은 낮 화면 (pzkit 기본은 어두운 밤) */
+body { background:radial-gradient(ellipse at 50% -10%,#7cc8ff 0%,#2f7fd0 55%,#174a8a 100%); }
+#pzStage.kids { background:#8fd3ff; touch-action:none; }
+.kids .pz-bg { filter:saturate(1.1) brightness(1.04); }
+.kids .pz-bg::after { background:linear-gradient(180deg,#0a2a6a99 0%,#0a2a6a00 15%,#0000 80%,#0a3a1a33 100%); }
+.kids .pz-top { background:linear-gradient(180deg,#0a2a6ad9,#0a2a6a66 70%,#0a2a6a00); }
+
+/* 🏠 길게 누르기 (어른용) */
+.k-home { position:relative; width:46px; height:46px; border-radius:14px; border:0; padding:0; background:#ffffffe0; color:#0b1f5a; font:22px/1 var(--uf); display:grid; place-items:center; box-shadow:0 3px 0 #0003; touch-action:none; }
+.k-home svg { position:absolute; inset:-3px; width:52px; height:52px; transform:rotate(-90deg); pointer-events:none; }
+.k-home circle { fill:none; stroke:#ff3b6b; stroke-width:4; stroke-linecap:round; stroke-dasharray:145; stroke-dashoffset:145; }
+.k-home.hold circle, .k-hold.hold circle { transition:stroke-dashoffset 1.2s linear; stroke-dashoffset:0; }
+
+/* 말풍선 · 축하 · 손가락 · 별 */
+.k-say { position:absolute; left:50%; top:132px; z-index:30; max-width:330px; transform:translateX(-50%) scale(.6); opacity:0; padding:9px 16px; border-radius:20px; background:#fff; color:#123; font:19px/1.25 var(--uf); text-align:center; box-shadow:0 4px 0 #0002, 0 8px 20px #0003; transition:transform .25s var(--spring), opacity .2s; pointer-events:none; white-space:nowrap; }
+.k-say.on { transform:translateX(-50%) scale(1); opacity:1; }
+.k-say img { width:28px; height:28px; vertical-align:-7px; margin:0 2px; }
+.k-party { position:absolute; left:50%; bottom:-10px; width:230px; height:230px; margin-left:-115px; z-index:60; background:center bottom/contain no-repeat; pointer-events:none; opacity:0; }
+.k-party.on { opacity:1; animation:kJump .7s var(--ease) forwards, kWig .5s .7s ease-in-out 3; }
+.k-finger { position:absolute; z-index:65; font-size:46px; pointer-events:none; transform:translate(-30%,-10%); filter:drop-shadow(0 3px 3px #0005); transition:left .9s var(--ease), top .9s var(--ease), opacity .2s; }
+.k-stars { position:absolute; left:0; right:0; top:92px; display:flex; justify-content:center; gap:6px; z-index:20; pointer-events:none; }
+.k-stars i { width:30px; height:30px; font-style:normal; display:grid; place-items:center; font-size:24px; filter:grayscale(1) opacity(.45); transition:filter .3s, transform .3s var(--spring); }
+.k-stars i.on { filter:none; transform:scale(1.2); }
+@keyframes kBob { 50% { transform:translateY(-10px) rotate(2deg); } }
+@keyframes kPulse { 50% { transform:scale(1.08); } }
+@keyframes kWig { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-8deg); } 75% { transform:rotate(8deg); } }
+@keyframes kJump { 0% { transform:translateY(240px) scale(.6); } 55% { transform:translateY(-20px) scale(1.05); } 75% { transform:translateY(6px); } 100% { transform:none; } }
+@keyframes kHop { 50% { transform:translateY(-14px) scale(1.04); } }
+@keyframes kIn { from { transform:scale(.6); opacity:0; } }
+
+/* 처음 화면 (바로 들어온 게임 · 쉬는 화면) */
+.k-start { position:absolute; inset:0; z-index:85; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,#ffffffcc 0%,#bfe6ffdd 45%,#7cc8ffee 100%); }
+.k-start .pic { width:220px; height:220px; background:center/contain no-repeat; filter:drop-shadow(0 10px 12px #0003); animation:kBob 1.6s ease-in-out infinite; }
+.k-start h1 { margin:6px 0 2px; font:38px var(--tf); color:#0b2a7a; letter-spacing:1px; text-shadow:0 3px 0 #fff; }
+.k-start p { margin:0 0 20px; font:16px var(--uf); color:#2a4a8a; text-align:center; line-height:1.5; }
+.k-start .go { width:128px; height:128px; border-radius:50%; border:0; background:radial-gradient(circle at 35% 30%,#ff9ab3,#ff3b6b 55%,#c8174a); box-shadow:0 8px 0 #a0103a, 0 16px 30px #ff3b6b66; display:grid; place-items:center; animation:kPulse 1.1s ease-in-out infinite; }
+.k-start .go::after { content:""; margin-left:12px; border-style:solid; border-width:30px 0 30px 48px; border-color:transparent transparent transparent #fff; }
+.k-start .zz { position:absolute; left:58%; top:24%; font:34px var(--tf); color:#2f6bff; animation:kBob 2s ease-in-out infinite; }
+.k-hold { position:relative; margin-top:6px; padding:14px 22px; border:0; border-radius:18px; background:#ffffffd9; color:#0b2a7a; font:18px var(--uf); box-shadow:0 4px 0 #0002; touch-action:none; }
+.k-hold svg { position:absolute; inset:-4px; width:calc(100% + 8px); height:calc(100% + 8px); pointer-events:none; }
+.k-hold rect { fill:none; stroke:#ff3b6b; stroke-width:4; stroke-dasharray:600; stroke-dashoffset:600; }
+.k-hold.hold rect { transition:stroke-dashoffset 1.2s linear; stroke-dashoffset:0; }
+
+/* ============ 놀이터 (고르는 화면) ============ */
+.hub .hero { position:absolute; left:0; right:0; top:54px; height:172px; pointer-events:none; }
+.hub .hero .bk { position:absolute; left:6px; top:4px; width:150px; height:168px; background:url(../crossing/assets/bk-cheer.webp) center bottom/contain no-repeat; animation:kBob 1.8s ease-in-out infinite; }
+.hub .hero h1 { position:absolute; left:154px; top:36px; margin:0; font:40px/1 var(--tf); color:#fff; -webkit-text-stroke:2px #0b2a7a; text-shadow:0 4px 0 #0b2a7a; white-space:nowrap; }
+.hub .hero p { position:absolute; left:156px; top:88px; right:8px; margin:0; font:15px/1.4 var(--uf); color:#fff; text-shadow:0 2px 0 #0b2a7a, 0 0 6px #0b2a7a; }
+.hub .tiles { position:absolute; left:12px; right:12px; top:226px; bottom:12px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:12px; }
+.hub .tile { position:relative; border:0; padding:0; border-radius:24px; background:var(--c); box-shadow:inset 0 -8px 0 #0002, inset 0 0 0 3px #ffffff66, 0 6px 0 #0003; overflow:hidden; animation:kIn .35s var(--spring) backwards; transition:transform .1s; }
+.hub .tile:active { transform:scale(.95); }
+.hub .tile .pic { position:absolute; inset:6px 6px 30px; background-repeat:no-repeat; }
+.hub .tile b { position:absolute; left:0; right:0; bottom:8px; font:20px var(--tf); color:#fff; text-shadow:0 2px 0 #0005; font-weight:normal; }
+.hub .tile .age { position:absolute; right:8px; top:8px; font:12px var(--uf); background:#ffffffe6; color:#0b2a7a; border-radius:10px; padding:2px 7px; }
+.hub .tile .mb { position:absolute; left:50%; bottom:2px; width:54%; height:46%; transform:translateX(-50%); border-radius:8px 8px 18px 18px; background:linear-gradient(90deg,#fff3,#fff0 40%),#ff4d5e; box-shadow:inset 0 -6px 0 #0002; }
+.hub .tile .mb::before { content:""; position:absolute; left:-5px; right:-5px; top:-7px; height:12px; border-radius:6px; background:linear-gradient(#fff,#ff4d5e); }
+.hub .tile .shd { position:absolute; background:center/contain no-repeat; }
+.hub .set { display:flex; flex-direction:column; gap:8px; justify-content:center; padding:8px; border-radius:24px; background:#ffffff59; box-shadow:inset 0 0 0 2px #ffffff80; }
+.hub .set button { flex:1; border:0; border-radius:14px; background:#ffffffd9; color:#0b2a7a; font:15px var(--uf); box-shadow:0 3px 0 #0002; }
+.hub .set small { font:11.5px/1.3 var(--uf); color:#0b2a7a; text-align:center; }
+
+/* ============ 공 톡톡 ============ */
+.g-pop .k-say { top:236px; }
+.g-pop .cnt { position:absolute; left:0; right:0; top:128px; text-align:center; z-index:20; pointer-events:none; }
+.g-pop .cnt b { display:inline-block; font:86px/1 var(--nf); color:#fff; -webkit-text-stroke:3px #0b2a7a; text-shadow:0 6px 0 #0b2a7a55; transition:transform .2s var(--spring); }
+.g-pop .cnt b.bump { transform:scale(1.25); }
+.g-pop .dots { position:absolute; left:0; right:0; top:96px; display:flex; justify-content:center; gap:5px; z-index:20; pointer-events:none; }
+.g-pop .dots i { width:24px; height:24px; border-radius:50%; background:#ffffff55; box-shadow:inset 0 0 0 2px #ffffffaa; transition:transform .25s var(--spring); }
+.g-pop .dots i.on { background:center/contain no-repeat; box-shadow:none; transform:scale(1.15); }
+.g-pop .ball { position:absolute; left:0; top:0; background:center/contain no-repeat; will-change:transform; pointer-events:none; filter:drop-shadow(0 8px 8px #0003); }
+.g-pop .ball::after { content:""; position:absolute; left:50%; top:100%; width:2px; height:60px; background:linear-gradient(#fff9,#fff0); }
+
+/* ============ 색깔 바구니 ============ */
+.g-basket .bk { position:absolute; bottom:28px; height:150px; border:0; padding:0; background:none; touch-action:none; }
+.g-basket .bk .tub { position:absolute; left:0; right:0; bottom:0; height:120px; border-radius:12px 12px 30px 30px; background:linear-gradient(90deg,#fff3,#fff0 35%,#0000 65%,#0002), var(--c); box-shadow:inset 0 -10px 0 #0002, 0 8px 0 #0003; overflow:hidden; }
+.g-basket .bk .tub::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,#fff2 0 4px,#0000 4px 18px); }
+.g-basket .bk .rim { position:absolute; left:-6px; right:-6px; bottom:112px; height:18px; border-radius:9px; background:linear-gradient(180deg,#fff,var(--c) 70%); box-shadow:0 3px 0 #0003; }
+.g-basket .bk .tag { position:absolute; left:50%; bottom:26px; background:center/contain no-repeat; filter:drop-shadow(0 3px 2px #0004); }
+.g-basket .mk { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); font:22px/1 var(--uf); color:#fff; text-shadow:0 0 3px #000, 0 0 6px #000; pointer-events:none; font-style:normal; }
+.g-basket .bb .mk { font-size:30px; }
+.g-basket .bk .in { position:absolute; left:8px; right:8px; bottom:96px; height:30px; }
+.g-basket .bk .in img { position:absolute; width:34px; height:34px; }
+.g-basket .bk.glow .tub { box-shadow:inset 0 -10px 0 #0002, 0 0 0 5px #fff, 0 0 30px 8px #fff; }
+.g-basket .bk.wig { animation:kWig .4s ease-in-out 2; }
+.g-basket .bk.hop { animation:kHop .35s var(--spring); }
+.g-basket .bb { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; background:center/contain no-repeat; z-index:40; touch-action:none; filter:drop-shadow(0 10px 8px #0004); }
+.g-basket .bb.idle { animation:kBob 1.4s ease-in-out infinite; }
+.g-basket .bb.fly { transition:left .38s var(--ease), top .38s var(--ease), transform .38s var(--ease); }
+.g-basket .bb.drag { transform:scale(1.12); filter:drop-shadow(0 18px 12px #0005); }
+
+/* ============ 부캉이 까꿍 ============ */
+.g-peek .k-say { top:590px; }
+.g-peek .obj { position:absolute; width:130px; height:130px; margin:-65px 0 0 -65px; border:0; padding:0; background:center/contain no-repeat; z-index:30; transition:transform .35s var(--spring), left .6s var(--ease), top .6s var(--ease); filter:drop-shadow(0 10px 6px #0004); touch-action:none; }
+.g-peek .obj.up { transform:translateY(-84px) rotate(-14deg); }
+.g-peek .obj.wig { animation:kWig .35s ease-in-out 3; }
+.g-peek .shadow { position:absolute; width:110px; height:26px; margin:46px 0 0 -55px; border-radius:50%; background:radial-gradient(#0004,#0000 70%); z-index:5; transition:left .6s var(--ease), top .6s var(--ease); }
+.g-peek .bk2 { position:absolute; width:150px; height:150px; margin:-75px 0 0 -75px; background:center/contain no-repeat; z-index:20; transition:left .7s var(--ease), top .7s var(--ease), transform .7s var(--ease), opacity .3s; pointer-events:none; }
+.g-peek .peek { position:absolute; width:110px; height:110px; margin:-80px 0 0 -55px; background:center bottom/contain no-repeat; z-index:35; transform:scale(.2); opacity:0; transition:transform .35s var(--spring), opacity .2s; pointer-events:none; }
+.g-peek .peek.on { transform:none; opacity:1; }
+
+/* ============ 뻥! 홈런 ============ */
+.g-homerun .pit { position:absolute; left:154px; top:236px; width:56px; height:91px; background:center bottom/contain no-repeat; z-index:12; pointer-events:none; }
+.g-homerun .bat { position:absolute; left:4px; top:396px; width:206px; height:232px; background:center bottom/contain no-repeat; z-index:30; pointer-events:none; transform-origin:45% 90%; }
+.g-homerun .bat.sw { animation:kSwing .32s ease-out; }
+@keyframes kSwing { 0% { transform:rotate(0); } 35% { transform:rotate(-24deg) translateX(-8px); } 100% { transform:rotate(0); } }
+.g-homerun .arc { position:absolute; left:120px; top:450px; width:200px; height:120px; border-radius:50%; border-top:10px solid #fff; opacity:0; z-index:31; pointer-events:none; transform:rotate(-10deg); }
+.g-homerun .arc.on { animation:kArc .3s ease-out; }
+@keyframes kArc { 0% { opacity:.9; transform:rotate(-40deg) scale(.8); } 100% { opacity:0; transform:rotate(20deg) scale(1.05); } }
+.g-homerun .ball2 { position:absolute; left:0; top:0; width:100px; height:100px; margin:-50px 0 0 -50px; background:url(../crossing/assets/ball.webp) center/contain no-repeat; z-index:25; pointer-events:none; will-change:transform; }
+.g-homerun .ring { position:absolute; left:222px; top:520px; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; border:6px dashed #ffffffaa; z-index:22; pointer-events:none; opacity:0; transition:opacity .2s, border-color .1s; }
+.g-homerun .ring.on { opacity:1; animation:kPulse .5s ease-in-out infinite; }
+.g-homerun .ring.now { border:8px solid var(--gold); box-shadow:0 0 30px var(--gold); }
+.g-homerun .hr { position:absolute; left:0; right:0; top:210px; text-align:center; z-index:50; font:68px/1 var(--tf); color:#fff; -webkit-text-stroke:3px #c8174a; text-shadow:0 6px 0 #c8174a66; transform:scale(.2); opacity:0; pointer-events:none; transition:transform .35s var(--spring), opacity .2s; }
+.g-homerun .hr.on { transform:none; opacity:1; }
+
+/* ============ 그림자 짝꿍 ============ */
+.g-shadow .shelf { position:absolute; left:14px; right:14px; top:140px; height:230px; border-radius:26px; background:#ffffffb3; box-shadow:inset 0 0 0 3px #fff, 0 8px 0 #0002; }
+.g-shadow .sh { position:absolute; margin:0; background:center/contain no-repeat; filter:brightness(0) opacity(.32); transition:filter .3s; }
+.g-shadow .sh.wig { animation:kWig .35s ease-in-out 3; }
+.g-shadow .sh.done { filter:drop-shadow(0 6px 4px #0003); }
+.g-shadow .it { position:absolute; border:0; padding:0; background:center/contain no-repeat; z-index:40; touch-action:none; filter:drop-shadow(0 8px 6px #0004); transition:transform .15s; }
+.g-shadow .it.back { transition:left .35s var(--ease), top .35s var(--ease); }
+.g-shadow .it.drag { transform:scale(1.12); z-index:50; filter:drop-shadow(0 16px 10px #0005); }
+.g-shadow .it.sel { transform:scale(1.1); filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #ffd23f); }
+.g-shadow .it.done { display:none; }
+.g-shadow .floor { position:absolute; left:14px; right:14px; top:400px; height:210px; border-radius:26px; background:#0a3a1a33; box-shadow:inset 0 0 0 3px #ffffff55; }
+@media (prefers-reduced-motion:reduce) { .hub .hero .bk, .k-start .pic, .g-basket .bb.idle { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../pzkit/pzkit.js?v=2"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
