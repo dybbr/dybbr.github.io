@@ -31,7 +31,9 @@
     <script src="cheer-songs.js?v=2.217.0"></script>
     <script src="song-stat.js?v=2.194.0"></script>
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
-    <script src="player-stats.js?v=2.185.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
+    <link rel="stylesheet" href="growth.css?v=2.228.0">
+    <script src="player-stats.js?v=2.228.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
+    <script src="growth.js?v=2.228.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
 
     <!-- 브라우저 캐시 원천 방지 메타태그 -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1577,10 +1579,15 @@
                         <span class="spec-value">대연초등학교 야구부</span>
                     </div>
                 </div>
+                <button type="button" id="grBtn" class="gr-open" hidden>📈 성장 리포트 보기 <small>그래프 · 기록 이정표 · 시즌 카드</small></button>
                 <div id="psBox"></div>
             </div>
         `;
         try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}
+        try {   // 📈 v2.228.0: 우리 아이(보호자) · 운영진만 성장 리포트 버튼
+            const gb = document.getElementById('grBtn');
+            if (gb && window.GROW && GROW.canSee(p)) { gb.hidden = false; gb.onclick = () => GROW.open(p, { hist: 1, detail: () => { const b = document.getElementById('psBox'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); } }); }
+        } catch (e) {}
         if (location.hash === '#rec') setTimeout(() => { const b = document.getElementById('psBox'); if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 400);   // 🃏 v2.187.0: 명단 「⭐ 우리 아이 · 📊 내 기록」에서 오면 기록 카드로   // 📊 v2.155.0: 시즌 기록 카드
         if (keepCheer && keepCheer.dataset.who === cheerWho(p)) card.querySelector('.profile-body').appendChild(keepCheer);
         else mountCheerSong(p);
