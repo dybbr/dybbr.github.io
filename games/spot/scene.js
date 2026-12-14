@@ -136,7 +136,7 @@
       g.fillStyle = '#ffffff70'; g.beginPath(); g.ellipse(o.x - s * .3, o.y - s * .38, s * .17, s * .3, -.5, 0, 7); g.fill(); },
     flag(g, o) { const s = o.s, d = o.fl ? -1 : 1; g.fillStyle = '#dfe4ee'; g.fillRect(o.x - 2, o.y - s * 1.6, 4, s * 1.6); g.fillStyle = o.c; g.beginPath(); g.moveTo(o.x + 2 * d, o.y - s * 1.6); g.lineTo(o.x + s * 1.1 * d, o.y - s * 1.3); g.lineTo(o.x + 2 * d, o.y - s); g.fill(); g.fillStyle = '#ffd23f'; g.beginPath(); g.arc(o.x, o.y - s * 1.62, 4, 0, 7); g.fill(); },
     sun(g, o) { const s = o.s; g.fillStyle = '#ffd23f'; for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; g.save(); g.translate(o.x, o.y); g.rotate(a); g.fillRect(-3, -s * 1.45, 6, s * .38); g.restore(); } g.beginPath(); g.arc(o.x, o.y, s, 0, 7); g.fill(); g.fillStyle = '#ff9d1f'; g.beginPath(); g.arc(o.x, o.y, s * .72, 0, 7); g.fill(); },
-    moon(g, o) { const s = o.s; g.fillStyle = '#fff3b8'; g.beginPath(); g.arc(o.x, o.y, s, 0, 7); g.fill(); g.globalCompositeOperation = 'destination-out'; g.beginPath(); g.arc(o.x + s * .45 * (o.fl ? -1 : 1), o.y - s * .25, s * .85, 0, 7); g.fill(); g.globalCompositeOperation = 'source-over'; },
+    moon(g, o) { const s = o.s; g.save(); g.beginPath(); g.arc(o.x, o.y, s, 0, 7); g.clip(); g.fillStyle = '#fff3b8'; g.beginPath(); g.rect(o.x - s, o.y - s, s * 2, s * 2); g.arc(o.x + s * .45 * (o.fl ? -1 : 1), o.y - s * .25, s * .85, 0, 7); g.fill('evenodd'); g.restore(); },
     fw(g, o) { const s = o.s; g.strokeStyle = o.c; g.lineWidth = 3; g.lineCap = 'round'; for (let i = 0; i < (o.n || 12); i++) { const a = i / (o.n || 12) * Math.PI * 2; g.beginPath(); g.moveTo(o.x + Math.cos(a) * s * .3, o.y + Math.sin(a) * s * .3); g.lineTo(o.x + Math.cos(a) * s, o.y + Math.sin(a) * s); g.stroke(); g.fillStyle = o.c; g.beginPath(); g.arc(o.x + Math.cos(a) * s * 1.12, o.y + Math.sin(a) * s * 1.12, 3, 0, 7); g.fill(); } },
     note(g, o) { const s = o.s; g.fillStyle = o.c; g.beginPath(); g.ellipse(o.x, o.y, s * .42, s * .3, -.4, 0, 7); g.fill(); g.fillRect(o.x + s * .3, o.y - s * 1.3, s * .14, s * 1.3); g.beginPath(); g.moveTo(o.x + s * .44, o.y - s * 1.3); g.quadraticCurveTo(o.x + s * 1.1, o.y - s * .9, o.x + s * .9, o.y - s * .4); g.lineTo(o.x + s * .44, o.y - s * .9); g.fill(); },
     board(g, o) { const w = 150, h = 74, x = o.x - w / 2, y = o.y - h / 2; g.fillStyle = '#0d1a2e'; g.fillRect(x - 5, y - 5, w + 10, h + 10); g.fillStyle = '#1d7a36'; g.fillRect(x, y, w, h); g.fillStyle = '#0a2814'; g.fillRect(x + 12, y + 10, 46, 54); g.fillRect(x + w - 58, y + 10, 46, 54);
@@ -322,12 +322,10 @@
       bx = pad(bx, 4);
       if (taken.some(q => inter(pad(q, 10), bx) > 0)) continue;
       cvB.clearRect(0, 0, W, H); draw(cvB, t);
-      // 지금까지 바뀐 장면 b 와 견주어 이 한 가지 변화가 눈에 보이는지
-      cvA.clearRect(0, 0, W, H); draw(cvA, b);
+      // 지금까지 바뀐 장면 b(cvA) 와 견주어 이 한 가지 변화가 눈에 보이는지 — 한 점의 색 차이가 커야(90 넘게) 셈하므로 기기마다 그림이 조금 달라도 결과가 같음
       const [ch, m] = changed(cvA, cvB, bx), need = Math.max(lv >= 3 ? 26 : 40, m * (lv >= 3 ? .07 : .1));
       if (ch < need) continue;
-      // 바뀌지 말아야 할 곳(테두리 밖)이 바뀌었으면 버림
-      b.o = t.o; if (add) usedObj.add(b.o.length - 1); else usedObj.add(i);
+      b.o = t.o; cvA.clearRect(0, 0, W, H); draw(cvA, b); if (add) usedObj.add(b.o.length - 1); else usedObj.add(i);
       usedOp[op] = (usedOp[op] || 0) + 1; taken.push(bx);
       const cx = (bx[0] + bx[2]) / 2, cy = (bx[1] + bx[3]) / 2, rr = Math.min(80, Math.max(26, Math.max(bx[2] - bx[0], bx[3] - bx[1]) / 2 + 4));
       regs.push({ x0: bx[0], y0: bx[1], x1: bx[2], y1: bx[3], cx, cy, r: rr, op });
@@ -365,7 +363,7 @@
   CH.forEach((c, ci) => c.bgs.forEach((bg, i) => STAGES.push({ id: c.id + (i + 1), ch: ci, no: i + 1, bg, th: TH[c.th], seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv })));
   // 아무 씨앗으로 새 장면 (기록 도전 · 대결 — 그림이 끝없이)
   function randomStage(seed, k) {
-    const r = mkRnd(seed * 31 + k * 7 + 1), ci = Math.min(CH.length - 1, k), c = CH[ci];
+    const r = mkRnd(seed * 31 + k * 7 + 1), ci = [[0, 1], [1, 2], [3, 4]][Math.min(2, k)][r() < .5 ? 0 : 1], c = CH[ci];
     return { id: 'r' + seed + '_' + k, ch: ci, no: 0, bg: pick(c.bgs, r), th: TH[c.th], seed: (seed + k * 104729) >>> 0, n: c.n, lv: c.lv };
   }
 

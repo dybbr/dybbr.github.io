@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><base href="../"><title>틀린 그림 찾기 대표 그림</title>
+<!-- [D45-02] 개발용: 대표 그림 key.webp(1280×720) · thumb.webp(960×600)을 Playwright로 찍는 장면. ?w=960&h=600 -->
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script src="scene.js"></script><script>
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720), c = document.getElementById('c'), x = c.getContext('2d');
+c.width = W; c.height = H;
+(async () => {
+  const st = SPOT.STAGES[0]; let sc = SPOT.scene(st); await SPOT.load(sc); sc = SPOT.scene(st); await SPOT.load(sc);
+  const d = SPOT.diffs(sc, 11, 5, 1);
+  const [bg, bk] = await Promise.all(['../homerun/assets/arena_w.webp', '../bubble/assets/bk/surprise.webp'].map(SPOT.img));
+  const s = H / 720, ox = (W - 1280 * s) / 2;
+  x.drawImage(bg, 0, 0, bg.width, bg.height, 0, 0, W, H); x.fillStyle = '#071038c0'; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(ox, 0); x.scale(s, s);
+  const card = (scn, cx, cy, rot, rings) => {
+    const cv = document.createElement('canvas'); cv.width = 720; cv.height = 480; const g = cv.getContext('2d'); SPOT.draw(g, scn);
+    if (rings) d.regs.slice(0, 3).forEach(r => { g.strokeStyle = '#ffd23f'; g.lineWidth = 9; g.shadowColor = '#000'; g.shadowBlur = 8; g.beginPath(); g.arc(r.cx, r.cy, r.r, 0, 7); g.stroke(); });
+    x.save(); x.translate(cx, cy); x.rotate(rot); x.shadowColor = '#000c'; x.shadowBlur = 40; x.fillStyle = '#fff'; x.fillRect(-372, -252, 744, 504); x.shadowBlur = 0; x.drawImage(cv, -360, -240, 720, 480); x.restore();
+  };
+  x.save(); x.translate(0, 0); x.scale(.82, .82); card(sc, 640, 300, -.06, false); card(d.b, 1010, 560, .045, true); x.restore();
+  // 돋보기
+  const mx = 990, my = 330; x.save(); x.shadowColor = '#000b'; x.shadowBlur = 24; x.strokeStyle = '#3b2a1a'; x.lineCap = 'round'; x.lineWidth = 34; x.beginPath(); x.moveTo(mx + 70, my + 70); x.lineTo(mx + 165, my + 165); x.stroke(); x.restore();
+  x.save(); x.beginPath(); x.arc(mx, my, 104, 0, 7); x.fillStyle = '#bfe6ff44'; x.fill(); x.lineWidth = 22; x.strokeStyle = '#ffd23f'; x.stroke(); x.lineWidth = 6; x.strokeStyle = '#fff8'; x.beginPath(); x.arc(mx - 22, my - 22, 64, 3.6, 4.6); x.stroke(); x.restore();
+  x.save(); x.shadowColor = '#000c'; x.shadowBlur = 30; const bw = 330; x.drawImage(bk, 40, 720 - bw * bk.height / bk.width + 30, bw, bw * bk.height / bk.width); x.restore();
+  x.font = 'bold 120px sans-serif'; x.fillStyle = '#ffd23f'; x.shadowColor = '#ff9d00'; x.shadowBlur = 30; x.fillText('?', 1130, 140); x.font = 'bold 80px sans-serif'; x.fillText('!', 1200, 210); x.shadowBlur = 0;
+  x.restore(); document.title = 'ready';
+})();
+</script></body></html>

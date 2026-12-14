@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>틀린 그림 찾기 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=9">
+<style>
+/* [D45-02] 틀린 그림 찾기 — 위아래 두 그림에서 다른 곳 찾기 (games/spot/)
+   시안 A(위아래 · 도감) + B(마주 보고 둘이)에서 완성 (games/retro/spot.html). 그림은 scene.js 가 다른 게임 그림을 짜 맞춰 만듦 */
+.pic { position:absolute; left:8px; width:344px; height:229px; border-radius:12px; overflow:hidden; background:#16203f; box-shadow:0 0 0 2px #ffffff40, 0 8px 22px #000a; touch-action:manipulation; }
+.pic canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.pic .tag { position:absolute; left:6px; top:6px; padding:2px 8px; border-radius:8px; background:#000a; font:12px var(--uf); color:#fff; pointer-events:none; }
+.pic .load { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; font:15px var(--uf); color:#fff; background:#0b1030; }
+.pic .load i { width:22px; height:22px; border-radius:50%; border:3px solid #ffffff30; border-top-color:var(--gold); animation:spSpin .8s linear infinite; }
+@keyframes spSpin { to { transform:rotate(360deg); } }
+.ring { position:absolute; border:3.5px solid #ffd23f; border-radius:50%; box-shadow:0 0 0 2px #0008, 0 0 14px #ffd23fcc, inset 0 0 0 2px #0006; pointer-events:none; animation:spRing .35s var(--spring); }
+.ring.b { border-color:#38e8ff; box-shadow:0 0 0 2px #0008, 0 0 14px #38e8ffcc; }
+.ring.r { border-color:#ff3b6b; box-shadow:0 0 0 2px #0008, 0 0 14px #ff3b6bcc; }
+@keyframes spRing { from { transform:scale(1.8); opacity:0; } }
+.miss { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; display:grid; place-items:center; font:28px var(--nf); color:#ff3b6b; text-shadow:0 0 6px #000, 0 2px 0 #000; pointer-events:none; animation:spMiss 1s forwards; }
+@keyframes spMiss { 0% { transform:scale(.4); } 20% { transform:scale(1.15); } 70% { opacity:1; } 100% { opacity:0; transform:scale(1); } }
+.hintc { position:absolute; border:3px dashed #fff; border-radius:50%; box-shadow:0 0 0 2px #0006; pointer-events:none; animation:spHint .5s ease-in-out 5 alternate; }
+@keyframes spHint { from { transform:scale(1); opacity:1; } to { transform:scale(1.2); opacity:.45; } }
+.dots { display:flex; gap:5px; } .dots i { width:15px; height:15px; border-radius:50%; background:#ffffff22; box-shadow:inset 0 0 0 2px #ffffff40; } .dots i.on { background:var(--gold); box-shadow:0 0 8px #ffd23f; }
+/* 혼자 · 기록 도전 */
+.sp .info { position:absolute; left:10px; right:10px; top:56px; height:26px; display:flex; align-items:center; gap:8px; font:14px var(--uf); color:var(--sub); }
+.sp .info b { color:#fff; font-weight:normal; }
+.sp .info .dots { margin-left:auto; }
+.sp .tbar { position:absolute; left:8px; right:8px; top:81px; height:4px; border-radius:2px; background:#ffffff1c; overflow:hidden; }
+.sp .tbar i { display:block; height:100%; background:linear-gradient(90deg,#3fe07a,#ffd23f); transform-origin:left; transition:transform .2s linear; }
+.sp .tools { position:absolute; left:8px; right:8px; top:562px; display:flex; gap:8px; }
+.sp .tools .pz-btn { flex:1; height:48px; font:17px var(--uf); }
+.sp .tools .pz-btn small { font-size:12px; opacity:.75; }
+.sp .tip { position:absolute; left:10px; right:10px; top:614px; text-align:center; font-size:13px; color:var(--sub); }
+.sp .tip b { color:var(--gold); font-weight:normal; }
+.sp.rush .tip { top:572px; font-size:14.5px; }
+.sp.race .info { display:none; } .sp.race .tbar { top:96px; }
+/* 📖 도감 */
+.sp-sel .sc { position:absolute; left:0; right:0; top:54px; bottom:84px; overflow-y:auto; padding:4px 10px 16px; -webkit-overflow-scrolling:touch; }
+.sp-sel .ch { padding:10px 10px 12px; margin-bottom:10px; }
+.sp-sel .ch .hd { display:flex; align-items:center; gap:10px; }
+.sp-sel .ch .hd i { font-style:normal; font-size:26px; }
+.sp-sel .ch .hd b { display:block; font:18px var(--tf); font-weight:normal; }
+.sp-sel .ch .hd small { font-size:12.5px; color:var(--sub); }
+.sp-sel .ch .hd span { margin-left:auto; font:16px var(--nf); color:var(--gold); }
+.sp-sel .ch .hd span small { color:var(--sub); }
+.sp-sel .ch.lock { opacity:.6; }
+.sp-sel .g { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
+.sp-sel .s { position:relative; border:0; border-radius:9px; padding:0; background:#0b1030; box-shadow:inset 0 0 0 1.5px #ffffff22; color:#fff; overflow:hidden; aspect-ratio:3/2; }
+.sp-sel .s .th { position:absolute; inset:0; display:grid; place-items:center; }
+.sp-sel .s .th canvas { width:100%; height:100%; display:block; }
+.sp-sel .s .th b { font-size:20px; opacity:.7; }
+.sp-sel .s em { position:absolute; left:3px; top:1px; font:12px var(--nf); font-style:normal; text-shadow:0 1px 2px #000, 0 0 4px #000; }
+.sp-sel .s i.st { position:absolute; left:0; right:0; bottom:0; font-style:normal; font-size:10.5px; color:var(--gold); letter-spacing:1px; background:linear-gradient(0deg,#000a,#0000); text-align:right; padding:2px 3px 0; }
+.sp-sel .s.cur { box-shadow:inset 0 0 0 2.5px var(--gold), 0 0 14px #ffd23f88; }
+.sp-sel .foot { text-align:center; font-size:12.5px; color:var(--sub); margin:4px 0 0; }
+.sp-sel .foot b { color:var(--gold); font-weight:normal; }
+.sp-sel .bot { position:absolute; left:12px; right:12px; bottom:14px; display:flex; gap:8px; }
+.sp-sel .bot .pz-btn { flex:1; height:58px; font-size:20px; }
+.sp-sel .bot .pz-btn.gold { flex:.55; }
+.sp-sel .bot .pz-btn small { font:12.5px var(--uf); opacity:.85; margin-left:2px; }
+.pz-card .row .pz-btn { white-space:nowrap; }
+.pz-card .stars { font-size:30px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 12px #ffd23f88; }
+/* 👫 마주 보고 둘이 */
+.sp-duo .pic.p2 { transform:rotate(180deg); }
+.sp-duo .who { position:absolute; left:8px; right:8px; top:592px; height:22px; text-align:center; font:13.5px var(--uf); color:var(--sub); }
+.sp-duo .who.top { top:8px; transform:rotate(180deg); }
+.sp-duo .mid { position:absolute; left:8px; right:8px; top:272px; height:76px; display:flex; align-items:center; justify-content:space-between; gap:6px; }
+.sp-duo .mid .pz-ib { flex:none; width:36px; height:36px; font-size:17px; }
+.sp-duo .sc { display:flex; align-items:center; gap:6px; padding:6px 12px; border-radius:12px; font:15px var(--uf); background:#ffffff12; box-shadow:inset 0 0 0 1.5px #ffffff26; }
+.sp-duo .sc b { font:26px var(--nf); font-weight:normal; }
+.sp-duo .sc.r b { color:#ff6f8f; } .sp-duo .sc.bl b { color:#38e8ff; }
+.sp-duo .sc.p2s { transform:rotate(180deg); }
+.sp-duo .freeze { position:absolute; inset:0; background:#000a; display:grid; place-items:center; pointer-events:none; }
+.sp-duo .freeze b { font:22px var(--tf); font-weight:normal; color:#ff6f8f; }
+@media (prefers-reduced-motion: reduce) { .hintc { animation:none; } .ring { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="scene.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
