@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>내 자리 지키기 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=6">
+<style>
+/* [D42-02] 내 자리 지키기 — 팀 협동 미션: 가족이 각자 폰으로 수비 위치 하나씩 (games/teamdef/)
+   시안 4탄(팀 협동 A)에서 완성. 구장 · 주자 · 공 그림은 다른 게임 것을 그대로 불러 씀 */
+.f-bg { position:absolute; left:0; top:-60px; width:360px; height:640px; background:url(../homerun/assets/diamond_t.webp) center/cover no-repeat; }
+.f-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#04071acc 0%,#04071a22 26%,#04071a00 60%,#04071a99 86%); }
+.f-svg { position:absolute; left:0; top:0; z-index:2; pointer-events:none; }
+.f-svg .go { stroke:#ffe066; stroke-width:4; stroke-dasharray:8 7; fill:none; animation:fDash .6s linear infinite; filter:drop-shadow(0 0 4px #ffcc00); }
+@keyframes fDash { to { stroke-dashoffset:-15; } }
+.f-run { position:absolute; width:34px; height:40px; margin:-34px 0 0 -17px; background:url(../crossing/assets/runner-0.webp) 0 0/400% 100% no-repeat; z-index:3; display:none; filter:drop-shadow(0 3px 3px #000a); }
+.f-run.on { display:block; }
+.f-run.bat { left:148px; top:446px; background-position:66.6% 0; }
+.f-pos { position:absolute; width:36px; height:36px; margin:-18px 0 0 -18px; border-radius:50%; background:var(--c,#6b7390); box-shadow:0 0 0 3px #fff, 0 3px 8px #000a; display:grid; place-items:center; z-index:4; transition:background .3s; }
+.f-pos i { font:14px var(--tf); font-style:normal; color:#fff; text-shadow:0 1px 2px #0008; }
+.f-pos small { position:absolute; top:39px; left:50%; transform:translateX(-50%); font-size:12px; white-space:nowrap; padding:0 6px; border-radius:7px; background:#000b; }
+.f-pos.bot { opacity:.85; } .f-pos.bot i { font-size:16px; }
+.f-pos.me { box-shadow:0 0 0 3px #ffd23f, 0 0 0 8px #ffd23f55, 0 0 22px #ffd23f; animation:fMe 1s ease-in-out infinite alternate; }
+.f-pos.me small { background:var(--gold); color:#2a1c00; }
+@keyframes fMe { to { box-shadow:0 0 0 3px #ffd23f, 0 0 0 12px #ffd23f22, 0 0 30px #ffd23f; } }
+.f-pos[data-p="C"] { width:28px; height:28px; margin:-14px 0 0 -14px; }
+.f-ball { position:absolute; left:0; top:0; width:18px; height:18px; background:url(../catch/assets/ball.webp) center/contain no-repeat; z-index:6; display:none; filter:drop-shadow(0 0 5px #fff); }
+.f-shadow { position:absolute; left:0; top:0; width:16px; height:6px; border-radius:50%; background:#0007; z-index:5; display:none; }
+.f-ball.on, .f-shadow.on { display:block; }
+.t-team { position:absolute; left:8px; right:8px; top:55px; display:flex; flex-wrap:wrap; gap:4px; z-index:10; pointer-events:none; }
+.t-team span { font-size:11.5px; padding:2px 7px; border-radius:9px; background:#000b; box-shadow:inset 0 0 0 1px #ffffff30; white-space:nowrap; }
+.t-team span.me { box-shadow:inset 0 0 0 1.5px var(--gold); color:var(--gold); }
+.t-team span i { display:inline-block; width:8px; height:8px; border-radius:50%; margin-right:4px; }
+.t-score { position:absolute; right:10px; top:104px; z-index:10; font-size:13px; padding:3px 9px; border-radius:10px; background:#000b; color:var(--sub); }
+.t-score b { font:15px var(--nf); color:var(--gold); font-weight:normal; margin-left:3px; }
+.t-alert { position:absolute; left:50%; top:138px; transform:translate(-50%,-10px) scale(.8); opacity:0; z-index:12; white-space:nowrap; font:20px var(--tf); padding:8px 16px; border-radius:16px; background:#000c; box-shadow:0 0 0 2px #fff6; transition:all .25s var(--spring); pointer-events:none; }
+.t-alert.on { opacity:1; transform:translate(-50%,0) scale(1); }
+.t-alert.me { background:linear-gradient(#ffe066,#ffb800); color:#3a2000; box-shadow:0 4px 0 #a86a00, 0 0 24px #ffc800aa; }
+.t-act { position:absolute; left:12px; right:12px; top:482px; bottom:12px; z-index:15; display:flex; flex-direction:column; justify-content:center; }
+.t-wait { text-align:center; font-size:17px; color:#e6ebff; padding:14px 10px; border-radius:16px; background:#0b1236cc; box-shadow:inset 0 0 0 1.5px #ffffff22; line-height:1.4; }
+.t-big { width:100%; height:128px; border:0; border-radius:26px; display:flex; align-items:center; justify-content:center; gap:16px; background:linear-gradient(180deg,#ff6a8a,#e0204d); box-shadow:inset 0 2px 0 #ffffff55, inset 0 -6px 0 #0004, 0 5px 0 #7a0a26, 0 0 30px #ff3b6b66; touch-action:none; }
+.t-big.hot { background:linear-gradient(180deg,#ffc23a,#ec7b00); box-shadow:inset 0 2px 0 #ffffff66, inset 0 -6px 0 #0004, 0 5px 0 #8a4400, 0 0 30px #ffaa0088; }
+.t-big.cy { background:linear-gradient(180deg,#5ad8ff,#1a7fd0); box-shadow:inset 0 2px 0 #ffffff66, inset 0 -6px 0 #0004, 0 5px 0 #0a3e70, 0 0 30px #38e8ff77; }
+.t-big.gold { background:linear-gradient(180deg,#ffe27a,#d9a400); box-shadow:inset 0 2px 0 #ffffff66, inset 0 -6px 0 #0004, 0 5px 0 #7a5a00, 0 0 30px #ffd23f88; }
+.t-big:active { transform:translateY(3px); }
+.t-big em { font:34px var(--tf); font-style:normal; color:#fff; text-shadow:0 3px 0 #0006; }
+.t-ring { position:relative; width:86px; height:86px; border-radius:50%; background:#0004; box-shadow:inset 0 0 0 4px #fff; display:grid; place-items:center; flex:none; }
+.t-ring b { font-size:40px; font-weight:normal; }
+.t-ring u { position:absolute; inset:-2px; border-radius:50%; border:5px solid #fff; opacity:.9; }
+.t-ring u.ok { border-color:#3fe07a; box-shadow:0 0 16px #3fe07a; }
+.t-q { text-align:center; font:20px var(--tf); margin-bottom:8px; }
+.t-bases { display:grid; grid-template-columns:repeat(4,1fr); gap:7px; }
+.t-base { height:84px; border:0; border-radius:16px; background:linear-gradient(180deg,#2e45a8,#18246a); box-shadow:inset 0 0 0 2px #5a7ae0, 0 4px 0 #0009; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; }
+.t-base:active { transform:translateY(2px); }
+.t-base b { font:22px var(--tf); font-weight:normal; color:#fff; }
+.t-base small { font-size:12px; color:#c8d6ff; max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:0 3px; }
+.t-stars { font-size:34px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 14px #ffd23f88; }
+.g-res { display:flex; gap:6px; justify-content:center; margin:6px 0; }
+.g-res div { flex:1; padding:6px 4px; border-radius:12px; background:#ffffff12; }
+.g-res small { display:block; font-size:11.5px; color:var(--sub); }
+.g-res b { display:block; font:16px var(--tf); font-weight:normal; margin-top:2px; }
+@media (prefers-reduced-motion: reduce) { .f-pos.me, .f-svg .go { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
