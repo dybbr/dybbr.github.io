@@ -198,7 +198,7 @@
 
   // 입력: 게임이 손가락 · 키를 레인으로 바꿔서 부름
   BK.press = (lane, src) => {
-    if (!G || G.paused || G.done || G.auto) return;
+    if (!G || !G.P || G.paused || G.done || G.auto) return;
     if (G.held[lane]) return;
     G.held[lane] = src || 1; G.flash[lane] = songNow();
     handle(G.P.press(lane, songNow()));
@@ -206,23 +206,23 @@
     if (PZ.opt('hitSnd', true)) PZ.tone(C.hitHz ? C.hitHz(lane) : 330, .05, 'sine', .05, -150);
   };
   BK.release = lane => {
-    if (!G || !G.held[lane]) return;
+    if (!G || !G.P || !G.held[lane]) return;
     G.held[lane] = 0;
     if (G.paused || G.done) return;
     handle(G.P.release(lane, songNow()));
   };
-  BK.releaseAll = () => { if (G) for (const k in G.held) if (G.held[k]) BK.release(+k); };
+  BK.releaseAll = () => { if (G && G.P) for (const k in G.held) if (G.held[k]) BK.release(+k); };
   addEventListener('keydown', e => {
-    if (!G || G.done || e.repeat) return;
+    if (!G || !G.P || G.done || e.repeat) return;
     if (e.code === 'Escape' || e.code === 'KeyP') { G.paused ? resume() : pause(); return; }
     const l = C.keys[e.code]; if (l == null) return;
     e.preventDefault(); BK.press(l, 'k' + e.code);
   });
-  addEventListener('keyup', e => { if (!G) return; const l = C.keys[e.code]; if (l != null && G.held[l] === 'k' + e.code) BK.release(l); });
+  addEventListener('keyup', e => { if (!G || !G.P) return; const l = C.keys[e.code]; if (l != null && G.held[l] === 'k' + e.code) BK.release(l); });
   // 손가락: 요소마다 pointer → lane (pointerId 기억해서 뗄 때 같은 레인)
   BK.bindPad = (el, lane) => {
     el.addEventListener('pointerdown', e => { e.preventDefault(); try { el.setPointerCapture(e.pointerId); } catch (x) {} BK.press(typeof lane === 'function' ? lane(e) : lane, 'p' + e.pointerId); });
-    const up = e => { if (!G) return; for (const k in G.held) if (G.held[k] === 'p' + e.pointerId) BK.release(+k); };
+    const up = e => { if (!G || !G.P) return; for (const k in G.held) if (G.held[k] === 'p' + e.pointerId) BK.release(+k); };
     el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
   };
 
@@ -263,15 +263,15 @@
 
   // ---------- 멈춤 ----------
   function pause() {
-    if (!G || G.done || G.paused) return;
+    if (!G || !G.P || G.done || G.paused) return;
     G.paused = true; BK.releaseAll(); ac.suspend();
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${PZ.esc(G.song.title)} · ${dname(G.diff)}</p><div class="row"><button class="pz-btn hot" data-a="resume">▶ 계속</button></div><div class="row"><button class="pz-btn ghost" data-a="retry">처음부터</button><button class="pz-btn ghost" data-a="quit">곡 고르기</button></div>`);
   }
   function resume() {
-    if (!G || !G.paused) return;
-    PZ.close();
+    if (!G || !G.paused || G.counting) return;
+    PZ.close(); G.counting = true;
     let n = 3; hud.j.className = 'bk-j cnt on'; hud.j.style.left = '180px'; hud.j.style.top = '300px'; hud.j.style.color = '#fff';
-    const step = () => { if (!G || !G.paused) return; if (n === 0) { hud.j.className = 'bk-j'; G.paused = false; ac.resume(); return; } hud.j.textContent = n--; PZ.sfx.tick(); setTimeout(step, 600); };
+    const step = () => { if (!G || !G.paused) return; if (n === 0) { hud.j.className = 'bk-j'; G.paused = false; G.counting = false; ac.resume(); return; } hud.j.textContent = n--; PZ.sfx.tick(); setTimeout(step, 600); };
     step();
   }
   PZ.on('pause', () => pause());
