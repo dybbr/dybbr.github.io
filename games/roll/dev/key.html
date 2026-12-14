@@ -1,0 +1,27 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>데굴데굴 미트 대표 그림</title>
+<!-- [D44-03] 개발용: 대표 그림 key.webp(1280×720) · thumb.webp(960×600)을 Playwright로 찍는 장면. ?w=960&h=600 -->
+<style>html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../phys.js"></script><script>
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720), c = document.getElementById('c'), x = c.getContext('2d');
+c.width = W; c.height = H;
+const im = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+Promise.all(['../../crossing/assets/ball.webp', '../../catch/assets/mitt1.webp', '../../crossing/assets/bk-cheer.webp', '../../homerun/assets/diamond_t.webp'].map(im)).then(([ball, mitt, bk, bg]) => {
+  const s = H / 720, ox = (W - 1280 * s) / 2;
+  x.drawImage(bg, 0, (bg.height - bg.width * H / W) / 2, bg.width, bg.width * H / W, 0, 0, W, H);
+  x.fillStyle = '#071038d0'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#ffffff10'; x.lineWidth = 1; for (let i = 0; i < W; i += 40) { x.beginPath(); x.moveTo(i, 0); x.lineTo(i, H); x.stroke(); } for (let i = 0; i < H; i += 40) { x.beginPath(); x.moveTo(0, i); x.lineTo(W, i); x.stroke(); }
+  x.save(); x.translate(ox, 0); x.scale(s, s);
+  const L = (a, b, c2, d, k) => { x.lineCap = 'round'; const seg = (w, col, dy) => { x.strokeStyle = col; x.lineWidth = w; x.beginPath(); x.moveTo(a, b + (dy || 0)); x.lineTo(c2, d + (dy || 0)); x.stroke(); };
+    if (k === 'iron') { seg(30, '#1c2233'); seg(22, '#8f9bb3'); seg(5, '#d6deec', -5); } else { seg(32, '#4a2a0c'); seg(24, '#d9954a'); seg(6, '#f7c98d', -6); } };
+  L(330, 150, 640, 250, 'iron'); L(880, 200, 1120, 260, 'iron'); L(700, 470, 960, 400, 'board');
+  // 공 길 (점선 + 잔상)
+  x.setLineDash([3, 18]); x.strokeStyle = '#ffffffaa'; x.lineWidth = 7; x.lineCap = 'round'; x.beginPath(); x.moveTo(420, 150); x.quadraticCurveTo(600, 200, 650, 245); x.quadraticCurveTo(790, 330, 820, 420); x.quadraticCurveTo(870, 520, 990, 560); x.stroke(); x.setLineDash([]);
+  [[700, 300], [745, 345], [785, 395]].forEach(([a, b], i) => { x.globalAlpha = .15 + i * .15; x.fillStyle = '#fff'; x.beginPath(); x.arc(a, b, 18 + i * 3, 0, 7); x.fill(); }); x.globalAlpha = 1;
+  x.save(); x.translate(820, 418); x.rotate(.8); x.shadowColor = '#000a'; x.shadowBlur = 18; x.drawImage(ball, -34, -34, 68, 68); x.restore();
+  const star = (a, b, r) => { x.save(); x.translate(a, b); x.shadowColor = '#ffd23f'; x.shadowBlur = 24; x.fillStyle = '#ffd23f'; x.beginPath(); for (let i = 0; i < 10; i++) { const t = -Math.PI / 2 + i * Math.PI / 5, k = i % 2 ? r * .45 : r; x.lineTo(Math.cos(t) * k, Math.sin(t) * k); } x.fill(); x.restore(); };
+  star(560, 170, 30); star(905, 345, 30); star(1060, 440, 26);
+  x.save(); x.shadowColor = '#000c'; x.shadowBlur = 30; x.drawImage(mitt, 900, 470, 220, 214); x.restore();
+  x.save(); x.shadowColor = '#000c'; x.shadowBlur = 30; x.drawImage(bk, 140, 270, 380, 420 * bk.height / bk.width); x.restore();
+  x.restore(); document.title = 'ready';
+});
+</script></body></html>

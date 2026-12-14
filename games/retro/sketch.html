@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>그림 사인 맞히기 시안 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=8">
+<style>
+/* [D44-01] 그림 사인 맞히기 시안 4가지 (games/retro/sketch.html + sketch.js) — 공통 퍼즐 틀(games/pzkit) 위에
+   ?v=a 돌려 그리기(폰 한 대) · ?v=b 그림 대결(폰 여러 대) · ?v=c 부캉이가 그려요(혼자) · ?v=d 사인 따라 그리기(혼자 · 자동 채점)
+   ?demo=1 캡처용 장면 · ?seed=N 같은 판 */
+.sw { position:absolute; left:0; right:0; top:52px; height:34px; display:flex; gap:4px; padding:3px 8px; z-index:21; }
+.sw a, .sw button { flex:1; display:grid; place-items:center; border-radius:9px; font:12.5px var(--uf); text-decoration:none; color:#fff; background:#00000066; box-shadow:inset 0 0 0 1px #ffffff26; border:0; padding:0; white-space:nowrap; }
+.sw a.on { background:var(--gold); color:#2a1600; box-shadow:none; }
+.sw button { flex:.42; font-size:15px; }
+.side { position:fixed; top:50%; transform:translateY(-50%); width:270px; display:none; flex-direction:column; gap:12px; z-index:5; }
+.side.l { left:24px; } .side.r { right:24px; }
+@media (min-width:1050px) and (min-aspect-ratio:3/2) { .side { display:flex; } }
+.card2 { background:#0b1236e6; border-radius:16px; padding:14px 16px; box-shadow:inset 0 0 0 1.5px #ffffff22, 0 10px 30px #0008; color:#e6ebff; font-family:var(--uf); }
+.card2 h3 { margin:0 0 8px; font:18px var(--tf); color:var(--gold); font-weight:normal; }
+.card2 p, .card2 li { margin:0; font-size:14.5px; line-height:1.55; }
+.card2 ul { margin:0; padding-left:18px; } .card2 li + li { margin-top:3px; }
+.card2 .pro li::marker { content:"👍 "; } .card2 .con li::marker { content:"🤔 "; }
+.card2 b { color:var(--gold); font-weight:normal; }
+.tabs2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.tabs2 a { text-align:center; padding:8px 4px; border-radius:10px; background:#ffffff14; color:#fff; text-decoration:none; font-size:14px; box-shadow:inset 0 0 0 1px #ffffff22; }
+.tabs2 a.on { background:var(--gold); color:#2a1600; }
+.pz-card .gl { text-align:left; margin:8px 0 0; padding:0; list-style:none; }
+.pz-card .gl li { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; margin-top:6px; border-radius:12px; background:#ffffff10; font-size:15px; line-height:1.45; }
+.pz-card .gl li i { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font:14px var(--nf); font-style:normal; background:var(--gold); color:#2a1600; }
+.pz-card .gl li b { color:var(--gold); font-weight:normal; }
+
+/* ---------- 공통: 스케치북 ---------- */
+.pad { position:absolute; left:12px; width:336px; border-radius:14px; overflow:hidden; background:#fffdf4; box-shadow:0 0 0 3px #e9dfc4, 0 0 0 5px #0006, 0 12px 26px #000b; touch-action:none; }
+.pad::before { content:""; position:absolute; inset:0; background:linear-gradient(#dfe8f6 1px, transparent 1px) 0 0/100% 24px, linear-gradient(90deg,#dfe8f6 1px, transparent 1px) 0 0/24px 100%; opacity:.7; pointer-events:none; }
+.pad::after { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:repeating-linear-gradient(90deg,#8d7a52 0 4px,transparent 4px 22px) 8px 4px/100% 6px no-repeat; opacity:.5; pointer-events:none; }
+.pad canvas { position:absolute; inset:0; width:100%; height:100%; }
+.pad .pen { position:absolute; width:34px; height:34px; margin:-31px 0 0 -3px; font-size:28px; line-height:1; pointer-events:none; opacity:0; transition:opacity .2s; filter:drop-shadow(0 3px 2px #0005); }
+.pad .pen.on { opacity:1; }
+.pad .cover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:#0b1030f2; color:#fff; text-align:center; padding:0 18px; z-index:3; }
+.pad .cover b { font:30px/1.15 var(--tf); font-weight:normal; color:var(--gold); }
+.pad .cover p { margin:0; font-size:15.5px; line-height:1.5; color:#d5dcfa; }
+.tools { position:absolute; left:12px; right:12px; height:46px; display:flex; gap:6px; align-items:center; }
+.tools .cl { width:40px; height:40px; border-radius:50%; border:0; box-shadow:inset 0 0 0 3px #fff, 0 0 0 2px #0008; transition:transform .12s; }
+.tools .cl.on { transform:scale(1.18); box-shadow:inset 0 0 0 3px #fff, 0 0 0 3px var(--gold), 0 0 14px var(--gold); }
+.tools .sp { flex:1; }
+.tools .pz-btn { height:42px; min-height:42px; font:15px var(--uf); padding:0 10px; }
+.tools .pz-btn.on { background:linear-gradient(180deg,#ffe98a 0%,#ffc21f 50%,#e08a00 100%); color:#3a1d00; text-shadow:none; }
+.tbar { position:absolute; left:12px; right:12px; height:8px; border-radius:4px; background:#0009; overflow:hidden; box-shadow:inset 0 0 0 1px #ffffff22; }
+.tbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--hot),var(--gold),var(--ok)); transform-origin:0 50%; }
+.cho { position:absolute; left:12px; right:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cho .pz-btn { height:56px; font-size:22px; padding:0 6px; }
+.cho .pz-btn.ok { background:linear-gradient(180deg,#9dffb9 0%,#3fe07a 50%,#14a04a 100%); color:#05300f; text-shadow:none; }
+.cho .pz-btn.ng { background:linear-gradient(180deg,#ff9aae,#c0183f); opacity:.6; }
+.hint { position:absolute; left:12px; right:12px; text-align:center; font-size:15px; color:#e6ebff; text-shadow:0 2px 4px #000; }
+.hint b { color:var(--gold); font-weight:normal; }
+.big2 { position:absolute; left:12px; right:12px; height:60px; display:flex; gap:8px; }
+.big2 .pz-btn { flex:1; height:60px; font-size:22px; }
+
+/* ---------- A 돌려 그리기 ---------- */
+.teams { position:absolute; left:12px; right:12px; top:94px; height:48px; display:flex; gap:8px; }
+.teams div { flex:1; border-radius:14px; display:flex; align-items:center; gap:8px; padding:0 12px; background:#000a; box-shadow:inset 0 0 0 2px #ffffff22; transition:box-shadow .2s, transform .2s; }
+.teams div i { width:16px; height:16px; border-radius:50%; flex:none; }
+.teams div span { flex:1; font:17px var(--tf); font-weight:normal; }
+.teams div b { font:24px var(--nf); font-weight:normal; color:var(--gold); }
+.teams div.on { box-shadow:inset 0 0 0 3px var(--tc), 0 0 18px var(--tc); transform:scale(1.03); }
+.word3 { display:grid; gap:8px; margin-top:10px; }
+.word3 button { display:flex; align-items:center; gap:10px; border:0; border-radius:14px; padding:10px 14px; background:#ffffff14; box-shadow:inset 0 0 0 1.5px #ffffff30; font:22px var(--tf); color:#fff; text-align:left; }
+.word3 button small { margin-left:auto; font:14px var(--uf); color:var(--gold); white-space:nowrap; }
+.word3 button em { font-style:normal; font-size:13px; color:var(--sub); font-family:var(--uf); }
+.peek { margin:10px auto 0; width:220px; height:110px; border-radius:18px; display:grid; place-items:center; background:#ffffff10; box-shadow:inset 0 0 0 2px #ffffff40; font:16px var(--uf); color:var(--sub); }
+.peek.on { background:#ffd23f22; box-shadow:inset 0 0 0 3px var(--gold); }
+
+/* ---------- B 그림 대결 ---------- */
+.pls { position:absolute; left:8px; right:8px; top:92px; height:52px; display:flex; gap:5px; }
+.pls div { flex:1; min-width:0; border-radius:12px; padding:5px 6px; background:#000b; box-shadow:inset 0 0 0 1.5px #ffffff26; line-height:1.15; position:relative; }
+.pls div b { display:block; font:13px var(--uf); font-weight:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.pls div span { font:17px var(--nf); color:var(--gold); }
+.pls div.dr { box-shadow:inset 0 0 0 2px var(--cy); } .pls div.dr::after { content:"✏️"; position:absolute; right:4px; top:4px; font-size:13px; }
+.pls div.me { box-shadow:inset 0 0 0 2px var(--gold); }
+.pls div.ok { background:#0d3a1ccc; box-shadow:inset 0 0 0 2px var(--ok); } .pls div.ok::after { content:"✔"; position:absolute; right:6px; top:3px; color:var(--ok); font:14px var(--nf); }
+.feed { position:absolute; left:16px; right:16px; z-index:4; display:flex; flex-direction:column; gap:4px; align-items:flex-start; pointer-events:none; }
+.feed div { padding:5px 11px; border-radius:12px 12px 12px 4px; background:#15204fe6; font-size:14px; color:#fff; box-shadow:0 3px 10px #0007; animation:fIn .3s var(--spring); }
+.feed div.ok { background:#14a04ae6; }
+@keyframes fIn { from { transform:translateY(8px) scale(.9); opacity:0; } }
+.cho4 { position:absolute; left:12px; right:12px; display:flex; gap:6px; justify-content:center; }
+.cho4 i { width:30px; height:38px; border-radius:8px; display:grid; place-items:center; background:#fff; color:#15204f; font:22px var(--tf); font-style:normal; box-shadow:0 3px 0 #0007; }
+.cho4 i.blank { background:#ffffff26; color:transparent; }
+
+/* ---------- C 부캉이가 그려요 ---------- */
+.owl { position:absolute; right:10px; width:76px; height:96px; background:url(../crossing/assets/bk-idle.webp) center bottom/contain no-repeat; filter:drop-shadow(0 6px 8px #000a); z-index:4; transform-origin:50% 100%; }
+.owl.draw { animation:oWig .5s ease-in-out infinite alternate; }
+.owl.win { background-image:url(../crossing/assets/bk-cheer.webp); animation:none; }
+.owl.sad { background-image:url(../crossing/assets/bk-sad.webp); animation:none; }
+@keyframes oWig { to { transform:rotate(4deg) translateY(-3px); } }
+.qn { position:absolute; left:12px; top:96px; font:14px var(--uf); color:var(--sub); }
+.qn b { font:20px var(--tf); color:#fff; font-weight:normal; }
+.pts { position:absolute; left:120px; right:96px; top:100px; text-align:center; font:26px var(--nf); color:var(--gold); text-shadow:0 0 12px #ff9d0088; }
+.pts small { display:block; font:11px var(--uf); color:var(--sub); text-shadow:none; }
+
+/* ---------- D 사인 따라 그리기 ---------- */
+.dlv { position:absolute; left:12px; right:12px; top:94px; height:44px; display:flex; align-items:center; gap:10px; }
+.dlv .cap { width:44px; height:44px; flex:none; background:url(../crossing/assets/bk-mega.webp) center/contain no-repeat; }
+.dlv p { margin:0; flex:1; font-size:15px; line-height:1.3; color:#e6ebff; }
+.dlv p b { color:var(--gold); font-weight:normal; }
+.meter { position:absolute; left:12px; right:12px; height:80px; border-radius:16px; display:flex; align-items:center; gap:14px; padding:0 16px; background:#000b; box-shadow:inset 0 0 0 1.5px #ffffff26; }
+.meter .pc { font:40px var(--nf); color:var(--gold); text-shadow:0 0 14px #ff9d0088; min-width:96px; }
+.meter .pc small { font-size:20px; }
+.meter p { margin:0; font-size:15px; line-height:1.35; color:#e6ebff; }
+.meter p b { font:22px var(--tf); color:#fff; font-weight:normal; display:block; }
+.stars3 { color:var(--gold); letter-spacing:2px; font-size:22px; }
+</style>
+</head>
+<body>
+<div class="side l" id="sideL"></div>
+<div class="side r" id="sideR"></div>
+<script src="../pzkit/pzkit.js?v=2"></script>
+<script src="sketch.js?v=1"></script>
+</body>
+</html>

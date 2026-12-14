@@ -1,0 +1,32 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><title>그림 사인 맞히기 대표 그림</title>
+<!-- [D44-04] 개발용: 대표 그림 key.webp(1280×720) · thumb.webp(960×600)을 Playwright로 찍는 장면. ?w=960&h=600 -->
+<style>@font-face{font-family:T;src:url(../../pzkit/fonts/bhs-pz.woff2)}html,body{margin:0;background:#000}canvas{display:block}</style></head><body><canvas id="c"></canvas>
+<script src="../drawings.js"></script><script>
+const Q = new URLSearchParams(location.search), W = +(Q.get('w') || 1280), H = +(Q.get('h') || 720), c = document.getElementById('c'), x = c.getContext('2d');
+c.width = W; c.height = H;
+const im = u => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.src = u; });
+Promise.all(['../../crossing/assets/bk-idle.webp', '../../homerun/assets/arena_t.webp'].map(im).concat([document.fonts.load('40px T')])).then(([bk, bg]) => {
+  const s = H / 720, ox = (W - 1280 * s) / 2;
+  x.drawImage(bg, 0, (bg.height - bg.width * H / W) / 2, bg.width, bg.width * H / W, 0, 0, W, H);
+  x.fillStyle = '#071038b8'; x.fillRect(0, 0, W, H);
+  x.save(); x.translate(ox, 0); x.scale(s, s);
+  // 스케치북
+  x.save(); x.translate(690, 330); x.rotate(-.05); x.scale(.86, .86);
+  x.shadowColor = '#000c'; x.shadowBlur = 40; x.fillStyle = '#fffdf4'; x.beginPath(); x.roundRect(-330, -270, 660, 520, 26); x.fill(); x.shadowBlur = 0;
+  x.strokeStyle = '#dfe8f6'; x.lineWidth = 2; for (let i = -330; i < 330; i += 40) { x.beginPath(); x.moveTo(i, -250); x.lineTo(i, 250); x.stroke(); } for (let i = -250; i < 250; i += 40) { x.beginPath(); x.moveTo(-330, i); x.lineTo(330, i); x.stroke(); }
+  x.fillStyle = '#8d7a52'; for (let i = -300; i < 320; i += 44) { x.beginPath(); x.roundRect(i, -284, 10, 30, 5); x.fill(); }
+  // 트로피를 반쯤 그린 모습 (부캉이 그림 사전)
+  const D = DOODLE.trophy.s, U = 4.4, O = [-220, -230];
+  let tot = 0; D.forEach(st => { for (let i = 1; i < st.length; i++) tot += Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); });
+  let left = tot * .7, end = null; x.strokeStyle = '#15204f'; x.lineWidth = 15; x.lineCap = x.lineJoin = 'round';
+  for (const st of D) { if (left <= 0) break; x.beginPath(); x.moveTo(O[0] + st[0][0] * U, O[1] + st[0][1] * U); for (let i = 1; i < st.length; i++) { const d = Math.hypot(st[i][0] - st[i - 1][0], st[i][1] - st[i - 1][1]); if (left < d) { const k = left / d, p = [st[i - 1][0] + (st[i][0] - st[i - 1][0]) * k, st[i - 1][1] + (st[i][1] - st[i - 1][1]) * k]; x.lineTo(O[0] + p[0] * U, O[1] + p[1] * U); end = p; left = 0; break; } x.lineTo(O[0] + st[i][0] * U, O[1] + st[i][1] * U); left -= d; } x.stroke(); }
+  x.font = '90px sans-serif'; if (end) x.fillText('✏️', O[0] + end[0] * U - 6, O[1] + end[1] * U - 4);
+  x.restore();
+  // 물음표 · 보기
+  x.font = '120px T'; x.fillStyle = '#ffd23f'; x.shadowColor = '#ff9d00'; x.shadowBlur = 30; x.fillText('?', 1010, 150); x.font = '80px T'; x.fillText('?', 1070, 220); x.shadowBlur = 0;
+  const chipT = (t, a, b, on) => { x.save(); x.shadowColor = '#000b'; x.shadowBlur = 20; x.fillStyle = on ? '#3fe07a' : '#2a3796'; x.beginPath(); x.roundRect(a, b, 230, 86, 22); x.fill(); x.shadowBlur = 0; x.fillStyle = on ? '#05300f' : '#fff'; x.font = '46px T'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(t, a + 115, b + 46); x.restore(); };
+  chipT('트로피', 880, 450, true); chipT('왕관', 880, 560, false);
+  x.save(); x.shadowColor = '#000c'; x.shadowBlur = 30; x.drawImage(bk, 130, 250, 360, 380 * bk.height / bk.width); x.restore();
+  x.restore(); document.title = 'ready';
+});
+</script></body></html>
