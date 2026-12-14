@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>꼬마 놀이터 시안 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#7cc8ff">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=4">
+<style>
+/* [D40-01] 3~4세 유아 미니게임 시안 (games/retro/kids.html + kids.js) — 공통 퍼즐 틀(games/pzkit) 위에 5가지
+   ?v=a 공 톡톡 · ?v=b 색깔 바구니 · ?v=c 부캉이 까꿍 · ?v=d 뻥! 홈런 · ?v=e 그림자 짝꿍   ·  ?demo=1 캡처용 장면
+   유아용 원칙: 글 없이 그림 · 소리, 큰 터치(80px 넘게), 실패 · 시간 제한 · 점수 없음, 틀려도 부드럽게 돌아오기
+   그림은 다른 게임 것을 고치지 않고 불러 씀 (부캉이 · 너구리 투수 · 색 야구공 · 야구 물건 · 낮 구장) */
+
+/* 밝은 낮 화면 (pzkit 기본은 어두운 밤) */
+#pzStage.kids { background:#8fd3ff; }
+.kids .pz-bg { filter:saturate(1.1) brightness(1.04); }
+.kids .pz-bg::after { background:linear-gradient(180deg,#0a2a6a99 0%,#0a2a6a00 15%,#0000 80%,#0a3a1a33 100%); }
+
+/* 위 막대 · 시안 바꾸기 (부모님용 · 작게) */
+.kids .pz-top { background:linear-gradient(180deg,#0a2a6ad9,#0a2a6a66 70%,#0a2a6a00); }
+.k-home { position:relative; width:44px; height:44px; border-radius:14px; border:0; padding:0; background:#ffffffd9; color:#0b1f5a; font:22px/1 var(--uf); display:grid; place-items:center; box-shadow:0 3px 0 #0003; }
+.k-home svg { position:absolute; inset:-3px; width:50px; height:50px; transform:rotate(-90deg); pointer-events:none; }
+.k-home circle { fill:none; stroke:#ff3b6b; stroke-width:4; stroke-linecap:round; stroke-dasharray:138; stroke-dashoffset:138; }
+.k-home.hold circle { transition:stroke-dashoffset 1.2s linear; stroke-dashoffset:0; }
+.sw { position:absolute; left:0; right:0; top:52px; height:32px; display:flex; gap:3px; padding:3px 6px; z-index:21; }
+.sw a, .sw button { flex:1; display:grid; place-items:center; border-radius:9px; font:12px var(--uf); text-decoration:none; color:#fff; background:#0a2a6a88; box-shadow:inset 0 0 0 1px #ffffff40; border:0; padding:0; white-space:nowrap; }
+.sw a.on { background:var(--gold); color:#2a1600; box-shadow:none; }
+.sw button { flex:.4; font-size:14px; }
+
+/* 말풍선 (소리와 같은 말 · 부모님이 보는 글) */
+.k-say { position:absolute; left:50%; top:132px; z-index:30; max-width:320px; transform:translateX(-50%) scale(.6); opacity:0; padding:9px 16px; border-radius:20px; background:#fff; color:#123; font:19px/1.25 var(--uf); text-align:center; box-shadow:0 4px 0 #0002, 0 8px 20px #0003; transition:transform .25s var(--spring), opacity .2s; pointer-events:none; white-space:nowrap; }
+.k-say.on { transform:translateX(-50%) scale(1); opacity:1; }
+.k-say img { width:28px; height:28px; vertical-align:-7px; margin:0 2px; }
+
+/* 시작 화면: 어디든 톡 */
+.k-start { position:absolute; inset:0; z-index:85; display:flex; flex-direction:column; align-items:center; justify-content:center; background:radial-gradient(circle at 50% 45%,#ffffffcc 0%,#bfe6ffdd 45%,#7cc8ffee 100%); }
+.k-start .pic { width:220px; height:220px; background:center/contain no-repeat; filter:drop-shadow(0 10px 12px #0003); animation:kBob 1.6s ease-in-out infinite; }
+.k-start h1 { margin:6px 0 2px; font:38px var(--tf); color:#0b2a7a; letter-spacing:1px; text-shadow:0 3px 0 #fff; }
+.k-start p { margin:0 0 20px; font:16px var(--uf); color:#2a4a8a; }
+.k-start .go { width:128px; height:128px; border-radius:50%; border:0; background:radial-gradient(circle at 35% 30%,#ff9ab3,#ff3b6b 55%,#c8174a); box-shadow:0 8px 0 #a0103a, 0 16px 30px #ff3b6b66; display:grid; place-items:center; animation:kPulse 1.1s ease-in-out infinite; }
+.k-start .go::after { content:""; margin-left:12px; border-style:solid; border-width:30px 0 30px 48px; border-color:transparent transparent transparent #fff; }
+.k-start .age { margin-top:18px; font:14px var(--uf); color:#2a4a8a; background:#ffffffaa; padding:5px 12px; border-radius:20px; }
+@keyframes kBob { 50% { transform:translateY(-10px) rotate(2deg); } }
+@keyframes kPulse { 50% { transform:scale(1.08); } }
+@keyframes kWig { 0%,100% { transform:rotate(0); } 25% { transform:rotate(-8deg); } 75% { transform:rotate(8deg); } }
+@keyframes kJump { 0% { transform:translateY(240px) scale(.6); } 55% { transform:translateY(-20px) scale(1.05); } 75% { transform:translateY(6px); } 100% { transform:none; } }
+
+/* 부캉이 축하 (아래에서 뿅) */
+.k-party { position:absolute; left:50%; bottom:-10px; width:230px; height:230px; margin-left:-115px; z-index:60; background:center bottom/contain no-repeat; pointer-events:none; opacity:0; }
+.k-party.on { opacity:1; animation:kJump .7s var(--ease) forwards; }
+.k-party.on.dance { animation:kJump .7s var(--ease) forwards, kWig .5s .7s ease-in-out 3; }
+.k-finger { position:absolute; z-index:65; font-size:46px; pointer-events:none; transform:translate(-30%,-10%); filter:drop-shadow(0 3px 3px #0005); transition:left .9s var(--ease), top .9s var(--ease), opacity .2s; }
+
+/* 별 줄 (진행) */
+.k-stars { position:absolute; left:0; right:0; top:92px; display:flex; justify-content:center; gap:6px; z-index:20; pointer-events:none; }
+.k-stars i { width:30px; height:30px; font-style:normal; display:grid; place-items:center; font-size:24px; filter:grayscale(1) opacity(.45); transition:filter .3s, transform .3s var(--spring); }
+.k-stars i.on { filter:none; transform:scale(1.2); }
+
+/* ============ A 공 톡톡 ============ */
+.va .k-say { top:236px; }
+.va .cnt { position:absolute; left:0; right:0; top:128px; text-align:center; z-index:20; pointer-events:none; }
+.va .cnt b { display:inline-block; font:86px/1 var(--nf); color:#fff; -webkit-text-stroke:3px #0b2a7a; text-shadow:0 6px 0 #0b2a7a55; transition:transform .2s var(--spring); }
+.va .cnt b.bump { transform:scale(1.25); }
+.va .dots { position:absolute; left:0; right:0; top:92px; display:flex; justify-content:center; gap:5px; z-index:20; pointer-events:none; }
+.va .dots i { width:24px; height:24px; border-radius:50%; background:#ffffff55; box-shadow:inset 0 0 0 2px #ffffffaa; transition:transform .25s var(--spring); }
+.va .dots i.on { background:center/contain no-repeat; box-shadow:none; transform:scale(1.15); }
+.va .ball { position:absolute; left:0; top:0; background:center/contain no-repeat; will-change:transform; pointer-events:none; filter:drop-shadow(0 8px 8px #0003); }
+.va .ball::after { content:""; position:absolute; left:50%; top:100%; width:2px; height:60px; background:linear-gradient(#fff9,#fff0); }
+
+/* ============ B 색깔 바구니 ============ */
+.vb .bk { position:absolute; bottom:28px; height:150px; border:0; padding:0; background:none; }
+.vb .bk .tub { position:absolute; left:0; right:0; bottom:0; height:120px; border-radius:12px 12px 30px 30px; background:linear-gradient(90deg,#fff3,#fff0 35%,#0000 65%,#0002), var(--c); box-shadow:inset 0 -10px 0 #0002, 0 8px 0 #0003; overflow:hidden; }
+.vb .bk .tub::before { content:""; position:absolute; inset:0; background:repeating-linear-gradient(90deg,#fff2 0 4px,#0000 4px 18px); }
+.vb .bk .rim { position:absolute; left:-6px; right:-6px; bottom:112px; height:18px; border-radius:9px; background:linear-gradient(180deg,#fff,var(--c) 70%); box-shadow:0 3px 0 #0003; }
+.vb .bk .tag { position:absolute; left:50%; bottom:28px; width:56px; height:56px; margin-left:-28px; background:center/contain no-repeat; filter:drop-shadow(0 3px 2px #0004); }
+.vb .bk .in { position:absolute; left:8px; right:8px; bottom:96px; height:30px; }
+.vb .bk .in img { position:absolute; width:34px; height:34px; }
+.vb .bk.glow .tub { box-shadow:inset 0 -10px 0 #0002, 0 0 0 5px #fff, 0 0 30px 8px #fff; }
+.vb .bk.wig { animation:kWig .4s ease-in-out 2; }
+.vb .bk.hop { animation:kHop .35s var(--spring); }
+@keyframes kHop { 50% { transform:translateY(-14px) scale(1.04); } }
+.vb .bb { position:absolute; width:120px; height:120px; margin:-60px 0 0 -60px; background:center/contain no-repeat; z-index:40; touch-action:none; filter:drop-shadow(0 10px 8px #0004); }
+.vb .bb.idle { animation:kBob 1.4s ease-in-out infinite; }
+.vb .bb.fly { transition:left .38s var(--ease), top .38s var(--ease), transform .38s var(--ease); }
+.vb .bb.drag { transform:scale(1.12); filter:drop-shadow(0 18px 12px #0005); }
+
+/* ============ C 부캉이 까꿍 ============ */
+.vc2 .k-say { top:590px; }
+.vc2 .obj { position:absolute; width:130px; height:130px; margin:-65px 0 0 -65px; border:0; padding:0; background:center/contain no-repeat; z-index:30; transition:transform .35s var(--spring), left .6s var(--ease), top .6s var(--ease); filter:drop-shadow(0 10px 6px #0004); }
+.vc2 .obj.up { transform:translateY(-84px) rotate(-14deg); }
+.vc2 .obj.wig { animation:kWig .35s ease-in-out 3; }
+.vc2 .shadow { position:absolute; width:110px; height:26px; margin:46px 0 0 -55px; border-radius:50%; background:radial-gradient(#0004,#0000 70%); z-index:5; transition:left .6s var(--ease), top .6s var(--ease); }
+.vc2 .bk2 { position:absolute; width:150px; height:150px; margin:-75px 0 0 -75px; background:center/contain no-repeat; z-index:20; transition:left .7s var(--ease), top .7s var(--ease), transform .7s var(--ease), opacity .3s; pointer-events:none; }
+.vc2 .peek { position:absolute; width:110px; height:110px; margin:-80px 0 0 -55px; background:center bottom/contain no-repeat; z-index:35; transform:scale(.2); opacity:0; transition:transform .35s var(--spring), opacity .2s; pointer-events:none; }
+.vc2 .peek.on { transform:none; opacity:1; }
+
+/* ============ D 뻥! 홈런 ============ */
+.vd2 .pit { position:absolute; left:154px; top:236px; width:56px; height:91px; background:center bottom/contain no-repeat; z-index:12; pointer-events:none; }
+.vd2 .bat { position:absolute; left:4px; top:396px; width:206px; height:232px; background:center bottom/contain no-repeat; z-index:30; pointer-events:none; transform-origin:45% 90%; }
+.vd2 .bat.sw { animation:kSwing .32s ease-out; }
+@keyframes kSwing { 0% { transform:rotate(0); } 35% { transform:rotate(-24deg) translateX(-8px); } 100% { transform:rotate(0); } }
+.vd2 .arc { position:absolute; left:120px; top:450px; width:200px; height:120px; border-radius:50%; border-top:10px solid #fff; opacity:0; z-index:31; pointer-events:none; transform:rotate(-10deg); }
+.vd2 .arc.on { animation:kArc .3s ease-out; }
+@keyframes kArc { 0% { opacity:.9; transform:rotate(-40deg) scale(.8); } 100% { opacity:0; transform:rotate(20deg) scale(1.05); } }
+.vd2 .ball2 { position:absolute; left:0; top:0; width:100px; height:100px; margin:-50px 0 0 -50px; background:url(../crossing/assets/ball.webp) center/contain no-repeat; z-index:25; pointer-events:none; will-change:transform; }
+.vd2 .ring { position:absolute; left:222px; top:520px; width:150px; height:150px; margin:-75px 0 0 -75px; border-radius:50%; border:6px dashed #ffffffaa; z-index:22; pointer-events:none; opacity:0; transition:opacity .2s, border-color .1s; }
+.vd2 .ring.on { opacity:1; animation:kPulse .5s ease-in-out infinite; }
+.vd2 .ring.now { border:8px solid var(--gold); box-shadow:0 0 30px var(--gold); }
+.vd2 .hr { position:absolute; left:0; right:0; top:210px; text-align:center; z-index:50; font:68px/1 var(--tf); color:#fff; -webkit-text-stroke:3px #c8174a; text-shadow:0 6px 0 #c8174a66; transform:scale(.2); opacity:0; pointer-events:none; transition:transform .35s var(--spring), opacity .2s; }
+.vd2 .hr.on { transform:none; opacity:1; }
+.vd2 .tap { position:absolute; left:0; right:0; bottom:22px; text-align:center; z-index:40; font:22px var(--tf); color:#fff; text-shadow:0 3px 0 #0006; pointer-events:none; }
+
+/* ============ E 그림자 짝꿍 ============ */
+.ve .shelf { position:absolute; left:14px; right:14px; top:140px; height:230px; border-radius:26px; background:#ffffffb3; box-shadow:inset 0 0 0 3px #fff, 0 8px 0 #0002; }
+.ve .sh { position:absolute; margin:0; background:center/contain no-repeat; filter:brightness(0) opacity(.32); transition:filter .3s; }
+.ve .sh.wig { animation:kWig .35s ease-in-out 3; }
+.ve .sh.done { filter:drop-shadow(0 6px 4px #0003); }
+.ve .it { position:absolute; border:0; padding:0; background:center/contain no-repeat; z-index:40; touch-action:none; filter:drop-shadow(0 8px 6px #0004); transition:transform .15s; }
+.ve .it.back { transition:left .35s var(--ease), top .35s var(--ease); }
+.ve .it.drag { transform:scale(1.12); z-index:50; filter:drop-shadow(0 16px 10px #0005); }
+.ve .it.sel { transform:scale(1.1); filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #ffd23f); }
+.ve .it.done { display:none; }
+.ve .floor { position:absolute; left:14px; right:14px; top:400px; height:210px; border-radius:26px; background:#0a3a1a33; box-shadow:inset 0 0 0 3px #ffffff55; }
+
+/* 넓은 화면: 옆 안내판 */
+.side { position:fixed; top:50%; transform:translateY(-50%); width:280px; display:none; flex-direction:column; gap:12px; z-index:5; }
+.side.l { left:24px; } .side.r { right:24px; }
+@media (min-width:1050px) and (min-aspect-ratio:3/2) { .side { display:flex; } }
+body.kb { background:radial-gradient(ellipse at 50% -10%,#3a8ae0 0%,#1a3f8a 55%,#0c1f4a 100%); }
+.card2 { background:#0b1f4ae6; border-radius:16px; padding:14px 16px; box-shadow:inset 0 0 0 1.5px #ffffff2a, 0 10px 30px #0006; color:#e6ebff; font-family:var(--uf); }
+.card2 h3 { margin:0 0 8px; font:18px var(--tf); color:var(--gold); font-weight:normal; }
+.card2 p, .card2 li { margin:0; font-size:14.5px; line-height:1.55; }
+.card2 ul { margin:0; padding-left:18px; } .card2 li + li { margin-top:3px; }
+.card2 .pro li::marker { content:"👍 "; } .card2 .con li::marker { content:"🤔 "; }
+.card2 b { color:var(--gold); font-weight:normal; }
+.tabs2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.tabs2 a { text-align:center; padding:8px 4px; border-radius:10px; background:#ffffff14; color:#fff; text-decoration:none; font-size:14px; box-shadow:inset 0 0 0 1px #ffffff22; }
+.tabs2 a.on { background:var(--gold); color:#2a1600; }
+.pz-card .gl { text-align:left; margin:8px 0 0; padding:0; list-style:none; }
+.pz-card .gl li { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; margin-top:6px; border-radius:12px; background:#ffffff10; font-size:15px; line-height:1.45; }
+.pz-card .gl li i { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font:14px var(--nf); font-style:normal; background:var(--gold); color:#2a1600; }
+.pz-card .gl li b { color:var(--gold); font-weight:normal; }
+</style>
+</head>
+<body class="kb">
+<div class="side l" id="sideL"></div>
+<div class="side r" id="sideR"></div>
+<script src="../pzkit/pzkit.js?v=2"></script>
+<script src="kids.js?v=1"></script>
+</body>
+</html>
