@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>볼카운트 지킴이 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=3">
+<style>
+/* [D39-02] 볼카운트 지킴이 — 꺼진 전광판 대신 볼 · 스트라이크 · 아웃을 머릿속으로 세기 (games/count/)
+   시안 2탄(games/retro/brain2.html ?v=a)에서 완성. 그림은 다른 게임 것을 그대로 불러 씀 (너구리 투수 · 부캉이 · 야간 구장) */
+/* 전광판 */
+.cb { position:absolute; left:10px; right:10px; top:60px; height:226px; padding:10px 12px 8px; }
+.cb .hd { display:flex; align-items:center; justify-content:space-between; height:24px; }
+.cb .hd b { flex:none; font:15px var(--tf); color:#ffb321; letter-spacing:1px; text-shadow:0 0 8px #ff9d00; font-weight:normal; }
+.cb .hd span { margin-left:10px; font:13.5px var(--uf); color:#9fb0e6; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.cb .hd span.go { color:#fff; animation:cBlink .8s steps(2) infinite; }
+@keyframes cBlink { 50% { opacity:.45; } }
+.cb .row { display:flex; align-items:center; height:58px; gap:10px; margin-top:4px; }
+.cb .k { width:84px; flex:none; display:flex; align-items:baseline; gap:6px; }
+.cb .k em { font:normal 28px var(--nf); color:#ffb321; text-shadow:0 0 8px #ff9d00; }
+.cb .k small { font-size:12.5px; color:#9fb0e6; }
+.cb .ls { display:flex; gap:12px; }
+.lamp { position:relative; width:48px; height:48px; border-radius:50%; border:0; padding:0; background:#16161f; box-shadow:inset 0 3px 6px #000, 0 0 0 2px #2a2d3b; transition:background .12s, box-shadow .12s, transform .1s; }
+.lamp:active { transform:scale(.92); }
+.row.b .lamp.on { background:radial-gradient(circle at 35% 32%,#e0ffe9,#3fe07a 45%,#0f8a3a); box-shadow:0 0 14px #3fe07a, 0 0 30px #3fe07a88, 0 0 0 2px #1d5a33; }
+.row.s .lamp.on { background:radial-gradient(circle at 35% 32%,#fff9cf,#ffd23f 45%,#c98a00); box-shadow:0 0 14px #ffd23f, 0 0 30px #ffd23f88, 0 0 0 2px #6a5410; }
+.row.o .lamp.on { background:radial-gradient(circle at 35% 32%,#ffd9e0,#ff3b6b 45%,#b0123c); box-shadow:0 0 14px #ff3b6b, 0 0 30px #ff3b6b88, 0 0 0 2px #5a1a2a; }
+.cb.off .lamp { background:#101018; box-shadow:inset 0 3px 6px #000, 0 0 0 2px #1d1f2a; }
+.cb.off .lamp::after { content:"?"; position:absolute; inset:0; display:grid; place-items:center; font:20px var(--nf); color:#ffffff22; }
+.cb.edit .lamp:not(.on) { box-shadow:inset 0 3px 6px #000, 0 0 0 2px #ffffff55; animation:cPulse 1.1s ease-in-out infinite alternate; }
+@keyframes cPulse { to { box-shadow:inset 0 3px 6px #000, 0 0 0 2px #ffffffaa, 0 0 12px #ffffff55; } }
+.cb .lamp.ok { box-shadow:0 0 0 3px #fff, 0 0 20px #fff; }
+.cb .lamp.ng { box-shadow:0 0 0 3px var(--hot), 0 0 20px var(--hot); }
+.cb .lamp.ng:not(.on)::after { content:"✕"; position:absolute; inset:0; display:grid; place-items:center; font:20px var(--nf); color:var(--hot); }
+/* 투구 장면 */
+.scene { position:absolute; left:0; right:0; top:292px; height:262px; }
+.pc { position:absolute; left:12px; top:4px; padding:5px 10px; border-radius:10px; background:#000a; box-shadow:inset 0 0 0 1.5px #ffffff30; font:14px var(--uf); white-space:nowrap; }
+.pc b { font:16px var(--nf); color:var(--gold); font-weight:normal; }
+.pc i { display:inline-block; width:9px; height:9px; border-radius:50%; margin-left:4px; background:#ffffff26; }
+.pc i.on { background:var(--gold); box-shadow:0 0 6px var(--gold); }
+.lv { position:absolute; right:12px; top:4px; padding:5px 10px; border-radius:10px; background:#000a; box-shadow:inset 0 0 0 1.5px #ffffff30; font:13.5px var(--uf); color:var(--sub); }
+.lv b { color:#fff; font-weight:normal; }
+.rac { position:absolute; left:50%; top:22px; width:100px; height:162px; margin-left:-50px; background:url(../numbase/assets/rac-idle.webp) center bottom/contain no-repeat; filter:drop-shadow(0 8px 10px #000c); transform-origin:50% 100%; }
+.rac.laugh { background-image:url(../numbase/assets/rac-laugh.webp); } .rac.shock { background-image:url(../numbase/assets/rac-shock.webp); }
+.rac.hop { animation:cHop .35s var(--spring); }
+@keyframes cHop { 40% { transform:translateY(-8px) rotate(-4deg) scale(1.04); } }
+.fb { position:absolute; left:50%; top:96px; width:26px; height:26px; margin:-13px 0 0 -13px; background:url(../catch/assets/ball.webp) center/contain no-repeat; opacity:0; z-index:3; filter:drop-shadow(0 4px 6px #000a); }
+.fb.go { animation:cFly .34s cubic-bezier(.5,0,.9,.6) forwards; }
+@keyframes cFly { 0% { opacity:1; transform:translate(0,0) scale(.5); } 100% { opacity:1; transform:translate(var(--dx,0px),170px) scale(1.9); } }
+.call { position:absolute; left:20px; right:20px; top:108px; height:96px; border-radius:20px; display:flex; flex-direction:column; align-items:center; justify-content:center; background:#000c; box-shadow:0 0 0 3px var(--cc,#fff), 0 0 34px var(--cc,#fff), 0 14px 30px #000c; opacity:0; transform:scale(.6); z-index:4; pointer-events:none; }
+.call.on { animation:cCall .9s var(--spring) forwards; }
+.call.hold { opacity:1; transform:none; }
+@keyframes cCall { 0% { opacity:0; transform:scale(.55); } 18% { opacity:1; transform:scale(1.06); } 30% { transform:scale(1); } 82% { opacity:1; } 100% { opacity:0; transform:scale(.96); } }
+.call b { font:40px/1 var(--tf); color:var(--cc,#fff); text-shadow:0 3px 0 #000, 0 0 16px var(--cc,#fff); font-weight:normal; }
+.call small { margin-top:6px; font-size:14.5px; color:#e6ebff; }
+.say2 { position:absolute; left:10px; right:10px; bottom:80px; text-align:center; font-size:16px; color:#fff; text-shadow:0 2px 4px #000, 0 0 10px #000; }
+.say2 b { color:var(--gold); font-weight:normal; }
+.acts { position:absolute; left:12px; right:12px; bottom:12px; height:58px; display:flex; gap:8px; }
+.acts .ok2 { flex:1; height:58px; font-size:26px; }
+.acts .ok2.ready { animation:cRdy .8s ease-in-out infinite alternate; }
+@keyframes cRdy { to { filter:brightness(1.15); box-shadow:inset 0 2px 0 #ffffff40, inset 0 -5px 0 #0005, 0 4px 0 #0009, 0 0 24px #ff3b6baa; } }
+.acts .clr { width:82px; height:58px; font-size:15px; white-space:nowrap; padding:0 6px; }
+/* 대결: 친구 진행 막대가 전광판 위를 가리지 않게 */
+.net .cb { top:98px; height:210px; } .net .cb .row { height:52px; } .net .lamp { width:44px; height:44px; }
+.net .scene { top:312px; height:244px; } .net .rac { top:20px; height:140px; } .net .call { top:96px; }
+/* 결과 창 */
+.pz-card .seq { display:flex; flex-wrap:wrap; justify-content:center; gap:6px; margin:10px 0 2px; }
+.pz-card .seq div { min-width:58px; padding:6px 6px 5px; border-radius:12px; background:#ffffff12; font-size:13px; line-height:1.25; }
+.pz-card .seq div b { display:block; font:15px var(--tf); font-weight:normal; }
+.pz-card .seq div small { display:block; margin-top:2px; font:12px var(--nf); color:var(--sub); }
+.pz-card .seq div.t { box-shadow:inset 0 0 0 2px var(--gold); }
+.pz-card .seq div.st { background:#ffffff08; color:var(--sub); }
+.pz-card .why { margin-top:8px; padding:10px 12px; border-radius:12px; background:#ffd23f22; box-shadow:inset 0 0 0 1.5px #ffd23f88; text-align:left; font-size:15px; line-height:1.45; }
+.pz-card .why b { color:var(--gold); font-weight:normal; }
+.pz-card .ans { display:flex; justify-content:center; gap:16px; margin-top:4px; font:20px var(--nf); }
+.pz-card .ans span em { font:14px var(--uf); font-style:normal; color:var(--sub); margin-right:4px; }
+.pz-card .rule { margin:10px auto 0; width:max-content; max-width:100%; padding:10px 16px; border-radius:14px; background:#000c; box-shadow:0 0 0 3px var(--cc,#fff), 0 0 20px var(--cc,#fff); }
+.pz-card .rule b { font:30px var(--tf); color:var(--cc,#fff); font-weight:normal; }
+@media (prefers-reduced-motion: reduce) { .cb.edit .lamp:not(.on), .acts .ok2.ready, .cb .hd span.go { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
