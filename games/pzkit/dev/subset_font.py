@@ -5,7 +5,7 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-GAMES = ('numbase', 'basepath', 'sumball', 'count')
+GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket')
 files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
 files += [games / 'retro' / 'brain2.html', games / 'retro' / 'brain2.js']
 files = [f for f in files if f.exists()]

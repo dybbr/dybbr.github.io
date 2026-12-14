@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>공 바구니 정리 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=3">
+<style>
+/* [D39-05] 공 바구니 정리 — 섞인 색 야구공을 한 색씩 바구니에 정리하는 계획 퍼즐 (games/basket/)
+   시안 2탄(games/retro/brain2.html ?v=d)에서 완성. 판은 levels.js 에 미리 풀어 보고 저장. 공 그림은 bubble 게임 것을 불러 씀 */
+.bs .bks { position:absolute; left:0; right:0; top:112px; height:430px; }
+.bs .bk { position:absolute; border:0; padding:0; background:none; transition:transform .15s; }
+.bs .bk .tub { position:absolute; left:0; right:0; bottom:0; border-radius:10px 10px 22px 22px; background:
+    linear-gradient(90deg,#ffffff18,#ffffff05 30%,#ffffff00 60%,#ffffff14),
+    repeating-linear-gradient(0deg,#c9d3e033 0 2px,transparent 2px 16px),
+    repeating-linear-gradient(90deg,#c9d3e033 0 2px,transparent 2px 16px), #0b1236cc;
+  box-shadow:inset 0 0 0 3px #aab6c8, inset 0 -6px 12px #0008, 0 8px 16px #0009; }
+.bs .bk .tub::before { content:""; position:absolute; left:-4px; right:-4px; top:-6px; height:12px; border-radius:6px; background:linear-gradient(180deg,#e8eef6,#8d9ab0); box-shadow:0 2px 3px #0008; }
+.bs .bk.sel .tub { box-shadow:inset 0 0 0 3px var(--gold), inset 0 -6px 12px #0008, 0 0 20px #ffd23f88; }
+.bs .bk.done .tub { box-shadow:inset 0 0 0 3px var(--ok), inset 0 -6px 12px #0008, 0 0 18px #3fe07a88; }
+.bs .bk.done::after { content:"✔"; position:absolute; left:50%; top:-26px; transform:translateX(-50%); font:20px var(--nf); color:var(--ok); text-shadow:0 0 8px var(--ok); }
+.bs .bk.hint .tub { animation:bsHint .45s ease-in-out 4 alternate; }
+@keyframes bsHint { to { box-shadow:inset 0 0 0 4px #fff, inset 0 -6px 12px #0008, 0 0 26px #fff; } }
+.bs .bk .b { position:absolute; background:center/contain no-repeat; transition:bottom .16s var(--ease); filter:drop-shadow(0 3px 3px #0007); }
+.bs .bk.sel .b.up { filter:drop-shadow(0 8px 6px #000a) brightness(1.1); }
+.bs .fly2 { position:absolute; background:center/contain no-repeat; z-index:20; pointer-events:none; transition:left .22s var(--ease), top .22s var(--ease); }
+.bs .acts2 { position:absolute; left:12px; right:12px; bottom:14px; display:flex; gap:8px; }
+.bs .acts2 .pz-btn { flex:1; height:54px; font-size:18px; padding:0 6px; }
+.bs .acts2 .pz-btn.hn { flex:none; width:64px; font-size:22px; padding:0; }
+.bs .acts2 .pz-btn small { font:12px var(--uf); opacity:.85; }
+.bs .say3 { position:absolute; left:12px; right:12px; bottom:76px; text-align:center; font-size:15px; color:#e6ebff; text-shadow:0 2px 4px #000; }
+.bs .lvn { position:absolute; left:12px; top:60px; font:14px var(--uf); color:var(--sub); }
+.bs .lvn b { font:18px var(--tf); color:#fff; font-weight:normal; margin-right:6px; }
+.bs.net .bks { top:140px; } .bs.net .lvn { top:100px; }
+/* 단계 고르기 */
+.bs-sel .sc { position:absolute; left:0; right:0; top:54px; bottom:84px; overflow-y:auto; padding:4px 10px 16px; -webkit-overflow-scrolling:touch; }
+.bs-sel .ch { padding:10px 10px 12px; margin-bottom:10px; }
+.bs-sel .ch .hd { display:flex; align-items:center; gap:10px; }
+.bs-sel .ch .hd .dots { display:flex; gap:2px; }
+.bs-sel .ch .hd .dots i { width:16px; height:16px; background:center/contain no-repeat; }
+.bs-sel .ch .hd b { display:block; font:18px var(--tf); font-weight:normal; }
+.bs-sel .ch .hd small { font-size:12.5px; color:var(--sub); }
+.bs-sel .ch .hd span { margin-left:auto; font:16px var(--nf); color:var(--gold); }
+.bs-sel .ch .hd span small { color:var(--sub); }
+.bs-sel .g { display:grid; grid-template-columns:repeat(5,1fr); gap:7px; margin-top:10px; }
+.bs-sel .s { border:0; border-radius:12px; height:58px; background:#ffffff10; box-shadow:inset 0 0 0 1.5px #ffffff22; color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; padding:0; }
+.bs-sel .s b { font:19px var(--nf); font-weight:normal; }
+.bs-sel .s i { font-style:normal; font-size:11px; color:var(--gold); letter-spacing:1px; }
+.bs-sel .s.clr { background:#3fe07a1c; box-shadow:inset 0 0 0 1.5px #3fe07a77; }
+.bs-sel .s.cur { box-shadow:inset 0 0 0 2px var(--gold), 0 0 14px #ffd23f55; }
+.bs-sel .s.lock { opacity:.45; }
+.bs-sel .foot { text-align:center; font-size:12.5px; color:var(--sub); margin:4px 0 0; }
+.bs-sel .bot { position:absolute; left:12px; right:12px; bottom:14px; }
+.bs-sel .bot .pz-btn { width:100%; height:58px; font-size:21px; }
+.bs-sel .bot .pz-btn small { font:13px var(--uf); opacity:.85; margin-left:4px; }
+.pz-card .stars { font-size:34px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 12px #ffd23f88; }
+@media (prefers-reduced-motion: reduce) { .bs .bk.hint .tub { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="levels.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
