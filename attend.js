@@ -28,7 +28,7 @@
 
     // ---------- 대상 · 묶음 ----------
     function applies(ev) {
-        if (!ev || ev.type === '휴식') return false;
+        if (!ev || ev.type === '휴식' || ev.cancel === 'Y') return false;   // 🔔 v2.227.0: 취소된 일정은 응답 안 받음
         try { if (typeof canViewSchedule === 'function' && !canViewSchedule()) return false; } catch (e) {}
         return String(ev.date) >= todayStr();
     }
