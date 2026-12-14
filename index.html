@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.227.0 · 🔔 바뀐 일정 · 취소 · 날씨";
+        const APP_VERSION = "v2.228.0 · 📈 우리 아이 성장 리포트";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -142,13 +142,15 @@
     <link rel="stylesheet" href="scorebook.css?v=2.170.4">
     <script src="scorebook.js?v=2.170.3" defer></script>
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
-    <script src="player-stats.js?v=2.185.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
+    <script src="player-stats.js?v=2.228.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.159.0">
     <script src="attend.js?v=2.227.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.174.0">
     <script src="meal.js?v=2.174.0" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
     <link rel="stylesheet" href="today.css?v=2.227.0">
     <script src="today.js?v=2.227.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
+    <link rel="stylesheet" href="growth.css?v=2.228.0">
+    <script src="growth.js?v=2.228.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
 
     <style>
         :root {
@@ -5821,7 +5823,7 @@
                     <div class="d23-l">${escapeHtml([p.grade && /^\d$/.test(String(p.grade)) ? p.grade + '학년' : p.grade, p.pos && p.pos !== '-' ? p.pos : '', p.bt && p.bt !== '-' ? p.bt : ''].filter(Boolean).join(' · '))}</div>
                     ${big && nx ? `<div class="d23-l" style="color:#c8102e;font-weight:700">다음 경기 ${escapeHtml(fmtMD(nx.date))} ${escapeHtml(ddayLabel(nx.date))}</div>` : ''}
                 </div></div>
-                <div class="d23-btns"><button type="button" class="pri" data-go="song">🎵 내 노래</button><button type="button" data-go="rec">📊 내 기록</button><button type="button" data-go="game">🎮 게임</button></div>
+                <div class="d23-btns"><button type="button" class="pri" data-go="song">🎵 내 노래</button><button type="button" data-go="rec">📈 성장 기록</button><button type="button" data-go="game">🎮 게임</button></div>
             </div>`;
         }).join('');
         el.onclick = e => {
@@ -5829,6 +5831,10 @@
             if (!card) return;
             const path = card.dataset.pathKid;
             if (b && b.dataset.go === 'game') { location.href = 'games/'; return; }
+            if (b && b.dataset.go === 'rec' && window.GROW) {   // 📈 v2.228.0: 성장 리포트 (「📊 자세한 기록」은 선수 화면 기록 카드로)
+                const kp = K.find(p => wnPath(p) === path);
+                if (kp && GROW.open(kp, { detail: () => { location.href = `player.html?path=${encodeURIComponent(path)}#rec`; } })) return;
+            }
             location.href = `player.html?path=${encodeURIComponent(path)}${b && b.dataset.go === 'rec' ? '#rec' : ''}`;
         };
         el.hidden = false;
@@ -12436,7 +12442,8 @@
         return (bkAskResolve ? 1 : 0) + (document.getElementById('appPick') ? 1 : 0) + document.querySelectorAll('.cf-layer:not(.out)').length +
             [...document.querySelectorAll('.modal')].filter(m => m.style.display === 'flex').length +
             document.querySelectorAll('.gsel-wrap.open, .cgsel-wrap.open').length +
-            (window.plLayers ? window.plLayers() : 0);   // 🎧 v2.106.0: 큰 플레이어 · 전체 가사
+            (window.plLayers ? window.plLayers() : 0) +   // 🎧 v2.106.0: 큰 플레이어 · 전체 가사
+            (window.GROW && GROW.isOpen() ? 1 : 0);   // 📈 v2.228.0: 성장 리포트
     }
     function backGuardTopUp(epoch) {   // 화면을 누르고 뗀 직후에만 부름 (그사이 뒤로가기가 있었으면 안 넣음)
         if (epoch !== backEpoch) return;
@@ -12451,6 +12458,7 @@
         if (bkAskResolve) { bkAskClose(false); return true; }   // 부캉이 확인 창 → 취소
         const ag = document.getElementById('apkGuide'); if (ag && !ag.hidden) { apkGuideClose(); return true; }   // v2.58.0: APK 설치 안내 창
         const cf = document.querySelector('.cf-layer:not(.out)'); if (cf) { cf.click(); return true; }   // 승리 축하 화면
+        if (window.GROW && GROW.isOpen()) { GROW.close(); return true; }   // 📈 v2.228.0: 성장 리포트 (창은 그 위에 안 뜸)
         const dd0 = document.querySelector('.modal .cgsel-wrap.open'); if (dd0) { dd0.classList.remove('open'); return true; }   // v2.51.2: 창 안의 고르기 메뉴는 창보다 먼저 닫음
         const open = [...document.querySelectorAll('.modal')].filter(m => m.style.display === 'flex');
         if (open.length) {   // 맨 위 창 하나만 닫음 (예: 큰 지도 → 일정 상세는 그대로)

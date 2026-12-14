@@ -285,7 +285,7 @@
         const st = rk.st, open = rk.open ? st.players.find(q => q.no + '|' + q.name === rk.open) : null;
         return `<div class="ps-top"><button type="button" data-ps-x="1" aria-label="닫기">✕</button><b>📊 선수 기록</b><small>${st.nGames}경기 · 운영진만 보여요</small></div>
             <div class="ps-body"><div class="ps-seg"><button type="button" class="${rk.tab === 'bat' ? 'on' : ''}" data-ps-tab="bat">🏏 타자</button><button type="button" class="${rk.tab === 'pit' ? 'on' : ''}" data-ps-tab="pit">⚾ 투수</button></div>${rk.tab === 'pit' ? pitHtml() : batHtml()}
-            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><button type="button" data-ps-c="1">닫기</button></div>${cardHtml(open, st.nGames, rk.recs)}</div></div>` : ''}</div>`;
+            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><span style="display:flex;gap:6px">${window.GROW ? '<button type="button" data-ps-gr="1">📈 성장</button>' : ''}<button type="button" data-ps-c="1">닫기</button></span></div>${cardHtml(open, st.nGames, rk.recs)}</div></div>` : ''}</div>`;
     }
     function drawRank() { const el = document.getElementById('psRank'); if (el && rk.st) el.innerHTML = rankHtml(); }
     function openRank() {
@@ -298,8 +298,9 @@
                 if (t.dataset.psReg) { rk.reg = t.checked ? 1 : 0; rkSave(); drawRank(); }
             });
             el.addEventListener('click', ev => {
-                const t = ev.target.closest('[data-ps-x],[data-ps-s],[data-ps-k],[data-ps-pk],[data-ps-dir],[data-ps-pdir],[data-ps-f],[data-ps-g],[data-ps-full],[data-ps-c],[data-ps-tab],[data-ps-rule],tr[data-ps],.ps-lr[data-ps]');
+                const t = ev.target.closest('[data-ps-gr],[data-ps-x],[data-ps-s],[data-ps-k],[data-ps-pk],[data-ps-dir],[data-ps-pdir],[data-ps-f],[data-ps-g],[data-ps-full],[data-ps-c],[data-ps-tab],[data-ps-rule],tr[data-ps],.ps-lr[data-ps]');
                 if (!t) return;
+                if (t.dataset.psGr) { const q = rk.open && rk.st ? rk.st.players.find(x => x.no + '|' + x.name === rk.open) : null; if (q && window.GROW) GROW.open({ no: q.no, name: q.name }); return; }   // 📈 v2.228.0: 성장 리포트
                 if (t.dataset.psTab) { rk.tab = t.dataset.psTab; drawRank(); return; }
                 if (t.dataset.psRule) {
                     if (t.dataset.psRule === 'reset') { try { localStorage.removeItem(LSR); } catch (e) {} drawRank(); return; }
