@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>그림 사인 맞히기 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=5">
+<style>
+/* [D42-04] 그림 사인 맞히기 (games/doodle/) — 시안(games/retro/sketch.html) C 부캉이가 그려요(혼자 · 대결 · 순위) + A 돌려 그리기(폰 한 대 가족 팀전)
+   부캉이 그림 38개는 drawings.js (모두 보기: dev/gallery.html) */
+/* ---------- 공통: 스케치북 ---------- */
+.pad { position:absolute; left:12px; width:336px; border-radius:14px; overflow:hidden; background:#fffdf4; box-shadow:0 0 0 3px #e9dfc4, 0 0 0 5px #0006, 0 12px 26px #000b; touch-action:none; }
+.pad::before { content:""; position:absolute; inset:0; background:linear-gradient(#dfe8f6 1px, transparent 1px) 0 0/100% 24px, linear-gradient(90deg,#dfe8f6 1px, transparent 1px) 0 0/24px 100%; opacity:.7; pointer-events:none; }
+.pad::after { content:""; position:absolute; left:0; right:0; top:0; height:14px; background:repeating-linear-gradient(90deg,#8d7a52 0 4px,transparent 4px 22px) 8px 4px/100% 6px no-repeat; opacity:.5; pointer-events:none; }
+.pad canvas { position:absolute; inset:0; width:100%; height:100%; }
+.pad .pen { position:absolute; width:34px; height:34px; margin:-31px 0 0 -3px; font-size:28px; line-height:1; pointer-events:none; opacity:0; transition:opacity .2s; filter:drop-shadow(0 3px 2px #0005); }
+.pad .pen.on { opacity:1; }
+.pad .cover { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; background:#0b1030f2; color:#fff; text-align:center; padding:0 18px; z-index:3; }
+.pad .cover b { font:30px/1.15 var(--tf); font-weight:normal; color:var(--gold); }
+.pad .cover p { margin:0; font-size:15.5px; line-height:1.5; color:#d5dcfa; }
+.tools { position:absolute; left:12px; right:12px; height:46px; display:flex; gap:6px; align-items:center; }
+.tools .cl { width:40px; height:40px; border-radius:50%; border:0; box-shadow:inset 0 0 0 3px #fff, 0 0 0 2px #0008; transition:transform .12s; }
+.tools .cl.on { transform:scale(1.18); box-shadow:inset 0 0 0 3px #fff, 0 0 0 3px var(--gold), 0 0 14px var(--gold); }
+.tools .sp { flex:1; }
+.tools .pz-btn { height:42px; min-height:42px; font:15px var(--uf); padding:0 10px; }
+.tools .pz-btn.on { background:linear-gradient(180deg,#ffe98a 0%,#ffc21f 50%,#e08a00 100%); color:#3a1d00; text-shadow:none; }
+.tbar { position:absolute; left:12px; right:12px; height:8px; border-radius:4px; background:#0009; overflow:hidden; box-shadow:inset 0 0 0 1px #ffffff22; }
+.tbar i { display:block; height:100%; width:100%; background:linear-gradient(90deg,var(--hot),var(--gold),var(--ok)); transform-origin:0 50%; }
+.cho { position:absolute; left:12px; right:12px; display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+.cho .pz-btn { height:56px; font-size:22px; padding:0 6px; }
+.cho .pz-btn.ok { background:linear-gradient(180deg,#9dffb9 0%,#3fe07a 50%,#14a04a 100%); color:#05300f; text-shadow:none; }
+.cho .pz-btn.ng { background:linear-gradient(180deg,#ff9aae,#c0183f); opacity:.6; }
+.hint { position:absolute; left:12px; right:12px; text-align:center; font-size:15px; color:#e6ebff; text-shadow:0 2px 4px #000; }
+.hint b { color:var(--gold); font-weight:normal; }
+.big2 { position:absolute; left:12px; right:12px; height:60px; display:flex; gap:8px; }
+.big2 .pz-btn { flex:1; height:60px; font-size:22px; }
+
+/* ---------- A 돌려 그리기 ---------- */
+.teams { position:absolute; left:12px; right:12px; top:94px; height:48px; display:flex; gap:8px; }
+.teams div { flex:1; border-radius:14px; display:flex; align-items:center; gap:8px; padding:0 12px; background:#000a; box-shadow:inset 0 0 0 2px #ffffff22; transition:box-shadow .2s, transform .2s; }
+.teams div i { width:16px; height:16px; border-radius:50%; flex:none; }
+.teams div span { flex:1; font:17px var(--tf); font-weight:normal; }
+.teams div b { font:24px var(--nf); font-weight:normal; color:var(--gold); }
+.teams div.on { box-shadow:inset 0 0 0 3px var(--tc), 0 0 18px var(--tc); transform:scale(1.03); }
+.word3 { display:grid; gap:8px; margin-top:10px; }
+.word3 button { display:flex; align-items:center; gap:10px; border:0; border-radius:14px; padding:10px 14px; background:#ffffff14; box-shadow:inset 0 0 0 1.5px #ffffff30; font:22px var(--tf); color:#fff; text-align:left; }
+.word3 button small { margin-left:auto; font:14px var(--uf); color:var(--gold); white-space:nowrap; }
+.word3 button em { font-style:normal; font-size:13px; color:var(--sub); font-family:var(--uf); }
+.peek { margin:10px auto 0; width:220px; height:110px; border-radius:18px; display:grid; place-items:center; background:#ffffff10; box-shadow:inset 0 0 0 2px #ffffff40; font:16px var(--uf); color:var(--sub); }
+.peek.on { background:#ffd23f22; box-shadow:inset 0 0 0 3px var(--gold); }
+
+/* ---------- C 부캉이가 그려요 ---------- */
+.owl { position:absolute; right:10px; width:76px; height:96px; background:url(../crossing/assets/bk-idle.webp) center bottom/contain no-repeat; filter:drop-shadow(0 6px 8px #000a); z-index:4; transform-origin:50% 100%; }
+.owl.draw { animation:oWig .5s ease-in-out infinite alternate; }
+.owl.win { background-image:url(../crossing/assets/bk-cheer.webp); animation:none; }
+.owl.sad { background-image:url(../crossing/assets/bk-sad.webp); animation:none; }
+@keyframes oWig { to { transform:rotate(4deg) translateY(-3px); } }
+.qn { position:absolute; left:12px; top:96px; font:14px var(--uf); color:var(--sub); }
+.qn b { font:20px var(--tf); color:#fff; font-weight:normal; }
+.pts { position:absolute; left:120px; right:96px; top:100px; text-align:center; font:26px var(--nf); color:var(--gold); text-shadow:0 0 12px #ff9d0088; }
+.pts small { display:block; font:11px var(--uf); color:var(--sub); text-shadow:none; }
+
+.dd .qn { top:60px; } .dd .pts { top:62px; }
+.dd .pz-top .tt small { white-space:nowrap; }
+.dd.net .qn, .dd.net .pts { top:98px; } .dd.net .owl { top:92px !important; }
+.fam-set { text-align:left; }
+.fam-set h3 { margin:12px 0 6px; font:17px var(--tf); font-weight:normal; color:var(--gold); }
+.fam-set .opt { display:flex; gap:6px; }
+.fam-set .opt button { flex:1; border:0; border-radius:12px; padding:10px 4px; background:#ffffff14; box-shadow:inset 0 0 0 1.5px #ffffff30; font:18px var(--tf); color:#fff; }
+.fam-set .opt button.on { background:linear-gradient(180deg,#ffe98a 0%,#ffc21f 50%,#e08a00 100%); color:#3a1d00; box-shadow:none; }
+.fam-set p { font-size:14px !important; color:var(--sub) !important; }
+.teams { position:absolute; left:10px; right:10px; top:58px; height:46px; display:flex; gap:6px; }
+.teams div { flex:1; min-width:0; border-radius:13px; display:flex; align-items:center; gap:6px; padding:0 9px; background:#000a; box-shadow:inset 0 0 0 2px #ffffff22; transition:box-shadow .2s, transform .2s; }
+.teams div i { width:13px; height:13px; border-radius:50%; flex:none; }
+.teams div span { flex:1; min-width:0; font:15px var(--tf); font-weight:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.teams div b { font:22px var(--nf); font-weight:normal; color:var(--gold); }
+.teams div.on { box-shadow:inset 0 0 0 3px var(--tc), 0 0 16px var(--tc); transform:scale(1.03); }
+.word3 { display:grid; gap:8px; margin-top:10px; }
+.word3 button { display:flex; align-items:center; gap:10px; border:0; border-radius:14px; padding:11px 14px; background:#ffffff14; box-shadow:inset 0 0 0 1.5px #ffffff30; font:22px var(--tf); color:#fff; text-align:left; }
+.word3 button small { margin-left:auto; font:14px var(--uf); color:var(--gold); white-space:nowrap; }
+.word3 button em { font-style:normal; font-size:13px; color:var(--sub); font-family:var(--uf); }
+.peek { flex:none; width:60px; height:42px; min-height:42px; font-size:20px !important; padding:0 !important; }
+.peek.on { background:linear-gradient(180deg,#ffe98a 0%,#ffc21f 50%,#e08a00 100%); }
+.wordpop { position:absolute; left:20px; right:20px; top:250px; z-index:60; padding:16px; border-radius:18px; text-align:center; background:#000d; box-shadow:0 0 0 3px var(--gold), 0 10px 30px #000a; font:34px var(--tf); color:#fff; opacity:0; pointer-events:none; transition:opacity .12s; }
+.wordpop small { display:block; font:14px var(--uf); color:var(--sub); margin-top:4px; }
+.wordpop.on { opacity:1; }
+@media (prefers-reduced-motion: reduce) { .owl.draw { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="drawings.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
