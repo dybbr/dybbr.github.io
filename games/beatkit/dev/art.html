@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8">
+<!-- [D41-05] 리듬게임 3종 대표 그림 만들기 (key.webp 1280×720 · thumb.webp 960×600)
+     쓰는 법: 저장소 맨 위에서 python3 -m http.server 8765 → beatkit/dev/make_art.js 실행 (Playwright) -->
+<style>
+@font-face { font-family:T; src:url(../../pzkit/fonts/bhs-pz.woff2); }
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:var(--w);height:var(--h);overflow:hidden;position:relative;background:#050816;font-family:T,sans-serif}
+.bg{position:absolute;inset:0;background:center/cover no-repeat}
+.dim{position:absolute;inset:0;background:radial-gradient(ellipse at 55% 45%,rgba(4,7,26,.15),rgba(4,7,26,.75) 75%),linear-gradient(180deg,rgba(4,7,26,.35),rgba(4,7,26,0) 40%,rgba(4,7,26,.6))}
+svg{position:absolute;left:0;top:0}
+.bk{position:absolute;filter:drop-shadow(0 14px 18px rgba(0,0,0,.7))}
+.tag{position:absolute;padding:.25em .6em;border-radius:.45em;background:rgba(0,0,0,.72);font-size:calc(var(--h)*.06);transform:rotate(var(--r,-6deg));box-shadow:0 0 0 .1em var(--c),0 0 .8em var(--c);color:var(--c);white-space:nowrap}
+</style></head><body>
+<div class="bg"></div><div class="dim"></div><svg></svg>
+<script>
+const Q=new URLSearchParams(location.search),g=Q.get('g'),W=+Q.get('w')||1280,H=+Q.get('h')||720;
+document.body.style.setProperty('--w',W+'px');document.body.style.setProperty('--h',H+'px');
+const A='../../',sv=document.querySelector('svg');sv.setAttribute('width',W);sv.setAttribute('height',H);
+const NS='http://www.w3.org/2000/svg',el=(p,t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);p.appendChild(e);return e};
+const AP=s=>`M0 ${-s} L${s} 0 L${s*.42} 0 L${s*.42} ${s} L${-s*.42} ${s} L${-s*.42} 0 L${-s} 0 Z`;
+const glow=el(sv,'defs',{});glow.innerHTML='<filter id="gl" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter><radialGradient id="ball" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#e6e9f0"/><stop offset="1" stop-color="#a9b1c2"/></radialGradient><radialGradient id="gold" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".6" stop-color="#ffe27a"/><stop offset="1" stop-color="#e08a00"/></radialGradient>';
+const bk=(src,x,y,h,flip,rot)=>{const i=document.createElement('img');i.className='bk';i.src=A+src;Object.assign(i.style,{left:x*W+'px',top:y*H+'px',height:h*H+'px',transform:`${flip?'scaleX(-1) ':''}rotate(${rot||0}deg)`});document.body.appendChild(i)};
+const tag=(t,x,y,c,r)=>{const d=document.createElement('div');d.className='tag';d.textContent=t;Object.assign(d.style,{left:x*W+'px',top:y*H+'px'});d.style.setProperty('--c',c);d.style.setProperty('--r',(r||-6)+'deg');document.body.appendChild(d)};
+const ball=(x,y,r,fill)=>{el(sv,'circle',{cx:x,cy:y,r:r*1.5,fill:fill==='gold'?'#ffd23f':'#fff',opacity:.15});el(sv,'circle',{cx:x,cy:y,r,fill:`url(#${fill||'ball'})`});el(sv,'path',{d:`M${x-r*.55} ${y-r*.75} Q${x-r*.15} ${y} ${x-r*.55} ${y+r*.75} M${x+r*.55} ${y-r*.75} Q${x+r*.15} ${y} ${x+r*.55} ${y+r*.75}`,stroke:'#d0283c','stroke-width':r*.09,fill:'none'})};
+const bg=u=>document.querySelector('.bg').style.backgroundImage=`url(${A+u})`;
+if(g==='dstep'){
+  bg('homerun/assets/diamond_w.webp');
+  const cx=W*.56,cy=H*.5,R=H*.3,L=[[-1,0,-90,'#ffd23f'],[0,1,180,'#3fe07a'],[0,-1,0,'#38e8ff'],[1,0,90,'#ff5a7a']];
+  el(sv,'path',{d:`M${cx} ${cy-R}L${cx+R} ${cy}L${cx} ${cy+R}L${cx-R} ${cy}Z`,fill:'rgba(120,70,30,.3)',stroke:'rgba(255,255,255,.5)','stroke-width':4});
+  el(sv,'circle',{cx,cy,r:H*.045,fill:'#a0643a',stroke:'#fff','stroke-width':4});
+  L.forEach(([dx,dy,r,c],i)=>{const x=cx+dx*R,y=cy+dy*R,s=H*.05;const gg=el(sv,'g',{transform:`translate(${x} ${y})`});
+    el(gg,'rect',{x:-s*1.1,y:-s*1.1,width:s*2.2,height:s*2.2,rx:s*.3,transform:'rotate(45)',fill:i===3?c+'99':'rgba(255,255,255,.14)',stroke:c,'stroke-width':6,filter:i===3?'url(#gl)':''});
+    el(gg,'path',{d:AP(s*.55),transform:`rotate(${r})`,fill:'none',stroke:'#fff','stroke-width':4});
+    [0.42,0.7].forEach((k,j)=>{if(i===1&&j)return;const ax=cx+dx*R*k,ay=cy+dy*R*k,ss=H*(.022+.016*k);el(sv,'path',{d:AP(ss),transform:`translate(${ax} ${ay}) rotate(${r})`,fill:c,stroke:j===1&&(i===0||i===2)?'#ffd23f':'#fff','stroke-width':4,filter:'url(#gl)'})});});
+  el(sv,'line',{x1:cx-R*.7,y1:cy,x2:cx,y2:cy-R*.7,stroke:'#ffd23f','stroke-width':6,'stroke-dasharray':'12 9'});
+  bk('crossing/assets/bk-cheer.webp',.02,.36,.62,false,-6);
+  tag('PERFECT',.72,.2,'#ffd23f',6);tag('동시!',.33,.2,'#38e8ff',-8);
+}
+if(g==='zone9'){
+  bg('brick/assets/bg-sunset.jpg');
+  const cw=H*.22,gx=W*.5-cw*1.5+W*.06,gy=H*.5-cw*1.5;
+  for(let i=0;i<9;i++)el(sv,'rect',{x:gx+(i%3)*cw,y:gy+Math.floor(i/3)*cw,width:cw,height:cw,fill:i===1?'rgba(255,255,255,.16)':'rgba(255,255,255,.05)',stroke:'rgba(255,255,255,.35)','stroke-width':3});
+  el(sv,'rect',{x:gx,y:gy,width:cw*3,height:cw*3,rx:8,fill:'none',stroke:'#fff','stroke-width':7,filter:'url(#gl)'});
+  const c=(i)=>[gx+(i%3)*cw+cw/2,gy+Math.floor(i/3)*cw+cw/2];
+  [[1,1,'#fff'],[4,.6,'#ffd23f'],[6,.35,'#38e8ff'],[8,.25,'#fff']].forEach(([i,p,col])=>{const [x,y]=c(i),br=cw*(.1+.26*p);el(sv,'circle',{cx:x,cy:y,r:br+cw*.4*(1-p),fill:'none',stroke:col,'stroke-width':5,opacity:.5+p*.5});ball(x,y,br,col==='#ffd23f'?'gold':'ball')});
+  const [hx,hy]=c(1);el(sv,'rect',{x:hx-cw*.7,y:hy-cw*.07,width:cw*1.4,height:cw*.14,rx:cw*.07,fill:'#ffd23f',opacity:.85,transform:`rotate(-14 ${hx} ${hy})`,filter:'url(#gl)'});
+  bk('brick/assets/bk-swing.webp',.72,.3,.7,false,-4);
+  tag('홈런!',.3,.12,'#ffd23f',-8);
+}
+if(g==='stepswing'){
+  bg('homerun/assets/arena_w.webp');
+  const hx=W*.3,y1=H*.43,y2=H*.62,lh=H*.13;
+  [[y1,'rgba(224,51,63,.4)'],[y2,'rgba(42,99,230,.4)']].forEach(([y,f])=>el(sv,'rect',{x:hx-lh,y:y-lh/2,width:W,height:lh,fill:f}));
+  [[y1,'#ff9aa2'],[y2,'#6fb2ff']].forEach(([y,c])=>el(sv,'circle',{cx:hx,cy:y,r:lh*.42,fill:'rgba(255,255,255,.12)',stroke:c,'stroke-width':7,filter:'url(#gl)'}));
+  [.47,.72,.93].forEach(k=>ball(W*k,y1,lh*.3));
+  el(sv,'rect',{x:W*.93,y:y1-lh*.2,width:W*.2,height:lh*.4,rx:lh*.2,fill:'#ffc928',opacity:.8});
+  [.4,.62,.84].forEach(k=>{el(sv,'circle',{cx:W*k,cy:y2,r:lh*.33,fill:'#2c6bff',stroke:'#cfe2ff','stroke-width':5});el(sv,'path',{d:'M-11 3 C-11 -3 -7 -7 -2 -7 L1 -7 C2 -3 6 -2 9 -1 C12 0 13 3 12 6 L-11 6 Z',fill:'#fff',transform:`translate(${W*k} ${y2+2}) scale(${lh*.026})`})});
+  [[.4,.47],[.62,.72]].forEach(([a,b])=>el(sv,'line',{x1:W*a,y1:y2-lh*.3,x2:W*b,y2:y1+lh*.3,stroke:'#ffd23f','stroke-width':5,'stroke-dasharray':'10 8'}));
+  bk('brick/assets/bk-swing.webp',.0,.2,.72,false,4);
+  tag('장타!',.48,.14,'#ffd23f',-6);tag('👟 → ⚾',.66,.78,'#6fb2ff',4);
+}
+</script></body></html>

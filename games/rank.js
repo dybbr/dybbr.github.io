@@ -27,7 +27,8 @@
     pento: { ko: '싹쓸이 펜토미노', icon: '🟨' },   // [D31-01]
     numbase: { ko: '숫자야구 추리왕', icon: '🔢' }, basepath: { ko: '주루 한붓그리기', icon: '✏️' }, sumball: { ko: '전광판 합 만들기', icon: '➕' },   // [D35-02]
     hr3d: { ko: '홈런 더비 3D', icon: '🏟️' },   // [D35-01] 12-10
-    count: { ko: '볼카운트 지킴이', icon: '🚦' }, defense: { ko: '수비 판단왕', icon: '🧤' }, pixel: { ko: '픽셀 그림 퍼즐', icon: '🖼️' }, basket: { ko: '공 바구니 정리', icon: '🧺' }   // [D39] 12-14 시안 2탄 4종
+    count: { ko: '볼카운트 지킴이', icon: '🚦' }, defense: { ko: '수비 판단왕', icon: '🧤' }, pixel: { ko: '픽셀 그림 퍼즐', icon: '🖼️' }, basket: { ko: '공 바구니 정리', icon: '🧺' },   // [D39] 12-14 시안 2탄 4종
+    dstep: { ko: '다이아몬드 스텝', icon: '💎' }, zone9: { ko: '스윙 존 9', icon: '🎯' }, stepswing: { ko: '스텝 & 스윙', icon: '👟' }   // [D41] 12-14 리듬게임 3종 (모드 = 곡-난이도)
   };
   const CALC = { pts: '등수 점수 합 (1위 10점 … 10위 1점)', medal: '메달 수 (금 → 은 → 동)', pct: '1등 대비 점수 (게임마다 100점 만점)' };
   // 공평하게: 시안 · 시험용 주소 꼬리(?seed= ?v= ?dz= …)로 연 판은 팀 순위에 안 올림 (기기 순위만)
