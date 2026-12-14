@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>글러브 서바이벌 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=6">
+<style>
+/* [D42-01] 글러브 서바이벌 — 한 판 로그라이크 「매번 다른 시즌」 (games/glove/)
+   시안 4탄(로그라이크 C)에서 완성. 공 · 부캉이 · 너구리 그림은 다른 게임 것을 그대로 불러 씀 */
+#gv { position:absolute; left:0; top:0; width:360px; height:640px; touch-action:none; }
+#game .pz-top { background:linear-gradient(180deg,#05081ef2,#05081ecc 70%,#05081e00); }
+.g-hud { position:absolute; left:8px; right:8px; top:54px; height:22px; display:flex; align-items:center; gap:6px; z-index:18; pointer-events:none; }
+.g-lv { flex:none; padding:2px 8px; border-radius:8px; background:#000b; box-shadow:inset 0 0 0 1.5px #38e8ff88; font:13px var(--nf); color:var(--cy); }
+.g-xp { flex:1; height:12px; border-radius:7px; background:#000a; box-shadow:inset 0 0 0 1.5px #ffffff33; overflow:hidden; }
+.g-xp u { display:block; height:100%; width:0; background:linear-gradient(90deg,#38e8ff,#7a8bff,#c38bff); transition:width .15s; }
+.g-hp { flex:none; font-size:15px; color:#ff4d6d; text-shadow:0 1px 2px #000; letter-spacing:-1px; }
+.g-hp i { font-style:normal; color:#ffffff55; }
+.g-hud2 { position:absolute; left:8px; right:8px; top:80px; height:20px; display:flex; align-items:center; gap:6px; z-index:18; pointer-events:none; }
+.g-t { flex:none; padding:1px 8px; border-radius:8px; background:#000a; font:13px var(--nf); color:var(--gold); }
+.g-ab { display:flex; gap:3px; margin-left:auto; }
+.g-ab i { font-style:normal; font-size:13px; padding:1px 4px; border-radius:7px; background:#0009; }
+.g-ab i b { font:10px var(--nf); color:var(--gold); margin-left:1px; font-weight:normal; }
+.g-boss { position:absolute; left:40px; right:40px; top:104px; z-index:18; display:none; text-align:center; pointer-events:none; }
+.g-boss.on { display:block; }
+.g-boss b { font:14px var(--tf); font-weight:normal; color:#ffb0a0; text-shadow:0 1px 3px #000; }
+.g-boss i { display:block; height:10px; margin-top:2px; border-radius:6px; background:#000b; box-shadow:inset 0 0 0 1.5px #ff8a7a; overflow:hidden; }
+.g-boss i u { display:block; height:100%; width:100%; background:linear-gradient(90deg,#ff3b6b,#ff9a3c); transition:width .2s; }
+.net .g-hud { top:98px; } .net .g-hud2 { top:124px; } .net .g-boss { top:148px; }
+/* 능력 고르기 */
+.pz-card.g-pick { padding-top:16px; }
+.g-cards { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+.g-card { display:flex; align-items:center; gap:12px; text-align:left; border:0; border-radius:16px; padding:10px 12px; background:linear-gradient(180deg,#26357e,#172259); box-shadow:inset 0 0 0 2.5px #3e58b8, 0 4px 0 #0008; transition:transform .1s; }
+.g-card:active { transform:scale(.97); }
+.g-card.new { box-shadow:inset 0 0 0 2.5px var(--gold), 0 0 18px #ffd23f55, 0 4px 0 #0008; }
+.g-card > i { flex:none; width:52px; height:52px; border-radius:14px; background:#0006; display:grid; place-items:center; font-style:normal; font-size:30px; }
+.g-card b { display:block; font:19px var(--tf); font-weight:normal; color:#fff; }
+.g-card b em { font:12px var(--nf); font-style:normal; color:#2a1c00; background:var(--gold); border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
+.g-card span { display:block; font-size:14px; color:#c8d6ff; line-height:1.35; margin-top:2px; }
+.g-card s { display:block; text-decoration:none; font-size:10px; color:var(--gold); letter-spacing:2px; margin-top:2px; }
+/* 결과 */
+.g-res { display:flex; gap:6px; justify-content:center; margin:6px 0; }
+.g-res div { flex:1; padding:6px 4px; border-radius:12px; background:#ffffff12; }
+.g-res small { display:block; font-size:12px; color:var(--sub); }
+.g-res b { display:block; font:16px var(--tf); font-weight:normal; margin-top:2px; }
+.g-abs { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:8px 0 2px; }
+.g-abs span { font-size:12.5px; padding:3px 8px; border-radius:9px; background:#ffffff14; }
+.g-abs span b { color:var(--gold); font-weight:normal; }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
