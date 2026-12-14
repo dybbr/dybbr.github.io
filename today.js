@@ -79,7 +79,7 @@
         wxLoadStore();
         const sp = wxSpot(place), k = sp.lat + ',' + sp.lng, m = wxMem[k];
         if (m && Date.now() - m.t < WX_TTL) return m.days[date] || null;
-        wxFetch(sp).then(r => { if (r) wxWait.splice(0).forEach(f => { try { f(); } catch (e) {} }); });
+        wxFetch(sp).then(r => { if (r) wxWait.forEach(f => { try { f(); } catch (e) {} }); });
         return null;
     }
     function onWx(f) { if (wxWait.indexOf(f) === -1) wxWait.push(f); }
@@ -282,8 +282,7 @@
         if (h !== lastHtml) { el.innerHTML = h; lastHtml = h; }
         if (loaded) attLoad(false);
     }
-    onWx(() => render());
-    setInterval(() => onWx(() => render()), 60 * 1000);   // 받으러 간 예보가 오면 다시 그림 (한 번 쓰면 빠지므로 다시 걺)
+    onWx(render);   // 받으러 간 예보가 오면 다시 그림 (같은 내용이면 그리지 않음)
     function onClick(e) {
         const el = document.getElementById('todaySection'); if (!el || !el.contains(e.target)) return;
         const r = e.target.closest('[data-ev]'); if (r) { openEv(r.dataset.ev); return; }
