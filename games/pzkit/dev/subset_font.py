@@ -5,9 +5,9 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket')
+GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids')
 files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
-files += [games / 'retro' / 'brain2.html', games / 'retro' / 'brain2.js']
+files += [games / 'retro' / f for f in ('brain2.html', 'brain2.js', 'kids.html', 'kids.js')]   # [D40-01] 유아 시안
 files = [f for f in files if f.exists()]
 txt = ''.join(f.read_text(encoding='utf-8') for f in files)
 chars = sorted(set(c for c in txt if ord(c) > 0x7f)) + [chr(c) for c in range(0x20, 0x7f)]

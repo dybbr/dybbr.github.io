@@ -140,6 +140,7 @@ const GAMES = [
   { id: 'defense', title: 'WHERE TO THROW', ko: '수비 판단왕', genre: '야구 상황 판단', desc: '공을 잡았다! 아웃 수와 주자를 보고 5초 안에 어디로 던질지 베이스를 톡! 포스 아웃 · 더블 플레이 · 태그업을 문제마다 설명해 줘요.', tags: ['야구 IQ', '상황 31가지 · 9문제', '🤝 같은 문제 대결 2~6명', '첫 연습'], art: 'defense/assets/thumb.webp', pc: 'defense/', phone: 'defense/', vs: true },   // [D39-03] 시안 2탄 B (games/defense/)
   { id: 'pixel', title: 'PIXEL LOGIC', ko: '픽셀 그림 퍼즐', genre: '논리 퍼즐', desc: '줄 옆 숫자만큼 칸을 칠하면 야구 그림이 짠! 시간 걱정 없이 풀고 그림 도감 22개를 모아요. 3판 기록 도전으로 팀 순위.', tags: ['네모 칠하기', '그림 도감 22판', '🤝 같은 3판 대결 2~6명', '첫 연습'], art: 'pixel/assets/thumb.webp', pc: 'pixel/', phone: 'pixel/', vs: true },   // [D39-04] 시안 2탄 C (games/pixel/)
   { id: 'basket', title: 'BALL SORT', ko: '공 바구니 정리', genre: '정리 퍼즐', desc: '훈련 끝! 섞인 색 야구공을 같은 색끼리 바구니에 정리해요. 3색에서 7색까지 30단계, 컴퓨터보다 적게 옮기면 별 3개!', tags: ['톡톡 옮기기', '30단계 · 힌트', '🤝 같은 3판 대결 2~6명', '첫 연습'], art: 'basket/assets/thumb.webp', pc: 'basket/', phone: 'basket/', vs: true },   // [D39-05] 시안 2탄 D (games/basket/)
+  { id: 'kids', title: 'KIDS PLAYGROUND', ko: '꼬마 놀이터', genre: '3~4세 동생용', desc: '글을 몰라도 그림과 목소리로 노는 동생용 놀이 5가지! 공 톡톡 · 색깔 바구니 · 부캉이 까꿍 · 뻥! 홈런 · 그림자 짝꿍. 틀려도 괜찮고 점수도 없어요.', tags: ['3~4세 동생용', '놀이 5가지', '그림 · 목소리', '🏠 어른이 꾹 눌러 나가기'], art: 'kids/assets/thumb.webp', pc: 'kids/', phone: 'kids/' },   // [D40-02] 유아 시안 5가지 (games/kids/, 순위 · 대결 없음)
   { id: 'soon1', soon: true, title: 'COMING SOON', ko: '새 게임 준비 중', desc: '다음 게임을 만들고 있어요. 아이디어가 있으면 감독님께 알려 주세요!', icon: '⚾' },
 ].filter(g => !g.hidden);
 const QS = new URLSearchParams(location.search);
