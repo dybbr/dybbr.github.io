@@ -5,11 +5,11 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids', 'dstep', 'zone9', 'stepswing', 'glove', 'teamdef', 'owner', 'readpitch', 'roll', 'doodle')   # [D41] 리듬게임 3종 · [D42] 로그라이크 · 팀 협동 · [D43] 꼬마 구단주 · 노림수 대결 · [D44] 데굴데굴 미트 · 그림 사인 맞히기
+GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids', 'dstep', 'zone9', 'stepswing', 'glove', 'teamdef', 'owner', 'readpitch', 'roll', 'doodle', 'spot')   # [D45] 틀린 그림 찾기 · [D41] 리듬게임 3종 · [D42] 로그라이크 · 팀 협동 · [D43] 꼬마 구단주 · 노림수 대결 · [D44] 데굴데굴 미트 · 그림 사인 맞히기
 files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
 files += [games / 'retro' / f for f in ('brain2.html', 'brain2.js', 'kids.html', 'kids.js')]   # [D40-01] 유아 시안
 files += [games / 'beatkit' / f for f in ('beatkit.js', 'beatkit.css')]   # [D41-01] 리듬게임 공통 바탕
-files += [games / 'roll' / 'levels.js', games / 'doodle' / 'drawings.js'] + [games / 'retro' / f for f in ('sketch.html', 'sketch.js', 'roll.html', 'roll.js')]   # [D44] 단계 이름 · 그림 이름 · 시안
+files += [games / 'roll' / 'levels.js', games / 'doodle' / 'drawings.js'] + [games / 'retro' / f for f in ('sketch.html', 'sketch.js', 'roll.html', 'roll.js', 'spot.html', 'spot.js')] + [games / 'spot' / 'scene.js']   # [D44] 단계 이름 · 그림 이름 · 시안 · [D45] 틀린 그림 장 이름
 files = [f for f in files if f.exists()]
 txt = ''.join(f.read_text(encoding='utf-8') for f in files)
 # [D41-01] 리듬게임 곡 고르기에 나오는 곡 제목 · 판 이름 · 장르 (basetalk-runner/songs/*/meta.json · 이름은 공개 파일에 없음)

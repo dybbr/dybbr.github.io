@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>틀린 그림 찾기 시안 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<meta name="robots" content="noindex">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=9">
+<style>
+/* [D45-01] 틀린 그림 찾기 시안 4가지 (games/retro/spot.html + spot.js) — 공통 퍼즐 틀(games/pzkit) + 그림 엔진(games/spot/scene.js)
+   ?v=a 위아래 두 그림 · 도감 40장 · ?v=b 마주 보고 둘이 (폰 한 대) · ?v=c 9칸 중 다른 하나 (스피드) · ?v=d 숨은 그림 찾기 (한 장 크게)
+   ?demo=1 캡처용 장면 · ?seed=N 같은 판 */
+.sw { position:absolute; left:0; right:0; top:52px; height:34px; display:flex; gap:4px; padding:3px 8px; z-index:21; }
+.sw a, .sw button { flex:1; display:grid; place-items:center; border-radius:9px; font:12.5px var(--uf); text-decoration:none; color:#fff; background:#00000066; box-shadow:inset 0 0 0 1px #ffffff26; border:0; padding:0; white-space:nowrap; }
+.sw a.on { background:var(--gold); color:#2a1600; box-shadow:none; }
+.sw button { flex:.42; font-size:15px; }
+.side { position:fixed; top:50%; transform:translateY(-50%); width:270px; display:none; flex-direction:column; gap:12px; z-index:5; }
+.side.l { left:24px; } .side.r { right:24px; }
+@media (min-width:1050px) and (min-aspect-ratio:3/2) { .side { display:flex; } }
+.card2 { background:#0b1236e6; border-radius:16px; padding:14px 16px; box-shadow:inset 0 0 0 1.5px #ffffff22, 0 10px 30px #0008; color:#e6ebff; font-family:var(--uf); }
+.card2 h3 { margin:0 0 8px; font:18px var(--tf); color:var(--gold); font-weight:normal; }
+.card2 p, .card2 li { margin:0; font-size:14.5px; line-height:1.55; }
+.card2 ul { margin:0; padding-left:18px; } .card2 li + li { margin-top:3px; }
+.card2 .pro li::marker { content:"👍 "; } .card2 .con li::marker { content:"🤔 "; }
+.card2 b { color:var(--gold); font-weight:normal; }
+.tabs2 { display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+.tabs2 a { text-align:center; padding:8px 4px; border-radius:10px; background:#ffffff14; color:#fff; text-decoration:none; font-size:14px; box-shadow:inset 0 0 0 1px #ffffff22; }
+.tabs2 a.on { background:var(--gold); color:#2a1600; }
+.pz-card .gl { text-align:left; margin:8px 0 0; padding:0; list-style:none; }
+.pz-card .gl li { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; margin-top:6px; border-radius:12px; background:#ffffff10; font-size:15px; line-height:1.45; }
+.pz-card .gl li i { flex:none; width:26px; height:26px; border-radius:50%; display:grid; place-items:center; font:14px var(--nf); font-style:normal; background:var(--gold); color:#2a1600; }
+.pz-card .gl li b { color:var(--gold); font-weight:normal; }
+
+/* ---------- 공통: 그림 ---------- */
+.pic { position:absolute; left:8px; width:344px; height:229px; border-radius:12px; overflow:hidden; background:#16203f; box-shadow:0 0 0 2px #ffffff40, 0 8px 22px #000a; touch-action:manipulation; }
+.pic canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+.pic .tag { position:absolute; left:6px; top:6px; padding:2px 8px; border-radius:8px; background:#000a; font:12px var(--uf); color:#fff; pointer-events:none; }
+.ring { position:absolute; border:3.5px solid #ffd23f; border-radius:50%; box-shadow:0 0 0 2px #0008, 0 0 14px #ffd23fcc, inset 0 0 0 2px #0006; pointer-events:none; animation:ringIn .35s var(--spring); }
+.ring.b { border-color:#38e8ff; box-shadow:0 0 0 2px #0008, 0 0 14px #38e8ffcc; }
+.ring.r { border-color:#ff3b6b; box-shadow:0 0 0 2px #0008, 0 0 14px #ff3b6bcc; }
+@keyframes ringIn { from { transform:scale(1.8); opacity:0; } }
+.miss { position:absolute; width:34px; height:34px; margin:-17px 0 0 -17px; display:grid; place-items:center; font:28px var(--nf); color:#ff3b6b; text-shadow:0 0 6px #000, 0 2px 0 #000; pointer-events:none; animation:missOut 1s forwards; }
+@keyframes missOut { 0% { transform:scale(.4); } 20% { transform:scale(1.15); } 70% { opacity:1; } 100% { opacity:0; transform:scale(1); } }
+.hintc { position:absolute; border:3px dashed #fff; border-radius:50%; pointer-events:none; animation:hintP .5s ease-in-out 4 alternate; }
+@keyframes hintP { from { transform:scale(1); opacity:1; } to { transform:scale(1.25); opacity:.4; } }
+.dots { display:flex; gap:5px; } .dots i { width:16px; height:16px; border-radius:50%; background:#ffffff22; box-shadow:inset 0 0 0 2px #ffffff40; } .dots i.on { background:var(--gold); box-shadow:0 0 8px #ffd23f; }
+.load { position:absolute; inset:0; display:grid; place-items:center; font:15px var(--uf); color:#fff; background:#0b1030; }
+.tbar { position:absolute; left:8px; right:8px; height:7px; border-radius:4px; background:#ffffff1c; overflow:hidden; }
+.tbar i { display:block; height:100%; background:linear-gradient(90deg,#3fe07a,#ffd23f); transform-origin:left; }
+
+/* A 위아래 */
+.va .info { position:absolute; left:10px; right:10px; top:92px; height:24px; display:flex; align-items:center; gap:8px; font:14px var(--uf); color:var(--sub); }
+.va .info b { color:#fff; font-weight:normal; }
+.va .info .dots { margin-left:auto; }
+.va .vs { position:absolute; left:0; right:0; top:350px; height:16px; text-align:center; font:11px var(--nf); color:#ffffff66; letter-spacing:3px; }
+.bar2 { position:absolute; left:8px; right:8px; display:flex; gap:8px; }
+.bar2 .pz-btn { flex:1; height:46px; font-size:18px; }
+.bar2 .pz-btn.sm { flex:.6; font:16px var(--uf); }
+/* 도감 */
+.book { position:absolute; left:0; right:0; top:88px; bottom:0; overflow-y:auto; padding:4px 8px 20px; z-index:12; background:#060a1ef2; -webkit-overflow-scrolling:touch; }
+.book .ch { margin:8px 0 4px; display:flex; align-items:center; gap:8px; font:17px var(--tf); color:#fff; }
+.book .ch small { font:12px var(--uf); color:var(--sub); margin-left:auto; }
+.book .g { display:grid; grid-template-columns:repeat(4,1fr); gap:5px; }
+.book .g button { position:relative; border:0; padding:0; border-radius:7px; overflow:hidden; aspect-ratio:3/2; background:#16203f; box-shadow:inset 0 0 0 1.5px #ffffff30; }
+.book .g canvas { width:100%; height:100%; display:block; }
+.book .g em { position:absolute; left:3px; bottom:2px; font:11px var(--nf); font-style:normal; color:#fff; text-shadow:0 1px 2px #000; }
+.book .g i { position:absolute; right:3px; bottom:1px; font-size:10px; font-style:normal; color:var(--gold); text-shadow:0 1px 2px #000; }
+
+/* B 마주 보기 */
+.vb .pic.p2 { transform:rotate(180deg); }
+.vb .mid { position:absolute; left:8px; right:8px; top:344px; height:42px; display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.vb .sc { display:flex; align-items:center; gap:6px; padding:4px 12px; border-radius:12px; font:15px var(--uf); background:#ffffff12; box-shadow:inset 0 0 0 1.5px #ffffff26; }
+.vb .sc b { font:24px var(--nf); font-weight:normal; }
+.vb .sc.r b { color:#ff6f8f; } .vb .sc.bl b { color:#38e8ff; }
+.vb .sc.p2s { transform:rotate(180deg); }
+.vb .freeze { position:absolute; inset:0; background:#000a; display:grid; place-items:center; font:20px var(--tf); color:#ff6f8f; pointer-events:none; }
+.vb .who { position:absolute; left:8px; right:8px; height:22px; text-align:center; font:13px var(--uf); color:var(--sub); }
+.vb .who.top { transform:rotate(180deg); }
+
+/* C 9칸 */
+.vc .info { position:absolute; left:10px; right:10px; top:94px; display:flex; justify-content:space-between; align-items:center; font:14px var(--uf); color:var(--sub); }
+.vc .info b { font:24px var(--nf); color:#fff; font-weight:normal; }
+.vc .q { position:absolute; left:0; right:0; top:138px; text-align:center; font:17px var(--uf); color:#fff; }
+.vc .q b { color:var(--gold); font-weight:normal; }
+.vc .grid9 { position:absolute; left:14px; top:172px; width:332px; height:332px; display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+.vc .grid9 button { position:relative; border:0; padding:0; border-radius:16px; background:radial-gradient(circle at 50% 40%,#2a3a8a,#141c4e); box-shadow:inset 0 0 0 2px #ffffff26, 0 4px 0 #0007; overflow:hidden; }
+.vc .grid9 button canvas { width:100%; height:100%; display:block; }
+.vc .grid9 button.ok { box-shadow:inset 0 0 0 4px #3fe07a, 0 0 18px #3fe07a; }
+.vc .grid9 button.no { box-shadow:inset 0 0 0 4px #ff3b6b; }
+.vc .lvl { position:absolute; left:14px; right:14px; top:520px; display:flex; justify-content:space-between; font:13.5px var(--uf); color:var(--sub); }
+.vc .lvl b { color:var(--gold); font-weight:normal; }
+
+/* D 숨은 그림 */
+.vd .pic.tall { top:90px; height:470px; width:344px; }
+.vd .find { position:absolute; left:8px; right:8px; top:566px; height:66px; display:flex; gap:6px; }
+.vd .find div { flex:1; position:relative; border-radius:12px; background:#ffffff12; box-shadow:inset 0 0 0 1.5px #ffffff26; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; }
+.vd .find div canvas { width:40px; height:40px; }
+.vd .find div b { font:13px var(--nf); font-weight:normal; color:#fff; }
+.vd .find div.done { background:#3fe07a33; box-shadow:inset 0 0 0 2px #3fe07a; }
+</style>
+</head>
+<body>
+<div class="side l" id="sideL"></div>
+<div class="side r" id="sideR"></div>
+<script src="../pzkit/pzkit.js?v=2"></script>
+<script src="../spot/scene.js?v=1"></script>
+<script src="spot.js?v=1"></script>
+</body>
+</html>
