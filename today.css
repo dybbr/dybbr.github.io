@@ -1,0 +1,72 @@
+/* 🏠 오늘 탭 (v2.226.0) — today.js 가 #todaySection 을 채움 */
+#todaySection { max-width: 720px; margin: 0 auto; }
+.td-card { background: #fff; border: 1px solid var(--card-border, #e5e9f0); border-radius: 16px; box-shadow: 0 2px 10px rgba(15,33,71,.07); margin: 0 0 12px; padding: 14px 16px; color: #0f172a; }
+.td-lbl { font-size: 13px; font-weight: 800; color: #64748b; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.td-n { background: #c8102e; color: #fff; border-radius: 999px; font-size: 12px; padding: 1px 8px; }
+.td-empty { font-size: 15px; color: #64748b; padding: 6px 0; }
+.td-dd { display: flex; gap: 12px; align-items: center; }
+.td-d { width: 62px; height: 62px; border-radius: 14px; background: var(--ev, #c8102e); color: #fff; display: flex; flex-direction: column; align-items: center; justify-content: center; font-weight: 900; flex: none; box-shadow: 0 3px 10px rgba(0,0,0,.15); }
+.td-d small { font-size: 12px; opacity: .9; line-height: 1; }
+.td-d span { font-size: 24px; line-height: 1.05; }
+.td-d.now { background: #c8102e; }
+.td-d.now span { font-size: 18px; }
+.td-dt { min-width: 0; }
+.td-dt h3 { margin: 0; font-size: 20px; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+.td-dt p { margin: 3px 0 0; font-size: 14px; color: #475569; }
+.td-cx { display: inline-block; background: #c8102e; color: #fff; font-size: 12px; font-weight: 800; border-radius: 6px; padding: 1px 6px; vertical-align: 2px; }
+.td-cancel .td-dt h3 { text-decoration: line-through; text-decoration-thickness: 2px; color: #64748b; }
+.td-facts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 12px; }
+.td-facts div { background: #f4f7fb; border-radius: 10px; padding: 8px 10px; min-width: 0; }
+.td-facts div[data-act] { cursor: pointer; }
+.td-facts small { display: block; font-size: 12px; color: #64748b; font-weight: 700; }
+.td-facts b { display: block; font-size: 15px; margin-top: 1px; overflow-wrap: anywhere; line-height: 1.35; }
+.td-btns { display: flex; gap: 8px; margin-top: 12px; }
+.td-btns button { flex: 1; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 6px; font: inherit; font-weight: 800; font-size: 14px; background: #eef2f8; color: #0f2147; cursor: pointer; }
+.td-btns button.pri { background: #0f2147; color: #fff; }
+.td-rows { margin-top: 10px; }
+.td-row { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #eef1f5; background: none; font: inherit; font-size: 15px; color: inherit; text-align: left; cursor: pointer; }
+.td-row em { font-style: normal; color: #64748b; white-space: nowrap; font-weight: 700; }
+.td-row span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-row i { font-style: normal; color: #c8102e; font-weight: 800; font-size: 13px; white-space: nowrap; }
+.td-all { display: block; width: 100%; margin-top: 4px; padding: 10px 0 2px; border: 0; border-top: 1px solid #eef1f5; background: none; font: inherit; font-size: 14px; font-weight: 800; color: #0b3d91; cursor: pointer; text-align: center; }
+.td-todo { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #eef1f5; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.td-lbl + .td-todo { border-top: 0; }
+.td-todo .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; font-size: 18px; flex: none; }
+.td-todo .tx { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; line-height: 1.3; }
+.td-todo .tx small { display: block; font-size: 13px; font-weight: 500; color: #64748b; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.td-todo .act { font-size: 13px; font-weight: 800; color: #0b3d91; white-space: nowrap; }
+.td-todo.info { cursor: default; }
+.td-todo.done { opacity: .6; }
+.td-load { font-size: 13px; color: #64748b; padding: 8px 0 0; }
+.td-done { display: flex; align-items: center; gap: 12px; padding: 4px 0; }
+.td-done .bk-img { width: 54px; height: 54px; flex: none; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.td-done b { display: block; font-size: 16px; }
+.td-done small { display: block; font-size: 13px; color: #64748b; margin-top: 2px; }
+.td-say { display: flex; align-items: flex-end; gap: 8px; margin: 4px 2px 14px; }
+.td-say .bk-img { width: 58px; height: 58px; flex: none; background-size: contain; background-repeat: no-repeat; background-position: center; }
+.td-say .bb { background: #fff; border: 1px solid #e5e9f0; border-radius: 16px 16px 16px 4px; padding: 10px 13px; font-size: 14.5px; font-weight: 700; color: #334155; line-height: 1.45; box-shadow: 0 2px 8px rgba(15,33,71,.06); }
+.td-chg { margin-top: 10px; background: #fff4e5; border: 1px solid #ffd59e; color: #8a4b00; border-radius: 10px; padding: 7px 10px; font-size: 13.5px; font-weight: 700; line-height: 1.45; }
+.td-chg s { color: #b08850; font-weight: 500; }
+.td-chg.cx { background: #ffeef0; border-color: #ffc2c8; color: #a1172a; }
+/* 🏟️ 구장은 탭 대신 일정 탭 안 버튼으로 (오늘 탭이 그 자리에) */
+.cal-venue-btn { border: 1px solid #dbe3ee; background: #fff; color: #0f2147; border-radius: 10px; padding: 6px 10px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+.venue-back { border: 0; background: #eef2f8; color: #0f2147; border-radius: 10px; padding: 7px 12px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; }
+@media (prefers-color-scheme: dark) {
+    .td-card { background: #151e2e; color: #e2e8f0; border-color: #2a374e; }
+    .td-facts div { background: #1f2b40; }
+    .td-facts small, .td-lbl, .td-todo .tx small, .td-done small, .td-load, .td-empty, .td-row em { color: #97a3b7; }
+    .td-dt p { color: #b6c2d2; }
+    .td-btns button { background: #1f2b40; color: #dbe4f0; }
+    .td-btns button.pri { background: #ffd84a; color: #0f2147; }
+    .td-row, .td-todo, .td-all { border-top-color: #2a374e; }
+    .td-todo .act, .td-all { color: #8fb4ff; }
+    .td-say .bb { background: #151e2e; border-color: #2a374e; color: #dbe4f0; }
+    .td-chg { background: #3a2a10; border-color: #6b4a12; color: #ffd28a; }
+    .td-chg s { color: #c9a26a; }
+    .td-chg.cx { background: #3a1419; border-color: #6b1f2a; color: #ffb3bd; }
+    .cal-venue-btn { background: #151e2e; color: #dbe4f0; border-color: #2a374e; }
+    .venue-back { background: #1f2b40; color: #dbe4f0; }
+}
+.td-facts div:last-child:nth-child(odd) { grid-column: 1 / -1; }
+@media (max-width: 480px) { html.role-adm .cal-venue-btn .vl { display: none; } html.role-adm .cal-venue-btn { padding: 6px 8px; } }
+@media (max-width: 374px) { html.role-adm .cal-venue-btn { padding: 6px 5px; } html.role-adm .cal-toolbar2 .cal-view-btn { padding-left: 7px; padding-right: 7px; } }

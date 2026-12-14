@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.225.1 · 게임 모음 안내 글 고침";
+        const APP_VERSION = "v2.226.0 · 🏠 오늘 탭";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -135,7 +135,7 @@
     <script src="playlist.js?v=2.217.0"></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
-    <script src="bukang-ai.js?v=2.217.0"></script>
+    <script src="bukang-ai.js?v=2.226.0"></script>
     <!-- 🦈 부캉이 그림 (v2.98.0: 따로 뺌 — 그림을 바꿀 때만 아래 ?v= 숫자 올리기) -->
     <link rel="stylesheet" href="bk-img.css?v=2.171.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
@@ -144,9 +144,11 @@
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
     <script src="player-stats.js?v=2.185.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.159.0">
-    <script src="attend.js?v=2.159.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
+    <script src="attend.js?v=2.226.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.174.0">
     <script src="meal.js?v=2.174.0" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
+    <link rel="stylesheet" href="today.css?v=2.226.0">
+    <script src="today.js?v=2.226.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
 
     <style>
         :root {
@@ -3689,6 +3691,7 @@
     </div></div>
     <!-- 상단 메뉴 탭 (로그인 후 표시) -->
     <nav class="main-tabs" id="mainTabs" style="display: none;">   <!-- v2.73.0: 탭 순서 일정 · 공지 · 명단 · 음악(v2.106.0) · 구장 · 관리 -->
+        <button type="button" class="main-tab" data-tab="today" id="tabBtnToday" onclick="showMainTab('today')"><span class="tab-ico">🏠</span><span class="tab-txt">오늘</span></button>   <!-- 🏠 v2.226.0: 오늘 탭 (구장은 일정 탭 안 버튼으로) -->
         <button type="button" class="main-tab" data-tab="schedule" id="tabBtnSchedule" onclick="showMainTab('schedule')"><span class="tab-ico">📅</span><span class="tab-txt">일정</span></button>
         <button type="button" class="main-tab" data-tab="notice" id="tabBtnNotice" onclick="showMainTab('notice')"><span class="tab-ico">📢</span><span class="tab-txt">공지</span><span class="tab-dot" id="noticeDot"></span></button>
         <button type="button" class="main-tab active" data-tab="roster" onclick="showMainTab('roster')"><span class="tab-ico">👥</span><span class="tab-txt">명단</span></button>
@@ -3771,6 +3774,9 @@
     <p class="games-restore" id="gamesRestore" hidden>게임 탭을 숨겼어요 · <button type="button" onclick="GT.show()">🎮 게임 탭 다시 보이기</button></p>   <!-- 🎮 v2.178.0: 숨긴 사람에게만 -->
     </div>
 
+    <!-- 🏠 오늘 탭 (v2.226.0) — 내용은 today.js 가 채움 -->
+    <section id="todaySection" class="app-section"></section>
+
     <!-- 📅 일정 탭 -->
     <section id="scheduleSection" class="app-section">
         <div class="d23-card" id="schedNext" hidden></div>   <!-- 🃏 v2.187.0: 다음 일정 큰 카드 -->
@@ -3796,6 +3802,7 @@
                         <button type="button" class="btn-sched-admin" onclick="openEventEditor(null)">＋ 일정<span class="nw"> 추가</span></button>
                         <button type="button" class="btn-sched-admin alt" onclick="openEventImport()">📋 텍스트 분석<span class="nw"> 추가</span></button>
                     </div>
+                    <button type="button" class="cal-venue-btn" onclick="showMainTab('venue')" aria-label="구장">🏟️<span class="vl"> 구장</span></button>   <!-- 🏠 v2.226.0: 구장 탭 자리에 오늘 탭 → 구장은 여기서 -->
                     <div class="cal-views">
                         <button type="button" class="cal-view-btn" data-view="month" onclick="setCalView('month')">월</button>
                         <button type="button" class="cal-view-btn" data-view="week" onclick="setCalView('week')">주</button>
@@ -3957,7 +3964,7 @@
     <!-- 🏟️ 구장 탭 (v2.43.0) — 자주 가는 훈련장 · 경기장 (수정: 대표님 · 개발자) -->
     <section id="venueSection" class="app-section">
         <div class="notice-head">
-            <h2>🏟️ 구장</h2>
+            <h2>🏟️ 구장</h2><button type="button" class="venue-back" onclick="showMainTab('schedule')">‹ 일정</button>
             <button type="button" class="btn-sched-admin" id="btnNewVenue" style="display: none;" onclick="openVenueEditor(null)">＋ 구장 추가</button>
         </div>
         <div class="vn-map-wrap" id="vnMapWrap" hidden><div class="vn-map" id="vnMap"></div></div>
@@ -5348,7 +5355,7 @@
     let noticeOpenId = null;
     let noticeEditId = null;
 
-    let currentMainTab = sessionStorage.getItem('daeyeon_main_tab') || 'schedule';   // v2.75.0: 처음 열리는 탭 명단 → 📅 일정 (일정을 못 보는 일반 열람자는 명단으로)
+    let currentMainTab = sessionStorage.getItem('daeyeon_main_tab') || 'today';   // 🏠 v2.226.0   // v2.75.0: 처음 열리는 탭 명단 → 📅 일정 (일정을 못 보는 일반 열람자는 명단으로)
 
     function ymdOf(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
     function dateOf(s) { const a = String(s).split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]); }
@@ -5686,15 +5693,16 @@
         const tabs = document.getElementById('mainTabs');
         if (!tabs) return;
         const sv = canViewSchedule(), nv = canViewNotice(), av = canViewAdmin();
+        document.getElementById('tabBtnToday').style.display = sv ? '' : 'none';   // 🏠 v2.226.0
         document.getElementById('tabBtnSchedule').style.display = sv ? '' : 'none';
         document.getElementById('tabBtnNotice').style.display = nv ? '' : 'none';
-        document.getElementById('tabBtnVenue').style.display = sv ? '' : 'none';
+        document.getElementById('tabBtnVenue').style.display = 'none';   // 🏠 v2.226.0: 구장 탭 자리에 오늘 탭 — 구장은 일정 탭의 「🏟️ 구장」 버튼으로
         document.getElementById('tabBtnAdmin').style.display = av ? '' : 'none';
         try { GT.sync(); } catch (e) {}   // 🎮 v2.178.0
         tabs.style.display = (sv || nv || av || isAuthValid()) ? 'flex' : 'none';   // 🎧 v2.106.0: 음악 탭이 생겨 일반 열람자도 탭 막대(명단 · 음악)가 보임
         if (!sv) { schedEvents = []; schedVenues = []; schedLoaded = false; }
         if (!nv) { noticeList = []; noticeLoaded = false; }
-        if (((currentMainTab === 'schedule' || currentMainTab === 'venue') && !sv) || (currentMainTab === 'notice' && !nv) || (currentMainTab === 'admin' && !av)) currentMainTab = 'roster';
+        if (((currentMainTab === 'schedule' || currentMainTab === 'venue' || currentMainTab === 'today') && !sv) || (currentMainTab === 'notice' && !nv) || (currentMainTab === 'admin' && !av)) currentMainTab = 'roster';
         if (musicMode()) currentMainTab = 'music';   // 🎵 v2.176.0: 음악 듣기 전용 → 늘 음악 화면
         showMainTab(currentMainTab, true);
         // v2.60.0: 바로 뒤에 앱 시작 「한 번에」 요청이 나갈 수 있어 한 박자 늦게 (그러면 일정 · 공지를 따로 묻지 않고 그 결과를 씀)
@@ -5704,8 +5712,9 @@
         if (musicMode() && isAuthValid()) tab = 'music';   // 🎵 v2.176.0
         currentMainTab = tab;
         try { sessionStorage.setItem('daeyeon_main_tab', tab); } catch (e) {}
-        document.querySelectorAll('#mainTabs .main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+        document.querySelectorAll('#mainTabs .main-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === (tab === 'venue' ? 'schedule' : tab)));   // 🏠 v2.226.0: 구장은 일정 탭 안
         document.getElementById('rosterSection').style.display = tab === 'roster' ? '' : 'none';
+        document.getElementById('todaySection').classList.toggle('active', tab === 'today');   // 🏠 v2.226.0
         document.getElementById('scheduleSection').classList.toggle('active', tab === 'schedule');
         document.getElementById('noticeSection').classList.toggle('active', tab === 'notice');
         document.getElementById('venueSection').classList.toggle('active', tab === 'venue');
@@ -5719,6 +5728,7 @@
         if (tab === 'admin') updateAdminPanel();
         // v2.64.0: 탭을 누를 때마다 새로 받던 것 → 받은 지 2분이 지났을 때만 (그 전엔 있는 것 그대로 · 당겨서 새로고침은 늘 새로)
         if (tab === 'schedule') { renderSchedule(); if (!silent) loadSchedule(Date.now() - schedFetchedAt > TAB_STALE_MS); }
+        if (tab === 'today' && !silent) { loadSchedule(Date.now() - schedFetchedAt > TAB_STALE_MS); loadNotices(Date.now() - noticeFetchedAt > TAB_STALE_MS); try { if (window.TD) TD.refresh(); } catch (e) {} }   // 🏠 v2.226.0
         if (tab === 'notice') { renderNotices(); markNoticesSeen(); if (!silent) loadNotices(Date.now() - noticeFetchedAt > TAB_STALE_MS); }
         if (tab === 'venue') { renderVenues(); if (!silent) loadSchedule(Date.now() - schedFetchedAt > TAB_STALE_MS); }   // v2.43.0: 🏟️ 구장 (구장 목록은 일정과 함께 받음)
         renderNextEventBanner();
@@ -5763,7 +5773,7 @@
     //   · 👥 명단 탭 맨 위: ⭐ 우리 아이 카드(보호자) — 내 노래 · 내 기록 · 게임
     //   · ⚙️ 관리 탭 맨 위: 한눈에(급식당번 · 청소 · 유니폼 · 다음 경기) — 이미 받은 자료만 씀 (서버 호출 없음)
     // ==========================================================
-    const D23_TAB = { schedule: '일정', notice: '공지', roster: '명단', music: '음악', venue: '구장', admin: '관리' };
+    const D23_TAB = { today: '오늘', schedule: '일정', notice: '공지', roster: '명단', music: '음악', venue: '구장', admin: '관리' };
     function d23Next() {
         if (!canViewSchedule() || !schedLoaded) return [];
         const today = ymdOf(new Date());
@@ -5856,6 +5866,7 @@
         try { renderSchedNext(); } catch (e) { console.warn('다음 일정 카드:', e); }
         try { renderKidCards(); } catch (e) { console.warn('우리 아이 카드:', e); }
         try { renderAdmTodo(); } catch (e) { console.warn('한눈에 보기:', e); }
+        try { if (window.TD) TD.render(); } catch (e) { console.warn('오늘 탭:', e); }   // 🏠 v2.226.0
     }
     function d23Head(tab) {
         const t = document.querySelector('.ht-ros'); if (t && D23_TAB[tab]) t.textContent = D23_TAB[tab];
@@ -8444,6 +8455,7 @@
         try { seen = localStorage.getItem('daeyeon_notice_seen') || ''; } catch (e) {}
         const latest = noticeList.reduce((m, n) => noticeStamp(n) > m ? noticeStamp(n) : m, '');
         dot.classList.toggle('on', !!latest && latest > seen && currentMainTab !== 'notice');
+        try { if (window.TD) TD.render(); } catch (e) {}   // 🏠 v2.226.0: 안 읽은 공지 줄
     }
     function markNoticesSeen() {
         const latest = noticeList.reduce((m, n) => noticeStamp(n) > m ? noticeStamp(n) : m, '');
@@ -9298,8 +9310,8 @@
     };
 
     function finishUnlock() {
-        currentMainTab = 'schedule';   // v2.75.0: 로그인하면 늘 📅 일정 탭부터 (일정을 못 보는 일반 열람자는 refreshMainTabs 가 명단으로)
-        try { sessionStorage.setItem('daeyeon_main_tab', 'schedule'); } catch (e) {}
+        currentMainTab = 'today';   // v2.75.0: 로그인하면 늘 📅 일정 탭부터 → 🏠 v2.226.0: 오늘 탭부터 (일정을 못 보는 일반 열람자는 refreshMainTabs 가 명단으로)
+        try { sessionStorage.setItem('daeyeon_main_tab', 'today'); } catch (e) {}
         document.documentElement.classList.add('is-authenticated');
         const overlay = document.getElementById('lockOverlay');
         if (overlay) overlay.style.display = 'none';

@@ -262,6 +262,7 @@
             const ok = items.every(it => ((got[it.ev] || {}).rows || []).some(r => key(r.no, r.name) === key(it.no, it.name) && r.st === it.st));
             ids.forEach(id => { if (id !== S.cur) delete S.draft[id]; S.data[id] = got[id]; if (S.draft[id]) Object.keys(S.draft[id]).forEach(k => { const r = rowFor(id, k); if (r) S.draft[id][k].saved = r.at; }); });
             note(ok ? 'ok' : 'warn', ok ? '응답 저장했캉! 🙋' : '저장이 확인되지 않았어요', ok ? (ids.length > 1 ? `${ids.length}일 모두 저장` : '') : '잠시 뒤 다시 눌러 주세요');
+            try { if (window.TD) TD.refresh(); } catch (e) {}   // 🏠 v2.226.0: 오늘 탭 할 일도 바로
         } catch (e) { note('warn', '저장하지 못했어요', e.message || '인터넷 연결을 확인해 주세요'); }
         S.busy = false; render();
     }
@@ -290,6 +291,7 @@
             S.data[S.cur] = got[S.cur];
             const ok = got[S.cur] && got[S.cur].plan === body;
             note(ok ? 'ok' : 'warn', ok ? '차량 배정 확정했캉! 🚗' : '저장이 확인되지 않았어요', ok ? '학부모 화면에 우리 아이 차가 보여요' : '잠시 뒤 다시 눌러 주세요');
+            try { if (window.TD) TD.refresh(); } catch (e) {}
         } catch (e) { p.done = false; note('warn', '저장하지 못했어요', e.message || ''); }
         S.busy = false; render();
     }
