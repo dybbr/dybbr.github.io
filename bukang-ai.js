@@ -650,7 +650,7 @@
         }
 
         // 10) 탭 열기
-        const TABS = [['schedule', /일정|달력|캘린더/], ['notice', /공지/], ['roster', /명단|선수/], ['music', /음악|노래|주제곡/], ['venue', /구장/]];
+        const TABS = [['schedule', /일정|달력|캘린더/], ['notice', /공지/], ['roster', /명단|선수/], ['music', /음악|노래|주제곡/], ['venue', /구장/], ['today', /오늘\s*(탭|화면)|할\s*일/]];   // 🏠 v2.226.0: 오늘 탭
         for (const [tab, re] of TABS) if (re.test(t) && /탭|화면|열어|보여|가자|가줘|이동/.test(t)) return { h: '열었어요', run: () => { close(); if (tab === 'music') V('goList'); else showMainTab(tab); } };
         if (/앱설치|설치방법|설치해|홈화면/.test(t)) return { h: '📲 앱 설치 안내를 열게요', run: () => { close(); try { bkInstallNow(); } catch (e) { apkGuideOpen(); } } };
 
