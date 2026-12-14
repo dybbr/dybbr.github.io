@@ -385,10 +385,10 @@
     { id: 'dusk', name: '노을 구장', icon: '🌇', sub: '조금 더 꼼꼼히 · 6곳', th: 'dusk', bgs: ['sunset2', 'dusk', 'sunset3', 'sunset', 'sunset2', 'dusk', 'sunset3', 'sunset'], n: 6, lv: 2, need: 4 },
     { id: 'night', name: '밤 경기', icon: '🌙', sub: '어두워도 찾을 수 있어 · 6곳', th: 'night', bgs: ['night', 'plateN', 'night2', 'nightP', 'night', 'plateN', 'night2', 'night3'], n: 6, lv: 3, need: 4 },
     { id: 'party', name: '불꽃 축제', icon: '🎆', sub: '조금 어려움 · 7곳', th: 'party', bgs: ['fwW', 'fwP2', 'arcade', 'fwP', 'fwW', 'arcade2', 'fwP2', 'fwP'], n: 7, lv: 3, need: 4 },
-    // 🔥 고수 그림 (처음부터 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 표정만
-    { id: 'pro1', name: '고수 · 빽빽한 구장', icon: '🔥', sub: '살짝 바뀐 곳 7곳 · 🔍 크게 보기', th: 'proDay', bgs: ['day', 'sunset2', 'out', 'sunset3', 'day2', 'dusk', 'out2', 'sunset'], n: 7, lv: 4, pro: 1 },
-    { id: 'pro2', name: '고수 · 라커룸 대청소', icon: '🧹', sub: '물건 가득 · 살짝 바뀐 곳 8곳', th: 'proLocker', bgs: ['walnut', 'tray', 'maple', 'felt', 'walnut', 'tray', 'maple', 'felt'], n: 8, lv: 4, pro: 1 },
-    { id: 'pro3', name: '고수 · 한밤의 축제', icon: '🌌', sub: '어둡고 빽빽 · 살짝 바뀐 곳 8곳', th: 'proNight', bgs: ['night', 'fwW', 'plateN', 'arcade', 'night2', 'fwP2', 'nightP', 'arcade2'], n: 8, lv: 4, pro: 1 }
+    // 🔥 고수 그림 (불꽃 축제 다음, 앞 장에서 4그림이면 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 표정만
+    { id: 'pro1', name: '고수 · 빽빽한 구장', icon: '🔥', sub: '살짝 바뀐 곳 7곳 · 🔍 크게 보기', th: 'proDay', bgs: ['day', 'sunset2', 'out', 'sunset3', 'day2', 'dusk', 'out2', 'sunset'], n: 7, lv: 4, pro: 1, need: 4 },
+    { id: 'pro2', name: '고수 · 라커룸 대청소', icon: '🧹', sub: '물건 가득 · 살짝 바뀐 곳 8곳', th: 'proLocker', bgs: ['walnut', 'tray', 'maple', 'felt', 'walnut', 'tray', 'maple', 'felt'], n: 8, lv: 4, pro: 1, need: 4 },
+    { id: 'pro3', name: '고수 · 한밤의 축제', icon: '🌌', sub: '어둡고 빽빽 · 살짝 바뀐 곳 8곳', th: 'proNight', bgs: ['night', 'fwW', 'plateN', 'arcade', 'night2', 'fwP2', 'nightP', 'arcade2'], n: 8, lv: 4, pro: 1, need: 4 }
   ];
   const STAGES = [];
   CH.forEach((c, ci) => c.bgs.forEach((bg, i) => STAGES.push({ id: c.id + (i + 1), ch: ci, no: i + 1, bg, th: TH[c.th], seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv })));
