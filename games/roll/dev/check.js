@@ -1,4 +1,4 @@
-// [D42-03] 단계 검사 · 별 자리 정하기 (node games/roll/dev/check.js [번호…])
+// [D44-03] 단계 검사 · 별 자리 정하기 (node games/roll/dev/check.js [번호…])
 //   design.js 의 단계마다: ① 판자 없이 안 풀리는지 ② 판자 N개로 풀리는지(무작위 탐색) ③ 찾은 풀이 길에 별 3개 → ../levels.js 로 씀
 const P = require('../phys.js'), D = require('./design.js'), fs = require('fs');
 let seed = 7; const rnd = () => ((seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296);
@@ -32,6 +32,6 @@ D.forEach((lv, i) => {
 function near(s, p, d) { const dx = s[2] - s[0], dy = s[3] - s[1], L2 = dx * dx + dy * dy; let k = ((p[0] - s[0]) * dx + (p[1] - s[1]) * dy) / L2; k = Math.max(0, Math.min(1, k)); return Math.hypot(p[0] - s[0] - dx * k, p[1] - s[1] - dy * k) < d; }
 if (process.env.WRITE) {
   const body = out.map(l => '    ' + JSON.stringify({ n: l.n, ball: l.ball, w: l.w, goal: l.goal, boards: l.boards, ink: l.ink || Math.round(l.boards * 104 * 1.8), st: l.st, sol: l.sol, tip: l.tip })).join(',\n');
-  fs.writeFileSync(__dirname + '/../levels.js', `// [D42-03] 데굴데굴 미트 단계 — dev/check.js 가 dev/design.js 를 검사해서 만든 파일 (손으로 고치지 말고 design.js 를 고친 뒤 WRITE=1 node dev/check.js)\n//   ball 출발 · w 고정 벽([x1,y1,x2,y2,'b'=고무]) · goal 미트 · boards 판자 수 · ink 선 길이 · st 별(풀이 길 위) · sol 풀이(💡 힌트)\n(function (root) {\n  const L = [\n${body}\n  ];\n  root.ROLL_LEVELS = L; if (typeof module !== 'undefined') module.exports = L;\n})(typeof window !== 'undefined' ? window : globalThis);\n`);
+  fs.writeFileSync(__dirname + '/../levels.js', `// [D44-03] 데굴데굴 미트 단계 — dev/check.js 가 dev/design.js 를 검사해서 만든 파일 (손으로 고치지 말고 design.js 를 고친 뒤 WRITE=1 node dev/check.js)\n//   ball 출발 · w 고정 벽([x1,y1,x2,y2,'b'=고무]) · goal 미트 · boards 판자 수 · ink 선 길이 · st 별(풀이 길 위) · sol 풀이(💡 힌트)\n(function (root) {\n  const L = [\n${body}\n  ];\n  root.ROLL_LEVELS = L; if (typeof module !== 'undefined') module.exports = L;\n})(typeof window !== 'undefined' ? window : globalThis);\n`);
   console.log('levels.js 씀');
 }

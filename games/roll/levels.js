@@ -1,4 +1,4 @@
-// [D42-03] 데굴데굴 미트 단계 — dev/check.js 가 dev/design.js 를 검사해서 만든 파일 (손으로 고치지 말고 design.js 를 고친 뒤 WRITE=1 node dev/check.js)
+// [D44-03] 데굴데굴 미트 단계 — dev/check.js 가 dev/design.js 를 검사해서 만든 파일 (손으로 고치지 말고 design.js 를 고친 뒤 WRITE=1 node dev/check.js)
 //   ball 출발 · w 고정 벽([x1,y1,x2,y2,'b'=고무]) · goal 미트 · boards 판자 수 · ink 선 길이 · st 별(풀이 길 위) · sol 풀이(💡 힌트)
 (function (root) {
   const L = [

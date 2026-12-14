@@ -1,4 +1,4 @@
-// [D42-03] 데굴데굴 미트 물리 (games/roll/phys.js) — 공 하나 vs 선분(두께 · 튐) · 상자. 라이브러리 없이, 1/240초씩.
+// [D44-03] 데굴데굴 미트 물리 (games/roll/phys.js) — 공 하나 vs 선분(두께 · 튐) · 상자. 라이브러리 없이, 1/240초씩.
 //   게임(game.js)과 단계 검사(dev/check.js, node)가 같이 씀 → 검사에서 풀린 단계는 게임에서도 똑같이 풀림
 (function (root) {
   'use strict';

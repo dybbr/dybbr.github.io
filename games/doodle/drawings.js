@@ -1,4 +1,4 @@
-// [D42-04] 그림 사인 맞히기 — 부캉이 그림 사전 (games/doodle/drawings.js)
+// [D44-04] 그림 사인 맞히기 — 부캉이 그림 사전 (games/doodle/drawings.js)
 //   그림마다 100×100 칸 위의 선(점 목록) 여러 개. 선 순서 = 부캉이가 그리는 순서. 모두 보기: dev/gallery.html
 //   c: 헷갈리기 보기를 고를 때 같은 무리끼리 (물건 · 동작 · 생활), lv: 1 쉬움 · 2 보통 · 3 어려움
 (function (root) {

@@ -1,4 +1,4 @@
-// [D42-03] 데굴데굴 미트 (games/roll/game.js) — 투수가 놓은 공을 포수 미트까지 굴려 보내는 물리 퍼즐
+// [D44-03] 데굴데굴 미트 (games/roll/game.js) — 투수가 놓은 공을 포수 미트까지 굴려 보내는 물리 퍼즐
 //   🪵 판자 모드: 판자를 끌어다 놓고 ⟲ ⟳ 로 기울이기 · ✏️ 선 모드: 손가락으로 길을 그림(잉크 제한). 같은 15단계를 두 모드로
 //   별 = 풀이 길 위 별 3개 중 모은 수(💡 힌트를 보면 최대 2). 단계는 levels.js(dev/check.js 가 모두 풀리는지 검사)
 //   ⏱ 3단계 기록 도전(팀 순위): 쉬움 · 보통 · 어려움 한 단계씩. 점수 = 단계마다 500 + 별 × 100, 다 풀면 + 남은 시간(4분에서) × 5
@@ -86,7 +86,7 @@
     else { const k = Math.max(0, 1 - inkUsed() / S.lv.ink); $('#inkU').style.transform = `scaleX(${k})`; $('#inkT').textContent = `잉크 ${Math.round(k * 100)}% 남음`; $('#undoB').disabled = S.run || !S.lines.length; $('#foot').textContent = ''; }
     $('#hintB').disabled = S.run || S.mode !== 'stage'; $('#clrB').disabled = S.run;
   }
-  function walls() { const w = P.walls(S.lv); S.boards.forEach(s => w.push([...s, 6])); S.lines.forEach(l => { for (let i = 1; i < l.length; i++) w.push([l[i - 1][0], l[i - 1][1], l[i][0], l[i][1], 3.5]); }); return w; }
+  function walls() { const w = P.walls(S.lv); S.boards.forEach(s => w.push([...s, 6])); S.lines.forEach(l => { for (let i = 1; i < l.length; i++) w.push([l[i - 1][0], l[i - 1][1], l[i][0], l[i][1], 6]); }); return w; }   // 선도 판자와 같은 두께로 계산 (판자 풀이가 곧은 선 풀이)
   function tick(dt) {
     if (!S || !S.run || S.done || S.pauseAt) return false;
     if (!S.W) S.W = walls();
@@ -123,10 +123,12 @@
 
   // ---------- 손가락 ----------
   function dSeg(x, y, s) { const dx = s[2] - s[0], dy = s[3] - s[1], L2 = dx * dx + dy * dy || 1; let k = ((x - s[0]) * dx + (y - s[1]) * dy) / L2; k = Math.max(0, Math.min(1, k)); return Math.hypot(x - s[0] - dx * k, y - s[1] - dy * k); }
+  // 화면 좌표 → 경기장 좌표 (대결 때는 경기장을 조금 줄여 보여 주므로 실제 크기로 나눔)
+  function fpos(e, el) { const r = el.getBoundingClientRect(); return { x: (e.clientX - r.left) * CW / r.width, y: (e.clientY - r.top) * CH / r.height }; }
   function nearBall(x, y) { return Math.hypot(x - S.lv.ball[0], y - S.lv.ball[1]) < 30; }
   function input(m) {
     const el = F.el; let drag = null;
-    const L = e => PZ.local(e, el);
+    const L = e => fpos(e, el);
     el.addEventListener('pointerdown', e => {
       if (!S || S.run || S.over) return; e.preventDefault(); el.setPointerCapture(e.pointerId); const p = L(e);
       if (m === 'a') {
@@ -153,7 +155,7 @@
         if (!S || S.run || S.over) return; e.preventDefault();
         if (S.boards.length >= S.lv.boards) return PZ.toast('판자를 다 썼어요 · 판자를 아래로 끌면 돌아와요', 1300, true);
         const s = [0, 0, 0, 0]; S.boards.push(s); S.sel = S.boards.length - 1; PZ.sfx.pick();
-        const mv = ev => { const p = PZ.local(ev, el), a = -.3; s[0] = p.x - Math.cos(a) * BL / 2; s[1] = p.y - 44 - Math.sin(a) * BL / 2; s[2] = p.x + Math.cos(a) * BL / 2; s[3] = p.y - 44 + Math.sin(a) * BL / 2; };
+        const mv = ev => { const p = fpos(ev, el), a = -.3; s[0] = p.x - Math.cos(a) * BL / 2; s[1] = p.y - 44 - Math.sin(a) * BL / 2; s[2] = p.x + Math.cos(a) * BL / 2; s[3] = p.y - 44 + Math.sin(a) * BL / 2; };
         mv(e); hud();
         const end = () => { removeEventListener('pointermove', mv); removeEventListener('pointerup', end); removeEventListener('pointercancel', end); if (S && (s[1] + s[3]) / 2 > CH - 8) { S.boards.splice(S.boards.indexOf(s), 1); S.sel = -1; } hud(); emit('act'); };
         addEventListener('pointermove', mv); addEventListener('pointerup', end); addEventListener('pointercancel', end);

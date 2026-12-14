@@ -1,6 +1,6 @@
 <!doctype html><html lang="ko"><head><meta charset="utf-8"><title>부캉이 그림 사전 모두 보기</title>
 <style>body{margin:0;padding:12px;background:#0b1030;color:#fff;font:14px sans-serif}div{display:grid;grid-template-columns:repeat(8,130px);gap:8px}figure{margin:0;background:#fffdf4;border-radius:10px;padding:4px;color:#15204f;text-align:center}canvas{width:120px;height:120px}</style></head>
-<body><!-- [D42-04] 개발용: drawings.js 그림을 한 화면에 (선 순서는 색으로 빨강 → 파랑) --><div id="g"></div>
+<body><!-- [D44-04] 개발용: drawings.js 그림을 한 화면에 (선 순서는 색으로 빨강 → 파랑) --><div id="g"></div>
 <script src="../drawings.js"></script><script>
 const g = document.getElementById('g');
 Object.entries(DOODLE).forEach(([k, d]) => { const f = document.createElement('figure'), c = document.createElement('canvas'); c.width = c.height = 240; const x = c.getContext('2d'); x.lineWidth = 6; x.lineCap = x.lineJoin = 'round';
