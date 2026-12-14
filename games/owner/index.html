@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>꼬마 구단주 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=7">
+<style>
+/* [D43-01] 꼬마 구단주 — 선수 카드로 라인업을 짜고, 저절로 흐르는 경기에서 찬스 · 위기 때만 작전을 고르는 운영 게임 (games/owner/)
+   시안 4탄(꼬마 구단주 C 작전 감독 + A 라인업)에서 완성. 선수는 가상(별명 · 등번호)이고, 그림은 다른 게임 것을 그대로 불러 씀
+   (주자 · 부캉이 · 라이벌 동물 · 너구리 · 구장 사진) */
+
+/* ---------- 선수 카드 ---------- */
+.oc { position:relative; width:56px; height:76px; border-radius:9px; border:2px solid #fff; box-shadow:0 4px 8px #0009; overflow:hidden; color:#2a1c00; text-align:center; flex:none; }
+.oc.r1 { background:linear-gradient(160deg,#fff,#d6dbe8 55%,#9aa3b8); }
+.oc.r2 { background:linear-gradient(160deg,#e8f6ff,#8fd3ff 55%,#3c8fe0); }
+.oc.r3 { background:linear-gradient(160deg,#fff6d8,#ffd54a 55%,#e6a800); }
+.oc.r4 { background:linear-gradient(160deg,#ffe2f4,#ff8ad0 55%,#c43f9a); box-shadow:0 0 12px #ff8ad0, 0 4px 8px #0009; }
+.oc .no { position:absolute; left:3px; top:1px; font:normal 12px var(--nf); }
+.oc .rs { position:absolute; right:2px; top:2px; font-style:normal; font-size:8px; color:#7a4a00; letter-spacing:-1px; }
+.oc .av { position:absolute; left:50%; top:12px; width:34px; height:44px; margin-left:-17px; filter:drop-shadow(0 2px 2px #0006); }
+.oc > b { position:absolute; left:0; right:0; bottom:13px; font:11.5px/15px var(--tf); font-weight:normal; background:#ffffffa0; white-space:nowrap; overflow:hidden; }
+.oc .ps { position:absolute; left:0; right:0; bottom:0; height:13px; font:10px/13px var(--uf); color:#fff; background:#0009; }
+.oc .ps.f2 { background:#1f9a46; } .oc .ps.f1 { background:#c98a00; } .oc .ps.f0 { background:#c4262c; }
+.oc .sx { position:absolute; left:3px; right:3px; bottom:30px; display:grid; grid-template-columns:1fr 1fr; gap:1px 3px; font-size:9.5px; line-height:12px; text-align:left; color:#2a1c00; }
+.oc .sx u { text-decoration:none; float:right; font:10px var(--nf); }
+.oc.empty { background:#ffffff1a; border:2px dashed var(--gold); color:var(--gold); display:flex; flex-direction:column; align-items:center; justify-content:center; box-shadow:none; }
+
+/* ---------- ① 구단 ---------- */
+.ow.club .fieldimg { position:absolute; inset:0; background:url(../homerun/assets/diamond_t.webp) center 30%/cover no-repeat; }
+.ow.club .fieldimg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#04071acc 0%,#04071a33 22%,#04071a40 62%,#04071af0 76%); }
+.ow .vs { position:absolute; left:10px; right:10px; top:58px; height:46px; display:flex; align-items:center; gap:8px; padding:0 12px 0 8px; z-index:6; }
+.ow .vs .an { flex:none; filter:drop-shadow(0 2px 3px #0008); }
+.ow .vs div { flex:1; line-height:1.1; } .ow .vs small { display:block; font-size:11px; color:var(--sub); } .ow .vs div b { font:17px var(--tf); font-weight:normal; color:var(--gold); }
+.ow .vs > span { font-size:12px; color:var(--sub); } .ow .vs > span b { font:15px var(--nf); color:#fff; font-weight:normal; }
+.an { display:inline-block; }
+.ow .slot { position:absolute; width:62px; height:96px; margin:-48px 0 0 -31px; border:0; padding:3px; background:none; z-index:5; display:flex; flex-direction:column; align-items:center; }
+.ow .slot:active { transform:scale(.94); }
+.ow .slot .pl { margin-top:2px; padding:0 5px; border-radius:6px; background:#000b; font-size:10.5px; color:#fff; white-space:nowrap; }
+.ow .hint { position:absolute; left:0; right:0; top:500px; text-align:center; font-size:13px; color:var(--sub); z-index:6; }
+.ow .hint .g { color:#5be38a; }
+.ow .cbar { position:absolute; left:12px; right:12px; top:522px; display:flex; gap:8px; z-index:6; }
+.ow .cbar .pz-btn { flex:1; min-height:40px; font-size:15px; }
+.ow .cbar b { font:15px var(--nf); color:var(--gold); font-weight:normal; }
+.ow .play { position:absolute; left:12px; right:12px; top:570px; min-height:58px; z-index:6; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; font-size:24px; }
+.ow .play small { font:12px var(--uf); color:#5a3300; text-shadow:none; }
+
+/* 카드 고르기 판 */
+.sheet { position:absolute; left:6px; right:6px; bottom:6px; top:120px; z-index:60; padding:10px 8px 8px; display:flex; flex-direction:column; transform:translateY(110%); transition:transform .25s var(--ease); }
+.sheet.on { transform:none; }
+.sheet .sh { display:flex; align-items:center; justify-content:space-between; padding:0 4px 8px; }
+.sheet .sh b { font:20px var(--tf); font-weight:normal; color:var(--gold); }
+.sheet .grid { flex:1; overflow-y:auto; display:grid; grid-template-columns:repeat(4,1fr); gap:8px 6px; padding:4px 2px 8px; align-content:start; }
+.sheet .pick { border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; gap:3px; }
+.sheet .pick .oc, .g3 .oc, .g1 .oc { width:76px; height:112px; }
+.sheet .pick .oc .av, .g3 .oc .av, .g1 .oc .av { top:14px; width:40px; height:50px; margin-left:-20px; }
+.sheet .pick.cur .oc { box-shadow:0 0 0 3px var(--cy), 0 0 14px var(--cy); }
+.sheet .pick .wh { font-size:10.5px; color:var(--sub); }
+
+/* ---------- ② 경기 ---------- */
+.ow.gm .fld { position:absolute; left:0; top:0; width:360px; height:640px; }
+.ow.gm .sb { position:absolute; left:8px; right:8px; top:56px; padding:4px 8px; z-index:6; }
+.ow.gm .sb table { width:100%; border-collapse:collapse; font-size:12px; text-align:center; }
+.ow.gm .sb td { padding:1px 0; color:#fff; font-family:var(--nf); }
+.ow.gm .sb td:first-child { text-align:left; width:68px; color:var(--sub); font-family:var(--uf); white-space:nowrap; }
+.ow.gm .sb tr:first-child td { color:#6d7cb0; font-size:10px; }
+.ow.gm .sb td.now { color:var(--gold); background:#ffd23f22; border-radius:4px; }
+.ow.gm .sb td.R { color:var(--gold); font-size:15px; width:26px; }
+.ow.gm .sb td.H { color:var(--sub); width:30px; font-size:11px; }
+.ow.gm .sb tr:first-child td.R, .ow.gm .sb tr:first-child td.H { font:10px var(--uf); color:#6d7cb0; }
+.ow.gm .feed { position:absolute; left:12px; right:12px; top:124px; height:54px; z-index:6; font-size:13px; line-height:18px; color:#dfe6ff; text-shadow:0 1px 3px #000, 0 0 6px #000; }
+.ow.gm .feed p { margin:0; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ow.gm .feed p:nth-last-child(3) { opacity:.45; } .ow.gm .feed p:nth-last-child(2) { opacity:.72; }
+.ow.gm .feed p b { color:#fff; font-weight:normal; }
+.ow.gm .feed p.good b { color:#5be38a; } .ow.gm .feed p.bad b { color:#ff8a8a; } .ow.gm .feed p.tac b { color:var(--gold); }
+.ow.gm .ol { position:absolute; right:12px; top:184px; z-index:6; display:flex; gap:4px; align-items:center; font-size:12px; color:var(--sub); text-shadow:0 1px 3px #000; }
+.ow.gm .ol i { width:13px; height:13px; border-radius:50%; background:#1a1a22; box-shadow:inset 0 2px 3px #000, 0 0 0 1.5px #ffffff40; }
+.ow.gm .ol i.on { background:radial-gradient(circle at 35% 35%,#ffd0d8,#ff3b6b 50%,#b0123c); box-shadow:0 0 8px #ff3b6b; }
+.ow.gm .fp { position:absolute; width:20px; height:20px; margin:-10px 0 0 -10px; border-radius:50%; font:10px/20px var(--uf); font-style:normal; text-align:center; z-index:3; box-shadow:0 0 0 2px #fff8, 0 3px 4px #0007; }
+.ow.gm .fp.us { background:#d01d4ccc; } .ow.gm .fp.op { background:#2a3a8ccc; }
+.ow.gm .rn { display:block; width:34px; height:52px; filter:drop-shadow(0 4px 3px #0008); }
+.ow.gm .rn.big { width:46px; height:70px; }
+.ow.gm .run { position:absolute; margin:0; z-index:4; transform:translate(-50%,-88%); }
+.ow.gm .run .an { filter:drop-shadow(0 4px 3px #0008); }
+.ow.gm .bat { position:absolute; left:142px; top:446px; transform:translate(-50%,-100%); z-index:4; }
+.ow.gm .bat .an { filter:drop-shadow(0 4px 3px #0008); }
+.ow.gm .mound { position:absolute; left:180px; top:336px; transform:translate(-50%,-100%); z-index:4; }
+.ow.gm .ball { position:absolute; width:14px; height:14px; margin:-7px 0 0 -7px; background:url(../catch/assets/ball.webp) center/contain no-repeat; z-index:8; opacity:0; pointer-events:none; filter:drop-shadow(0 3px 2px #0009); }
+.ow.gm .mu { position:absolute; left:10px; right:10px; top:484px; height:66px; z-index:6; display:flex; align-items:center; padding:0 12px; gap:6px; }
+.ow.gm .mu .who { flex:1; line-height:1.2; min-width:0; } .ow.gm .mu .who.r { text-align:right; }
+.ow.gm .mu small { display:block; font-size:10.5px; color:var(--sub); } .ow.gm .mu b { display:block; font:16px var(--tf); font-weight:normal; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.ow.gm .mu b small { display:inline; font:12px var(--nf); color:var(--gold); }
+.ow.gm .mu span { font-size:11px; color:#c9d3ff; }
+.ow.gm .mu .vsx { font:18px var(--tf); color:var(--gold); }
+.ow.gm .ff { position:absolute; left:90px; right:90px; top:562px; min-height:44px; font-size:16px; z-index:6; }
+.ow.gm .ff.on { box-shadow:inset 0 0 0 2px var(--gold); color:var(--gold); }
+.ow.gm.deciding .mu, .ow.gm.deciding .ff { visibility:hidden; }
+/* 작전 카드 */
+.ow .tac { position:absolute; left:0; right:0; bottom:0; height:300px; z-index:40; padding:0 8px 10px; background:linear-gradient(180deg,#04071a00 0%,#04071ad9 16%,#04071af5 40%); transform:translateY(105%); transition:transform .35s var(--spring); }
+.ow .tac.on { transform:none; }
+.ow .tac .hd { display:flex; align-items:baseline; gap:10px; padding:26px 8px 0; }
+.ow .tac .hd b { font:40px/1 var(--tf); font-weight:normal; background:linear-gradient(180deg,#fff9c9,#ffc928 60%,#ff8a00); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 2px 0 #4a2500) drop-shadow(0 0 10px #ffbe2899); }
+.ow .tac .hd.pinch b { background:linear-gradient(180deg,#ffe0e6,#ff6a8a 55%,#d01d4c); -webkit-background-clip:text; background-clip:text; filter:drop-shadow(0 2px 0 #3a0010) drop-shadow(0 0 10px #ff3b6b99); }
+.ow .tac .hd span { font-size:13.5px; color:#fff; }
+.ow .tac .coach { display:flex; align-items:center; gap:6px; margin:2px 0 8px; }
+.ow .tac .coach i { width:44px; height:52px; flex:none; background:url(../pzkit/assets/bk-think.webp) center bottom/contain no-repeat; }
+.ow .tac .coach p { margin:0; flex:1; padding:6px 10px; border-radius:12px; background:#fff; color:#15204f; font-size:13px; line-height:1.35; }
+.ow .tac .coach p b { color:#e0284f; font-weight:normal; }
+.ow .tac .cards3 { display:flex; gap:7px; }
+.ow .tc { flex:1; height:158px; border-radius:14px; border:2.5px solid #ffffffaa; color:#fff; padding:6px 5px 6px; display:flex; flex-direction:column; align-items:center; box-shadow:0 6px 0 #0008; transition:transform .12s; }
+.ow .tc:active { transform:translateY(4px); box-shadow:0 2px 0 #0008; }
+.ow .tc .ic { font-size:30px; line-height:38px; }
+.ow .tc b { font:19px var(--tf); font-weight:normal; text-shadow:0 2px 0 #0005; }
+.ow .tc small { flex:1; font-size:11px; line-height:1.3; margin-top:3px; color:#fffe; display:flex; align-items:center; }
+.ow .tc .pb { display:block; width:86%; height:8px; border-radius:4px; background:#0006; overflow:hidden; }
+.ow .tc .pb u { display:block; height:100%; background:#fff; }
+.ow .tc em { font:normal 15px var(--nf); color:#ffe680; margin-top:3px; }
+.ow .tc.red { background:linear-gradient(#ff7a6a,#c4262c); } .ow .tc.blu { background:linear-gradient(#5fd0ff,#1f6fd0); } .ow .tc.org { background:linear-gradient(#ffc24f,#e07a00); }
+.ow .tc.pur { background:linear-gradient(#c3a0ff,#6a3fd0); } .ow .tc.grn { background:linear-gradient(#6ee08a,#1f9a46); }
+/* 대결: 친구 진행 막대 아래로 */
+.ow.gm.net .sb { top:98px; } .ow.gm.net .feed { top:166px; height:36px; } .ow.gm.net .feed p:nth-last-child(3) { display:none; } .ow.gm.net .ol { top:204px; }
+/* 끝 · 선물 */
+.pz-card .sf { padding:8px 10px; border-radius:12px; background:#ffd23f22; box-shadow:inset 0 0 0 1.5px #ffd23f88; }
+.pz-card .sf b { color:var(--gold); font-weight:normal; }
+.pz-card .g3 { display:flex; justify-content:center; gap:10px; margin:12px 0 6px; }
+.pz-card .gp { border:0; background:none; padding:0; display:flex; flex-direction:column; align-items:center; gap:5px; color:#fff; font-size:12px; }
+.pz-card .gp:active { transform:scale(.95); }
+.pz-card .g1 { display:flex; justify-content:center; margin:0 0 8px; }
+.pz-card .g1 .oc { transform:scale(1.3); margin:14px 0; }
+@media (prefers-reduced-motion: reduce) { .ow .tac, .sheet { transition:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

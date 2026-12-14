@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>노림수 대결 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=7">
+<style>
+/* [D43-02] 노림수 대결 — 투수는 공 카드, 타자는 노림수 카드를 몰래 골라 동시에 뒤집는 9이닝 카드 배틀 (games/readpitch/)
+   시안 4탄(9이닝 카드 배틀 A)에서 완성. 그림은 다른 게임 것을 그대로 불러 씀 (부캉이 · 라이벌 동물 · 너구리 · 구장 사진) */
+.rp .ln { position:absolute; left:8px; right:8px; top:56px; height:36px; display:flex; align-items:center; gap:10px; padding:0 12px; z-index:6; font-size:14px; }
+.rp .ln #lInn { font:15px var(--tf); color:var(--gold); white-space:nowrap; }
+.rp .ln .ol { display:flex; gap:3px; align-items:center; font-size:11px; color:var(--sub); }
+.rp .ln .ol i { width:11px; height:11px; border-radius:50%; background:#1a1a22; box-shadow:inset 0 2px 3px #000, 0 0 0 1.5px #ffffff40; }
+.rp .ln .ol i.on { background:radial-gradient(circle at 35% 35%,#ffd0d8,#ff3b6b 50%,#b0123c); box-shadow:0 0 8px #ff3b6b; }
+.rp .ln .mini { position:relative; width:32px; height:24px; flex:none; }
+.rp .ln .mini i { position:absolute; width:9px; height:9px; transform:rotate(45deg); background:#ffffff26; box-shadow:0 0 0 1.5px #ffffff55; }
+.rp .ln .mini i.on { background:var(--gold); box-shadow:0 0 8px var(--gold); }
+.rp .ln .dots { margin-left:auto; display:flex; gap:3px; }
+.rp .ln .dots i { width:10px; height:10px; border-radius:50%; background:#ffffff22; }
+.rp .ln .dots i.w { background:#3fe07a; } .rp .ln .dots i.l { background:#ff6a6a; } .rp .ln .dots i.d { background:#9aa3b8; } .rp .ln .dots i.n { box-shadow:0 0 0 2px var(--gold); }
+.rp .an { display:inline-block; }
+.rp .an.duo { width:118px; height:150px; background:center bottom/contain no-repeat; filter:drop-shadow(0 8px 10px #000c); }
+.rp .an.duo.s { width:92px; height:118px; }
+.rp .pit { position:absolute; left:180px; top:300px; transform:translate(-50%,-100%); z-index:4; }
+.rp .pit .an { filter:drop-shadow(0 8px 10px #000c); }
+.rp .bat { position:absolute; left:58px; top:330px; transform:translate(-50%,-100%); z-index:5; }
+.rp .bat .an { filter:drop-shadow(0 6px 8px #000c); }
+.rp .oslot { position:absolute; right:14px; top:112px; width:80px; z-index:6; text-align:center; font-size:12px; color:var(--sub); text-shadow:0 1px 3px #000; }
+.rp .oslot .card { width:72px; height:100px; margin:0 auto 4px; transform:rotate(7deg); transition:transform .3s var(--spring); }
+.rp .oslot.ready .card { transform:rotate(-4deg) scale(1.06); box-shadow:0 0 0 3px #3fe07a, 0 0 18px #3fe07a; }
+.rp .oslot.ready span { color:#5be38a; }
+.rp .info { position:absolute; left:8px; right:8px; top:308px; z-index:6; display:flex; flex-wrap:wrap; gap:4px; justify-content:center; }
+.rp .info span { padding:3px 8px; border-radius:8px; background:#000b; box-shadow:inset 0 0 0 1px #ffffff22; font-size:11.5px; color:#dfe6ff; white-space:nowrap; }
+.rp .info span b { color:var(--gold); font-weight:normal; }
+.rp .info .lp em { font-style:normal; margin-left:5px; font-family:var(--nf); font-size:12px; }
+.rp .ask { position:absolute; left:0; right:0; top:362px; text-align:center; z-index:6; font:22px var(--tf); color:#fff; text-shadow:0 2px 0 #0008, 0 0 10px #000; }
+.rp .ask b { color:var(--gold); font-weight:normal; }
+.rp .hand { position:absolute; left:6px; right:6px; top:398px; height:150px; display:flex; justify-content:center; gap:8px; z-index:7; }
+.rp .card { position:relative; width:104px; height:146px; border-radius:13px; border:3px solid #fff; padding:8px 4px 6px; color:#fff; display:flex; flex-direction:column; align-items:center; box-shadow:0 6px 12px #0009; transition:transform .15s var(--spring), box-shadow .15s; overflow:hidden; }
+.rp .card .ic { font-size:34px; line-height:44px; }
+.rp .card b { font:17px/1.1 var(--tf); font-weight:normal; text-shadow:0 2px 0 #0005; text-align:center; }
+.rp .card small { font-size:10.5px; line-height:1.3; margin-top:5px; text-align:center; color:#fffe; }
+.rp .card em { position:absolute; left:0; right:0; bottom:0; font-style:normal; font-size:10px; background:#0006; }
+.rp .card.red { background:linear-gradient(#ff7a6a,#c4262c); } .rp .card.blu { background:linear-gradient(#5fd0ff,#1f6fd0); } .rp .card.grn { background:linear-gradient(#6ee08a,#1f9a46); }
+.rp .card.sp { background:linear-gradient(#ffe98a,#ffb300 55%,#e07a00); color:#3a1d00; } .rp .card.sp b { text-shadow:0 1px 0 #fff8; } .rp .card.sp small { color:#3a1d00; }
+.rp .card.back { background:repeating-linear-gradient(45deg,#24357c 0 8px,#1b2860 8px 16px); display:grid; place-items:center; font:40px var(--tf); color:var(--gold); padding:0; }
+.rp .hand .card { cursor:pointer; }
+.rp .hand .card.sel { transform:translateY(-16px); box-shadow:0 0 0 3px var(--gold), 0 0 24px var(--gold), 0 10px 16px #000a; }
+.rp .hand .card.dim { filter:brightness(.55) grayscale(.4); }
+.rp .go { position:absolute; left:58px; right:58px; top:562px; min-height:52px; z-index:7; font-size:23px; }
+.rp .go small { font:13px var(--uf); margin-left:6px; }
+/* 뒤집기 */
+.rp .rv { position:absolute; left:0; right:0; top:96px; height:300px; z-index:30; display:flex; flex-direction:column; align-items:center; justify-content:center; background:linear-gradient(180deg,#02040f00 0%,#02040fd9 12%,#02040fe6 88%,#02040f00 100%); opacity:0; pointer-events:none; transition:opacity .2s; }
+.rp .rv.on { opacity:1; }
+.rp .rv .pair { display:flex; align-items:center; gap:14px; }
+.rp .rv .pair > b { font:30px var(--tf); color:var(--gold); font-weight:normal; text-shadow:0 2px 0 #0008; }
+.rp .rv .fl { text-align:center; font-size:12px; color:var(--sub); }
+.rp .rv .fl small { display:block; margin-bottom:4px; }
+.rp .rv:not(.flip) .fl .card { background:repeating-linear-gradient(45deg,#24357c 0 8px,#1b2860 8px 16px); }
+.rp .rv:not(.flip) .fl .card > * { visibility:hidden; }
+.rp .rv.flip .fl .card { animation:rpFlip .4s var(--ease); }
+@keyframes rpFlip { 0% { transform:scaleX(1); } 45% { transform:scaleX(0); } 100% { transform:scaleX(1); } }
+.rp .rv .out { margin-top:12px; text-align:center; opacity:0; transform:scale(.6); transition:all .3s var(--spring); }
+.rp .rv.res .out { opacity:1; transform:none; }
+.rp .rv .out b { display:block; font:34px/1 var(--tf); font-weight:normal; color:#fff; text-shadow:0 3px 0 #0009; }
+.rp .rv .out.good b { background:linear-gradient(180deg,#fff,#b9ffcf 45%,#3fe07a); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #0009); }
+.rp .rv .out.bad b { background:linear-gradient(180deg,#fff,#ffc0cc 45%,#ff3b6b); -webkit-background-clip:text; background-clip:text; color:transparent; filter:drop-shadow(0 3px 0 #0009); }
+.rp .rv .out small { display:block; margin-top:6px; font-size:15px; color:#fff; }
+/* 대결: 친구 진행 막대 아래로 */
+.rp.net .ln { top:98px; } .rp.net .oslot { top:140px; }
+/* 상대 고르기 · 표 */
+.pz-card.pick .clubs { display:flex; flex-direction:column; gap:6px; margin-top:6px; }
+.pz-card .cl { display:flex; align-items:center; gap:10px; padding:6px 10px; border:0; border-radius:14px; background:#ffffff12; box-shadow:inset 0 0 0 1.5px #ffffff26; color:#fff; text-align:left; position:relative; }
+.pz-card .cl:active { transform:scale(.98); }
+.pz-card .cl > span { width:48px; height:56px; display:grid; place-items:end center; flex:none; }
+.pz-card .cl > div { flex:1; min-width:0; }
+.pz-card .cl b { font:17px var(--tf); font-weight:normal; display:block; white-space:nowrap; }
+.pz-card .cl small { display:block; font-size:12px; color:var(--sub); margin-top:2px; }
+.pz-card .cl em { position:absolute; right:10px; top:8px; font-style:normal; font-size:11px; color:var(--gold); }
+.pz-card .cl.lock { opacity:.45; }
+.pz-card .inns { display:flex; gap:8px; margin-top:10px; }
+.pz-card .inns button { flex:1; border:0; border-radius:12px; padding:9px 4px; background:#ffffff12; box-shadow:inset 0 0 0 1.5px #ffffff30; color:#fff; font:16px var(--tf); }
+.pz-card .inns button.on { background:var(--gold); color:#2a1600; box-shadow:none; }
+.pz-card .inns small { font:11px var(--uf); }
+.pz-card .rt { width:100%; border-collapse:separate; border-spacing:3px; margin:8px 0; font-size:13px; }
+.pz-card .rt th { font-weight:normal; color:var(--sub); font-size:12px; }
+.pz-card .rt td { padding:8px 2px; border-radius:8px; text-align:center; }
+.pz-card .rt td.g { background:#3fe07a44; box-shadow:inset 0 0 0 1.5px #3fe07a; } .pz-card .rt td.y { background:#ffd23f33; } .pz-card .rt td.r { background:#ff3b6b33; }
+.pz-card .unl { display:flex; align-items:center; gap:10px; margin:10px 0 4px; padding:8px; border-radius:14px; background:#ffd23f22; box-shadow:inset 0 0 0 1.5px #ffd23f88; text-align:left; }
+.pz-card .unl .card { transform:scale(.8); margin:-10px -8px; flex:none; }
+.pz-card .unl p { font-size:14px; } .pz-card .unl p b { color:var(--gold); font-weight:normal; }
+.pz-card .card { position:relative; width:104px; height:146px; border-radius:13px; border:3px solid #fff; padding:8px 4px 6px; color:#3a1d00; display:flex; flex-direction:column; align-items:center; overflow:hidden; background:linear-gradient(#ffe98a,#ffb300 55%,#e07a00); }
+.pz-card .card .ic { font-size:34px; line-height:44px; } .pz-card .card b { font:17px/1.1 var(--tf); font-weight:normal; text-align:center; }
+.pz-card .card small { font-size:10.5px; line-height:1.3; margin-top:5px; text-align:center; } .pz-card .card em { position:absolute; left:0; right:0; bottom:0; font-style:normal; font-size:10px; background:#0003; text-align:center; }
+@media (prefers-reduced-motion: reduce) { .rp .rv.flip .fl .card { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

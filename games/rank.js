@@ -28,7 +28,9 @@
     numbase: { ko: '숫자야구 추리왕', icon: '🔢' }, basepath: { ko: '주루 한붓그리기', icon: '✏️' }, sumball: { ko: '전광판 합 만들기', icon: '➕' },   // [D35-02]
     hr3d: { ko: '홈런 더비 3D', icon: '🏟️' },   // [D35-01] 12-10
     count: { ko: '볼카운트 지킴이', icon: '🚦' }, defense: { ko: '수비 판단왕', icon: '🧤' }, pixel: { ko: '픽셀 그림 퍼즐', icon: '🖼️' }, basket: { ko: '공 바구니 정리', icon: '🧺' },   // [D39] 12-14 시안 2탄 4종
-    dstep: { ko: '다이아몬드 스텝', icon: '💎' }, zone9: { ko: '스윙 존 9', icon: '🎯' }, stepswing: { ko: '스텝 & 스윙', icon: '👟' }   // [D41] 12-14 리듬게임 3종 (모드 = 곡-난이도)
+    dstep: { ko: '다이아몬드 스텝', icon: '💎' }, zone9: { ko: '스윙 존 9', icon: '🎯' }, stepswing: { ko: '스텝 & 스윙', icon: '👟' },   // [D41] 12-14 리듬게임 3종 (모드 = 곡-난이도)
+    glove: { ko: '글러브 서바이벌', icon: '🛡️' }, teamdef: { ko: '내 자리 지키기', icon: '🤝' },   // [D42] 12-14 로그라이크 · 팀 협동
+    owner: { ko: '꼬마 구단주', icon: '🧢' }, readpitch: { ko: '노림수 대결', icon: '🃏' }   // [D43] 12-14 시안 4탄 (readpitch 모드 a 3이닝 · b 9이닝)
   };
   const CALC = { pts: '등수 점수 합 (1위 10점 … 10위 1점)', medal: '메달 수 (금 → 은 → 동)', pct: '1등 대비 점수 (게임마다 100점 만점)' };
   // 공평하게: 시안 · 시험용 주소 꼬리(?seed= ?v= ?dz= …)로 연 판은 팀 순위에 안 올림 (기기 순위만)

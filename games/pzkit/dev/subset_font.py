@@ -5,7 +5,7 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids', 'dstep', 'zone9', 'stepswing')   # [D41] 리듬게임 3종
+GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids', 'dstep', 'zone9', 'stepswing', 'glove', 'teamdef', 'owner', 'readpitch')   # [D41] 리듬게임 3종 · [D42] 로그라이크 · 팀 협동 · [D43] 꼬마 구단주 · 노림수 대결
 files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
 files += [games / 'retro' / f for f in ('brain2.html', 'brain2.js', 'kids.html', 'kids.js')]   # [D40-01] 유아 시안
 files += [games / 'beatkit' / f for f in ('beatkit.js', 'beatkit.css')]   # [D41-01] 리듬게임 공통 바탕
