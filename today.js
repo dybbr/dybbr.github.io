@@ -214,7 +214,8 @@
     function nextHtml() {
         const L = nextEvent();
         if (!L.length) return `<div class="td-card"><div class="td-lbl">📅 다음 일정</div><div class="td-empty">다가오는 일정이 없어요.</div></div>`;
-        const ev = L[0], dd = dayDiffSafe(ev.date), c = cancelled(ev);
+        const mi = Math.max(0, L.findIndex(x => !cancelled(x)));
+        const ev = L[mi], dd = dayDiffSafe(ev.date), c = cancelled(ev);
         let m = { i: '📅', c: '#0b3d91' }; try { m = typeMeta(ev.type); } catch (e) {}
         const v = (() => { try { return ev.place ? findVenue(ev.place) : null; } catch (e) { return null; } })();
         const w = wxFor(ev.date, ev.place), chips = wxChips(w);
@@ -226,7 +227,7 @@
         if (chips.length) facts.push(['🌤 날씨', chips.join(' · ')]);
         else if (dd >= 0 && dd <= 7) facts.push(['🌤 날씨', '예보 받는 중…']);
         const chg = (window.TDX && TDX.bandHtml) ? TDX.bandHtml(ev) : '';
-        const rows = L.slice(1, 4).map(x => `<button type="button" class="td-row" data-ev="${esc(x.id)}"><em>${esc(fmtMD(x.date))}${x.start ? ' ' + esc(x.start) : ''}</em><span>${esc((() => { try { return typeMeta(x.type).i; } catch (e) { return ''; } })())} ${esc(short(x))}${cancelled(x) ? ' <b class="td-cx">취소</b>' : ''}</span><i>${esc(ddayLabelSafe(x.date))}</i></button>`).join('');
+        const rows = L.filter((x, i) => i !== mi).slice(0, 3).map(x => `<button type="button" class="td-row" data-ev="${esc(x.id)}"><em>${esc(fmtMD(x.date))}${x.start ? ' ' + esc(x.start) : ''}</em><span>${esc((() => { try { return typeMeta(x.type).i; } catch (e) { return ''; } })())} ${esc(short(x))}${badges(x)}</span><i>${esc(ddayLabelSafe(x.date))}</i></button>`).join('');
         return `<div class="td-card td-next${c ? ' td-cancel' : ''}" style="--ev:${esc(m.c || '#0b3d91')}">
             <div class="td-lbl">📅 다음 일정</div>
             <div class="td-dd"><div class="td-d${dd === 0 ? ' now' : ''}">${dd === 0 ? '<span>오늘</span>' : `<small>D-</small><span>${dd}</span>`}</div>
@@ -255,7 +256,7 @@
     }
     let todoCache = [];
     function sayHtml() {
-        const L = nextEvent(), ev = L[0];
+        const L = nextEvent(), ev = L.find(x => !cancelled(x));
         let tip = '';
         if (ev) {
             const w = wxFor(ev.date, ev.place), dd = dayDiffSafe(ev.date);
@@ -288,7 +289,7 @@
         const r = e.target.closest('[data-ev]'); if (r) { openEv(r.dataset.ev); return; }
         const t = e.target.closest('.td-todo'); if (t) { const x = todoCache[Number(t.dataset.i)]; if (x && x.fn) x.fn(); return; }
         const b = e.target.closest('[data-act]'); if (!b) return;
-        const ev = nextEvent()[0];
+        const ev = nextEvent().find(x => !cancelled(x));
         const a = b.dataset.act;
         if (a === 'sched') { showMainTab('schedule'); return; }
         if (!ev) return;
@@ -297,6 +298,78 @@
     }
     document.addEventListener('click', onClick);
     document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target && e.target.closest && e.target.closest('#todaySection [data-act]')) onClick(e); });
+
+    // ==========================================================
+    // 🔔 v2.227.0 [D48-02] 바뀐 일정 표시 (서버 v2.70.0 「변경」 · 「취소」 · 「등록일시」 칸)
+    //   · 날짜 · 시간 · 장소 · 집합이 바뀌거나 취소되면 7일 동안 주황(취소는 빨강) 띠 · 달력 칩에 표시
+    //   · 오늘 탭 「할 일」: 아직 상세를 안 열어 본 바뀐 일정 · 새 일정 (이 기기 기준 · 일정을 고치는 운영진에게는 안 띄움)
+    // ==========================================================
+    const CHG_DAYS = 7, NEW_DAYS = 3, SEEN_KEY = 'daeyeon_chg_seen';
+    const FLD = { date: '📅 날짜', start: '🕘 시작', end: '🕘 끝', place: '📍 장소', meet: '⏰ 집합' };
+    const kstMs = s => { const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]) : 0; };
+    function chgOf(ev) {
+        if (!ev || !ev.chg) return null;
+        let o = null; try { o = JSON.parse(ev.chg); } catch (e) { return null; }
+        if (!o || !o.at || Date.now() - kstMs(o.at) > CHG_DAYS * 864e5) return null;
+        const f = o.f || {}; if (!Object.keys(f).length && !o.x) return null;
+        return o;
+    }
+    function isNew(ev) { return !!(ev && ev.created && Date.now() - kstMs(ev.created) < NEW_DAYS * 864e5 && ev.date >= today()); }
+    function vtxt(k, v) { if (!v) return '없음'; if (k === 'date') { try { return fmtMD(v); } catch (e) { return v; } } return v; }
+    function chgParts(o) { return Object.keys(o.f || {}).filter(k => FLD[k]).map(k => `${FLD[k]} <s>${esc(vtxt(k, o.f[k][0]))}</s> → <b>${esc(vtxt(k, o.f[k][1]))}</b>`); }
+    function bandHtml(ev) {
+        if (!ev || ev.date < today()) return '';
+        const o = chgOf(ev), who = o ? ` <small>· ${esc(String(o.at).slice(5).replace('-', '/'))}${o.by ? ' ' + esc(o.by) : ''}</small>` : '';
+        if (cancelled(ev)) return `<div class="td-chg cx">☔ 취소됐어요${ev.cancelWhy ? ' · ' + esc(ev.cancelWhy) : ''}${who}</div>`;
+        if (!o) return '';
+        const parts = chgParts(o);
+        if (o.x === -1) parts.unshift('✅ 취소됐던 일정이 다시 열렸어요');
+        return parts.length ? `<div class="td-chg">${parts.join('<br>')}${who}</div>` : '';
+    }
+    function badges(ev) {
+        if (!ev) return '';
+        if (cancelled(ev)) return ' <span class="chg-b cx">취소</span>';
+        if (ev.date >= today() && chgOf(ev)) return ' <span class="chg-b">바뀜</span>';
+        if (isNew(ev)) return ' <span class="chg-b nw">NEW</span>';
+        return '';
+    }
+    function chipCls(ev) { return cancelled(ev) ? ' cx' : (ev && ev.date >= today() && chgOf(ev)) ? ' chg' : ''; }
+    function seenMap() { try { return JSON.parse(localStorage.getItem(SEEN_KEY) || '{}') || {}; } catch (e) { return {}; } }
+    function stampOf(ev) { const o = chgOf(ev); return (o && o.at) || (isNew(ev) ? 'N' + ev.created : ''); }
+    function markSeen(ev) {
+        const st = stampOf(ev); if (!st) return;
+        const m = seenMap(); if (m[ev.id] === st) return;
+        m[ev.id] = st;
+        const keep = {}; evs().forEach(e => { if (m[e.id]) keep[e.id] = m[e.id]; });   // 지워진 일정은 정리
+        try { localStorage.setItem(SEEN_KEY, JSON.stringify(keep)); } catch (e) {}
+        render();
+    }
+    function wxLine(ev) {   // 상세 · 목록 카드용 「🌤 -1° / 7° · ☔ 20% · 💨 약함」
+        if (!ev || cancelled(ev)) return '';
+        const w = wxFor(ev.date, ev.place); return w ? wxChips(w).join(' · ') : '';
+    }
+    function unseenChanges() {
+        let ed = false; try { ed = canEditSchedule(); } catch (e) {}
+        if (ed) return { chg: [], nw: [] };   // 일정을 고치는 운영진은 이미 앎
+        const m = seenMap(), t = today(), mine = e => { try { return eventMatchesFilter(e); } catch (er) { return true; } };
+        const up = evs().filter(e => e && e.date >= t && mine(e)).sort(sortEv);
+        return {
+            chg: up.filter(e => chgOf(e) && m[e.id] !== stampOf(e)),
+            nw: up.filter(e => !chgOf(e) && !cancelled(e) && isNew(e) && m[e.id] !== stampOf(e)),
+        };
+    }
+    addSource(() => {
+        const u = unseenChanges(), T = [];
+        u.chg.slice(0, 3).forEach(e => {
+            const o = chgOf(e) || {}, c = cancelled(e);
+            const what = c ? '취소됐어요' : o.x === -1 ? '다시 열렸어요' : (Object.keys(o.f || {}).map(k => (FLD[k] || '').replace(/^\S+\s/, '')).filter(Boolean).join(' · ') + ' 바뀜');
+            const sub = c ? (e.cancelWhy || '') : Object.keys(o.f || {}).filter(k => FLD[k]).map(k => `${vtxt(k, o.f[k][0])} → ${vtxt(k, o.f[k][1])}`).join(' · ');
+            T.push({ k: 'chg' + e.id, p: 5, ico: c ? '☔' : '🔔', bg: c ? '#ffe9eb' : '#fff1dc', t: `${fmtMD(e.date)} ${short(e)} ${what}`, s: [sub, o.by].filter(Boolean).join(' · '), act: '보기', fn: () => openEv(e.id) });
+        });
+        if (u.nw.length) T.push({ k: 'new', p: 8, ico: '🆕', bg: '#e8f1ff', t: `새 일정 ${u.nw.length}건`, s: u.nw.slice(0, 2).map(e => fmtMD(e.date) + ' ' + short(e)).join(' · '), act: '보기', fn: () => { u.nw.forEach(markSeen); if (u.nw.length === 1) openEv(u.nw[0].id); else showMainTab('schedule'); } });
+        return T;
+    });
+    window.TDX = { chgOf, isNew, bandHtml, badges, chipCls, markSeen, wxLine, unseenChanges };
 
     window.TD = { render, refresh: () => { att.at = 0; render(); }, addSource, wxFor, wxChips, wxLabel, onWx, cancelled, todoItems: () => todoItems() };
 })();

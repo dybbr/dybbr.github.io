@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.226.1 · 틀린 그림 찾기 고수 그림을 도감 진행에 연결";
+        const APP_VERSION = "v2.227.0 · 🔔 바뀐 일정 · 취소 · 날씨";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -144,11 +144,11 @@
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
     <script src="player-stats.js?v=2.185.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.159.0">
-    <script src="attend.js?v=2.226.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
+    <script src="attend.js?v=2.227.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.174.0">
     <script src="meal.js?v=2.174.0" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
-    <link rel="stylesheet" href="today.css?v=2.226.0">
-    <script src="today.js?v=2.226.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
+    <link rel="stylesheet" href="today.css?v=2.227.0">
+    <script src="today.js?v=2.227.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
 
     <style>
         :root {
@@ -4128,6 +4128,7 @@
                 <input type="hidden" id="evDress">
             </div>
             <div class="form-group ev-inline top"><label for="evMemo">메모</label><textarea id="evMemo" rows="2" maxlength="1000" placeholder="차량지원 요청, 준비물 등"></textarea></div>
+            <div class="evx-row" id="evCancelRow" hidden><label><input type="checkbox" id="evCancel" onchange="syncEvCancel()"> ☔ 이 일정 취소 <small>일정은 남고 줄이 그어져 보여요</small></label><input type="text" id="evCancelWhy" maxlength="60" placeholder="취소 이유 (예: 비 예보로 취소)" hidden></div>   <!-- 🔔 v2.227.0 (서버 v2.70.0) -->
         </div>
         <div class="modal-btns" style="justify-content: space-between;">
             <button class="btn-cancel" onclick="closeModal('eventEditModal')">취소</button>
@@ -5747,7 +5748,7 @@
         if (!document.getElementById('kidCards').hidden) { el.style.display = 'none'; return; }   // 🃏 v2.187.0: 우리 아이 카드가 있으면 그 카드가 다음 경기를 알려 줌
         const today = ymdOf(new Date());
         // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌
-        const next = visibleEvents().find(ev => ev.date >= today && ev.type !== '휴식' && !(ev.date === today && parseResult(ev)));
+        const next = visibleEvents().find(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
         if (!next) { el.style.display = 'none'; return; }
         const m = typeMeta(next.type), h = eventHeadline(next);
         const dd = ddayLabel(next.date);
@@ -5777,7 +5778,7 @@
     function d23Next() {
         if (!canViewSchedule() || !schedLoaded) return [];
         const today = ymdOf(new Date());
-        return visibleEvents().filter(ev => ev.date >= today && ev.type !== '휴식' && !(ev.date === today && parseResult(ev)));
+        return visibleEvents().filter(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
     }
     function renderSchedNext() {
         const el = document.getElementById('schedNext'); if (!el) return;
@@ -5788,7 +5789,7 @@
         const rows = L.slice(1, 4).map(x => { const hh = eventHeadline(x); return `<button type="button" class="d23-row" data-ev="${escapeHtml(x.id)}"><em>${escapeHtml(fmtMD(x.date))}${x.start ? ' ' + escapeHtml(x.start) : ''}</em><span>${typeMeta(x.type).i} ${escapeHtml(hh.title || x.type)} ${escapeHtml(hh.vs || '')}</span><i>${escapeHtml(ddayLabel(x.date))}</i></button>`; }).join('');
         el.innerHTML = `<div class="d23-h">다음 일정 ${dd ? `<span class="d23-dd">${escapeHtml(dd)}</span>` : ''}</div>
             <div class="d23-t">${m.i} ${escapeHtml(h.title || ev.type)} ${escapeHtml(h.vs || '')}</div>
-            <div class="d23-l">🕘 ${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}${ev.meet ? ' · 집합 ' + escapeHtml(ev.meet) : ''}</div>
+            <div class="d23-l">🕘 ${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}${ev.meet ? ' · 집합 ' + escapeHtml(ev.meet) : ''}</div>${window.TDX ? TDX.bandHtml(ev) : ''}
             ${ev.place ? `<div class="d23-l">📍 ${escapeHtml(ev.place)}${v && v.addr ? ' <small>(' + escapeHtml(v.addr) + ')</small>' : ''}</div>` : ''}
             <div class="d23-btns">${v ? '<button type="button" class="pri" data-act="map">🗺 길찾기</button>' : ''}<button type="button" data-act="more"${v ? '' : ' class="pri"'}>📋 자세히</button></div>
             ${rows ? `<div class="d23-rows">${rows}</div>` : ''}`;
@@ -6389,7 +6390,7 @@
             const chips = evs.slice(0, lim).map(ev => {
                 const mt = typeMeta(ev.type);
                 const label = ev.opponent || ((ev.title && ev.title !== ev.type) ? ev.title : ev.type);
-                return `<div class="cal-chip" style="--c:${mt.c};--bg:${mt.bg}">${ev.start ? '<span class="chip-time">' + escapeHtml(ev.start) + '</span>' : ''}${escapeHtml(label)}</div>`;
+                return `<div class="cal-chip${window.TDX ? TDX.chipCls(ev) : ''}" style="--c:${mt.c};--bg:${mt.bg}">${ev.start ? '<span class="chip-time">' + escapeHtml(ev.start) + '</span>' : ''}${escapeHtml(label)}</div>`;
             }).join('') + dchip;
             const more = evs.length > lim ? `<div class="cal-more">+${evs.length - lim}</div>` : '';
             html += `<button type="button" class="${cls}" onclick="selectCalDate('${ds}')"><span class="cal-num">${d.getDate()}</span>${chips}${more}</button>`;
@@ -6463,14 +6464,16 @@
     function eventCardHtml(ev) {
         const m = typeMeta(ev.type), h = eventHeadline(ev);
         const past = ev.date < ymdOf(new Date());
-        return `<div class="ev-card ${past ? 'past' : ''}" style="--ev:${m.c};--evbg:${m.bg}" onclick="openEventDetail('${escapeHtml(ev.id)}')">
+        const wx = window.TDX ? TDX.wxLine(ev) : '';   // 🔔 v2.227.0: 7일 안 일정은 날씨 예보 · 바뀜 · 취소 · NEW
+        return `<div class="ev-card ${past ? 'past' : ''}${ev.cancel === 'Y' ? ' cx' : ''}" style="--ev:${m.c};--evbg:${m.bg}" onclick="openEventDetail('${escapeHtml(ev.id)}')">
             <div class="ev-time">${ev.start ? escapeHtml(ev.start) + (ev.end ? `<small>~${escapeHtml(ev.end)}</small>` : '') : '종일'}</div>
             <div class="ev-main">
-                <div class="ev-title"><span class="ev-type">${m.i} ${escapeHtml(ev.type || '기타')}</span>${escapeHtml(h.title)} ${h.vs ? `<span class="ev-vs">${escapeHtml(h.vs)}</span>` : ''}${resultBadge(ev)}</div>
+                <div class="ev-title"><span class="ev-type">${m.i} ${escapeHtml(ev.type || '기타')}</span>${escapeHtml(h.title)} ${h.vs ? `<span class="ev-vs">${escapeHtml(h.vs)}</span>` : ''}${resultBadge(ev)}${window.TDX ? TDX.badges(ev) : ''}</div>
                 ${ev.place ? `<div class="ev-line">📍 ${escapeHtml(ev.place)}</div>` : ''}
                 <div class="ev-line">👥 ${escapeHtml(targetText(ev))}</div>
                 ${ev.meet ? `<div class="ev-line">⏰ ${escapeHtml(ev.meet)}</div>` : ''}
                 ${ev.dress ? `<div class="ev-line">👕 ${escapeHtml(ev.dress)}</div>` : ''}
+                ${wx ? `<div class="ev-line ev-wx">${escapeHtml(wx)}</div>` : ''}${window.TDX ? TDX.bandHtml(ev) : ''}
             </div>
         </div>`;
     }
@@ -6494,6 +6497,7 @@
     function eventShareText(ev) {
         const m = typeMeta(ev.type), h = eventHeadline(ev);
         return [
+            ev.cancel === 'Y' ? `☔ [취소]${ev.cancelWhy ? ' ' + ev.cancelWhy : ''}` : '',   // 🔔 v2.227.0
             `📌 ${fmtMD(ev.date)} ${ev.start ? timeText(ev) : ''}`.trim(),
             `${m.i} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`,
             ev.place ? `📍 ${ev.place}` + (function () { const v = findVenue(ev.place); return v && v.addr ? ` (${v.addr})` : ''; })() : '',   // v2.42.0: 지도에 연결된 곳은 주소도
@@ -6516,8 +6520,9 @@
                 <div class="ev-detail-date">${fmtKDate(ev.date)} · ${escapeHtml(timeText(ev))}${ddayLabel(ev.date) ? ' · ' + ddayLabel(ev.date) : ''}</div>
                 <div class="ev-detail-title">${ev.type === '대회' ? '' : m.i + ' '}${escapeHtml(h.title || ev.type)} ${h.vs ? `<span class="ev-vs">${escapeHtml(h.vs)}</span>` : ''}</div>
             </div>${lgHead ? `<img class="lgm" src="${GC_LOGO.whiteS}" alt="대연초 야구부">` : ''}</div>
+            ${window.TDX ? TDX.bandHtml(ev) : ''}
             ${gc ? gcScoreHtml(ev) + gcMvpHtml(ev) + gcActsHtml(ev) : ''}
-            ${row('구분', ev.type)}${gc ? '' : row('결과', (function () { const r = parseResult(ev); return r ? ((r.label === '승' ? '승리' : r.label === '패' ? '패배' : '무승부') + (r.score ? ' ' + r.score : '')) : ''; })())}${placeRowHtml(ev)}${row('대상', targetText(ev))}${row('집합/출발', ev.meet)}${row('복장', ev.dress)}${row('메모', ev.memo)}
+            ${row('구분', ev.type)}${row('날씨', window.TDX ? TDX.wxLine(ev) : '')}${gc ? '' : row('결과', (function () { const r = parseResult(ev); return r ? ((r.label === '승' ? '승리' : r.label === '패' ? '패배' : '무승부') + (r.score ? ' ' + r.score : '')) : ''; })())}${placeRowHtml(ev)}${row('대상', targetText(ev))}${row('집합/출발', ev.meet)}${row('복장', ev.dress)}${row('메모', ev.memo)}
             ${canEditSchedule() && ev.updated ? `<div class="form-hint" style="margin-top:8px;">최종 수정: ${escapeHtml(ev.updated)}</div>` : ''}`;
         // 🔘 v2.131.0: 아래 버튼 한 줄 정리 (하코 선택 C안) — 닫기 · 📅 캘린더 · 📋 복사 · ✏️ 수정(운영진 · 맨 오른쪽 파랑)
         //   삭제는 버튼 줄에서 떼어 본문 맨 아래 빨간 글자 「이 일정 삭제」로 (누르면 확인 창 한 번 더)
@@ -6534,6 +6539,7 @@
         try { if (window.AT) { const ah = AT.detailHtml(ev); if (ah) { document.getElementById('eventDetailBody').insertAdjacentHTML('beforeend', ah); AT.load(ev); } } } catch (e) {}   // 🙋 v2.159.0: 참석 · 이동 응답 · 차량 배정   // ⚾ v2.153.0: 경기 기록하기 · 기록표 보기
         document.getElementById('eventDetailBtns').innerHTML = `<div class="edb-row">${bs.join('')}</div>`;
         document.getElementById('eventDetailModal').style.display = 'flex';
+        try { if (window.TDX) TDX.markSeen(ev); } catch (e) {}   // 🔔 v2.227.0: 바뀐 일정 · 새 일정 「봤음」 (오늘 탭 할 일에서 빠짐)
         drawDetailMap();   // v2.42.0: 창이 보인 뒤에 지도
         if (gc) setTimeout(() => { gcPosterBlob(ev).catch(() => {}); }, 300);   // 📤 공유를 누르면 바로 공유 창이 뜨게 이미지를 미리 만들어 둠
     }
@@ -7640,6 +7646,9 @@
         syncEvScoreLabel();
         syncEvResultRow();
         fillEvMvp(ev);   // ⭐ v2.97.0
+        document.getElementById('evCancel').checked = ev.cancel === 'Y';   // 🔔 v2.227.0
+        document.getElementById('evCancelWhy').value = ev.cancelWhy || '';
+        syncEvCancel();
         const gs = String(ev.grades || '전체').split(',');
         const all = gs.indexOf('전체') !== -1;
         document.querySelectorAll('#evGrades input').forEach(i => {
@@ -7669,9 +7678,13 @@
                 const sc = (a != null && b != null) ? a + ':' + b : evScoreRaw;
                 return r ? (r + (sc ? ' ' + sc : '')) : '';
             })(),
-            ...readEvMvp()   // ⭐ v2.97.0: 서버가 수훈 칸을 알 때만 보냄 (예전 서버에는 안 보냄)
+            ...readEvMvp(),   // ⭐ v2.97.0: 서버가 수훈 칸을 알 때만 보냄 (예전 서버에는 안 보냄)
+            ...(evCancelReady() ? { cancel: document.getElementById('evCancel').checked ? 'Y' : '', cancelWhy: document.getElementById('evCancel').checked ? document.getElementById('evCancelWhy').value.trim() : '' } : {})   // 🔔 v2.227.0
         };
     }
+    // 🔔 v2.227.0: 서버 v2.70.0 부터 일정에 「취소」 칸이 옴 → 그때만 취소 상자를 보여 주고 보냄
+    function evCancelReady() { return schedEvents.some(e => e && Object.prototype.hasOwnProperty.call(e, 'cancel')); }
+    function syncEvCancel() { const on = document.getElementById('evCancel').checked; document.getElementById('evCancelWhy').hidden = !on; }
     // 경기(대회·연습시합)일 때만 결과 칸을 보여줌
     function syncEvResultRow() {
         const game = BK_GAME_TYPES.indexOf(document.getElementById('evType').value) !== -1;
@@ -7905,6 +7918,7 @@
         eventEditCtx = { id: ev.id || null, onSave: onSave || null };
         document.getElementById('eventEditTitle').textContent = onSave ? '📋 가져올 일정 확인' : (id ? '📅 일정 수정' : '📅 일정 추가');
         fillEventForm(ev);
+        document.getElementById('evCancelRow').hidden = !(id && !onSave && evCancelReady());   // 🔔 v2.227.0: 있던 일정 고칠 때만 · 서버가 취소 칸을 알 때만
         document.getElementById('eventEditModal').style.display = 'flex';
         fitEvScoreLabel();   // v2.41.16: 창이 보인 뒤에 긴 상대팀 이름 글자 크기 맞춤
         syncEvPlace();       // v2.42.0: 장소 칩 · 지도 연결 표시 (창이 보인 뒤라야 작은 지도가 제대로 그려짐)
@@ -7934,7 +7948,7 @@
         list.forEach(ev => {
             ev.updated = stamp;
             const i = schedEvents.findIndex(x => x.id === ev.id);
-            if (i >= 0) schedEvents[i] = ev; else schedEvents.push(ev);
+            if (i >= 0) schedEvents[i] = Object.assign({}, schedEvents[i], ev); else schedEvents.push(ev);   // 🔔 v2.227.0: 서버가 적는 칸(변경 · 등록일시)은 다시 받을 때까지 그대로
         });
         schedLoaded = true;
         renderNextEventBanner();

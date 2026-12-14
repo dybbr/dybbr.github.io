@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.69.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.70.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -1285,7 +1285,7 @@ function doPost(e) {
       case "deletePhoto":       return handleDeletePhoto(ss, data);
       case "updatePlayerInfo":  return handleUpdatePlayerInfo(ss, data);
       case "setHiddenSongs":    return handleSetHiddenSongs(ss, data);   // 🔒 v2.43.0
-      case "saveEvents":        return handleSaveEvents(ss, data);
+      case "saveEvents":        return handleSaveEvents(ss, data, session);   // 🔔 v2.70.0: 바뀐 일정 기록에 역할 이름
       case "deleteEvent":       return handleDeleteEvent(ss, data);
       case "saveVenue":         return handleSaveVenue(ss, data);     // v2.6.0: 📍 구장 등록/수정
       case "deleteVenue":       return handleDeleteVenue(ss, data);
@@ -2212,9 +2212,14 @@ function doGet(e) {
 // - 보안 모델은 다른 기능과 동일: API_KEY 만 확인하고, 누가 수정할 수 있는지는 화면(index.html)에서 막는다.
 //   (수정: 대표님·총무님·개발자 / 조회: 학부모 인증자·관리자)
 var SCHEDULE_SHEET_NAME = "일정";
-var SCHEDULE_HEADERS = ["ID", "날짜", "시작", "종료", "구분", "제목", "장소", "상대", "대상학년", "대상메모", "집합/출발", "복장", "메모", "수정일시", "결과", "수훈", "수훈메모"];   // v2.4.2: 결과(승/패/무 + 점수) — 사이트의 부캉이 표정·승리 축하에 씀 · v2.39.0: 수훈(「7 김대연」처럼 배번 + 이름) · 수훈메모(한 줄 활약) — 사이트 경기 결과 카드에 씀
-var SCHEDULE_KEYS    = ["id", "date", "start", "end", "type", "title", "place", "opponent", "grades", "target", "meet", "dress", "memo", "updated", "result", "mvp", "mvpNote"];
-var SCHEDULE_KEEP_IF_MISSING = ["mvp", "mvpNote"];   // v2.39.0: 예전 앱처럼 이 칸을 안 보내면 시트에 있던 값 그대로 (결과만 고쳐도 수훈이 지워지지 않게)
+var SCHEDULE_HEADERS = ["ID", "날짜", "시작", "종료", "구분", "제목", "장소", "상대", "대상학년", "대상메모", "집합/출발", "복장", "메모", "수정일시", "결과", "수훈", "수훈메모", "취소", "취소사유", "변경", "등록일시"];   // v2.4.2: 결과(승/패/무 + 점수) — 사이트의 부캉이 표정·승리 축하에 씀 · v2.39.0: 수훈(「7 김대연」처럼 배번 + 이름) · 수훈메모(한 줄 활약) — 사이트 경기 결과 카드에 씀
+var SCHEDULE_KEYS    = ["id", "date", "start", "end", "type", "title", "place", "opponent", "grades", "target", "meet", "dress", "memo", "updated", "result", "mvp", "mvpNote", "cancel", "cancelWhy", "chg", "created"];
+var SCHEDULE_KEEP_IF_MISSING = ["mvp", "mvpNote", "cancel", "cancelWhy"];   // v2.70.0: 취소 · 취소사유도 (예전 앱이 고쳐도 취소가 풀리지 않게)
+// 🔔 v2.70.0 [D48-02]: 바뀐 일정 표시 — 날짜 · 시간 · 장소 · 집합이 바뀌거나 취소/복구되면 서버가 「변경」 칸에 적음 (사이트가 7일 동안 주황 띠)
+//   · 변경 = {"at":"2026-12-15 09:10","by":"총무님","f":{"start":["09:00","10:30"]},"x":1(취소)|-1(다시 열림)} · 7일 안에 또 바뀌면 처음 값 → 마지막 값으로 합침
+//   · 등록일시 = 앱에서 새로 만든 때 (사이트 NEW 표시) · 예전 줄은 비어 있음 · 시트에서 직접 고친 것은 기록 안 됨
+var SCHED_TRACK = ["date", "start", "end", "place", "meet"];
+var SCHED_CHG_DAYS = 7;   // v2.39.0: 예전 앱처럼 이 칸을 안 보내면 시트에 있던 값 그대로 (결과만 고쳐도 수훈이 지워지지 않게)
 
 var NOTICE_SHEET_NAME = "공지사항";
 var NOTICE_HEADERS = ["ID", "고정", "분류", "제목", "내용", "작성자", "작성일시", "수정일시", "팝업"];   // v2.37.0: 팝업(Y/N) — Y 면 앱이 로그인 후 한 번 팝업으로 보여 줌
@@ -2808,13 +2813,13 @@ function readEvents(ss) {   // ⚡ v2.13.0: 캐시 (v2.16.0: 10분)
   return cachedData("C_EVENTS", function () { return readTable(getScheduleSheet(ss), SCHEDULE_KEYS, { date: "date", start: "time", end: "time" }); });
 }
 
-function eventToRow(ev, prev) {
+function eventToRow(ev, prev, who) {
   var date = String(ev.date || "").trim();
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) return null;
   var t = function (v) { v = String(v || "").trim(); return /^\d{1,2}:\d{2}$/.test(v) ? ("0" + v).slice(-5) : ""; };
   var grades = String(ev.grades || "").replace(/[^0-9,전체]/g, "");
   if (!grades) grades = "전체";
-  return [
+  var row = [
     cleanId(ev.id, 30) || ("E" + new Date().getTime().toString(36) + Math.floor(Math.random() * 1000)),
     date, t(ev.start), t(ev.end),
     cleanText(ev.type, 10) || "기타",
@@ -2829,9 +2834,44 @@ function eventToRow(ev, prev) {
     nowKst(),
     cleanText(ev.result, 20),   // "승 5:3" / "패 2:7" / "무" / ""
     keepOr(ev, prev, "mvp", function (v) { return cleanText(v, 30); }),        // v2.39.0: 「7 김대연」
-    keepOr(ev, prev, "mvpNote", function (v) { return cleanText(v, 60); })     // v2.39.0: 「3회 역전 2루타 · 3타점」
+    keepOr(ev, prev, "mvpNote", function (v) { return cleanText(v, 60); }),    // v2.39.0: 「3회 역전 2루타 · 3타점」
+    keepOr(ev, prev, "cancel", function (v) { return (v === true || v === "Y") ? "Y" : ""; }),   // 🔔 v2.70.0: 「Y」 = 취소 (일정은 남기고 줄을 그어 보여 줌)
+    keepOr(ev, prev, "cancelWhy", function (v) { return cleanText(v, 60); }),                    // 「비 예보」
+    "", ""
   ];
+  var ci = SCHEDULE_KEYS.indexOf("cancel");
+  if (row[ci] !== "Y") row[ci + 1] = "";
+  row[SCHEDULE_KEYS.indexOf("chg")] = schedChange(prev, row, who);
+  var cr = SCHEDULE_KEYS.indexOf("created");
+  row[cr] = prev ? cellToText(prev[cr]) : nowKst();
+  return row;
 }
+// 🔔 v2.70.0: 고치기 전 줄(prev)과 새 줄(row)을 견줘 「변경」 칸 JSON — 바뀐 게 없으면 예전 값 그대로
+function schedChange(prev, row, who) {
+  if (!prev) return "";
+  var K = SCHEDULE_KEYS, kinds = { date: "date", start: "time", end: "time" };
+  var old = prev[K.indexOf("chg")]; old = old == null ? "" : String(old);
+  var diff = {}, any = false;
+  SCHED_TRACK.forEach(function (k) {
+    var i = K.indexOf(k), a = cellToText(prev[i], kinds[k]).trim(), b = String(row[i] == null ? "" : row[i]).trim();
+    if (a !== b) { diff[k] = [a, b]; any = true; }
+  });
+  var ci = K.indexOf("cancel"), pc = String(prev[ci] || "") === "Y", nc = row[ci] === "Y";
+  if (pc !== nc) any = true;
+  if (!any) return old;
+  var o = null; try { o = old ? JSON.parse(old) : null; } catch (e) { o = null; }
+  var fresh = !!(o && o.at && (Date.now() - schedKstMs(o.at)) < SCHED_CHG_DAYS * 864e5);
+  var f = {}, k;
+  if (fresh && o.f) for (k in o.f) f[k] = o.f[k];
+  for (k in diff) f[k] = f[k] ? [f[k][0], diff[k][1]] : diff[k];
+  for (k in f) if (String(f[k][0]) === String(f[k][1])) delete f[k];
+  var out = { at: nowKst(), by: String(who || "").slice(0, 20), f: f };
+  if (pc !== nc) { if (!(fresh && o.x === (nc ? -1 : 1))) out.x = nc ? 1 : -1; }   // 7일 안에 취소했다 다시 열면 둘 다 없던 일로
+  else if (fresh && o.x && nc === (o.x === 1)) out.x = o.x;
+  if (!Object.keys(f).length && !out.x) return "";
+  return JSON.stringify(out);
+}
+function schedKstMs(s) { var m = String(s || "").match(/^(\d{4})-(\d{2})-(\d{2}) (\d{2}):(\d{2})/); return m ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4] - 9, +m[5]) : 0; }
 // v2.39.0: 앱이 그 칸을 보냈으면 정리한 값, 안 보냈으면(예전 앱) 시트에 있던 값
 function keepOr(ev, prev, key, clean) {
   if (Object.prototype.hasOwnProperty.call(ev, key) && ev[key] != null) return clean(ev[key]);
@@ -2841,7 +2881,7 @@ function keepOr(ev, prev, key, clean) {
 }
 
 // 한 건 또는 여러 건 저장 (ID가 같으면 수정, 없으면 추가)
-function handleSaveEvents(ss, data) {
+function handleSaveEvents(ss, data, session) {
   var sh = getScheduleSheet(ss);
   var list = Array.isArray(data.events) ? data.events : [];
   if (list.length > 100) list = list.slice(0, 100);
@@ -2850,7 +2890,7 @@ function handleSaveEvents(ss, data) {
     var ev = list[i] || {};
     var r0 = ev.id ? findRowById(sh, cleanId(ev.id, 30)) : -1;
     var prev = r0 === -1 ? null : sh.getRange(r0, 1, 1, SCHEDULE_KEYS.length).getValues()[0];   // v2.39.0: 예전 앱이 안 보내는 칸(수훈)은 그대로 두려고
-    var row = eventToRow(ev, prev);
+    var row = eventToRow(ev, prev, session ? (session.role === "dev" ? "개발자" : roleName(session.role)) : "");   // 🔔 v2.70.0: 누가 바꿨는지 (역할 이름만)
     if (!row) continue;
     var r = r0 !== -1 && String(row[0]) === String(cleanId(ev.id, 30)) ? r0 : findRowById(sh, row[0]);
     writeRow(sh, r === -1 ? sh.getLastRow() + 1 : r, row);
