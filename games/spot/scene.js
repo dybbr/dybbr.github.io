@@ -224,9 +224,9 @@
       const isC = i < nc, pool = isC ? th.ch : th.it, k = pick(pool, r);
       if ((used[k] || 0) >= (isC ? 1 : 2)) continue;
       const y = rng(ground[0], ground[1], r), dp = depth(y);
-      const h = th.flat ? (isC ? rng(140, 190, r) : rng(70, 120, r)) * (SPR[k].k === 'c' ? 1 : (th.isz || 1)) : (isC ? rng(118, 150, r) + dp * 70 : (rng(40, 58, r) + dp * 30) * (th.isz || 1)) * (SPR[k].hs || 1);
+      const h = th.flat ? (isC ? rng(140, 190, r) : rng(70, 120, r)) * (SPR[k].k === 'c' ? 1 : (th.isz || 1)) : (isC ? (rng(118, 150, r) + dp * 70) * (th.csz || 1) : (rng(40, 58, r) + dp * 30) * (th.isz || 1)) * (SPR[k].hs || 1);
       const x = rng(50, W - 50, r), b = sbx(k, x, y, h);
-      if (b[1] < (th.flat ? -20 : 8) || !free(b, isC ? .22 : .1)) continue;
+      if (b[1] < (th.flat ? -20 : 8) || !free(b, isC ? .22 : th.pro ? .2 : .1)) continue;
       items.push({ t: 's', k, x, y, h, fl: r() < .5 }); put.push(b); used[k] = (used[k] || 0) + 1; i++;
     }
     items.sort((a, b) => a.y - b.y); o.push(...items);
@@ -239,6 +239,25 @@
   const clone = sc => Object.assign({}, sc, { o: sc.o.map(q => Object.assign({}, q, q.d ? { d: q.d.slice() } : {}, q.cols ? { cols: q.cols.slice() } : {})) });
   function ops(o, lv, sc) {
     const L = [];
+    // 🔥 고수(lv 4): 통째로 사라지기 · 큰 색 바꾸기 대신 「살짝」 — 작은 물건, 살짝 다른 색 · 크기, 조금 옮기기, 표정만 바꾸기
+    if (lv >= 4) {
+      if (o.t === 's') {
+        const d = SPR[o.k], gr = (GROUP[d.g] || []).filter(k => k !== o.k), small = o.h < 80 || d.k === 'i';
+        if (small) L.push('hide');
+        if (gr.length) L.push('swap');
+        if (!d.nh) L.push('tint', 'tint');
+        if (!d.nf) L.push('flip');
+        L.push('size', 'move');
+      } else {
+        if (o.t !== 'bunt' && o.t !== 'board' && o.t !== 'cloud') L.push('hide', 'grow');
+        if (o.c && o.t !== 'cloud') L.push('col');
+        if (o.t === 'bunt') L.push('part', 'part', 'part');
+        if (o.t === 'board') L.push('digit', 'digit');
+        if (o.t === 'flag' || o.t === 'moon') L.push('flip');
+        if (o.t === 'fw') L.push('rays');
+      }
+      return L;
+    }
     if (o.t === 's') {
       const d = SPR[o.k], gr = (GROUP[d.g] || []).filter(k => k !== o.k);
       L.push('hide');
@@ -262,8 +281,11 @@
       case 'hide': o.hide = true; break;
       case 'swap': { const gr = GROUP[SPR[o.k].g].filter(k => k !== o.k); const nk = pick(gr, r); const ar0 = arOf(o.k), ar1 = arOf(nk); o.k = nk; o.h = o.h * Math.sqrt(ar0 / ar1); break; }
       case 'hue': o.hue = pick([60, 120, 180, 240, 300], r); break;
+      case 'tint': o.hue = pick([35, 45, 55, 325, 315], r); break;
+      case 'move': { const d = (r() < .5 ? -1 : 1) * rng(22, 34, r); o.x = Math.max(30, Math.min(W - 30, o.x + d)); break; }
+      case 'grow': o.s *= r() < .5 ? .7 : 1.35; break;
       case 'flip': o.fl = !o.fl; break;
-      case 'size': o.h *= o.h > 100 ? .74 : 1.35; break;
+      case 'size': o.h *= sc && sc.th && sc.th.pro ? (o.h > 90 ? .84 : 1.22) : (o.h > 100 ? .74 : 1.35); break;
       case 'col': o.c = otherCol(o.c, r); break;
       case 'part': { const i = Math.floor(r() * o.cols.length); o.cols[i] = otherCol(o.cols[i], r); o.pi = i; break; }
       case 'digit': { const i = Math.floor(r() * 2); o.d[i] = (o.d[i] + 1 + Math.floor(r() * 8)) % 10; o.di = i; break; }
@@ -281,8 +303,8 @@
     const th = sc.th, flat = sc.flat, hz = sc.hz;
     for (let t = 0; t < 40; t++) {
       let o;
-      if (!flat && r() < .45 && hz > 120) { const tp = pick(th.sky, r); const s = tp === 'cloud' ? 46 : tp === 'fw' ? 44 : tp === 'balloon' ? 22 : 20; if (tp === 'sun' || tp === 'moon') continue; o = { t: tp, x: rng(50, W - 50, r), y: rng(40, Math.min(hz - 40, 300), r), s, c: pick(COL.slice(0, 6), r), fl: r() < .5 }; }
-      else { const k = pick(th.add || th.it, r); const y = flat ? rng(90, H - 12, r) : rng(Math.max(hz + 60, 160), H - 10, r); o = { t: 's', k, x: rng(50, W - 50, r), y, h: flat ? rng(70, 100, r) : 44 + (y - hz) / (H - hz) * 30, fl: r() < .5, sh: flat ? false : undefined }; }
+      if (!flat && r() < .45 && hz > 120) { const tp = pick(th.sky, r); const s = (tp === 'cloud' ? 46 : tp === 'fw' ? 44 : tp === 'balloon' ? 22 : 20) * (th.pro ? .75 : 1); if (tp === 'sun' || tp === 'moon') continue; o = { t: tp, x: rng(50, W - 50, r), y: rng(40, Math.min(hz - 40, 300), r), s, c: pick(COL.slice(0, 6), r), fl: r() < .5 }; }
+      else { const k = pick(th.add || th.it, r); const y = flat ? rng(90, H - 12, r) : rng(Math.max(hz + 60, 160), H - 10, r); o = { t: 's', k, x: rng(50, W - 50, r), y, h: (flat ? rng(70, 100, r) : 44 + (y - hz) / (H - hz) * 30) * (th.pro ? .7 : 1), fl: r() < .5, sh: flat ? false : undefined }; }
       const b = box(o); if (b[1] < 4 || b[0] < 4 || b[2] > W - 4 || b[3] > H - 2) continue;
       if (sc.o.some(q => !q.hide && inter(box(q), b) > .04 * area(b))) continue;
       if (taken.some(q => inter(q, b) > 0)) continue;
@@ -314,16 +336,17 @@
     const usedOp = {}, usedObj = new Set();
     for (let pass = 0; pass < 2 && regs.length < n; pass++) for (const [i, op] of cand) {
       if (regs.length >= n) break;
-      if (pass === 0 && (usedOp[op] || 0) >= Math.ceil(n / 3)) continue;
+      if (pass === 0 && (usedOp[op] || 0) >= (lv >= 4 && ['hide', 'add', 'swap', 'digit'].includes(op) ? 1 : Math.ceil(n / 3))) continue;
       if (i >= 0 && usedObj.has(i)) continue;
       const t = clone(b); let bx, add = null;
       if (op === 'add') { add = addOne(b, r, lv, taken); if (!add) continue; t.o.push(add); bx = box(add); }
       else { const o0 = t.o[i], before = box(o0); apply(o0, op, r, t); bx = partBox(o0) || (o0.hide ? before : uni(before, box(o0))); }
       bx = pad(bx, 4);
       if (taken.some(q => inter(pad(q, 10), bx) > 0)) continue;
+      if (lv >= 4 && Math.max(bx[2] - bx[0], bx[3] - bx[1]) > (op === 'swap' ? 170 : 135)) continue;   // 고수: 큰 덩어리는 안 바꿈
       cvB.clearRect(0, 0, W, H); draw(cvB, t);
       // 지금까지 바뀐 장면 b(cvA) 와 견주어 이 한 가지 변화가 눈에 보이는지 — 한 점의 색 차이가 커야(90 넘게) 셈하므로 기기마다 그림이 조금 달라도 결과가 같음
-      const [ch, m] = changed(cvA, cvB, bx), need = Math.max(lv >= 3 ? 26 : 40, m * (lv >= 3 ? .07 : .1));
+      const [ch, m] = changed(cvA, cvB, bx), need = lv >= 4 ? Math.max(14, m * .045) : Math.max(lv >= 3 ? 26 : 40, m * (lv >= 3 ? .07 : .1));
       if (ch < need) continue;
       b.o = t.o; cvA.clearRect(0, 0, W, H); draw(cvA, b); if (add) usedObj.add(b.o.length - 1); else usedObj.add(i);
       usedOp[op] = (usedOp[op] || 0) + 1; taken.push(bx);
@@ -351,13 +374,21 @@
     night: { ch: [...BKS, ...RVS, 'racIdle', 'racLaugh', 'racShock', 'bkSlide', 'bkDive'], it: [...ITS, 'cart', 'machine', 'batrack'], sky: ['star', 'star', 'moon', 'balloon', 'flag', 'note', 'heart'], nc: [4, 5], ni: [4, 6], ns: [5, 7], board: 1, bunt: 0, add: ['ball', 'gold', 'helmet', 'glove', 'bat', 'clock', 'trophy'] },
     party: { ch: [...BKS, ...RVS, 'racLaugh', 'bkJump', 'bkRun'], it: [...ITS, 'bomb', 'fire', 'magnet', 'bolt'], sky: ['fw', 'fw', 'star', 'balloon', 'heart', 'note', 'moon'], nc: [4, 6], ni: [4, 6], ns: [6, 8], board: 1, bunt: 1, add: ['ball', 'gold', 'medal', 'trophy', 'mega', 'bolt', 'fire'] }
   };
+  // 🔥 고수 테마: 더 빽빽하게, 물건은 더 작게
+  TH.proDay = Object.assign({}, TH.dusk, { pro: 1, nc: [5, 6], ni: [7, 9], ns: [7, 9], isz: .8, csz: .78, sky: ['star', 'balloon', 'heart', 'note', 'flag', 'cloud', 'star'] });
+  TH.proLocker = Object.assign({}, TH.locker, { pro: 1, nc: [2, 3], ni: [13, 15], isz: .78 });
+  TH.proNight = Object.assign({}, TH.party, { pro: 1, nc: [5, 6], ni: [7, 9], ns: [8, 10], isz: .8, csz: .78 });
   // 장: 이름 · 테마 · 배경(돌아가며) · 틀린 곳 수 · 단계
   const CH = [
     { id: 'day', name: '맑은 낮 구장', icon: '☀️', sub: '처음은 여기부터 · 5곳', th: 'day', bgs: ['day', 'out', 'day2', 'out2', 'day', 'out', 'day2', 'out2'], n: 5, lv: 1 },
     { id: 'locker', name: '라커룸 책상', icon: '🧺', sub: '물건이 가득 · 5곳', th: 'locker', bgs: ['walnut', 'maple', 'felt', 'tray', 'walnut', 'maple', 'felt', 'tray'], n: 5, lv: 2, need: 4 },
     { id: 'dusk', name: '노을 구장', icon: '🌇', sub: '조금 더 꼼꼼히 · 6곳', th: 'dusk', bgs: ['sunset2', 'dusk', 'sunset3', 'sunset', 'sunset2', 'dusk', 'sunset3', 'sunset'], n: 6, lv: 2, need: 4 },
     { id: 'night', name: '밤 경기', icon: '🌙', sub: '어두워도 찾을 수 있어 · 6곳', th: 'night', bgs: ['night', 'plateN', 'night2', 'nightP', 'night', 'plateN', 'night2', 'night3'], n: 6, lv: 3, need: 4 },
-    { id: 'party', name: '불꽃 축제', icon: '🎆', sub: '최고 난도 · 7곳', th: 'party', bgs: ['fwW', 'fwP2', 'arcade', 'fwP', 'fwW', 'arcade2', 'fwP2', 'fwP'], n: 7, lv: 3, need: 4 }
+    { id: 'party', name: '불꽃 축제', icon: '🎆', sub: '조금 어려움 · 7곳', th: 'party', bgs: ['fwW', 'fwP2', 'arcade', 'fwP', 'fwW', 'arcade2', 'fwP2', 'fwP'], n: 7, lv: 3, need: 4 },
+    // 🔥 고수 그림 (처음부터 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 표정만
+    { id: 'pro1', name: '고수 · 빽빽한 구장', icon: '🔥', sub: '살짝 바뀐 곳 7곳 · 🔍 크게 보기', th: 'proDay', bgs: ['day', 'sunset2', 'out', 'sunset3', 'day2', 'dusk', 'out2', 'sunset'], n: 7, lv: 4, pro: 1 },
+    { id: 'pro2', name: '고수 · 라커룸 대청소', icon: '🧹', sub: '물건 가득 · 살짝 바뀐 곳 8곳', th: 'proLocker', bgs: ['walnut', 'tray', 'maple', 'felt', 'walnut', 'tray', 'maple', 'felt'], n: 8, lv: 4, pro: 1 },
+    { id: 'pro3', name: '고수 · 한밤의 축제', icon: '🌌', sub: '어둡고 빽빽 · 살짝 바뀐 곳 8곳', th: 'proNight', bgs: ['night', 'fwW', 'plateN', 'arcade', 'night2', 'fwP2', 'nightP', 'arcade2'], n: 8, lv: 4, pro: 1 }
   ];
   const STAGES = [];
   CH.forEach((c, ci) => c.bgs.forEach((bg, i) => STAGES.push({ id: c.id + (i + 1), ch: ci, no: i + 1, bg, th: TH[c.th], seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv })));

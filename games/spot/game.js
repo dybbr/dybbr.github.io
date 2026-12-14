@@ -1,5 +1,6 @@
 // [D45-02] 틀린 그림 찾기 (games/spot/game.js) — 공통 퍼즐 틀 games/pzkit + 그림 엔진 scene.js
-//   📖 그림 도감 40장: 5장(맑은 낮 · 라커룸 책상 · 노을 · 밤 · 불꽃 축제) × 8그림. 다른 곳 5 → 6 → 7곳.
+//   📖 그림 도감 64장: 5장(맑은 낮 · 라커룸 책상 · 노을 · 밤 · 불꽃 축제) × 8그림. 다른 곳 5 → 6 → 7곳.
+//      + 🔥 고수 3장 × 8그림(처음부터 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 깃발 한 칸, 7 · 8곳. 🔍 크게 보기(2배, 끌어서 이동)
 //      같은 그림도 다시 하면 다른 곳이 바뀜. 앞 장에서 4그림을 모으면 다음 장이 열림.
 //      별 = 3 − (헛누름 3번마다 1) − 힌트, 최소 1. 시간 제한 없음.
 //   ⏱ 3판 기록 도전(팀 순위): 매번 새로 짠 그림 3장, 3분. 헛누름 −3초. 점수 = 찾은 곳 × 100 + (다 찾으면) 남은 초 × 10
@@ -16,23 +17,40 @@
   const ST = PZ.stage, $ = s => ST.querySelector(s), $$ = s => [...ST.querySelectorAll(s)];
   const stars = () => PZ.get('st', {});
   const chCleared = (ci, a) => STAGES.filter(s => s.ch === ci && a[s.id] > 0).length;
-  const chOpen = (ci, a) => ci === 0 || chCleared(ci - 1, a) >= (CH[ci].need || 4);
+  const chOpen = (ci, a) => ci === 0 || CH[ci].pro || chCleared(ci - 1, a) >= (CH[ci].need || 4);   // 🔥 고수 장은 처음부터 열림
   const chip = (id, v) => { const e = document.getElementById(id); if (e) e.textContent = v; };
   const dots = (n, k) => '<i class="on"></i>'.repeat(k) + '<i></i>'.repeat(Math.max(0, n - k));
 
   // ---------- 그림 한 장 (344×229 자리에 720×480 캔버스) ----------
   function pic(parent, top, cls, tag) {
     const el = document.createElement('div'); el.className = 'pic ' + (cls || ''); el.style.top = top + 'px';
-    el.innerHTML = `<canvas width="${W}" height="${H}"></canvas>${tag ? `<span class="tag">${tag}</span>` : ''}<div class="load"><i></i>그림 준비 중…</div>`;
+    el.innerHTML = `<div class="vw"><canvas width="${W}" height="${H}"></canvas></div>${tag ? `<span class="tag">${tag}</span>` : ''}<div class="load"><i></i>그림 준비 중…</div>`;
     parent.append(el); return el;
   }
   function clearPic(el) { el.querySelectorAll('.ring, .hintc, .miss, .freeze').forEach(e => e.remove()); if (!el.querySelector('.load')) el.insertAdjacentHTML('beforeend', '<div class="load"><i></i>그림 준비 중…</div>'); }
   function paint(el, sc) { SPOT.draw(el.querySelector('canvas').getContext('2d'), sc); const l = el.querySelector('.load'); if (l) l.remove(); }
-  const toPic = (e, el, rot) => { const p = PZ.local(e, el); let x = p.x, y = p.y; if (rot) { x = PW - x; y = PH - y; } return { x: x / K, y: y / K, px: x, py: y }; };
-  function ring(el, g, cls) { const r = document.createElement('div'); r.className = 'ring ' + (cls || ''); const R = g.r * K; Object.assign(r.style, { left: g.cx * K - R + 'px', top: g.cy * K - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); el.append(r); }
-  function miss(el, x, y) { const m = document.createElement('div'); m.className = 'miss'; m.textContent = '✕'; m.style.left = x + 'px'; m.style.top = y + 'px'; el.append(m); setTimeout(() => m.remove(), 1000); }
+  const toPic = (e, el, rot) => { const p = PZ.local(e, el); let x = p.x, y = p.y; if (rot) { x = PW - x; y = PH - y; } else if (Z.on) { x = Z.x + x / Z.s; y = Z.y + y / Z.s; } return { x: x / K, y: y / K, px: x, py: y }; };
+  // ---------- 🔍 크게 보기: 두 그림을 같이 2배로, 끌어서 같이 움직임 (누르기는 손을 뗄 때) ----------
+  const Z = { on: false, s: 2, x: 0, y: 0 };
+  function zoomApply() {
+    Z.x = Math.max(0, Math.min(PW - PW / Z.s, Z.x)); Z.y = Math.max(0, Math.min(PH - PH / Z.s, Z.y));
+    [P1, P2].forEach(el => { if (!el) return; vw(el).style.transform = Z.on ? `scale(${Z.s}) translate(${-Z.x}px, ${-Z.y}px)` : ''; el.classList.toggle('zoom', Z.on); });
+    const b = document.getElementById('sZoom'); if (b) { b.innerHTML = Z.on ? '🔍 작게' : '🔍 크게'; b.classList.toggle('on', Z.on); }
+  }
+  function zoomSet(on, cx, cy) { Z.on = on; if (on) { Z.x = (cx == null ? PW / 2 : cx) - PW / Z.s / 2; Z.y = (cy == null ? PH / 2 : cy) - PH / Z.s / 2; } zoomApply(); }
+  PZ.on('sZoom', () => { zoomSet(!Z.on); PZ.sfx.pick(); });
+  let drag = null;
+  function bindPic(el) {
+    el.addEventListener('pointerdown', e => { if (!Z.on) return tap(e, el); drag = { x: e.clientX, y: e.clientY, zx: Z.x, zy: Z.y, mv: false }; try { el.setPointerCapture(e.pointerId); } catch (er) {} });
+    el.addEventListener('pointermove', e => { if (!drag) return; const s = PZ.scale || 1, dx = (e.clientX - drag.x) / s, dy = (e.clientY - drag.y) / s; if (!drag.mv && Math.hypot(dx, dy) > 8) drag.mv = true; if (drag.mv) { Z.x = drag.zx - dx / Z.s; Z.y = drag.zy - dy / Z.s; zoomApply(); } });
+    el.addEventListener('pointerup', e => { const d = drag; drag = null; if (d && !d.mv) tap(e, el); });
+    el.addEventListener('pointercancel', () => { drag = null; });
+  }
+  const vw = el => el.querySelector('.vw') || el;
+  function ring(el, g, cls) { const r = document.createElement('div'); r.className = 'ring ' + (cls || ''); const R = g.r * K; Object.assign(r.style, { left: g.cx * K - R + 'px', top: g.cy * K - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); vw(el).append(r); }
+  function miss(el, x, y) { const m = document.createElement('div'); m.className = 'miss'; m.textContent = '✕'; m.style.left = x + 'px'; m.style.top = y + 'px'; vw(el).append(m); setTimeout(() => m.remove(), 1000); }
   // 힌트: 틀린 곳 "근처"를 점선 원으로 (정확한 자리는 살짝 비켜서)
-  function hintAt(el, g, seed) { const r = document.createElement('div'); r.className = 'hintc'; const R = Math.max(44, g.r * 1.5) * K, q = PZ.mkRnd(seed), ox = (q() - .5) * R * .7, oy = (q() - .5) * R * .5; Object.assign(r.style, { left: g.cx * K + ox - R + 'px', top: g.cy * K + oy - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); el.append(r); setTimeout(() => r.remove(), 2400); }
+  function hintAt(el, g, seed) { const r = document.createElement('div'); r.className = 'hintc'; const R = Math.max(44, g.r * 1.5) * K, q = PZ.mkRnd(seed), ox = (q() - .5) * R * .7, oy = (q() - .5) * R * .5; Object.assign(r.style, { left: g.cx * K + ox - R + 'px', top: g.cy * K + oy - R + 'px', width: R * 2 + 'px', height: R * 2 + 'px' }); vw(el).append(r); setTimeout(() => r.remove(), 2400); }
   // 장면 짜기 → 그림 불러오기 → (불러온 그림의 실제 비율로) 다시 짜기 → 틀린 곳
   async function makeStage(st, seed) { let sc = SPOT.scene(st); await SPOT.load(sc); sc = SPOT.scene(st); await SPOT.load(sc); const d = SPOT.diffs(sc, seed, st.n, st.lv); return { sc, b: d.b, regs: d.regs }; }
 
@@ -44,11 +62,11 @@
         <div class="pz-chip"><small>찾은 곳</small><b id="cF">0/5</b></div><div class="pz-chip"><small id="cTk">시간</small><b id="cT">0:00</b></div></div>
       <div class="info"><span id="sName"></span><div class="dots" id="sDots"></div></div>
       <div class="tbar" id="sBar"><i></i></div>
-      <div class="tools"><button class="pz-btn ghost" id="sHint" data-a="sHint">💡 힌트 <small>별 −1</small></button><button class="pz-btn ghost" id="sSkip" data-a="sSkip">🔄 다른 곳으로</button></div>
+      <div class="tools"><button class="pz-btn ghost" id="sHint" data-a="sHint">💡 힌트 <small>별 −1</small></button><button class="pz-btn ghost" id="sZoom" data-a="sZoom">🔍 크게</button><button class="pz-btn ghost" id="sSkip" data-a="sSkip">🔄 다른 곳</button></div>
       <div class="tip" id="sTip">위 · 아래 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요</div>`;
     ST.insertBefore(L, $('.pz-fx'));
     P1 = pic(L, 86, '', '원래 그림'); P2 = pic(L, 323, '', '다른 곳 찾기');
-    [P1, P2].forEach(el => el.addEventListener('pointerdown', e => tap(e, el)));
+    [P1, P2].forEach(bindPic);
   }
   const game = () => $('#game');
   setInterval(() => {
@@ -61,7 +79,7 @@
 
   // 한 장 깔기 (모든 모드 공통)
   async function load(st, seed) {
-    const s0 = S; S.loading = true; S.st = st; S.regs = null; S.won = false;
+    const s0 = S; S.loading = true; S.st = st; S.regs = null; S.won = false; if (Z.on) zoomSet(false);
     clearPic(P1); clearPic(P2);
     const c = CH[st.ch];
     $('#sName').innerHTML = S.mode === 'stage' ? `${c.icon} <b>${c.name}</b> · ${st.no}번` : `${c.icon} <b>${S.k + 1}/3판</b> · ${c.name}`;
@@ -83,11 +101,11 @@
   }
   function found(k, el) {
     const g = S.regs[k]; g.got = true; ring(P1, g); ring(P2, g); PZ.sfx.ok(); PZ.vib(15);
-    PZ.fx.sparks(el.offsetLeft + g.cx * K, el.offsetTop + g.cy * K, 14);
+    if (!Z.on) PZ.fx.sparks(el.offsetLeft + g.cx * K, el.offsetTop + g.cy * K, 14);
     const n = S.regs.filter(r => r.got).length; $('#sDots').innerHTML = dots(S.regs.length, n); chip('cF', `${n}/${S.regs.length}`);
     if (S.mode !== 'stage') { S.found++; prog(); }
     emit('found');
-    if (n === S.regs.length) { S.won = true; const s0 = S; PZ.sfx.win(); PZ.fx.confetti(60);
+    if (n === S.regs.length) { S.won = true; const s0 = S; PZ.sfx.win(); PZ.fx.confetti(60); if (Z.on) zoomSet(false);
       if (S.mode === 'stage') setTimeout(() => { if (S === s0) stageClear(); }, 900);
       else { S.loadAt = PZ.now() + 1100; setTimeout(() => { if (S === s0) rushNext(); }, 1100); } }
   }
@@ -95,7 +113,7 @@
   PZ.on('sHint', () => {
     if (!S || S.mode !== 'stage' || !S.regs || S.won || S.pauseAt) return;
     const left = S.regs.filter(r => !r.got); if (!left.length) return;
-    const g = left[S.hints % left.length]; S.hints++; hintAt(P1, g, S.hints); hintAt(P2, g, S.hints); PZ.sfx.coin(); PZ.toast('💡 이 근처를 잘 봐요', 1000);
+    const g = left[S.hints % left.length]; S.hints++; hintAt(P1, g, S.hints); hintAt(P2, g, S.hints); if (Z.on) zoomSet(true, g.cx * K, g.cy * K); PZ.sfx.coin(); PZ.toast('💡 이 근처를 잘 봐요', 1000);
   });
   // 🔄 이 그림 그대로, 틀린 곳만 새로 (도감)
   PZ.on('sSkip', () => { if (!S || S.mode !== 'stage' || S.loading) return; stage(S.st); });
@@ -119,7 +137,7 @@
     L.innerHTML = `<div class="pz-top"><button class="pz-ib" data-a="selBack" aria-label="처음 화면">‹</button><div class="tt"><small>PICTURE BOOK</small><b>그림 도감</b></div>
         <div class="pz-chip"><small>찾은 그림</small><b>${got}/${STAGES.length}</b></div><div class="pz-chip"><small>별</small><b>★${tot}</b></div></div>
       <div class="sc">${CH.map((C, ci) => { const open = chOpen(ci, a), n = chCleared(ci, a);
-        return `<div class="ch pz-glass${open ? '' : ' lock'}"><div class="hd"><i>${C.icon}</i><div><b>${C.name}</b><small>${open ? C.sub : `앞 장에서 ${C.need || 4}그림을 찾으면 열려요`}</small></div><span>${n}<small>/8</small></span></div>
+        return `${C.pro && !CH[ci - 1].pro ? '<div class="proh">🔥 고수 그림 <small>처음부터 열려 있어요 · 아주 조금만 바뀜</small></div>' : ''}<div class="ch pz-glass${open ? '' : ' lock'}${C.pro ? ' pro' : ''}"><div class="hd"><i>${C.icon}</i><div><b>${C.name}</b><small>${open ? C.sub : `앞 장에서 ${C.need || 4}그림을 찾으면 열려요`}</small></div><span>${n}<small>/8</small></span></div>
           <div class="g">${STAGES.filter(s => s.ch === ci).map(s => { const v = a[s.id] | 0;
             return `<button class="s${open ? '' : ' lock'}${s === cur ? ' cur' : ''}" data-a="selGo" data-id="${s.id}"><div class="th">${open ? '' : '<b>🔒</b>'}</div><em>${s.no}</em><i class="st">${v ? '★'.repeat(v) + '☆'.repeat(3 - v) : ''}</i></button>`; }).join('')}</div></div>`; }).join('')}
       <p class="foot">별은 이 기기에만 저장돼요. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요</p></div>
@@ -143,10 +161,10 @@
   function show(mode) {
     if (!game()) build(); const g = game(); g.style.display = ''; g.className = 'pz-layer sp ' + mode;
     const st = mode === 'stage';
-    $('#sHint').style.display = st ? '' : 'none'; $('#sSkip').style.display = st ? '' : 'none'; $('#sBar').style.display = st ? 'none' : '';
+    $('#sHint').style.display = st ? '' : 'none'; $('#sSkip').style.display = st ? '' : 'none'; if (Z.on) zoomSet(false); $('#sBar').style.display = st ? 'none' : '';
     chip('cTk', st ? '시간' : '남은 시간'); chip('cT', st ? '0:00' : PZ.clock(RUSH_SEC * 1000)); $('#sBar i').style.transform = '';
     const race = mode.includes('race'); P1.style.top = race ? '102px' : '86px'; P2.style.top = race ? '337px' : '323px';
-    $('#sTip').innerHTML = st ? '위 · 아래 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요' : '헛누름은 <b>−3초</b> · 3장을 3분 안에!';
+    $('#sTip').innerHTML = st ? '위 · 아래 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요' : '헛누름은 <b>−3초</b> · 3장을 3분 안에! · 🔍 크게 보면 끌어서 움직여요';
   }
   function stage(st, seed) {
     show('stage');
@@ -270,12 +288,12 @@
   }
 
   // ---------- 처음 화면 · 멈춤 ----------
-  const HOW = ['위 · 아래 두 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요.', '숨기기 · 색 · 표정 · 좌우 뒤집기 · 크기 · 전광판 숫자 · 깃발 한 칸… 무엇이든 바뀌어요.', '📖 <b>도감 40장</b>: 5곳 → 6곳 → 7곳. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요.', '마구 누르면 별이 줄어요. 막히면 <b>💡 힌트</b>.', '⏱ <b>3판 기록 도전</b>으로 팀 순위, 🤝 친구랑 같은 그림 대결, 👫 폰 한 대로 마주 보고 둘이!'];
+  const HOW = ['위 · 아래 두 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요.', '숨기기 · 색 · 표정 · 좌우 뒤집기 · 크기 · 전광판 숫자 · 깃발 한 칸… 무엇이든 바뀌어요.', '📖 <b>도감 64장</b>: 5곳 → 6곳 → 7곳, 🔥 고수는 7 · 8곳. 같은 그림도 다시 하면 <b>다른 곳</b>이 바뀌어요.', '마구 누르면 별이 줄어요. 막히면 <b>💡 힌트</b>. 작은 곳은 <b>🔍 크게</b> 보고 끌어서 움직여요.', '🔥 <b>고수 그림</b>은 처음부터 열려 있어요: 살짝 다른 색 · 크기, 조금 옮긴 물건, 깃발 한 칸처럼 아주 조금만 바뀌어요.', '⏱ <b>3판 기록 도전</b>으로 팀 순위, 🤝 친구랑 같은 그림 대결, 👫 폰 한 대로 마주 보고 둘이!'];
   function home() {
     const g = game(); if (g) g.style.display = 'none'; const d = $('#duo'); if (d) d.remove(); closeSel(); S = null; PZ.close(); PZ.coachOff(); PZ.awake(false); PZ.race.bar();
     const b = PZ.get('best', 0), a = stars(), got = STAGES.filter(s => a[s.id] > 0).length;
     PZ.title({ key: 'assets/key.webp', en: 'SPOT THE DIFFERENCE', ko: '틀린 그림 찾기',
-      desc: '부캉이네 야구장 그림 <b>40장</b>!<br>위아래 그림에서 다른 곳을 찾아 톡', best: b || got ? `도감 ${got}/${STAGES.length}${b ? ` · 기록 도전 <b>${PZ.fmt(b)}</b>점` : ''}` : '',
+      desc: '부캉이네 야구장 그림 <b>64장</b> + 🔥 고수 그림!<br>위아래 그림에서 다른 곳을 찾아 톡', best: b || got ? `도감 ${got}/${STAGES.length}${b ? ` · 기록 도전 <b>${PZ.fmt(b)}</b>점` : ''}` : '',
       onSolo: () => PZ.get('tut', 0) ? select() : tutorial(), onVs: () => netOpen(''), onHow: () => PZ.how(HOW, () => { PZ.hideTitle(); tutorial(); }) });
   }
   PZ.on('home', home);
