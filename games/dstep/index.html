@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>다이아몬드 스텝 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=5">
+<link rel="stylesheet" href="../beatkit/beatkit.css?v=1">
+<style>
+/* [D41-02] 다이아몬드 스텝 — 투수판에서 네 베이스로 퍼지는 화살표를 베이스에 닿을 때 밟기 (games/dstep/) */
+.ds .bk-combo { --combo-y:76px; }
+.ds-pads { position:absolute; left:8px; right:8px; bottom:10px; height:96px; display:flex; gap:6px; }
+.ds-pad { flex:1; border-radius:18px; border:2.5px solid var(--c); background:#ffffff0d; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; touch-action:none; transition:background .06s, transform .06s; }
+.ds-pad svg { width:44px; height:44px; }
+.ds-pad svg path { fill:var(--c); }
+.ds-pad b { font:14px var(--tf); font-weight:normal; color:#fff; }
+.ds-pad.on { background:var(--c); transform:translateY(2px); box-shadow:0 0 22px var(--c); }
+.ds-pad.on svg path { fill:#fff; }
+.ds-hit { position:absolute; width:84px; height:84px; margin:-42px 0 0 -42px; border-radius:50%; touch-action:none; }
+.ds-bk { position:absolute; left:6px; top:440px; width:78px; height:96px; background:url(../crossing/assets/bk-cheer.webp) center bottom/contain no-repeat; filter:drop-shadow(0 6px 8px #000a); transform-origin:50% 100%; pointer-events:none; }
+.ds-bk.b { background-image:url(../crossing/assets/bk-side.webp); }
+.ds-bk.hop { animation:dsHop .22s ease-out; }
+@keyframes dsHop { 40% { transform:translateY(-8px) scale(1.04,.97); } }
+.ds-tip { position:absolute; left:90px; right:10px; top:470px; font-size:12.5px; line-height:1.4; color:#dfe6ff; text-shadow:0 1px 3px #000; pointer-events:none; }
+.ds-tip b { color:var(--gold); font-weight:normal; }
+@media (prefers-reduced-motion: reduce) { .ds-bk.hop { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="../beatkit/beatkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>

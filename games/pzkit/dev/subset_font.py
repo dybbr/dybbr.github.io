@@ -5,11 +5,16 @@
 import sys, subprocess, pathlib
 kit = pathlib.Path(__file__).resolve().parent.parent
 games = kit.parent
-GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids')
+GAMES = ('numbase', 'basepath', 'sumball', 'count', 'defense', 'pixel', 'basket', 'kids', 'dstep', 'zone9', 'stepswing')   # [D41] 리듬게임 3종
 files = [kit / 'pzkit.js', kit / 'pzkit.css'] + [games / g / f for g in GAMES for f in ('index.html', 'game.js')] + [games / 'basepath' / 'stages.js']
 files += [games / 'retro' / f for f in ('brain2.html', 'brain2.js', 'kids.html', 'kids.js')]   # [D40-01] 유아 시안
+files += [games / 'beatkit' / f for f in ('beatkit.js', 'beatkit.css')]   # [D41-01] 리듬게임 공통 바탕
 files = [f for f in files if f.exists()]
 txt = ''.join(f.read_text(encoding='utf-8') for f in files)
+# [D41-01] 리듬게임 곡 고르기에 나오는 곡 제목 · 판 이름 · 장르 (basetalk-runner/songs/*/meta.json · 이름은 공개 파일에 없음)
+import json
+for m in sorted((games.parent / 'basetalk-runner' / 'songs').glob('*/meta.json')):
+    j = json.loads(m.read_text(encoding='utf-8')); txt += ''.join(str(j.get(k, '')) for k in ('title', 'version', 'genre'))
 chars = sorted(set(c for c in txt if ord(c) > 0x7f)) + [chr(c) for c in range(0x20, 0x7f)]
 for src, name in zip(sys.argv[1:3], ('bhs-pz', 'jua-pz')):
     out = kit / 'fonts' / (name + '.woff2')

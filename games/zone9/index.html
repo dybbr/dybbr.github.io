@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>스윙 존 9 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=5">
+<link rel="stylesheet" href="../beatkit/beatkit.css?v=1">
+<style>
+/* [D41-03] 스윙 존 9 — 스트라이크 존 9칸에 박자 맞춰 들어오는 공을 그 칸에서 톡 (games/zone9/) */
+.z9 .bk-combo { --combo-y:66px; }
+.z9-grid { position:absolute; left:24px; top:134px; width:312px; height:312px; display:grid; grid-template-columns:repeat(3,1fr); grid-template-rows:repeat(3,1fr); }
+.z9-cell { touch-action:none; }
+.z9-bk { position:absolute; right:4px; top:452px; width:104px; height:130px; background:url(../brick/assets/bk-swing.webp) center bottom/contain no-repeat; transform:rotate(-12deg); transform-origin:40% 90%; transition:transform .14s; filter:drop-shadow(0 6px 8px #000a); pointer-events:none; }
+.z9-bk.sw { transform:rotate(10deg) scale(1.06); transition:transform .05s; }
+.z9-tip { position:absolute; left:14px; right:116px; top:466px; font-size:13px; line-height:1.45; color:#dfe6ff; text-shadow:0 1px 3px #000; pointer-events:none; }
+.z9-tip b { color:var(--gold); font-weight:normal; }
+.z9-leg { position:absolute; left:12px; bottom:14px; display:flex; gap:6px; font-size:12px; pointer-events:none; }
+.z9-leg span { border-radius:9px; padding:4px 8px; background:#000a; box-shadow:inset 0 0 0 1.5px var(--c); color:#fff; }
+.z9-leg i { display:inline-block; width:10px; height:10px; border-radius:50%; background:var(--c); margin-right:4px; vertical-align:-1px; }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=3"></script>
+<script src="../pzkit/pzkit.js?v=1"></script>
+<script src="../beatkit/beatkit.js?v=1"></script>
+<script src="game.js?v=1"></script>
+</body>
+</html>
