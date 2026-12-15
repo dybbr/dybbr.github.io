@@ -1345,7 +1345,7 @@
         if (p.photoLink && p.photoLink !== '-' && p.photoLink.startsWith('http')) return p.photoLink;
         if (p.no && customPhotos[p.no]) return customPhotos[p.no];
         if (!p.no && customPhotos[p.name]) return customPhotos[p.name];
-        return p.no ? `data/photos/${p.no}.jpg` : defaultAvatar;
+        return defaultAvatar;   // ⚡ v2.233.0: 저장소에 data/photos 폴더가 없어 선수마다 헛요청(404)만 나던 것 뺌
     }
 
     function getTargetParam() {

@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.232.0 · 💰 회비 · 지출 장부";
+        const APP_VERSION = "v2.233.0 · 첫 화면 더 빨리";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -128,16 +128,16 @@
         } catch (e) {}
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <script src="cheer-songs.js?v=2.217.0"></script>
-    <script src="song-stat.js?v=2.194.0"></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
+    <script src="cheer-songs.js?v=2.217.0" defer></script>
+    <script src="song-stat.js?v=2.194.0" defer></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
     <!-- 🎧 주제곡 플레이리스트 (v2.106.0) — 「음악」 탭 · 아래 작은 플레이어 띠 · 큰 플레이어 · ⚾ 타석 모드 · playlist.js / playlist.css 를 고칠 때만 아래 ?v= 숫자 올리기 -->
     <link rel="stylesheet" href="playlist.css?v=2.194.1">
-    <script src="playlist.js?v=2.217.0"></script>
+    <script src="playlist.js?v=2.217.0" defer></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
-    <script src="bukang-ai.js?v=2.226.0"></script>
+    <script src="bukang-ai.js?v=2.226.0" defer></script>
     <!-- 🦈 부캉이 그림 (v2.98.0: 따로 뺌 — 그림을 바꿀 때만 아래 ?v= 숫자 올리기) -->
-    <link rel="stylesheet" href="bk-img.css?v=2.171.0">
+    <link rel="stylesheet" href="bk-img.css?v=2.233.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
     <link rel="stylesheet" href="scorebook.css?v=2.170.4">
     <script src="scorebook.js?v=2.170.3" defer></script>
@@ -9843,7 +9843,7 @@
         if (p.photoLink && p.photoLink !== '-' && p.photoLink.startsWith('http')) return p.photoLink;
         if (p.no && customPhotos[p.no]) return customPhotos[p.no];
         if (!p.no && customPhotos[p.name]) return customPhotos[p.name];
-        return p.no ? `data/photos/${p.no}.jpg` : defaultAvatar;
+        return defaultAvatar;   // ⚡ v2.233.0: 저장소에 data/photos 폴더가 없어 선수마다 헛요청(404)만 나던 것 뺌
     }
 
     function getStaffRank(p) {
@@ -10620,7 +10620,11 @@
         fitCardNames();
     }
     // 🎵 주제곡 목록(cheer-songs.json, GitHub 에서 받음 · 구글 서버 안 거침)이 명단보다 늦게 오면 🎵 표시를 위해 한 번 더 그림 (v2.92.0)
-    if (typeof window.loadCheerSongs === 'function') window.loadCheerSongs().then(n => { if (n && players.length) { render(); wnCheck(); } });
+    //   v2.233.0: cheer-songs.js 를 defer 로 읽으므로 이 줄이 먼저 실행될 수 있음 → 아직 없으면 화면 다 읽은 뒤(DOMContentLoaded) 한 번 더
+    (function cheerGo() {
+        if (typeof window.loadCheerSongs === 'function') window.loadCheerSongs().then(n => { if (n && players.length) { render(); wnCheck(); } });
+        else if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', cheerGo, { once: true });
+    })();
 
     // ==========================================================
     // 🎓 졸업생 (OB) 명단 (v2.45.0) — 명단 탭 「🎓 졸업생」: 졸업 연도별로 묶어서 사진 · 배번 · 이름 · 포지션

@@ -220,7 +220,10 @@ const esc = s => String(s).replace(/[&<>"]/g, c => `&#${c.charCodeAt(0)};`);
 
 async function loadSongs() {
   const ids = await (await fetch('../songs/index.json', { cache: 'no-cache' })).json(); // 곡·채보가 계속 늘어서 매번 서버에 확인 (안 바뀌었으면 304)
-  allSongs = (await Promise.all(ids.map(id => fetch(`../songs/${id}/meta.json`, { cache: 'no-cache' }).then(r => r.json())))).map(withNames); // 🔒 이름은 이 기기의 대연초 앱 명단으로 채움 (names.js)
+  // ⚡ 대연초 앱 v2.233.0: 곡 정보는 all.json 한 파일로 (예전엔 곡마다 meta.json 을 417번 받음) · all.json 에 없는 곡만 따로 받음
+  const all = await fetch('../songs/all.json', { cache: 'no-cache' }).then(r => r.ok ? r.json() : []).catch(() => []);
+  const byId = new Map((Array.isArray(all) ? all : []).filter(m => m && m.id).map(m => [m.id, m]));
+  allSongs = (await Promise.all(ids.map(id => byId.get(id) || fetch(`../songs/${id}/meta.json`, { cache: 'no-cache' }).then(r => r.json())))).map(withNames); // 🔒 이름은 이 기기의 대연초 앱 명단으로 채움 (names.js)
   allSongs.sort((a, b) => (a.grade || 9) - (b.grade || 9) || a.no - b.no || verOrd(a) - verOrd(b) || a.title.localeCompare(b.title, 'ko')); // 학년 → 배번 → 숏·롱·추가 순
   opt.song = allSongs.find(s => s.id === store.get('song')) || allSongs[0];
   await initAudioStore(allSongs, QS.has('web')); // ?web = 로컬 mp3가 있어도 받기 모드로 (확인용)
