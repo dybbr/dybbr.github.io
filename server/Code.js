@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.72.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.73.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1261,6 +1261,8 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "출석은 운영진만 부를 수 있어요." });
     } else if (a === "saveHw") {   // 🏠 v2.72.0: 집 숙제 내기 · 고치기 · 지우기는 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "집 숙제는 운영진만 낼 수 있어요." });
+    } else if (a === "savePoll") {   // 🗳 v2.73.0: 투표 만들기 · 마감 · 지우기는 운영진만
+      if (!isAdminRole(role)) return json({ result: "error", message: "투표는 운영진만 만들 수 있어요." });
     } else if (a === "saveCarplan") {   // 🚗 v2.49.0: 차량 배정은 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
@@ -1298,6 +1300,7 @@ function doPost(e) {
       case "saveCarplan":       return handleSaveCarplan(ss, data);           // 🚗 v2.49.0
       case "saveRoll":          return handleSaveRoll(ss, data, session);     // 📋 v2.71.0
       case "saveHw":            return handleSaveHw(ss, data, session);       // 🏠 v2.72.0
+      case "savePoll":          return handleSavePoll(ss, data, session);     // 🗳 v2.73.0
       case "saveNotice":        return handleSaveNotice(ss, data);
       case "deleteNotice":      return handleDeleteNotice(ss, data);
       case "submitOrder":       return handleSubmitOrder(ss, data, session);
@@ -2031,6 +2034,12 @@ function doGet(e) {
       if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
       if (p.action === "hwCheck") { var hwLock = LockService.getScriptLock(); if (!hwLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." }); try { return handleHwCheck(ss, session, p); } finally { hwLock.releaseLock(); } }
       return handleHw(ss, session, p);
+    }
+    // 🗳 v2.73.0: 투표 · 설문 — polls(읽기) · pollVote(가정마다 한 표, 잠금 안에서 쓰고 답에 실어 보냄)
+    if (p.action === "polls" || p.action === "pollVote") {
+      if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
+      if (p.action === "pollVote") { var pvLock = LockService.getScriptLock(); if (!pvLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." }); try { return handlePollVote(ss, session, p); } finally { pvLock.releaseLock(); } }
+      return json({ result: "success", admin: isAdminRole(role), now: mealNow(), polls: readPolls(ss, session) });
     }
     // 🏆 v2.55.0 [D16-01]: 게임 팀 순위 — 로그인한 사람 누구나 (손님 포함) · 끝날 때 기록 1번 · 순위는 캐시
     if (p.action === "gameScore" || p.action === "gameRank" || p.action === "gameRankCfg") {
@@ -3819,6 +3828,116 @@ function handleSaveHw(ss, data, session) {
   if (id) plans.forEach(function (x) { if (x.id === id) hit = x; });
   if (!hit) id = "H" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyMMddHHmmss");
   var row = [id, start, end, grades, JSON.stringify(items), who, stamp];
+  writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, row);
+  return json({ result: "success", id: id });
+}
+
+// ==========================================================
+// 🗳 v2.73.0: 간단 투표 · 설문 (사이트 v2.231.0, 하코 12-15 선택: 앱 개편 아이디어 7번)
+//   · 시트 「투표」 — 투표마다 한 줄 (ID · 제목 · 설명 · 보기 JSON · 여러개 · 마감 · 학년 · 결과공개 · 낸사람 · 만든일시 · 닫음)
+//     운영진(대표님 · 개발자 · 코치진 · 총무님)이 만들기 · 고치기 · 마감 · 지우기 (POST savePoll)
+//   · 시트 「투표응답」 — 가정마다 한 줄 (투표ID · 가정 · 아이 이름 · 고른 것 「0,2」 · 한마디 · 수정일시)
+//     가정 = 로그인 정보의 우리 아이 묶음(엄마 · 아빠가 따로 들어와도 한 표, 나중 것이 바꿈)
+//   · GET polls — 학부모: 우리 아이 학년 대상 투표 + 우리 집 응답 + (결과 공개면) 숫자만 · 운영진: 숫자 + 가정마다 응답 · 한마디
+//   · GET pollVote&id=&v=0,2&memo= — 마감 전 · 대상 학년 가정만
+// ==========================================================
+var POLL_SHEET_NAME = "투표";
+var POLL_HEADERS = ["ID", "제목", "설명", "보기", "여러개", "마감", "학년", "결과공개", "낸사람", "만든일시", "닫음"];
+var POLLR_SHEET_NAME = "투표응답";
+var POLLR_HEADERS = ["투표ID", "가정", "아이", "고른것", "한마디", "수정일시"];
+function pollFamily(session) {
+  var sc = (session && session.scope) || [];
+  var keys = sc.map(function (c) { return rollKey(parseInt(c.no, 10) || 0, String(c.name || "")); }).sort();
+  if (keys.length) return { k: keys.join(","), who: sc.map(function (c) { return String(c.name || ""); }).filter(String).join("·") };
+  return session && session.phone ? { k: "p" + String(session.phone).slice(-4), who: String(session.name || "") } : null;
+}
+function pollList(ss) {
+  var sh = ss.getSheetByName(POLL_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, POLL_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim(); if (!id) continue;
+    var opts = []; try { opts = JSON.parse(String(v[i][3] || "[]")); } catch (e) { opts = []; }
+    out.push({ r: i + 2, id: id, title: String(v[i][1] || ""), desc: String(v[i][2] || ""), opts: Array.isArray(opts) ? opts.map(String) : [], multi: String(v[i][4]) === "Y",
+      until: String(v[i][5] || "").trim(), grades: String(v[i][6] || "전체") || "전체", pub: String(v[i][7]) === "Y", by: String(v[i][8] || ""), at: String(v[i][9] || ""), closed: String(v[i][10]) === "Y" });
+  }
+  return out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+}
+function pollAnswers(ss) {
+  var sh = ss.getSheetByName(POLLR_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, POLLR_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) { var id = String(v[i][0] || "").trim(); if (!id || !String(v[i][1] || "")) continue; out.push({ r: i + 2, id: id, k: String(v[i][1] || ""), who: String(v[i][2] || ""), v: String(v[i][3] == null ? "" : v[i][3]), memo: String(v[i][4] || ""), at: String(v[i][5] || "") }); }
+  return out;
+}
+function pollOpen(pl, now) { return !pl.closed && (!pl.until || now < pl.until); }
+function pollGrades(ss, session) {   // 우리 아이 학년들 (명단에서)
+  var gs = [];
+  ((session && session.scope) || []).forEach(function (c) { var r = mealFindPlayer(ss, parseInt(c.no, 10) || 0, String(c.name || "")); var g = r ? mealGrade(r.grade) : ""; if (g && gs.indexOf(g) === -1) gs.push(g); });
+  return gs;
+}
+function pollFor(pl, grades) { if (!pl.grades || pl.grades === "전체") return true; var t = pl.grades.split(","); for (var i = 0; i < grades.length; i++) if (t.indexOf(grades[i]) !== -1) return true; return false; }
+function readPolls(ss, session) {
+  var admin = isAdminRole(session.role), now = mealNow(), cut = Utilities.formatDate(new Date(Date.now() - 45 * 864e5), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  var fam = pollFamily(session), grades = admin ? [] : pollGrades(ss, session), ans = pollAnswers(ss);
+  return pollList(ss).filter(function (pl) { return (pollOpen(pl, now) || (pl.until || pl.at) >= cut) && (admin || pollFor(pl, grades)); }).slice(0, 20).map(function (pl) {
+    var mine = ans.filter(function (a) { return a.id === pl.id; }), cnt = pl.opts.map(function () { return 0; });
+    mine.forEach(function (a) { String(a.v).split(",").filter(String).forEach(function (x) { var n = parseInt(x, 10); if (n >= 0 && n < cnt.length) cnt[n]++; }); });
+    var my = fam ? mine.filter(function (a) { return a.k === fam.k; })[0] : null;
+    var o = { id: pl.id, title: pl.title, desc: pl.desc, opts: pl.opts, multi: pl.multi, until: pl.until, grades: pl.grades, pub: pl.pub, by: pl.by, at: pl.at, open: pollOpen(pl, now), closed: pl.closed, n: mine.length };
+    if (my) o.my = { v: my.v, memo: my.memo, who: my.who, at: my.at };
+    if (admin || (pl.pub && (my || !o.open))) o.cnt = cnt;
+    if (admin) o.ans = mine.map(function (a) { return { who: a.who, v: a.v, memo: a.memo, at: a.at, k: a.k }; });
+    return o;
+  });
+}
+function handlePollVote(ss, session, p) {
+  var id = cleanId(p.id, 30), fam = pollFamily(session), now = mealNow(), pl = null;
+  pollList(ss).forEach(function (x) { if (x.id === id) pl = x; });
+  if (!pl) return json({ result: "error", message: "투표를 찾지 못했어요." });
+  if (!fam) return json({ result: "error", message: "보호자로 로그인해야 투표할 수 있어요." });
+  if (!pollOpen(pl, now)) return json({ result: "error", message: "마감된 투표예요." });
+  if (!isAdminRole(session.role) && !pollFor(pl, pollGrades(ss, session))) return json({ result: "error", message: "우리 아이 학년 투표가 아니에요." });
+  var seen = {}, v = String(p.v || "").split(",").map(function (x) { return parseInt(x, 10); })
+    .filter(function (x) { if (isNaN(x) || x < 0 || x >= pl.opts.length || seen[x]) return false; seen[x] = 1; return true; }).sort(function (a, b) { return a - b; });
+  if (!pl.multi) v = v.slice(0, 1);
+  var vs = v.join(","), memo = cleanText(p.memo, 80);
+  var sh = ensureSheet(ss, POLLR_SHEET_NAME, POLLR_HEADERS), hit = null;
+  pollAnswers(ss).forEach(function (a) { if (!hit && a.id === id && a.k === fam.k) hit = a; });
+  var row = [id, fam.k, fam.who, vs, memo, now];
+  if (hit) writeRow(sh, hit.r, vs === "" ? ["", "", "", "", "", now] : row);   // 다 빼면 응답 취소 (빈 줄)
+  else if (vs !== "") writeRow(sh, sh.getLastRow() + 1, row);
+  else return json({ result: "error", message: "하나 이상 골라 주세요." });
+  var poll = readPolls(ss, session).filter(function (x) { return x.id === id; })[0] || null;
+  return json({ result: "success", poll: poll });
+}
+// POST savePoll { poll:{ id?, title, desc, opts[], multi, until, grades, pub } } · { close: id } · { reopen: id } · { del: id }
+function handleSavePoll(ss, data, session) {
+  var sh = ensureSheet(ss, POLL_SHEET_NAME, POLL_HEADERS), list = pollList(ss), now = mealNow();
+  var who = session.role === "dev" ? "개발자" : roleName(session.role);
+  var find = function (id) { id = cleanId(id, 30); var h = null; list.forEach(function (x) { if (x.id === id) h = x; }); return h; };
+  if (data.close || data.reopen || data.del) {
+    var h = find(data.close || data.reopen || data.del);
+    if (!h) return json({ result: "error", message: "투표를 찾지 못했어요." });
+    if (data.del) writeRow(sh, h.r, ["", "", "", "", "", "", "", "", who, now, ""]);
+    else sh.getRange(h.r, 11).setValue(data.close ? "Y" : "");
+    return json({ result: "success", id: h.id });
+  }
+  var pl = data.poll || {};
+  var title = cleanText(pl.title, 60), desc = cleanText(pl.desc, 200);
+  var opts = (Array.isArray(pl.opts) ? pl.opts : []).map(function (x) { return cleanText(x, 40); }).filter(String).slice(0, 8);
+  if (!title) return json({ result: "error", message: "제목을 적어 주세요." });
+  if (opts.length < 2) return json({ result: "error", message: "보기를 두 개 이상 적어 주세요." });
+  var until = mealDt(pl.until);
+  var gs = String(pl.grades || "전체");
+  var grades = gs.indexOf("전체") !== -1 ? "전체" : gs.split(",").map(function (g) { return String(g).replace(/[^0-9]/g, ""); }).filter(function (g, i, a) { return g.length === 1 && a.indexOf(g) === i; }).join(",") || "전체";
+  var hit = pl.id ? find(pl.id) : null;
+  if (hit && pollAnswers(ss).some(function (a) { return a.id === hit.id; })) {   // 응답이 있으면 보기 순서가 바뀌면 안 됨 — 뒤에 더하기만
+    for (var oi = 0; oi < hit.opts.length; oi++) if (opts[oi] !== hit.opts[oi]) return json({ result: "error", message: "이미 응답이 있어서 있던 보기는 고칠 수 없어요. 새 보기를 뒤에 더하는 것만 돼요." });
+  }
+  var id = hit ? hit.id : "P" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyMMddHHmmss"), base = id, k = 0;
+  while (!hit && find(id)) id = base + String.fromCharCode(97 + (k++));   // 같은 초에 두 개 만들어도 겹치지 않게
+  var row = [id, title, desc, JSON.stringify(opts), pl.multi ? "Y" : "", until, grades, pl.pub ? "Y" : "", hit ? hit.by : who, hit ? hit.at : now, hit && hit.closed ? "Y" : ""];
   writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, row);
   return json({ result: "success", id: id });
 }
