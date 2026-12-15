@@ -7,7 +7,7 @@ import numpy as np, librosa
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from make_charts import ROOT, SR, HOP, nearest
 
-SID, DIFF = "03_marsungmin_jiljoo", "normal"
+SID, DIFF = "03_proto_jiljoo", "normal"
 H2 = 512  # 구간·음높이 분석용 프레임
 KIND = {"Intro": "intro", "Verse": "verse", "Pre-Chorus": "pre", "Chorus": "chorus", "Bridge": "bridge", "Outro": "outro", "Inst": "inst", "Build": "pre", "Instrumental": "inst", "Final": "chorus"}
 

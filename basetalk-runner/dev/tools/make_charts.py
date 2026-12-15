@@ -161,7 +161,7 @@ def make(sid, keys, diff, B, end, beat, beats, onset, rms, u, loud):
 SHUFFLE = {"13_entry"}
 
 # 구조 기반 생성기(make_structured.py)가 따로 만드는 채보는 덮어쓰지 않음
-STRUCTURED = {("03_marsungmin_jiljoo", 6, "normal"), ("03_marsungmin_jiljoo", 5, "normal")}
+STRUCTURED = {("03_proto_jiljoo", 6, "normal"), ("03_proto_jiljoo", 5, "normal")}
 
 if __name__ == "__main__":
     only = set(sys.argv[1:])  # 곡 id를 주면 그 곡만 (예: python -I tools/make_charts.py 13_entry)

@@ -3,7 +3,7 @@
 # ==========================================================
 # - 곡 목록 · 리듬게임 곡 정보 · 안내 방송 · 영상 목록에 아이 이름(name · player 칸)이 다시 들어오면 빨간 X 로 알려 줌
 # - 고치는 법: 저장소 맨 위에서 python3 tools/strip-names.py 를 돌려 다시 올리기 (name → nk, 가사 속 이름 → {N} {G} {F})
-# - 리듬게임 곡 정보 묶음(songs/all.json)이 meta.json 들과 다르면 알려 줌 → python3 tools/bundle-songs.py
+# - 리듬게임 곡 정보 묶음(songs/all.json)이 meta.json 들과 다르거나, 곡 id(폴더 이름)가 규칙에 안 맞으면 알려 줌 → python3 tools/bundle-songs.py
 # - 사이트 배포를 막지는 않음 (알림용)
 name: 공개 파일 이름 검사
 
@@ -38,5 +38,5 @@ jobs:
       - uses: actions/checkout@v4
       - name: 이름이 남았는지 검사
         run: python3 tools/strip-names.py --check
-      - name: 리듬게임 곡 정보 묶음(all.json)이 최신인지 검사
+      - name: 리듬게임 곡 정보 묶음(all.json)이 최신인지 · 곡 id에 이름이 없는지 검사
         run: python3 tools/bundle-songs.py --check
