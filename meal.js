@@ -173,6 +173,24 @@
     }
 
     // ---------- 그리기 ----------
+    // v2.236.3: 좌석표 이름이 칸보다 길면(긴 이름 · 좁은 휴대폰) 양쪽이 잘려 「브라이드 이…」처럼 보였음 → 칸에 맞을 때까지 글씨를 줄임 (최소 8px, 그래도 넘치면 두 줄 + …)
+    function fitNames() {
+        const o = document.getElementById('mealOv'); if (!o || o.style.display === 'none') return;
+        o.querySelectorAll('.ml-nm').forEach(n => {
+            n.style.fontSize = ''; n.classList.remove('cut');
+            const b = n.parentElement; if (!b || !b.clientWidth) return;
+            const over = () => n.scrollWidth > n.clientWidth + 1 || n.scrollHeight > b.clientHeight + 1;
+            if (!over()) return;
+            let fs = parseFloat(getComputedStyle(n).fontSize) || 12;
+            const r = n.clientWidth / n.scrollWidth;
+            if (r < 1) fs = Math.max(8, Math.floor(fs * r * 2) / 2);
+            n.style.fontSize = fs + 'px';
+            for (let i = 0; i < 12 && fs > 8 && over(); i++) { fs -= 0.5; n.style.fontSize = fs + 'px'; }
+            if (over()) n.classList.add('cut');
+        });
+    }
+    let fitT = 0;
+    window.addEventListener('resize', () => { clearTimeout(fitT); fitT = setTimeout(() => { if (S) fitNames(); }, 150); });
     function render() {
         if (!S) return;
         const o = ov(), c = S.cfg;
@@ -186,6 +204,7 @@
         else body = hero() + viewBoard();
         o.innerHTML = `<div class="ml-top"><button type="button" class="ml-x" data-act="close" aria-label="닫기">‹</button><b>🍱 ${esc((c && c.title) || '동계훈련 급식당번')}</b>${S.admin ? '<span class="ml-tag st">운영진</span>' : ''}</div>
             <div class="ml-wrap">${tabs}${body}</div>${S.tab === 'board' && c ? stickyBar() : ''}${S.pop ? popHtml() : ''}`;
+        if (S.tab === 'board') fitNames();
     }
     function hero() {
         const c = S.cfg, n = S.days.length;
@@ -216,7 +235,7 @@
         if (r) {
             const mine = isMineRow(r);
             const nm = r.taken ? '찼음' : esc(r.name);
-            return `<button type="button" class="ml-st ${h ? 'h f' : mine ? 'm' : 'f'}" data-act="seat" data-d="${x.d}" data-s="${esc(x.s)}">${h ? '<span class="ml-hl">후보&nbsp;</span>' : ''}${mine && !h ? '우리 집' : nm}</button>`;
+            return `<button type="button" class="ml-st ${h ? 'h f' : mine ? 'm' : 'f'}" data-act="seat" data-d="${x.d}" data-s="${esc(x.s)}"${r.taken ? '' : ` title="${esc(r.name)}"`}>${h ? '<span class="ml-hl">후보&nbsp;</span>' : ''}<span class="ml-nm">${mine && !h ? '우리 집' : nm}</span></button>`;
         }
         return `<button type="button" class="ml-st ${h ? 'h' : 'e'}${sel ? ' s' : ''}" data-act="seat" data-d="${x.d}" data-s="${esc(x.s)}">${sel ? '✓ 선택' : h ? '+ 후보' : '빈 칸'}</button>`;
     }
@@ -242,7 +261,7 @@
                 const ds = ymd(dd);
                 if (S.days.indexOf(ds) === -1) { cells.push(`<div class="ml-day off"><div class="ml-dh">${md(ds)}</div><div class="ml-offt">${ds < c.start || ds > c.end ? '' : '쉬는 날'}</div></div>`); continue; }
                 const sl = slotsOf(ds), past = ds < todayStr();
-                cells.push(`<div class="ml-day${sl.left ? '' : ' full'}${past ? ' past' : ''}"><div class="ml-dh">${md(ds)} <small>${DOW[dd.getDay()]}</small></div>${sl.main.map(seatHtml).join('')}${sl.hoo.map(seatHtml).join('')}<div class="ml-df">${sl.left ? '남은 ' + sl.left : '마감'}</div></div>`);
+                cells.push(`<div class="ml-day${sl.left ? '' : ' full'}${past ? ' past' : ''}"><div class="ml-dh">${md(ds)} <small>${DOW[dd.getDay()]}</small></div>${sl.main.map(seatHtml).join('')}${sl.hoo.map(seatHtml).join('')}<div class="ml-df">${sl.left ? '남은 ' + sl.left : '꽉 참'}</div></div>`);
             }
             const last = w.days[w.days.length - 1];
             return `<div class="ml-wk">${wi + 1}주차 · ${md(w.days[0])} ~ ${md(last)}</div><div class="ml-grid" style="--cols:${cols}">${cells.join('')}</div>`;

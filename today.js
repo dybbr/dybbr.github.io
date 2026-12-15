@@ -181,7 +181,8 @@
             const c = window.MEAL_CFG_EARLY;
             if (c && c.on) {
                 const tt = s => s ? new Date(String(s).replace(' ', 'T') + ':00+09:00').getTime() : NaN, now = Date.now(), op = tt(c.open), cl = tt(c.close);
-                if (now >= op && now <= cl) add({ k: 'meal', p: 25, ico: '🍱', bg: '#fff5dc', t: '동계훈련 급식당번 신청 받는 중', s: `${fmtMD(ymd(new Date(cl)))}까지`, act: '신청', fn: () => { try { MEAL.open(); } catch (e) {} } });
+                const has = x => x < Infinity;   // v2.236.3: 시작 · 마감 칸이 비면(마감 없음) NaN → 예전엔 할 일에 안 떴음
+                if (!(has(op) && now < op) && !(has(cl) && now >= cl) && !(c.end && ymd(new Date()) > c.end)) add({ k: 'meal', p: 25, ico: '🍱', bg: '#fff5dc', t: '동계훈련 급식당번 신청 받는 중', s: has(cl) ? `${fmtMD(ymd(new Date(cl)))}까지` : '마감 없음 · 미리 골라 두세요', act: '신청', fn: () => { try { MEAL.open(); } catch (e) {} } });
             }
         } catch (e) {}
         // 📢 안 읽은 공지
