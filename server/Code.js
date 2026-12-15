@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.73.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.74.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll", "saveFee"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1261,6 +1261,8 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "출석은 운영진만 부를 수 있어요." });
     } else if (a === "saveHw") {   // 🏠 v2.72.0: 집 숙제 내기 · 고치기 · 지우기는 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "집 숙제는 운영진만 낼 수 있어요." });
+    } else if (a === "saveFee") {   // 💰 v2.74.0: 회비 · 장부는 총무님 · 대표님 · 개발자만 (코치진도 안 됨)
+      if (!canMoneyRole(role)) return json({ result: "error", message: "회비 · 장부는 총무님 · 대표님만 고칠 수 있어요." });
     } else if (a === "savePoll") {   // 🗳 v2.73.0: 투표 만들기 · 마감 · 지우기는 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "투표는 운영진만 만들 수 있어요." });
     } else if (a === "saveCarplan") {   // 🚗 v2.49.0: 차량 배정은 운영진만
@@ -1301,6 +1303,7 @@ function doPost(e) {
       case "saveRoll":          return handleSaveRoll(ss, data, session);     // 📋 v2.71.0
       case "saveHw":            return handleSaveHw(ss, data, session);       // 🏠 v2.72.0
       case "savePoll":          return handleSavePoll(ss, data, session);     // 🗳 v2.73.0
+      case "saveFee":           return handleSaveFee(ss, data, session);      // 💰 v2.74.0
       case "saveNotice":        return handleSaveNotice(ss, data);
       case "deleteNotice":      return handleDeleteNotice(ss, data);
       case "submitOrder":       return handleSubmitOrder(ss, data, session);
@@ -2034,6 +2037,16 @@ function doGet(e) {
       if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
       if (p.action === "hwCheck") { var hwLock = LockService.getScriptLock(); if (!hwLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." }); try { return handleHwCheck(ss, session, p); } finally { hwLock.releaseLock(); } }
       return handleHw(ss, session, p);
+    }
+    // 💰 v2.74.0: 회비 · 지출 장부 — fee(읽기: 총무님 · 대표님 · 개발자는 전부, 그 밖은 우리 아이 회비 + 공개 지출) · feePay(납부 표시, 돈 권한만 · 잠금)
+    if (p.action === "fee" || p.action === "feePay") {
+      if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
+      if (p.action === "feePay") {
+        if (!canMoneyRole(role)) return json({ result: "error", message: "납부 표시는 총무님 · 대표님만 할 수 있어요." });
+        var fpLock = LockService.getScriptLock(); if (!fpLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." });
+        try { return handleFeePay(ss, session, p); } finally { fpLock.releaseLock(); }
+      }
+      return json(readFee(ss, session));
     }
     // 🗳 v2.73.0: 투표 · 설문 — polls(읽기) · pollVote(가정마다 한 표, 잠금 안에서 쓰고 답에 실어 보냄)
     if (p.action === "polls" || p.action === "pollVote") {
@@ -3940,6 +3953,176 @@ function handleSavePoll(ss, data, session) {
   var row = [id, title, desc, JSON.stringify(opts), pl.multi ? "Y" : "", until, grades, pl.pub ? "Y" : "", hit ? hit.by : who, hit ? hit.at : now, hit && hit.closed ? "Y" : ""];
   writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, row);
   return json({ result: "success", id: id });
+}
+
+// ==========================================================
+// 💰 v2.74.0: 회비 · 지출 장부 (사이트 v2.232.0, 하코 12-15 선택: 앱 개편 아이디어 8번)
+//   · 돈 권한 = 총무님(general) · 대표님(super) · 개발자(dev) — 코치진(sub)도 못 봄 (하코 결정)
+//   · 시트 「회비」 — 걷는 돈 한 건마다 한 줄 (ID · 항목 · 금액 · 기한 · 학년 · 메모 · 만든사람 · 만든일시)
+//   · 시트 「회비납부」 — 아이 한 명 × 회비 한 건 = 한 줄 (낸금액 · 낸날 · 방법 · 면제 · 낼금액(형제 할인 등, 비우면 회비 금액) · 메모)
+//   · 시트 「장부」 — 수입 · 지출 한 건마다 한 줄 (ID · 날짜 · 구분(수입/지출) · 분류 · 내용 · 금액 · 공개 · 기록자 · 기록일시)
+//     잔액 = 장부 수입 + 회비 낸 돈 − 장부 지출
+//   · 스크립트 속성 FEE_CFG — 입금 계좌(은행 · 번호 · 예금주) · 안내 한 줄 · 학부모에게 잔액 보이기
+//   · GET fee — 돈 권한: 모든 회비 · 아이마다 납부 · 장부 전부 · 합계 / 그 밖(보호자 · 코치진): 우리 아이 회비만 + 공개 장부 + (켜면) 잔액
+//   · GET feePay — 납부 표시 (돈 권한 · 잠금) / POST saveFee — 회비 · 장부 · 계좌 (돈 권한)
+// ==========================================================
+var FEE_SHEET_NAME = "회비";
+var FEE_HEADERS = ["ID", "항목", "금액", "기한", "학년", "메모", "만든사람", "만든일시"];
+var FEEP_SHEET_NAME = "회비납부";
+var FEEP_HEADERS = ["회비ID", "배번", "이름", "낸금액", "낸날", "방법", "면제", "낼금액", "메모", "기록자", "수정일시"];
+var BOOK_SHEET_NAME = "장부";
+var BOOK_HEADERS = ["ID", "날짜", "구분", "분류", "내용", "금액", "공개", "기록자", "기록일시"];
+function canMoneyRole(role) { return role === "general" || role === "super" || role === "dev"; }
+function feeAmt(v) { var n = parseInt(String(v == null ? "" : v).replace(/[^0-9]/g, ""), 10); return isNaN(n) ? 0 : Math.min(n, 100000000); }
+function feeCfg() { try { var c = JSON.parse(PropertiesService.getScriptProperties().getProperty("FEE_CFG") || "null"); return (c && typeof c === "object") ? c : {}; } catch (e) { return {}; } }
+function feeWho(session) { return session.role === "dev" ? "개발자" : roleName(session.role); }
+function feeGrades(g) {
+  g = String(g || "전체");
+  return g.indexOf("전체") !== -1 ? "전체" : g.split(",").map(function (x) { return String(x).replace(/[^0-9]/g, ""); }).filter(function (x, i, a) { return x.length === 1 && a.indexOf(x) === i; }).join(",") || "전체";
+}
+function feeCharges(ss) {
+  var sh = ss.getSheetByName(FEE_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, FEE_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim(); if (!id) continue;
+    out.push({ r: i + 2, id: id, title: String(v[i][1] || ""), amt: feeAmt(v[i][2]), due: hwCell(v[i][3]), grades: feeGrades(v[i][4]), memo: String(v[i][5] || ""), by: String(v[i][6] || ""), at: String(v[i][7] || "") });
+  }
+  return out.sort(function (a, b) { return a.at < b.at ? 1 : a.at > b.at ? -1 : 0; });
+}
+function feePays(ss) {
+  var sh = ss.getSheetByName(FEEP_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, FEEP_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim(); if (!id) continue;
+    out.push({ r: i + 2, id: id, no: parseInt(v[i][1], 10) || 0, name: String(v[i][2] || ""), amt: feeAmt(v[i][3]), d: hwCell(v[i][4]), how: String(v[i][5] || ""), ex: String(v[i][6]) === "Y", owe: feeAmt(v[i][7]), memo: String(v[i][8] || ""), by: String(v[i][9] || ""), at: String(v[i][10] || "") });
+  }
+  return out;
+}
+function bookRows(ss) {
+  var sh = ss.getSheetByName(BOOK_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, BOOK_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim(); if (!id) continue;
+    out.push({ r: i + 2, id: id, d: hwCell(v[i][1]), io: String(v[i][2]) === "수입" ? "in" : "out", cat: String(v[i][3] || ""), text: String(v[i][4] || ""), amt: feeAmt(v[i][5]), pub: String(v[i][6]) === "Y", by: String(v[i][7] || ""), at: String(v[i][8] || "") });
+  }
+  return out.sort(function (a, b) { return a.d < b.d ? 1 : a.d > b.d ? -1 : (a.at < b.at ? 1 : -1); });
+}
+function feeTargets(ss, ch) {   // 그 회비를 낼 선수 (학년 · 숨김 · 지도자 빼고)
+  var gs = ch.grades === "전체" ? null : ch.grades.split(",");
+  return readRosterRaw(ss).filter(function (r) {
+    if (!r.visible || /감독|코치|지도자/.test(String(r.grade || ""))) return false;
+    return !gs || gs.indexOf(mealGrade(r.grade)) !== -1;
+  });
+}
+function feeKids(ss, ch, pays) {   // 대상 선수 + 납부 줄이 있는 선수 → 아이마다 상태
+  var mine = pays.filter(function (x) { return x.id === ch.id; }), out = [], seen = {};
+  var put = function (no, name, pay) {
+    var k = rollKey(no, name); if (seen[k]) return; seen[k] = 1;
+    var owe = pay && pay.owe > 0 ? pay.owe : ch.amt, paid = pay ? pay.amt : 0;
+    var st = pay && pay.ex ? "ex" : paid >= owe && owe > 0 ? "ok" : paid > 0 ? "part" : "no";
+    out.push({ no: no, name: name, owe: owe, amt: paid, d: pay ? pay.d : "", how: pay ? pay.how : "", ex: !!(pay && pay.ex), memo: pay ? pay.memo : "", st: st });
+  };
+  feeTargets(ss, ch).forEach(function (r) { var pay = null; mine.forEach(function (x) { if (!pay && rollSame(x, r.no, r.name)) pay = x; }); put(r.no, r.name, pay); });
+  mine.forEach(function (x) { if (x.amt > 0 || x.ex) put(x.no, x.name, x); });
+  return out.sort(function (a, b) { return (a.no || 999) - (b.no || 999); });
+}
+function readFee(ss, session) {
+  var full = canMoneyRole(session.role), cfg = feeCfg(), t = hwToday(), y = t.slice(0, 4);
+  var charges = feeCharges(ss), pays = feePays(ss), book = bookRows(ss);
+  var live = {}; charges.forEach(function (c) { live[c.id] = c; });
+  var payIn = 0, duesY = 0, dues = {};
+  pays.forEach(function (x) {
+    if (!live[x.id] || !x.amt) return;
+    payIn += x.amt; if (x.d.slice(0, 4) === y) duesY += x.amt;
+    var m = (x.d || t).slice(0, 7), k = x.id + "|" + m, g = dues[k] = dues[k] || { id: x.id, title: live[x.id].title, m: m, amt: 0, n: 0, last: "" };
+    g.amt += x.amt; g.n++; if ((x.d || t) > g.last) g.last = x.d || t;
+  });
+  var bin = 0, bout = 0, yin = 0, yout = 0;
+  book.forEach(function (b) { if (b.io === "in") { bin += b.amt; if (b.d.slice(0, 4) === y) yin += b.amt; } else { bout += b.amt; if (b.d.slice(0, 4) === y) yout += b.amt; } });
+  var sum = { bal: bin + payIn - bout, yIn: yin + duesY, yOut: yout, duesY: duesY };
+  var pubCfg = { bank: cfg.bank || "", acct: cfg.acct || "", holder: cfg.holder || "", note: cfg.note || "", showBal: !!cfg.showBal };
+  var strip = function (o) { var c = {}; for (var k in o) if (k !== "r") c[k] = o[k]; return c; };
+  if (full) {
+    return { result: "success", full: true, today: t, cfg: pubCfg, sum: sum,
+      charges: charges.map(function (c) { var o = strip(c); o.kids = feeKids(ss, c, pays); return o; }),
+      book: book.map(strip), dues: Object.keys(dues).map(function (k) { return dues[k]; }) };
+  }
+  // 보호자 · 코치진: 우리 아이 회비만 · 공개 장부만
+  var cut = hwShift(t, -400), out = [];
+  charges.forEach(function (c) {
+    if (c.at.slice(0, 10) < cut && (!c.due || c.due < cut)) return;
+    var ks = feeKids(ss, c, pays).filter(function (k) { return scopeHasPlayer(session, k.no, k.name); });
+    if (!ks.length) return;
+    out.push({ id: c.id, title: c.title, amt: c.amt, due: c.due, memo: c.memo, kids: ks.map(function (k) { return { no: k.no, name: k.name, owe: k.owe, amt: k.amt, d: k.d, ex: k.ex, st: k.st }; }) });
+  });
+  var pubBook = book.filter(function (b) { return b.pub && b.d >= hwShift(t, -400); }).map(function (b) { return { d: b.d, io: b.io, cat: b.cat, text: b.text, amt: b.amt }; });
+  var res = { result: "success", full: false, today: t, cfg: pubCfg, charges: out, book: pubBook };
+  if (pubCfg.showBal) res.sum = sum;
+  return res;
+}
+// GET feePay&cid=F…&no=7&name=김부캉&amt=20000&d=2026-12-15&how=계좌&ex=0&owe=&memo= · &clear=1 이면 줄을 비움(미납으로)
+function handleFeePay(ss, session, p) {
+  var cid = cleanId(p.cid, 30), no = Math.max(0, Math.min(999, parseInt(p.no, 10) || 0)), nm = cleanText(p.name, 20);
+  if (!cid || (!no && !nm)) return json({ result: "error", message: "잘못된 요청이에요." });
+  var ch = null; feeCharges(ss).forEach(function (c) { if (c.id === cid) ch = c; });
+  if (!ch) return json({ result: "error", message: "회비를 찾지 못했어요. 새로 고쳐 주세요." });
+  if (!mealFindPlayer(ss, no, nm)) return json({ result: "error", message: "명단에 없는 선수예요." });
+  var sh = ensureSheet(ss, FEEP_SHEET_NAME, FEEP_HEADERS), hit = null;
+  feePays(ss).forEach(function (x) { if (!hit && x.id === cid && rollSame(x, no, nm)) hit = x; });
+  var now = mealNow();
+  if (String(p.clear) === "1") { if (hit) writeRow(sh, hit.r, ["", "", "", "", "", "", "", "", "", feeWho(session), now]); }
+  else {
+    var how = cleanText(p.how, 6); if (["계좌", "현금", "기타"].indexOf(how) === -1) how = "계좌";
+    var ex = String(p.ex) === "1", amt = ex ? 0 : feeAmt(p.amt), d = mealYmd(p.d) || hwToday(), owe = feeAmt(p.owe);
+    var row = [cid, no ? String(no) : "", nm, amt ? String(amt) : "", (amt || ex) ? d : "", amt ? how : "", ex ? "Y" : "", owe ? String(owe) : "", cleanText(p.memo, 60), feeWho(session), now];
+    writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, row);
+  }
+  var kid = feeKids(ss, ch, feePays(ss)).filter(function (k) { return rollSame(k, no, nm); })[0] || null;
+  return json({ result: "success", cid: cid, kid: kid });
+}
+// POST saveFee { charge:{id?,title,amt,due,grades,memo} } · { delCharge:id } · { entry:{id?,d,io,cat,text,amt,pub} } · { delEntry:id } · { cfg:{bank,acct,holder,note,showBal} }
+function handleSaveFee(ss, data, session) {
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." });
+  try {
+    var now = mealNow(), who = feeWho(session);
+    var newId = function (pre, list) { var id = pre + Utilities.formatDate(new Date(), "Asia/Seoul", "yyMMddHHmmss"), b = id, k = 0; while (list.some(function (x) { return x.id === id; })) id = b + String.fromCharCode(97 + (k++)); return id; };
+    if (data.cfg) {
+      var c = data.cfg;
+      PropertiesService.getScriptProperties().setProperty("FEE_CFG", JSON.stringify({ bank: cleanText(c.bank, 20), acct: cleanText(c.acct, 30).replace(/[^0-9\- ]/g, ""), holder: cleanText(c.holder, 20), note: cleanText(c.note, 80), showBal: !!c.showBal }));
+      return json({ result: "success" });
+    }
+    if (data.charge || data.delCharge) {
+      var sh = ensureSheet(ss, FEE_SHEET_NAME, FEE_HEADERS), list = feeCharges(ss);
+      var find = function (id) { id = cleanId(id, 30); var h = null; list.forEach(function (x) { if (x.id === id) h = x; }); return h; };
+      if (data.delCharge) {
+        var h = find(data.delCharge); if (!h) return json({ result: "error", message: "회비를 찾지 못했어요." });
+        if (feePays(ss).some(function (x) { return x.id === h.id && x.amt > 0; })) return json({ result: "error", message: "이미 낸 돈이 있어서 지울 수 없어요. 납부 표시를 먼저 지워 주세요." });   // 장부 잔액이 몰래 바뀌지 않게
+        writeRow(sh, h.r, ["", "", "", "", "", "", who, now]); return json({ result: "success", id: h.id }); }
+      var ch = data.charge, title = cleanText(ch.title, 40), amt = feeAmt(ch.amt);
+      if (!title) return json({ result: "error", message: "항목 이름을 적어 주세요." });
+      if (!amt) return json({ result: "error", message: "금액을 적어 주세요." });
+      var hit = ch.id ? find(ch.id) : null, id = hit ? hit.id : newId("F", list);
+      writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, [id, title, String(amt), mealYmd(ch.due), feeGrades(ch.grades), cleanText(ch.memo, 100), hit ? hit.by : who, hit ? hit.at : now]);
+      return json({ result: "success", id: id });
+    }
+    if (data.entry || data.delEntry) {
+      var bs = ensureSheet(ss, BOOK_SHEET_NAME, BOOK_HEADERS), bl = bookRows(ss);
+      var bfind = function (id) { id = cleanId(id, 30); var h = null; bl.forEach(function (x) { if (x.id === id) h = x; }); return h; };
+      if (data.delEntry) { var bh = bfind(data.delEntry); if (!bh) return json({ result: "error", message: "장부 줄을 찾지 못했어요." }); writeRow(bs, bh.r, ["", "", "", "", "", "", "", who, now]); return json({ result: "success", id: bh.id }); }
+      var e = data.entry, d = mealYmd(e.d), bamt = feeAmt(e.amt), io = e.io === "in" ? "수입" : "지출", text = cleanText(e.text, 60), cat = cleanText(e.cat, 10);
+      if (!d) return json({ result: "error", message: "날짜를 골라 주세요." });
+      if (!bamt) return json({ result: "error", message: "금액을 적어 주세요." });
+      if (!text && !cat) return json({ result: "error", message: "내용을 적어 주세요." });
+      var eh = e.id ? bfind(e.id) : null, eid = eh ? eh.id : newId("B", bl);
+      writeRow(bs, eh ? eh.r : bs.getLastRow() + 1, [eid, d, io, cat, text, String(bamt), e.pub ? "Y" : "", who, now]);
+      return json({ result: "success", id: eid });
+    }
+    return json({ result: "error", message: "잘못된 요청이에요." });
+  } finally { lock.releaseLock(); }
 }
 
 // ==========================================================
