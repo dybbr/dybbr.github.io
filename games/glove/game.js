@@ -35,7 +35,7 @@
   const need = L => Math.round(5 + L * 3 + L * L * .45);
   let S = null;
 
-  PZ.boot({ id: 'glove', unit: '점', bg: { night: '../catch/assets/a-bg-t.jpg' }, onBack });
+  PZ.boot({ id: 'glove', unit: '점', bg: { night: '../catch/assets/a-bg-t.jpg' }, onBack, autoPause: false });   // 앱 전환 멈춤은 아래 visibilitychange 가 따로 함
   const ST = PZ.stage, $ = s => ST.querySelector(s);
 
   // ---------- 그림 ----------

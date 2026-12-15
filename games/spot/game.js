@@ -314,7 +314,7 @@
   }
   PZ.on('home', home);
   PZ.on('pause', () => {
-    if (!S) return; const net = PZ.net.on();
+    if (!S || S.mode === 'duo') return; const net = PZ.net.on();   // 둘이서는 시간이 없어 멈춤 없음 (앱 전환 때 멈춤 창이 뜨지 않게)
     if (!net && !S.over && !S.pauseAt) S.pauseAt = PZ.now();
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${net ? '대결 중이에요. 나가면 대결이 끝나요.' : '시간도 같이 멈췄어요.'}</p><div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : S.mode === 'stage' ? 'toSel' : 'home'}">${net ? '대결 나가기' : S.mode === 'stage' ? '도감' : '처음 화면'}</button><button class="pz-btn hot" data-a="resume">계속하기</button></div>`);
     if (!net) { P1.style.visibility = 'hidden'; P2.style.visibility = 'hidden'; }

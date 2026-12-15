@@ -265,6 +265,16 @@
     // 휴대폰 뒤로 가기: 게임 중이면 멈춤 창 (cfg.onBack 이 처리)
     try { history.pushState({ pz: 1 }, ''); addEventListener('popstate', () => { if (cfg.onBack && cfg.onBack()) history.pushState({ pz: 1 }, ''); else history.back(); }); } catch (e) {}
     // 게임 중 화면 꺼짐 막기
-    let lock = null; PZ.awake = on => { try { if (on && navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(l => { lock = l; }).catch(() => {}); if (!on && lock) { lock.release(); lock = null; } } catch (e) {} };
+    //   [D49] 다른 앱에 갔다 오면 브라우저가 잠금을 스스로 풀어 버려서(lock 은 남아 있어 다시 안 걸던 것) → 돌아오면 다시 걺
+    let lock = null, want = false;
+    const req = () => { try { if (navigator.wakeLock && !lock) navigator.wakeLock.request('screen').then(l => { lock = l; l.addEventListener && l.addEventListener('release', () => { if (lock === l) lock = null; }); if (!want) { l.release(); lock = null; } }).catch(() => {}); } catch (e) {} };
+    PZ.awake = on => { want = !!on; try { if (on) req(); else if (lock) { lock.release(); lock = null; } } catch (e) {} };
+    // [D49] 다른 앱으로 가거나 화면이 꺼지면 게임을 멈춤 (전에는 기록 도전 시간 · 공이 뒤에서 계속 흘렀음)
+    //   대결 중 · 창이 열려 있을 때 · 첫 화면은 그대로. 스스로 멈추는 게임(리듬게임 · 글러브)은 cfg.autoPause:false
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden) { if (want) req(); return; }
+      if (cfg.autoPause === false || !ACT.pause || PZ.titleOn || PZ.isOpen() || PZ.net.on()) return;
+      try { ACT.pause(); } catch (e) {}
+    });
   };
 })();

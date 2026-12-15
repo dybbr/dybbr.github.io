@@ -195,12 +195,14 @@
     if (ok) { S.sc[S.turn] += S.word.lv; PZ.sfx.win(); PZ.fx.confetti(60); PZ.banner(`+${S.word.lv}점!`, `${t.n} 「${S.word.w}」 정답`, 1500); }
     else { PZ.sfx.lose(); PZ.banner(timeUp ? '시간 끝!' : '넘겼어요', `정답은 「${S.word.w}」`, 1500); }
     famScore(); const s0 = S;
-    setTimeout(() => {
-      if (S !== s0) return;
+    // [D49] 멈춤 창이 떠 있으면 풀릴 때까지 기다림 (전엔 「폰을 넘겨요」가 멈춤 창을 덮어써서 다음 차례 그림판이 숨고 시간이 안 갔음)
+    const pass = () => {
+      if (S !== s0) return; if (S.pauseAt) return void setTimeout(pass, 150);
       S.turn = (S.turn + 1) % S.tm.length; if (S.turn === 0) S.rd++;
       if (S.rd > S.o.rounds) return famResult();
       PZ.modal(`<div class="hero" style="background-image:url(../crossing/assets/bk-cheer.webp)"></div><h2>폰을 넘겨요!</h2><p><b style="color:${S.tm[S.turn].c}">${S.tm[S.turn].n}</b>에게 폰을 주세요</p><div class="row"><button class="pz-btn hot" data-a="fNext">받았어요</button></div>`);
-    }, 1600);
+    };
+    setTimeout(pass, 1600);
   }
   PZ.on('fNext', () => { PZ.close(); if (S && S.mode === 'fam') cover(); });
   PZ.on('fGot', () => S && S.mode === 'fam' && famEnd(true));
@@ -229,7 +231,7 @@
     if (!S) return; const net = PZ.net.on();
     if (!net && !S.pauseAt) S.pauseAt = PZ.now();
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${net ? '대결 중이에요. 나가면 대결이 끝나요.' : '그림과 시간이 같이 멈췄어요.'}</p><div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="resume">계속하기</button></div>`);
-    if (!net && P && S.mode === 'fam') P.el.style.visibility = 'hidden';
+    if (!net && P && (S.mode === 'fam' || S.mode === 'solo')) P.el.style.visibility = 'hidden';   // [D49] 혼자 하기도 멈춘 동안 그림을 숨김 (멈춰 놓고 그림을 오래 보면 순위가 불공평)
   });
   PZ.on('resume', () => { PZ.close(); if (S) S.pauseAt = 0; if (P) P.el.style.visibility = ''; });
   function onBack() {

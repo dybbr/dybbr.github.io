@@ -78,13 +78,15 @@
 .pz-card .ans span em { font:14px var(--uf); font-style:normal; color:var(--sub); margin-right:4px; }
 .pz-card .rule { margin:10px auto 0; width:max-content; max-width:100%; padding:10px 16px; border-radius:14px; background:#000c; box-shadow:0 0 0 3px var(--cc,#fff), 0 0 20px var(--cc,#fff); }
 .pz-card .rule b { font:30px var(--tf); color:var(--cc,#fff); font-weight:normal; }
+/* [D49] 멈춤 중엔 공 · 판정 글자 · 너구리 움직임도 멈춤 */
+#game.hold .fb, #game.hold .call, #game.hold .rac { animation-play-state:paused; }
 @media (prefers-reduced-motion: reduce) { .cb.edit .lamp:not(.on), .acts .ok2.ready, .cb .hd span.go { animation:none; } }
 </style>
 </head>
 <body>
 <script src="../rank.js?v=3"></script>
 <script src="../net.js?v=1"></script>
-<script src="../pzkit/pzkit.js?v=1"></script>
-<script src="game.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=3"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
