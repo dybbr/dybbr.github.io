@@ -30,7 +30,7 @@
     const getJ = params => fetch(apiGetUrl(params), { cache: 'no-store' }).then(r => r.json());
     const wait = ms => new Promise(r => setTimeout(r, ms));
     const catIco = (io, c) => ((io === 'in' ? CAT_IN : CAT_OUT).find(x => x[0] === c) || ['', io === 'in' ? '➕' : '➖'])[1];
-    const gradesText = g => (!g || g === '전체') ? '전체 학년' : g.split(',').sort().join('·') + '학년';
+    const gradesText = g => { if (!g || g === '전체') return '전체 학년'; const a = String(g).split(',').sort(), y = a.filter(x => x !== '7'); return (y.length ? y.join('·') + '학년' : '') + (y.length < a.length ? (y.length ? ' · ' : '') + '졸업생' : ''); };   // v2.236.5: 「7」= 새 학년도로 넘긴 뒤의 졸업생
     function today() { return (D && D.today) || ymd(new Date()); }
     function dueText(due) {
         if (!due) return '';

@@ -41,7 +41,7 @@
         if (ms < 24 * 3600e3) return `${Math.round(ms / 3600e3)}시간 남음`;
         return `D-${Math.ceil(ms / 864e5)}`;
     }
-    const gradesText = g => (!g || g === '전체') ? '전체 학년' : g.split(',').sort().join('·') + '학년';
+    const gradesText = g => { if (!g || g === '전체') return '전체 학년'; const a = String(g).split(',').sort(), y = a.filter(x => x !== '7'); return (y.length ? y.join('·') + '학년' : '') + (y.length < a.length ? (y.length ? ' · ' : '') + '졸업생' : ''); };   // v2.236.5: 「7」= 새 학년도로 넘긴 뒤의 졸업생
     const vArr = s => String(s == null ? '' : s).split(',').filter(String).map(Number);
 
     // ---------- 데이터 ----------

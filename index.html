@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.236.4 · 리듬게임 곡 id 정리";
+        const APP_VERSION = "v2.236.5 · 새 학년도 넘기기 점검";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -154,11 +154,11 @@
     <link rel="stylesheet" href="roll.css?v=2.229.0">
     <script src="roll.js?v=2.229.0" defer></script>   <!-- 📋 v2.229.0: 출석부 · 출석률 (서버 v2.71.0) -->
     <link rel="stylesheet" href="hw.css?v=2.230.0">
-    <script src="hw.js?v=2.230.0" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
+    <script src="hw.js?v=2.236.5" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
     <link rel="stylesheet" href="poll.css?v=2.231.0">
-    <script src="poll.js?v=2.231.0" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
+    <script src="poll.js?v=2.236.5" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
-    <script src="fee.js?v=2.232.0" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
+    <script src="fee.js?v=2.236.5" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
     <link rel="stylesheet" href="tour.css?v=2.234.0">
     <script src="tour.js?v=2.234.0" defer></script>   <!-- 🦉 v2.234.0: 부캉이 둘러보기 (처음 기기에서 한 번 · 내 정보 메뉴에서 다시 보기) -->
 
@@ -1902,6 +1902,10 @@
         .ss-opt input { width: 18px; height: 18px; margin: 0; }
         .ss-warn { background: #fffbeb; border: 1px solid #fde68a; color: #92400e; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 700; line-height: 1.55; }
         .ss-danger { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.55; }
+        .ss-sub { display: block; font-size: 11.5px; color: #64748b; font-weight: 700; line-height: 1.5; }
+        .ss-evs { margin: 4px 0 0; padding: 0; list-style: none; font-size: 12px; }
+        .ss-ev { padding: 3px 0; border-top: 1px dashed #e2e8f0; }
+        .ss-ev:first-child { border-top: none; }
         .ss-link { display: inline-block; margin-top: 6px; color: #0369a1; font-weight: 800; text-decoration: underline; cursor: pointer; background: none; border: none; padding: 0; font-size: 13px; }
         .uni-st { display: inline-flex; align-items: center; gap: 4px; margin-left: 3px; padding: 1px 7px 1px 6px; border-radius: 10px; background: rgba(255,255,255,.14); font-size: 11.5px; font-weight: 900; vertical-align: 1px; }
         .uni-st::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: #22c55e; box-shadow: 0 0 0 2px rgba(34,197,94,.25); }
@@ -3075,6 +3079,12 @@
     .ss-warn { background: #3a2a14 !important; border-color: #6b4f1d !important; color: #f5cf6b !important; }
     .ss-danger { background: #3a1d22 !important; border-color: #6b2d36 !important; color: #f0a3a3 !important; }
     .ss-chip { background: #151e2e !important; border-color: #2a374e !important; color: #dde3ec !important; }
+    .ss-head { color: #f1f5f9 !important; }   /* v2.236.5: 「2026학년도 → 2027학년도」가 남색 글씨라 어두운 창에서 안 보이던 것 */
+    .ss-list { color: #cbd5e1 !important; }   /* v2.236.5: 할 일 목록 글씨가 진회색이라 흐리던 것 */
+    .ss-box small { color: #94a3b8; }
+    .ss-link { color: #7dd3fc !important; }
+    .ss-sub { color: #94a3b8 !important; }
+    .ss-ev { border-color: #2a374e !important; }
     .season-stat { color: #bcc6d4 !important; }
     .season-due { background: #3a1d22 !important; border-color: #6b2d36 !important; color: #f0a3a3 !important; }
     .pos-tag { color: #b8c2d1 !important; background: rgba(148,163,184,.12); border-color: rgba(148,163,184,.28); }
@@ -4800,7 +4810,9 @@
     async function apiGetJson(params) {
         if (API_HEDGE_RE.test(params) && typeof AbortController !== 'undefined') return apiHedgeJson(params);
         const waits = /^action=login\b/.test(params) ? [6000, 9000, 15000]   // v2.64.0: 로그인은 보통 2초 — 막힌 요청은 서버에 닿지도 않으므로 6초면 끊고 다시
-                    : API_RETRY_RE.test(params) ? [12000, 15000, 20000] : [40000];
+                    : API_RETRY_RE.test(params) ? [12000, 15000, 20000]
+                    : /^action=seasonRollover\b/.test(params) ? [330000]   // v2.236.5: 백업 + 시트 여러 탭 — 서버 한도(6분)까지 기다림 (40초에 끊고 「연결이 끊겼어요」가 뜨던 것)
+                    : [40000];
         let err = null;
         for (let i = 0; i < waits.length; i++) {
             try { return await apiFetchJson(apiGetUrl(params), waits[i]); }
@@ -10742,7 +10754,8 @@
         const r = seasonStatusCache; if (!r) return;
         const stat = document.getElementById('seasonStat'), due = document.getElementById('seasonDue');
         const last = r.last;
-        stat.innerHTML = `지금 명단: <b>${r.season}학년도</b>` + (last ? ` · 마지막으로 넘긴 날: ${escapeHtml(String(last.at || '').slice(0, 10))} (${escapeHtml(last.by || '')}, ${last.season}학년도 → 졸업 ${last.grads}명)` : ' · 아직 넘긴 적 없어요');
+        stat.innerHTML = `지금 명단: <b>${r.season}학년도</b>` + (last ? ` · 마지막으로 넘긴 날: ${escapeHtml(String(last.at || '').slice(0, 10))} (${escapeHtml(last.by || '')}, ${last.season}학년도 → 졸업 ${last.grads}명)` : ' · 아직 넘긴 적 없어요')
+            + (r.wip ? `<br><span style="color:#dc2626;">⚠️ ${r.wip.season}학년도 넘기기가 중간에 멈췄어요 — 「새 학년도 넘기기」를 열어 이어서 해 주세요</span>` : '');   // v2.236.5 (서버 v2.75.0)
         const gc = r.gradContacts || {};
         if (gc.due > 0) due.innerHTML = `<div class="season-due"><span>🗑️ 졸업생 연락처 ${gc.due}명 — 보관 기간(3월 31일)이 지났어요</span><button type="button" onclick="seasonPurge()">지우기</button></div>`;
         else if (gc.total > 0) due.innerHTML = `<div class="season-stat">🗂️ 졸업생 연락처 ${gc.total}명 보관 중 · ${escapeHtml(gc.dueAfter || '')} 지나면 지우기 알림</div>`;
@@ -10780,8 +10793,9 @@
     }
     function renderSeasonPreview() {
         const r = seasonPv, body = document.getElementById('seasonBody'), go = document.getElementById('seasonGoBtn');
-        const R = r.roster || {}, C = r.contacts || {}, U = r.uniform || {};
+        const R = r.roster || {}, C = r.contacts || {}, U = r.uniform || {}, W = r.wip, S = r.shift;
         if (R.error || C.error) { body.innerHTML = `<div class="ss-danger">${escapeHtml(R.error || C.error)}</div>`; go.disabled = true; return; }
+        const wDone = k => !!(W && (W.done || []).indexOf(k) !== -1);
         const nG = (R.grads || []).length, from = R.from || {};
         const ups = [5, 4, 3, 2, 1].filter(g => from[g]).map(g => `${g}→${g + 1}학년 <b>${from[g]}명</b>`).join(' · ') || '없음';
         const chips = (R.grads || []).map(g => `<span class="ss-chip">${g.no ? 'No.' + g.no + ' ' : ''}${escapeHtml(g.name)}</span>`).join('');
@@ -10790,44 +10804,72 @@
         if ((C.odd || []).length) warn.push(`비상연락망에서 학년을 알 수 없는 줄: ${C.odd.map(x => escapeHtml(x.name || '(이름 없음)')).join(', ')}`);
         if ((r.onlyRoster || []).length) warn.push(`선수정보엔 6학년인데 비상연락망엔 6학년이 아닌 선수: ${r.onlyRoster.map(escapeHtml).join(', ')}`);
         if ((r.onlyContacts || []).length) warn.push(`비상연락망엔 6학년인데 선수정보엔 6학년이 아닌 선수: ${r.onlyContacts.map(escapeHtml).join(', ')}`);
+        if (S && (S.gradOnly || []).length) warn.push(`6학년만 대상인 앞으로의 일정은 그대로 둬요 (넘긴 뒤엔 새 6학년 일정으로 보여요): ${S.gradOnly.map(x => escapeHtml(x.d.slice(5).replace('-', '/') + ' ' + x.title)).join(', ')}`);
+        // 🔢 v2.236.5 (서버 v2.75.0): 학년이 적힌 다른 기록 — 같은 아이들을 계속 가리키게 한 학년씩
+        let shiftHtml = '';
+        if (S && !S.error) {
+            const evs = S.events || [], fees = S.fees || [], n = evs.length + (S.hw || 0) + (S.polls || 0) + fees.length + (S.meal ? 1 : 0) + (S.mealRows || 0);
+            const gt = g => String(g || '').split(',').sort().map(x => x === '7' ? '졸업생' : x).join('·');
+            const rows = [];
+            if (evs.length) rows.push(`📅 앞으로 있을 일정 <b>${evs.length}개</b>의 대상 학년<ul class="ss-evs">${evs.slice(0, 8).map(x => `<li class="ss-ev">${escapeHtml(x.d.slice(5).replace('-', '/'))} ${escapeHtml(x.title)} · ${escapeHtml(gt(x.from))} → <b>${escapeHtml(gt(x.to))}</b>학년</li>`).join('')}${evs.length > 8 ? `<li class="ss-ev">… 그 밖에 ${evs.length - 8}개</li>` : ''}</ul>`);
+            if (S.meal) rows.push(`🍱 ${escapeHtml(S.meal.title)} 신청 학년 ${escapeHtml(gt(S.meal.from))} → <b>${escapeHtml(gt(S.meal.to))}</b>` + (S.mealRows ? ` · 신청한 ${S.mealRows}줄 학년 표시도` : ''));
+            else if (S.mealRows) rows.push(`🍱 급식당번 신청 ${S.mealRows}줄 학년 표시`);
+            if (S.hw) rows.push(`🏠 안 끝난 집 숙제 <b>${S.hw}개</b>`);
+            if (S.polls) rows.push(`🗳 진행 중 투표 <b>${S.polls}개</b>`);
+            if (fees.length) rows.push(`💰 회비 <b>${fees.length}개</b>: ${fees.slice(0, 4).map(x => escapeHtml(x.title) + ' ' + escapeHtml(gt(x.from)) + '→' + escapeHtml(gt(x.to))).join(', ')}${fees.length > 4 ? ' …' : ''}`);
+            if (S.feeKeep) rows.push(`💰 졸업생이 아직 다 안 낸 회비 <b>${S.feeKeep}건</b>은 총무님 목록에 미납으로 남겨요`);
+            shiftHtml = n || S.feeKeep ? `<div class="ss-box">🔢 <b>학년이 적힌 다른 기록도 맞춰요</b> <small>(넘긴 뒤에도 같은 아이들을 가리키게)</small>
+                <ul class="ss-list" style="margin-top:4px;">${rows.map(x => '<li>' + x + '</li>').join('')}</ul>
+                <label class="ss-opt"><input type="checkbox" id="seasonShift" checked> 같이 맞추기</label>
+                <small class="ss-sub">새 학년 기준으로 이미 적어 둔 일정이 있으면 끄고, 넘긴 뒤 직접 고쳐 주세요. 지난 일정 · 출석 · 기록은 그대로예요.</small></div>` : '';
+        }
         body.innerHTML =
             (r.already ? `<div class="ss-danger">⚠️ ${r.season}학년도는 이미 넘겼어요 (${escapeHtml(String(r.last && r.last.at || ''))}). 한 번 더 넘기면 지금 6학년이 또 졸업 처리돼요 — 정말 필요할 때만 「다시 넘기기」를 누르세요.</div>` : '') +
+            (W ? `<div class="ss-danger">⚠️ ${escapeHtml(String(W.at || ''))}에 시작한 넘기기가 중간에 멈췄어요. 「이어서 넘기기」를 누르면 끝난 단계(${(W.done || []).length ? W.done.map(k => ({ roster: '선수정보', contacts: '비상연락망', uniform: '유니폼', feeKeep: '회비 미납 줄', fees: '회비', events: '일정', hw: '숙제', polls: '투표', mealRows: '급식 신청', mealCfg: '급식 학년' })[k] || k).join(' · ') : '백업'})는 건너뛰고 남은 것만 해요.
+                <label class="ss-opt" style="font-weight:700;"><input type="checkbox" id="seasonRestart"> 백업본으로 시트를 되돌려 놨어요 — 처음부터 다시</label></div>` : '') +
+            (r.late ? `<div class="ss-warn">⚠️ 3월(새 학기)이 지났어요. 지금 넘기면 <b>${r.season}학년도 → ${r.season + 1}학년도</b>로 적혀요. 지난 학년도를 넘기려던 거라면 먼저 개발자에게 물어봐 주세요.</div>` : '') +
             `<div class="ss-head">${r.season}학년도 → ${r.season + 1}학년도</div>` +
-            `<div class="ss-box">🎓 졸업 <b>${nG}명</b> <small>(${r.gradYear}년 졸업으로 기록)</small><div class="ss-chips">${chips || '<span class="ss-chip">없음</span>'}</div></div>` +
-            `<div class="ss-box">⬆️ ${ups}<br><small>감독 · 코치님은 그대로예요</small></div>` +
+            (wDone('roster') ? `<div class="ss-box">✅ 선수정보는 이미 넘겼어요 (졸업 · 학년 올림 끝)</div>`
+                : `<div class="ss-box">🎓 졸업 <b>${nG}명</b> <small>(${r.gradYear}년 졸업으로 기록)</small><div class="ss-chips">${chips || '<span class="ss-chip">없음</span>'}</div></div>` +
+                  `<div class="ss-box">⬆️ ${ups}<br><small>감독 · 코치님은 그대로예요</small></div>`) +
             (warn.length ? `<div class="ss-warn">${warn.map(w => '⚠️ ' + w).join('<br>')}</div>` : '') +
             `<div class="ss-box"><ul class="ss-list">
-                <li>💾 바꾸기 전에 <b>시트 전체를 드라이브에 백업</b> (같은 폴더)</li>
-                <li>👥 선수정보: 졸업생 ${nG}명 → 「졸업생 명단」 탭으로 옮김 (명단 탭 「🎓 졸업생」에서 볼 수 있어요)</li>
-                <li>🚨 비상연락망: 졸업생 ${(C.grads || []).length}명 → 「졸업생 연락망」 탭으로 옮김 · 졸업생 보호자는 더 이상 로그인 안 돼요 · ${r.gradYear}년 3월 31일이 지나면 지우기 알림</li>
-                <li>👕 유니폼 신청(${U.rows || 0}줄): 「${escapeHtml(U.archiveName || '')}」 탭으로 복사해 보관${U.archiveExists ? ' (이미 있어서 그대로)' : ''}
-                    <label class="ss-opt"><input type="checkbox" id="seasonClearUniform" checked> 보관 후 비우고 새로 시작</label>
-                    <small>체크를 끄면 졸업생 ${U.grads || 0}명 줄만 빼고 학년 +1</small></li>
-                <li>📅 일정 · 공지 · 구장은 그대로</li>
-            </ul></div>`;
+                <li>💾 ${W ? '백업은 처음 누를 때 만들었어요' + (W.backupName ? ' (' + escapeHtml(W.backupName) + ')' : '') : '바꾸기 전에 <b>시트 전체를 드라이브에 백업</b> (같은 폴더)'}</li>
+                <li>👥 선수정보: ${wDone('roster') ? '끝남' : `졸업생 ${nG}명 → 「졸업생 명단」 탭으로 옮김 (명단 탭 「🎓 졸업생」에서 볼 수 있어요)`}</li>
+                <li>🚨 비상연락망: ${wDone('contacts') ? '끝남' : `졸업생 ${(C.grads || []).length}명 → 「졸업생 연락망」 탭으로 옮김 · 졸업생 보호자는 더 이상 로그인 안 돼요 · ${r.gradYear}년 3월 31일이 지나면 지우기 알림`}</li>
+                <li>👕 유니폼 신청(${U.rows || 0}줄): ${wDone('uniform') ? '끝남' : `「${escapeHtml(U.archiveName || '')}」 탭으로 복사해 보관${U.archiveExists ? ' (이미 있어서 그대로)' : ''}`}
+                    ${W ? '' : `<label class="ss-opt"><input type="checkbox" id="seasonClearUniform" checked> 보관 후 비우고 새로 시작</label>
+                    <small class="ss-sub">체크를 끄면 졸업생 ${U.grads || 0}명 줄만 빼고 학년 +1</small>`}</li>
+                <li>📅 일정 · 공지 · 구장은 그대로${S && !S.error ? ' (앞으로 있을 일정의 대상 학년만 아래처럼 맞춰요)' : ''}</li>
+            </ul></div>` + shiftHtml;
         go.disabled = false;
-        go.textContent = r.already ? '⚠️ 다시 넘기기' : '🎓 넘기기';
+        go.textContent = W ? '▶ 이어서 넘기기' : r.already ? '⚠️ 다시 넘기기' : '🎓 넘기기';
     }
     async function seasonGo() {
         const r = seasonPv; if (!r || seasonBusy) return;
-        const nG = (r.roster.grads || []).length;
-        const ok = await bkConfirm(`${r.season}학년도를 넘길까요?`, { sub: `6학년 ${nG}명 졸업 · 나머지는 한 학년씩 올라가요. 바꾸기 전에 백업본을 만들어서 되돌릴 수 있어요.`, ok: r.already ? '다시 넘기기' : '넘기기', danger: true });
-        if (!ok) return;
-        const clear = document.getElementById('seasonClearUniform') && document.getElementById('seasonClearUniform').checked;
+        const nG = (r.roster.grads || []).length, W = r.wip;
+        const ok = await bkConfirm(W ? `${r.season}학년도 넘기기를 이어서 할까요?` : `${r.season}학년도를 넘길까요?`, { sub: W ? '끝난 단계는 건너뛰고 남은 것만 해요.' : `6학년 ${nG}명 졸업 · 나머지는 한 학년씩 올라가요. 바꾸기 전에 백업본을 만들어서 되돌릴 수 있어요.`, ok: W ? '이어서' : r.already ? '다시 넘기기' : '넘기기', danger: true });
+        if (!ok || seasonBusy) return;
+        const chk = id => { const el = document.getElementById(id); return el ? el.checked : null; };
+        const clear = chk('seasonClearUniform') !== false, shift = chk('seasonShift'), restart = !!chk('seasonRestart');
         const body = document.getElementById('seasonBody'), go = document.getElementById('seasonGoBtn'), close = document.getElementById('seasonClose');
         seasonBusy = true; go.disabled = true; close.disabled = true;
-        body.innerHTML = bkState('loading', '넘기는 중... (30초쯤 걸려요)', '백업하고 옮기는 중이캉 · 창을 닫지 마세요');
+        body.innerHTML = bkState('loading', '넘기는 중... (1~2분쯤 걸려요)', '백업하고 옮기는 중이캉 · 창을 닫지 마세요');
         let res;
         try {
-            res = await apiGetJson(`action=seasonRollover&expectR=${nG}&expectC=${(r.contacts.grads || []).length}&clearUniform=${clear ? 1 : 0}${r.already ? '&force=1' : ''}`);
-        } catch (e) { res = { result: 'error', message: '서버와 연결이 끊겼어요. 시트가 바뀌었는지 확인한 뒤 다시 해 주세요. (' + e.message + ')' }; }
+            res = await apiGetJson(`action=seasonRollover&expectR=${nG}&expectC=${(r.contacts.grads || []).length}&clearUniform=${clear ? 1 : 0}&shift=${shift === false ? 0 : 1}${restart ? '&restart=1' : ''}${r.already ? '&force=1' : ''}`);
+        } catch (e) { res = { result: 'error', code: 'net', message: '서버 답을 못 받았어요. 서버에서는 계속 진행 중일 수 있어요 — 1~2분 뒤 미리보기를 다시 열어 「이미 넘겼어요」 또는 「중간에 멈췄어요」가 보이는지 확인해 주세요. (' + e.message + ')' }; }
         seasonBusy = false; close.disabled = false;
         if (!res || res.result !== 'success') {
-            body.innerHTML = `<div class="ss-danger">${escapeHtml((res && res.message) || '넘기지 못했어요')}</div>` + (res && res.code === 'changed' ? '<button type="button" class="ss-link" onclick="openSeasonModal()">🔄 미리보기 다시 열기</button>' : '');
+            body.innerHTML = `<div class="ss-danger">${escapeHtml((res && (res.message || res.error)) || '넘기지 못했어요')}${res && !res.code ? '<br><small>넘기기가 중간에 멈췄을 수 있어요. 미리보기를 다시 열면 이어서 할 수 있어요 (서버 v2.75.0부터).</small>' : ''}</div>` + (res && res.code !== 'done' ? '<button type="button" class="ss-link" onclick="openSeasonModal()">🔄 미리보기 다시 열기</button>' : '');
+            seasonStatusCache = null; refreshSeasonStatus(true);
             return;
         }
-        body.innerHTML = `<div class="ss-head">✅ ${res.season}학년도 넘기기 끝!</div>
-            <div class="ss-box">🎓 졸업 <b>${res.grads}명</b> (${res.gradYear}년 졸업) · ⬆️ 학년 올림 <b>${res.bumped}명</b><br>🚨 졸업생 연락처 ${res.contacts}명 보관<br>👕 유니폼: ${escapeHtml(res.uniform || '')}</div>
+        const sh = res.shift, shTxt = sh ? [sh.events ? `일정 ${sh.events}개` : '', sh.hw ? `숙제 ${sh.hw}개` : '', sh.polls ? `투표 ${sh.polls}개` : '', sh.fees ? `회비 ${sh.fees}개` : '', sh.mealCfg ? `급식당번 ${sh.mealCfg}` : '', sh.feeKeep ? `졸업생 회비 미납 ${sh.feeKeep}건 남김` : ''].filter(Boolean).join(' · ') : '';
+        body.innerHTML = `<div class="ss-head">✅ ${res.season}학년도 넘기기 끝!${res.resumed ? ' (이어서)' : ''}</div>
+            <div class="ss-box">🎓 졸업 <b>${res.grads}명</b> (${res.gradYear}년 졸업) · ⬆️ 학년 올림 <b>${res.bumped}명</b><br>🚨 졸업생 연락처 ${res.contacts}명 보관<br>👕 유니폼: ${escapeHtml(res.uniform || '')}${shTxt ? '<br>🔢 학년 맞춤: ' + escapeHtml(shTxt) : ''}</div>
+            ${sh && (sh.gradOnly || []).length ? `<div class="ss-warn">⚠️ 6학년만 대상이던 앞으로의 일정은 그대로예요: ${sh.gradOnly.map(escapeHtml).join(', ')}</div>` : ''}
+            <div class="ss-box"><ul class="ss-list"><li>🧹 청소 당번 순서표의 졸업생 줄은 저절로 빠져요 (동생이 있는 가족은 「빠진 가족」에 떠요)</li><li>📞 집행부 번호 중 졸업생 보호자가 있으면 「연락망에서 못 찾음」으로 떠요 — 다시 지정해 주세요</li></ul></div>
             <div class="ss-box">💾 백업: ${escapeHtml(res.backupName || '')}<br><button type="button" class="ss-link" data-u="${escapeHtml(res.backupUrl || '')}" onclick="openUrl(this.dataset.u)">백업 파일 열기</button></div>`;
         go.textContent = '완료'; go.disabled = true;
         bkNotify('done', `${res.season + 1}학년도 시작이캉! 🎓`, `졸업 ${res.grads}명 · 학년 올림 ${res.bumped}명`);

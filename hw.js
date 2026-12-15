@@ -27,6 +27,7 @@
     const findP = k => pl().find(p => (Number(k.no) > 0 && Number(p.no) > 0) ? Number(p.no) === Number(k.no) : p.name === k.name) || null;
     const staffG = g => /감독|코치|지도자/.test(String(g || ''));
     const getJ = params => fetch(apiGetUrl(params), { cache: 'no-store' }).then(r => r.json());
+    const gradesText = g => { if (!g || g === '전체') return '전체 학년'; const a = String(g).split(',').sort(), y = a.filter(x => x !== '7'); return (y.length ? y.join('·') + '학년' : '') + (y.length < a.length ? (y.length ? ' · ' : '') + '졸업생' : ''); };   // v2.236.5: 「7」= 새 학년도로 넘긴 뒤의 졸업생
     const inGrades = (pln, g) => !pln || pln.grades === '전체' || !g || String(pln.grades).split(',').indexOf(String(g).trim()) !== -1;
 
     // ---------- 데이터 ----------
@@ -154,7 +155,7 @@
         const kids = ((D.kids) || []).filter(k => k.id === pln.id);
         const rows = tg.map(p => { const k = kids.find(x => key(x.no, x.name) === key(p.no, p.name)); return { p, days: k ? k.days : 0, any: k ? k.any : 0 }; }).sort((a, b) => b.days - a.days || (Number(a.p.no) || 999) - (Number(b.p.no) || 999));
         const live = pln.start <= t && pln.end >= t;
-        return `<div class="hw-pc${live ? ' live' : ''}"><div class="hw-ph"><b>${live ? '🟢 지금 숙제' : pln.start > t ? '🕒 예정' : '지난 숙제'}</b><span>${esc(md(pln.start))} ~ ${esc(md(pln.end))} · ${pln.grades === '전체' ? '전체 학년' : esc(pln.grades.split(',').join('·')) + '학년'}${pln.by ? ' · ' + esc(pln.by) : ''}</span></div>
+        return `<div class="hw-pc${live ? ' live' : ''}"><div class="hw-ph"><b>${live ? '🟢 지금 숙제' : pln.start > t ? '🕒 예정' : '지난 숙제'}</b><span>${esc(md(pln.start))} ~ ${esc(md(pln.end))} · ${esc(gradesText(pln.grades))}${pln.by ? ' · ' + esc(pln.by) : ''}</span></div>
             <ol class="hw-ol">${pln.items.map(it => `<li><b>${esc(it.t)}</b>${it.d ? ` <small>${esc(it.d)}</small>` : ''}</li>`).join('')}</ol>
             ${days.length ? `<div class="hw-sub">날짜마다 다 한 아이 <small>대상 ${tg.length}명</small></div><div class="hw-bars">${days.slice(-14).map(d => { const c = cnt[d] || 0; return `<div><u style="height:${Math.max(4, Math.round(100 * c / n))}%"></u><b>${c}</b><small>${dOf(d).getDate()}일</small></div>`; }).join('')}</div>
             <div class="hw-sub">선수마다 다 한 날 <small>${days.length}일 중</small></div><div class="hw-kids">${rows.map(r => `<span class="${r.days ? (r.days >= days.length ? 'all' : '') : 'zero'}"><i>${esc(r.p.no || '-')}</i>${esc(r.p.name)} <b>${r.days}</b></span>`).join('')}</div>` : '<p class="rl-tip">시작일이 되면 학부모 오늘 탭에 숙제 카드가 떠요.</p>'}
