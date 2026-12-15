@@ -3,6 +3,7 @@
 //   그대로 불러와 코드로 장면을 짜 맞춤. 틀린 곳도 코드로 만듦: 숨기기 · 바꾸기 · 색 바꾸기 · 뒤집기 · 크기 · 더하기 · 전광판 숫자 · 깃발 한 칸
 //   만든 틀린 곳은 두 그림을 실제로 그려 비교해서 "눈에 보이게 달라진 것"만 고름 (가려져 안 보이는 것은 버림)
 //   쓰는 법: SPOT.scene(stage) → 장면, await SPOT.load(장면), SPOT.diffs(장면, 씨앗, 개수, 단계) → { b: 바뀐 장면, regs: 틀린 곳 }, SPOT.draw(ctx, 장면)
+//   [D45-05] 🎨 일러스트 그림(CH 의 ill 장 · STAGES 의 ill)은 illu.js 가 그림 — 여기는 목록 · 차례(ORDER)만
 //   게임(games/spot)과 시안(games/retro/spot.html)이 함께 씀 — 둘 다 games/ 아래 한 단계라서 그림 주소 ../xxx 가 같음
 (function () {
   'use strict';
@@ -380,23 +381,33 @@
   TH.proNight = Object.assign({}, TH.party, { pro: 1, nc: [5, 6], ni: [7, 9], ns: [8, 10], isz: .8, csz: .78 });
   // 장: 이름 · 테마 · 배경(돌아가며) · 틀린 곳 수 · 단계
   const CH = [
-    { id: 'day', name: '맑은 낮 구장', icon: '☀️', sub: '처음은 여기부터 · 5곳', th: 'day', bgs: ['day', 'out', 'day2', 'out2', 'day', 'out', 'day2', 'out2'], n: 5, lv: 1 },
+    { id: 'day', head: '🧩 조립 그림 <small>처음 만든 64장 · 물건이 바뀜</small>', name: '맑은 낮 구장', icon: '☀️', sub: '처음은 여기부터 · 5곳', th: 'day', bgs: ['day', 'out', 'day2', 'out2', 'day', 'out', 'day2', 'out2'], n: 5, lv: 1 },
     { id: 'locker', name: '라커룸 책상', icon: '🧺', sub: '물건이 가득 · 5곳', th: 'locker', bgs: ['walnut', 'maple', 'felt', 'tray', 'walnut', 'maple', 'felt', 'tray'], n: 5, lv: 2, need: 4 },
     { id: 'dusk', name: '노을 구장', icon: '🌇', sub: '조금 더 꼼꼼히 · 6곳', th: 'dusk', bgs: ['sunset2', 'dusk', 'sunset3', 'sunset', 'sunset2', 'dusk', 'sunset3', 'sunset'], n: 6, lv: 2, need: 4 },
     { id: 'night', name: '밤 경기', icon: '🌙', sub: '어두워도 찾을 수 있어 · 6곳', th: 'night', bgs: ['night', 'plateN', 'night2', 'nightP', 'night', 'plateN', 'night2', 'night3'], n: 6, lv: 3, need: 4 },
     { id: 'party', name: '불꽃 축제', icon: '🎆', sub: '조금 어려움 · 7곳', th: 'party', bgs: ['fwW', 'fwP2', 'arcade', 'fwP', 'fwW', 'arcade2', 'fwP2', 'fwP'], n: 7, lv: 3, need: 4 },
     // 🔥 고수 그림 (불꽃 축제 다음, 앞 장에서 4그림이면 열림): 살짝 다른 색 · 크기 · 조금 옮기기 · 작은 물건 · 표정만
-    { id: 'pro1', name: '고수 · 빽빽한 구장', icon: '🔥', sub: '살짝 바뀐 곳 7곳 · 🔍 크게 보기', th: 'proDay', bgs: ['day', 'sunset2', 'out', 'sunset3', 'day2', 'dusk', 'out2', 'sunset'], n: 7, lv: 4, pro: 1, need: 4 },
+    { id: 'pro1', head: '🔥 고수 그림 <small>불꽃 축제 다음 · 아주 조금만 바뀜</small>', name: '고수 · 빽빽한 구장', icon: '🔥', sub: '살짝 바뀐 곳 7곳 · 🔍 크게 보기', th: 'proDay', bgs: ['day', 'sunset2', 'out', 'sunset3', 'day2', 'dusk', 'out2', 'sunset'], n: 7, lv: 4, pro: 1, need: 4 },
     { id: 'pro2', name: '고수 · 라커룸 대청소', icon: '🧹', sub: '물건 가득 · 살짝 바뀐 곳 8곳', th: 'proLocker', bgs: ['walnut', 'tray', 'maple', 'felt', 'walnut', 'tray', 'maple', 'felt'], n: 8, lv: 4, pro: 1, need: 4 },
-    { id: 'pro3', name: '고수 · 한밤의 축제', icon: '🌌', sub: '어둡고 빽빽 · 살짝 바뀐 곳 8곳', th: 'proNight', bgs: ['night', 'fwW', 'plateN', 'arcade', 'night2', 'fwP2', 'nightP', 'arcade2'], n: 8, lv: 4, pro: 1, need: 4 }
+    { id: 'pro3', name: '고수 · 한밤의 축제', icon: '🌌', sub: '어둡고 빽빽 · 살짝 바뀐 곳 8곳', th: 'proNight', bgs: ['night', 'fwW', 'plateN', 'arcade', 'night2', 'fwP2', 'nightP', 'arcade2'], n: 8, lv: 4, pro: 1, need: 4 },
+    // [D45-05] 🎨 일러스트 그림 (illu.js): 다른 게임 표지 · 키아트 · 관중석 그림 한 장의 안쪽 일부를 고침. 도감 맨 위에 보이고, 첫 장은 처음부터 열림
+    { id: 'ia', head: '🎨 일러스트 그림 <small>NEW · 그림 속 일부가 살짝 바뀜</small>', name: '부캉이 포스터', icon: '🎨', sub: '그림 속 일부만 바뀜 · 6곳', ill: ['ia1', 'ia2', 'ia3', 'ia4', 'ia5', 'ia6', 'ia7', 'ia8'], n: 6, lv: 2, first: 1 },
+    { id: 'ib', name: '포스터 가까이', icon: '🖼️', sub: '더 크게 · 더 꼼꼼히 · 7곳', ill: ['ib1', 'ib2', 'ib3', 'ib4', 'ib5', 'ib6', 'ib7', 'ib8'], n: 7, lv: 3, need: 4 },
+    { id: 'ic', name: '고수 · 관중석과 구장', icon: '🔥', sub: '아주 작은 곳 8곳 · 🔍 크게 보기', ill: ['ic1', 'ic2', 'ic3', 'ic4', 'ic5', 'ic6', 'ic7', 'ic8'], n: 8, lv: 4, pro: 1, need: 4 }
   ];
   const STAGES = [];
-  CH.forEach((c, ci) => c.bgs.forEach((bg, i) => STAGES.push({ id: c.id + (i + 1), ch: ci, no: i + 1, bg, th: TH[c.th], seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv })));
+  CH.forEach((c, ci) => (c.ill || c.bgs).forEach((bg, i) => STAGES.push(c.ill ? { id: c.id + (i + 1), ch: ci, no: i + 1, ill: bg, seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv }
+    : { id: c.id + (i + 1), ch: ci, no: i + 1, bg, th: TH[c.th], seed: 7919 * (ci + 1) + 131 * (i + 1), n: c.n, lv: c.lv })));
+  // 도감에 보이는 차례: 🎨 일러스트 → 🧩 조립 → 🔥 고수 (「다음 ▶」도 이 차례)
+  const CH_ORDER = CH.map((c, i) => i).sort((a, b) => (CH[a].ill ? 0 : 1) - (CH[b].ill ? 0 : 1) || a - b);
+  const ORDER = CH_ORDER.flatMap(ci => STAGES.filter(s => s.ch === ci));
   // 아무 씨앗으로 새 장면 (기록 도전 · 대결 — 그림이 끝없이)
+  //   1판 🎨 부캉이 포스터 → 2판 조립 그림(노을 · 밤 · 불꽃) → 3판 🎨 포스터 가까이
   function randomStage(seed, k) {
-    const r = mkRnd(seed * 31 + k * 7 + 1), ci = [[0, 1], [1, 2], [3, 4]][Math.min(2, k)][r() < .5 ? 0 : 1], c = CH[ci];
+    const r = mkRnd(seed * 31 + k * 7 + 1), id = k === 0 ? 'ia' : k === 2 ? 'ib' : pick(['dusk', 'night', 'party'], r), ci = CH.findIndex(c => c.id === id), c = CH[ci];
+    if (c.ill) return { id: 'r' + seed + '_' + k, ch: ci, no: 0, ill: pick(c.ill, r), seed: (seed + k * 104729) >>> 0, n: c.n === 7 ? 7 : 6, lv: c.lv };
     return { id: 'r' + seed + '_' + k, ch: ci, no: 0, bg: pick(c.bgs, r), th: TH[c.th], seed: (seed + k * 104729) >>> 0, n: c.n, lv: c.lv };
   }
 
-  window.SPOT = { W, H, SPR, BG, CH, TH, STAGES, GROUP, mkRnd, scene, load, draw, diffs, hit, box, randomStage, frame, img };
+  window.SPOT = { W, H, SPR, BG, CH, TH, STAGES, ORDER, CH_ORDER, GROUP, mkRnd, scene, load, draw, diffs, hit, box, randomStage, frame, img };
 })();
