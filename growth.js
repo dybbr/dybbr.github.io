@@ -251,13 +251,18 @@
         const sub = [p.grade && /^\d$/.test(String(p.grade)) ? p.grade + '학년' : p.grade, p.pos && p.pos !== '-' ? p.pos : '', p.bt && p.bt !== '-' ? p.bt : ''].filter(Boolean).join(' · ');
         const yrs = R.years.length > 1 ? `<div class="gr-yr">${R.years.map(y => `<button type="button" data-gr-y="${y}" class="${R.Y === y ? 'on' : ''}">${y}</button>`).join('')}<button type="button" data-gr-y="all" class="${R.Y === 'all' ? 'on' : ''}">전체</button></div>` : '';
         const head = `<div class="gr-card gr-me"><div class="gr-jsy">${esc(p.no || '-')}</div><div class="gr-who"><b>${esc(p.name)}</b><span>${esc(sub)}${sub ? ' · ' : ''}${R.games.length}경기 · ${R.tot.pa}타석</span></div></div>`;
-        if (!R.games.length) return yrs + head + `<div class="gr-card"><p class="gr-empty">아직 이 선수의 경기 기록이 없어요. 대표님이 경기 기록 앱으로 경기를 기록하면 여기에 저절로 쌓여요.</p></div>` + msHtml(R);
-        return yrs + head + `<div class="gr-card">${tilesHtml(R)}${pitHtml(R)}</div>
+        if (!R.games.length) return yrs + head + `<div class="gr-card"><p class="gr-empty">아직 이 선수의 경기 기록이 없어요. 대표님이 경기 기록 앱으로 경기를 기록하면 여기에 저절로 쌓여요.</p></div>` + extHtml() + msHtml(R);
+        return yrs + head + `<div class="gr-card">${tilesHtml(R)}${pitHtml(R)}</div>${extHtml()}
             <div class="gr-card"><div class="gr-h">📈 경기마다 쌓인 기록</div>
               <div class="gr-mt">${Object.keys(METRIC).map(k => `<button type="button" data-gr-m="${k}" class="${st.m === k ? 'on' : ''}">${METRIC[k]}</button>`).join('')}</div>
               ${chartSvg(R.series, st.m)}</div>
             ${lastYearHtml(R)}${msHtml(R)}${monthHtml(R)}${recentHtml(R)}`;
     }
+
+    // ---------- 다른 기능이 보태는 칸 (📋 출석 등) — fn(p, R) → Promise<html> ----------
+    const extras = [];
+    function addSection(fn) { if (typeof fn === 'function' && extras.indexOf(fn) === -1) extras.push(fn); }
+    const extHtml = () => extras.map((f, i) => `<div class="gr-ext" data-x="${i}"></div>`).join('');
 
     // ---------- 창 ----------
     const st = { R: null, recs: null, m: 'avg', p: null, opt: {} };
@@ -285,6 +290,7 @@
         const o = el(), R = st.R;
         o.querySelector('.gr-body').innerHTML = R ? bodyHtml(R) : '<p class="gr-empty">불러오는 중…</p>';
         o.querySelector('.gr-foot').hidden = !(R && R.games.length);
+        if (R) extras.forEach((f, i) => { try { Promise.resolve(f(R.p, R)).then(h => { if (st.R !== R) return; const ph = o.querySelector(`.gr-ext[data-x="${i}"]`); if (ph) ph.outerHTML = h || ''; }).catch(() => {}); } catch (e) {} });
     }
     function open(p, opt) {
         if (!p || !canSee(p)) { try { bkNotify('info', '우리 아이 성장 리포트만 볼 수 있캉', '보호자 · 운영진만 열 수 있어요'); } catch (e) {} return false; }
@@ -432,5 +438,5 @@
     function reg() { if (window.TD && TD.addSource) { TD.addSource(todayRows); return true; } return false; }
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
 
-    window.GROW = { open, close, isOpen, canSee, build, milestones, cardBlob, todayRows };
+    window.GROW = { open, close, isOpen, canSee, addSection, build, milestones, cardBlob, todayRows };
 })();

@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.70.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.71.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1257,6 +1257,8 @@ function doPost(e) {
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "구장 정보는 대표님만 수정할 수 있습니다." });
     } else if (a === "saveAttend") {   // 🙋 v2.49.0: 참석 · 이동 응답 — 학부모는 내 아이만(handleSaveAttend 가 검사), 운영진은 대신 입력 가능
       if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 응답할 수 있어요." });
+    } else if (a === "saveRoll") {   // 📋 v2.71.0: 출석 부르기는 운영진만 (대표님 · 개발자 · 코치진 · 총무님)
+      if (!isAdminRole(role)) return json({ result: "error", message: "출석은 운영진만 부를 수 있어요." });
     } else if (a === "saveCarplan") {   // 🚗 v2.49.0: 차량 배정은 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
@@ -1292,6 +1294,7 @@ function doPost(e) {
       case "saveGameRecord":    return handleSaveGameRecord(ss, data);   // ⚾ v2.46.0
       case "saveAttend":        return handleSaveAttend(ss, data, session);   // 🙋 v2.49.0
       case "saveCarplan":       return handleSaveCarplan(ss, data);           // 🚗 v2.49.0
+      case "saveRoll":          return handleSaveRoll(ss, data, session);     // 📋 v2.71.0
       case "saveNotice":        return handleSaveNotice(ss, data);
       case "deleteNotice":      return handleDeleteNotice(ss, data);
       case "submitOrder":       return handleSubmitOrder(ss, data, session);
@@ -2011,6 +2014,14 @@ function doGet(e) {
       var aIds = String(p.ids || "").split(",").map(function (x) { return cleanId(x, 30); }).filter(String).slice(0, 7);
       if (!aIds.length) return json({ result: "error", message: "일정 ID가 없습니다." });
       return json({ result: "success", admin: isAdminRole(role), ev: readAttend(ss, aIds, session) });
+    }
+    // 📋 v2.71.0: 출석부 — roll(일정 상세 · 최대 7개) · rollStats(출석률 · 한 선수 기록)
+    if (p.action === "roll" || p.action === "rollStats") {
+      if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
+      if (p.action === "rollStats") return handleRollStats(ss, session, p);
+      var rIds = String(p.ids || "").split(",").map(function (x) { return cleanId(x, 30); }).filter(String).slice(0, 7);
+      if (!rIds.length) return json({ result: "error", message: "일정 ID가 없습니다." });
+      return json({ result: "success", admin: isAdminRole(role), ev: readRoll(ss, rIds, session) });
     }
     // 🏆 v2.55.0 [D16-01]: 게임 팀 순위 — 로그인한 사람 누구나 (손님 포함) · 끝날 때 기록 1번 · 순위는 캐시
     if (p.action === "gameScore" || p.action === "gameRank" || p.action === "gameRankCfg") {
@@ -3583,6 +3594,116 @@ function readAttend(ss, ids, session) {
     });
   }
   return out;
+}
+
+// ==========================================================
+// 📋 v2.71.0: 출석부 · 출석률 (사이트 v2.229.0, 하코 12-15 선택: 앱 개편 아이디어 4번)
+//   · 시트 「출석」 — 일정 · 선수마다 한 줄 (출석 o · 지각 l · 결석 x · 공결 e = 미리 알린 결석 · 사유 · 기록자 · 기록일시)
+//   · 출석 부르기(쓰기)는 운영진(대표님 · 개발자 · 코치진 · 총무님)만 — POST saveRoll (일정 하나 · 선수 여럿 한 번에, 잠금 안에서)
+//   · 읽기: roll&ids= (일정 상세 · 최대 7개) — 운영진은 모두, 학부모는 내 아이 줄만
+//           rollStats&y=2026 — 선수마다 출석 · 지각 · 결석 · 공결 수와 달마다 (운영진은 모두 / 학부모는 내 아이 + 팀 평균 출석률 숫자만)
+//           rollStats&y=&no=&name= — 한 선수의 일정마다 기록 (학부모는 내 아이만)
+//   · 출석률 = (출석 + 지각) ÷ (출석 + 지각 + 결석) — 공결은 빼고 셈
+//   · 「일정」 · 「참석응답」 탭은 건드리지 않음
+// ==========================================================
+var ROLL_SHEET_NAME = "출석";
+var ROLL_HEADERS = ["일정ID", "날짜", "구분", "배번", "이름", "출석", "사유", "기록자", "기록일시"];
+var ROLL_ST = ["o", "l", "x", "e"];
+function rollRows(ss) {
+  var sh = ss.getSheetByName(ROLL_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, ROLL_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim();
+    if (!id) continue;
+    var d = v[i][1] instanceof Date ? Utilities.formatDate(v[i][1], "Asia/Seoul", "yyyy-MM-dd") : String(v[i][1] || "").trim();
+    out.push({ r: i + 2, ev: id, d: d, t: String(v[i][2] || ""), no: parseInt(v[i][3], 10) || 0, name: String(v[i][4] || "").trim(), s: String(v[i][5] || "").trim(), why: String(v[i][6] || ""), by: String(v[i][7] || ""), at: String(v[i][8] || "") });
+  }
+  return out;
+}
+function rollSame(a, no, name) { return (no > 0 && a.no > 0) ? a.no === no : (!!name && a.name === name); }
+function rollKey(no, name) { return no > 0 ? "n" + no : "m" + name; }
+function handleSaveRoll(ss, data, session) {
+  var ev = cleanId(data.ev, 30), d = mealYmd(data.date), t = cleanText(data.type, 10);
+  var marks = Array.isArray(data.marks) ? data.marks.slice(0, 80) : [];
+  if (!ev || !d) return json({ result: "error", message: "일정을 알 수 없어요." });
+  if (!marks.length) return json({ result: "error", message: "보낼 출석이 없어요." });
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요. 잠시 후 다시 해 주세요." });
+  try {
+    var sh = ensureSheet(ss, ROLL_SHEET_NAME, ROLL_HEADERS);
+    var rows = rollRows(ss).filter(function (x) { return x.ev === ev; });
+    var who = session.role === "dev" ? "개발자" : roleName(session.role), stamp = mealNow(), saved = 0, seen = {};
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i] || {};
+      var no = Math.max(0, Math.min(999, parseInt(m.no, 10) || 0)), nm = cleanText(m.name, 20);
+      if (!no && !nm) continue;
+      var k = rollKey(no, nm); if (seen[k]) continue; seen[k] = 1;
+      var st = ROLL_ST.indexOf(String(m.s)) !== -1 ? String(m.s) : "";
+      var why = (st === "o" || !st) ? "" : cleanText(m.why, 40);
+      var row = [ev, d, t, no ? String(no) : "", nm, st, why, who, stamp];
+      var hit = null;
+      for (var r = 0; r < rows.length; r++) if (rollSame(rows[r], no, nm)) { hit = rows[r]; break; }
+      if (hit) {
+        if (hit.s === st && hit.why === why && hit.d === d) continue;   // 그대로면 안 씀 (기록자 · 시각 유지)
+        writeRow(sh, hit.r, row);
+      } else {
+        if (!st) continue;
+        var at = sh.getLastRow() + 1;
+        writeRow(sh, at, row);
+        rows.push({ r: at, ev: ev, d: d, no: no, name: nm, s: st, why: why });
+      }
+      saved++;
+    }
+    return json({ result: "success", saved: saved, updated: stamp });
+  } finally {
+    lock.releaseLock();
+  }
+}
+// GET roll&ids=a,b — 일정마다 { rows, cnt, by, at } (학부모: 내 아이 줄만, 인원 숫자 없음)
+function readRoll(ss, ids, session) {
+  var admin = isAdminRole(session && session.role), out = {};
+  ids.forEach(function (id) { out[id] = { rows: [], cnt: { o: 0, l: 0, x: 0, e: 0 }, by: "", at: "" }; });
+  rollRows(ss).forEach(function (x) {
+    var o = out[x.ev];
+    if (!o || !x.s) return;
+    if (admin) {
+      o.cnt[x.s] = (o.cnt[x.s] || 0) + 1;
+      if (x.at > o.at) { o.at = x.at; o.by = x.by; }
+      o.rows.push({ no: x.no, name: x.name, s: x.s, why: x.why });
+    } else if (scopeHasPlayer(session, x.no, x.name)) o.rows.push({ no: x.no, name: x.name, s: x.s, why: x.why });
+  });
+  if (!admin) ids.forEach(function (id) { delete out[id].cnt; delete out[id].by; delete out[id].at; });
+  return out;
+}
+function rollRate(x) { var n = x.o + x.l + x.x; return n ? (x.o + x.l) / n : -1; }
+function handleRollStats(ss, session, p) {
+  var admin = isAdminRole(session.role), y = /^\d{4}$/.test(String(p.y || "")) ? String(p.y) : "";
+  var no = Math.max(0, Math.min(999, parseInt(p.no, 10) || 0)), nm = cleanText(p.name, 20);
+  var rows = rollRows(ss).filter(function (r) { return ROLL_ST.indexOf(r.s) !== -1 && (!y || r.d.slice(0, 4) === y); });
+  var P = {}, evs = {}, years = {};
+  rollRows(ss).forEach(function (r) { if (/^\d{4}/.test(r.d)) years[r.d.slice(0, 4)] = 1; });
+  rows.forEach(function (r) {
+    evs[r.ev] = 1;
+    var k = rollKey(r.no, r.name);
+    var x = P[k] = P[k] || { no: r.no, name: r.name, o: 0, l: 0, x: 0, e: 0, m: {}, last: "" };
+    x[r.s]++;
+    var mm = r.d.slice(0, 7);
+    (x.m[mm] = x.m[mm] || [0, 0, 0, 0])[ROLL_ST.indexOf(r.s)]++;
+    if (r.d > x.last) x.last = r.d;
+  });
+  var list = Object.keys(P).map(function (k) { return P[k]; });
+  var rs = list.map(rollRate).filter(function (v) { return v >= 0; });
+  var team = rs.length ? Math.round(rs.reduce(function (a, b) { return a + b; }, 0) / rs.length * 1000) / 1000 : -1;
+  var out = { result: "success", y: y, years: Object.keys(years).sort(), n: Object.keys(evs).length, team: team, admin: admin };
+  if (no || nm) {   // 한 선수 — 일정마다
+    if (!admin && !scopeHasPlayer(session, no, nm)) return json({ result: "error", message: "우리 아이 기록만 볼 수 있어요." });
+    out.hist = rows.filter(function (r) { return rollSame(r, no, nm); }).sort(function (a, b) { return a.d < b.d ? -1 : a.d > b.d ? 1 : 0; })
+      .map(function (r) { return { ev: r.ev, d: r.d, t: r.t, s: r.s, why: r.why }; });
+    return json(out);
+  }
+  out.players = admin ? list : list.filter(function (x) { return scopeHasPlayer(session, x.no, x.name); });
+  return json(out);
 }
 
 // ==========================================================
