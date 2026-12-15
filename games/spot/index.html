@@ -6,7 +6,7 @@
 <title>틀린 그림 찾기 · 대연초 야구부 게임</title>
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" href="../../icons/favicon-48.png">
-<link rel="stylesheet" href="../pzkit/pzkit.css?v=11">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=12">
 <style>
 /* [D45-02] 틀린 그림 찾기 — 위아래 두 그림에서 다른 곳 찾기 (games/spot/)
    시안 A(위아래 · 도감) + B(마주 보고 둘이)에서 완성 (games/retro/spot.html). 그림은 scene.js 가 다른 게임 그림을 짜 맞춰 만듦 */
@@ -42,7 +42,7 @@
 .sp.rush .tip { font-size:13.5px; }
 .sp.race .info { display:none; } .sp.race .tbar { top:96px; }
 /* 📖 도감 */
-.sp-sel .sc { position:absolute; left:0; right:0; top:54px; bottom:84px; overflow-y:auto; padding:4px 10px 16px; -webkit-overflow-scrolling:touch; }
+.sp-sel .sc { position:absolute; left:0; right:0; top:112px; bottom:84px; overflow-y:auto; padding:4px 10px 16px; -webkit-overflow-scrolling:touch; }
 .sp-sel .ch { padding:10px 10px 12px; margin-bottom:10px; }
 .sp-sel .ch .hd { display:flex; align-items:center; gap:10px; }
 .sp-sel .ch .hd i { font-style:normal; font-size:26px; }
@@ -51,12 +51,14 @@
 .sp-sel .ch .hd span { margin-left:auto; font:16px var(--nf); color:var(--gold); }
 .sp-sel .ch .hd span small { color:var(--sub); }
 .sp-sel .ch.lock { opacity:.6; }
-.sp-sel .ch.pro { box-shadow:inset 0 0 0 1.5px #ff8a1f88, 0 0 18px #ff3b6b33; background:linear-gradient(180deg,#3a1430e8,#140a2ee8); }
-.sp-sel .ch.pro .hd b { color:#ffb36b; }
-.sp-sel .proh { margin:16px 4px 8px; font:16px var(--tf); color:#ffb36b; display:flex; align-items:center; gap:8px; }
-.sp-sel .proh small { font:12.5px var(--uf); color:var(--sub); }
-.sp-sel .proh.ill { margin-top:6px; color:#7fe8ff; } .sp-sel .proh.old { color:#ffe27a; }
-.sp-sel .proh:first-child { margin-top:4px; }
+.sp-sel .tabs { position:absolute; left:10px; right:10px; top:56px; display:flex; gap:6px; }
+.sp-sel .tab { flex:1; height:50px; border:0; border-radius:12px; background:#ffffff10; box-shadow:inset 0 0 0 1.5px #ffffff26; color:var(--sub); display:flex; flex-direction:column; align-items:center; justify-content:center; gap:1px; padding:0; }
+.sp-sel .tab b { font:17px var(--tf); font-weight:normal; letter-spacing:.5px; } .sp-sel .tab small { font:11.5px var(--uf); }
+.sp-sel .tab.on { color:#fff; } .sp-sel .tab.easy.on { background:linear-gradient(180deg,#3fe07a,#1a9a4c); box-shadow:0 0 14px #3fe07a66; }
+.sp-sel .tab.normal.on { background:linear-gradient(180deg,#ffb93f,#e0780f); box-shadow:0 0 14px #ffb93f66; } .sp-sel .tab.hard.on { background:linear-gradient(180deg,#ff5f86,#b81c4a); box-shadow:0 0 14px #ff3b6b66; }
+.sp-sel .mdesc { margin:2px 4px 8px; font-size:13px; color:var(--sub); text-align:center; }
+.sp-sel.normal .ch { box-shadow:inset 0 0 0 1.5px #ffb93f66; } .sp-sel.hard .ch { box-shadow:inset 0 0 0 1.5px #ff5f8677, 0 0 18px #ff3b6b22; background:linear-gradient(180deg,#3a1430e8,#140a2ee8); }
+.sp .info em.md { font:normal 11px var(--tf); padding:2px 6px; border-radius:6px; color:#fff; margin-right:2px; } .md.easy { background:#1fae58; } .md.normal { background:#e0820f; } .md.hard { background:#d0275a; }
 .sp-sel .g { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
 .sp-sel .s { position:relative; border:0; border-radius:9px; padding:0; background:#0b1030; box-shadow:inset 0 0 0 1.5px #ffffff22; color:#fff; overflow:hidden; aspect-ratio:3/2; }
 .sp-sel .s .th { position:absolute; inset:0; display:grid; place-items:center; }
@@ -92,9 +94,9 @@
 <script src="../rank.js?v=3"></script>
 <script src="../net.js?v=1"></script>
 <script src="../pzkit/pzkit.js?v=1"></script>
-<script src="scene.js?v=3"></script>
+<script src="scene.js?v=4"></script>
 <script src="illu.js?v=1"></script>
 <script src="illu-spots.js?v=1"></script>
-<script src="game.js?v=3"></script>
+<script src="game.js?v=4"></script>
 </body>
 </html>
