@@ -65,6 +65,8 @@ html.ml-lock .ui-zoom-ctrl { display: none !important; }
 .ml-df{font-size:10.5px;text-align:center;color:var(--sub);margin-top:4px}
 .ml-day.full .ml-df{color:#94a3b8}
 .ml-hl{display:none}
+.ml-nm{display:block;min-width:0;max-width:100%;overflow:hidden;text-align:center;line-height:1.12;white-space:normal;word-break:keep-all}   /* v2.236.3: 긴 이름이 양쪽으로 잘리던 것 → 띄어쓰기에서 두 줄 · 그래도 넘치면 meal.js fitNames 가 글씨를 줄임 */
+.ml-nm.cut{overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
 .ml-side{display:none}
 .ml-big{font-size:20px;font-weight:800}
 .ml-how{background:var(--soft);border:1px dashed #94a3b8;border-radius:12px;padding:10px 12px;font-size:12.5px;color:#334155;margin-top:12px;word-break:keep-all}
