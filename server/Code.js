@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.71.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.72.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1259,6 +1259,8 @@ function doPost(e) {
       if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 응답할 수 있어요." });
     } else if (a === "saveRoll") {   // 📋 v2.71.0: 출석 부르기는 운영진만 (대표님 · 개발자 · 코치진 · 총무님)
       if (!isAdminRole(role)) return json({ result: "error", message: "출석은 운영진만 부를 수 있어요." });
+    } else if (a === "saveHw") {   // 🏠 v2.72.0: 집 숙제 내기 · 고치기 · 지우기는 운영진만
+      if (!isAdminRole(role)) return json({ result: "error", message: "집 숙제는 운영진만 낼 수 있어요." });
     } else if (a === "saveCarplan") {   // 🚗 v2.49.0: 차량 배정은 운영진만
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
@@ -1295,6 +1297,7 @@ function doPost(e) {
       case "saveAttend":        return handleSaveAttend(ss, data, session);   // 🙋 v2.49.0
       case "saveCarplan":       return handleSaveCarplan(ss, data);           // 🚗 v2.49.0
       case "saveRoll":          return handleSaveRoll(ss, data, session);     // 📋 v2.71.0
+      case "saveHw":            return handleSaveHw(ss, data, session);       // 🏠 v2.72.0
       case "saveNotice":        return handleSaveNotice(ss, data);
       case "deleteNotice":      return handleDeleteNotice(ss, data);
       case "submitOrder":       return handleSubmitOrder(ss, data, session);
@@ -2022,6 +2025,12 @@ function doGet(e) {
       var rIds = String(p.ids || "").split(",").map(function (x) { return cleanId(x, 30); }).filter(String).slice(0, 7);
       if (!rIds.length) return json({ result: "error", message: "일정 ID가 없습니다." });
       return json({ result: "success", admin: isAdminRole(role), ev: readRoll(ss, rIds, session) });
+    }
+    // 🏠 v2.72.0: 집 숙제 — hw(숙제 · 체크 읽기) · hwCheck(우리 아이 하루 체크, 잠금 안에서 쓰고 답에 실어 보냄)
+    if (p.action === "hw" || p.action === "hwCheck") {
+      if (!session || !canSeeBoard(role)) return json({ result: "error", message: "로그인한 뒤에 볼 수 있어요." });
+      if (p.action === "hwCheck") { var hwLock = LockService.getScriptLock(); if (!hwLock.tryLock(20000)) return json({ result: "error", message: "서버가 바빠요." }); try { return handleHwCheck(ss, session, p); } finally { hwLock.releaseLock(); } }
+      return handleHw(ss, session, p);
     }
     // 🏆 v2.55.0 [D16-01]: 게임 팀 순위 — 로그인한 사람 누구나 (손님 포함) · 끝날 때 기록 1번 · 순위는 캐시
     if (p.action === "gameScore" || p.action === "gameRank" || p.action === "gameRankCfg") {
@@ -3704,6 +3713,114 @@ function handleRollStats(ss, session, p) {
   }
   out.players = admin ? list : list.filter(function (x) { return scopeHasPlayer(session, x.no, x.name); });
   return json(out);
+}
+
+// ==========================================================
+// 🏠 v2.72.0: 집 숙제 훈련 체크 (사이트 v2.230.0, 하코 12-15 선택: 앱 개편 아이디어 6번)
+//   · 시트 「숙제」 — 숙제마다 한 줄 (ID · 시작 · 끝 · 학년 · 항목 JSON [{t 이름, d 설명}] 최대 6개 · 낸 사람 · 수정일시)
+//     운영진(대표님 · 개발자 · 코치진 · 총무님)이 내기 · 고치기 · 지우기 (POST saveHw)
+//   · 시트 「숙제체크」 — 날짜 · 아이마다 한 줄 (날짜 · 숙제ID · 배번 · 이름 · 한 항목 번호 「0,2」 · 수정일시)
+//     보호자가 우리 아이 것만 오늘 · 어제 · 그제까지 체크 (GET hwCheck, 운영진은 대신 체크 가능)
+//   · GET hw — 지금 · 최근 숙제 + 날짜마다 「다 한 아이 수」(이름 없음) + 우리 아이 체크(학부모) / 선수마다 다 한 날 수(운영진)
+//     &all=1&no=&name= — 한 아이의 모든 체크 (성장 리포트, 학부모는 내 아이만)
+// ==========================================================
+var HW_SHEET_NAME = "숙제";
+var HW_HEADERS = ["ID", "시작", "끝", "학년", "항목", "낸사람", "수정일시"];
+var HWC_SHEET_NAME = "숙제체크";
+var HWC_HEADERS = ["날짜", "숙제ID", "배번", "이름", "한것", "수정일시"];
+function hwToday() { return Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd"); }
+function hwShift(ymd, n) { var a = ymd.split("-").map(Number), d = new Date(Date.UTC(a[0], a[1] - 1, a[2])); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function hwCell(v) { return v instanceof Date ? Utilities.formatDate(v, "Asia/Seoul", "yyyy-MM-dd") : String(v == null ? "" : v).trim(); }
+function hwPlans(ss) {
+  var sh = ss.getSheetByName(HW_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, HW_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var id = String(v[i][0] || "").trim(); if (!id) continue;
+    var items = []; try { items = JSON.parse(String(v[i][4] || "[]")); } catch (e) { items = []; }
+    out.push({ r: i + 2, id: id, start: hwCell(v[i][1]), end: hwCell(v[i][2]), grades: String(v[i][3] || "전체"), items: Array.isArray(items) ? items : [], by: String(v[i][5] || ""), at: String(v[i][6] || "") });
+  }
+  return out.sort(function (a, b) { return a.start < b.start ? 1 : a.start > b.start ? -1 : 0; });
+}
+function hwChecks(ss) {
+  var sh = ss.getSheetByName(HWC_SHEET_NAME);
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(2, 1, sh.getLastRow() - 1, HWC_HEADERS.length).getValues(), out = [];
+  for (var i = 0; i < v.length; i++) {
+    var d = hwCell(v[i][0]); if (!d) continue;
+    out.push({ r: i + 2, d: d, id: String(v[i][1] || ""), no: parseInt(v[i][2], 10) || 0, name: String(v[i][3] || "").trim(), v: String(v[i][4] == null ? "" : v[i][4]) });
+  }
+  return out;
+}
+function hwDone(c, plan) { if (!plan || !plan.items.length) return false; var s = String(c.v).split(",").filter(String); return s.length >= plan.items.length; }
+function hwPub(pl) { return { id: pl.id, start: pl.start, end: pl.end, grades: pl.grades, items: pl.items, by: pl.by, at: pl.at }; }
+function handleHw(ss, session, p) {
+  var admin = isAdminRole(session.role), t = hwToday();
+  var plans = hwPlans(ss), checks = hwChecks(ss);
+  if (String(p.all) === "1") {   // 한 아이 모든 체크 (성장 리포트)
+    var no = Math.max(0, Math.min(999, parseInt(p.no, 10) || 0)), nm = cleanText(p.name, 20);
+    if (!admin && !scopeHasPlayer(session, no, nm)) return json({ result: "error", message: "우리 아이 기록만 볼 수 있어요." });
+    return json({ result: "success", today: t, plans: plans.map(hwPub), hist: checks.filter(function (c) { return rollSame(c, no, nm); }).map(function (c) { return { d: c.d, id: c.id, v: c.v }; }) });
+  }
+  var recent = plans.filter(function (pl) { return pl.end >= hwShift(t, -14) && pl.start <= hwShift(t, 14); }).slice(0, 4);
+  var byId = {}; recent.forEach(function (pl) { byId[pl.id] = pl; });
+  var cnt = {}, kids = {}, mine = [];
+  checks.forEach(function (c) {
+    var pl = byId[c.id]; if (!pl) return;
+    if (hwDone(c, pl)) { cnt[c.id] = cnt[c.id] || {}; cnt[c.id][c.d] = (cnt[c.id][c.d] || 0) + 1; }
+    if (admin) {
+      var k = c.id + "|" + rollKey(c.no, c.name);
+      var x = kids[k] = kids[k] || { id: c.id, no: c.no, name: c.name, days: 0, any: 0, dates: [] };
+      if (c.v !== "") x.any++;
+      if (hwDone(c, pl)) { x.days++; x.dates.push(c.d); }
+    } else if (scopeHasPlayer(session, c.no, c.name)) mine.push({ d: c.d, id: c.id, no: c.no, name: c.name, v: c.v });
+  });
+  var out = { result: "success", today: t, admin: admin, plans: recent.map(hwPub), cnt: cnt };
+  if (admin) out.kids = Object.keys(kids).map(function (k) { return kids[k]; }); else out.mine = mine;
+  return json(out);
+}
+// GET hwCheck&id=H…&d=2026-12-15&no=7&name=김부캉&v=0,2 — 오늘 · 어제 · 그제만, 숙제 기간 안에서만
+function handleHwCheck(ss, session, p) {
+  var id = cleanId(p.id, 30), d = mealYmd(p.d), no = Math.max(0, Math.min(999, parseInt(p.no, 10) || 0)), nm = cleanText(p.name, 20), t = hwToday();
+  if (!id || !d || (!no && !nm)) return json({ result: "error", message: "잘못된 요청이에요." });
+  if (!isAdminRole(session.role) && !scopeHasPlayer(session, no, nm)) return json({ result: "error", message: "우리 아이 것만 체크할 수 있어요." });
+  if (d > t || d < hwShift(t, -2)) return json({ result: "error", message: "오늘 · 어제 · 그제 것만 체크할 수 있어요." });
+  var pl = null; hwPlans(ss).forEach(function (x) { if (x.id === id) pl = x; });
+  if (!pl) return json({ result: "error", message: "숙제를 찾지 못했어요. 새로 고쳐 주세요." });
+  if (d < pl.start || d > pl.end) return json({ result: "error", message: "숙제 기간이 아니에요." });
+  var seen = {}, v = String(p.v || "").split(",").map(function (x) { return parseInt(x, 10); })
+    .filter(function (x) { if (isNaN(x) || x < 0 || x >= pl.items.length || seen[x]) return false; seen[x] = 1; return true; }).sort(function (a, b) { return a - b; }).join(",");
+  var sh = ensureSheet(ss, HWC_SHEET_NAME, HWC_HEADERS), hit = null;
+  hwChecks(ss).forEach(function (c) { if (!hit && c.d === d && c.id === id && rollSame(c, no, nm)) hit = c; });
+  var row = [d, id, no ? String(no) : "", nm, v, mealNow()];
+  if (hit) writeRow(sh, hit.r, row);
+  else if (v !== "") writeRow(sh, sh.getLastRow() + 1, row);
+  return json({ result: "success", d: d, id: id, v: v, done: v.split(",").filter(String).length >= pl.items.length });
+}
+// POST saveHw { plan:{ id?, start, end, grades, items:[{t,d}] } } · { del: id }
+function handleSaveHw(ss, data, session) {
+  var sh = ensureSheet(ss, HW_SHEET_NAME, HW_HEADERS), plans = hwPlans(ss), stamp = mealNow();
+  var who = session.role === "dev" ? "개발자" : roleName(session.role);
+  if (data.del) {
+    var id0 = cleanId(data.del, 30), hit0 = null; plans.forEach(function (x) { if (x.id === id0) hit0 = x; });
+    if (!hit0) return json({ result: "error", message: "숙제를 찾지 못했어요." });
+    writeRow(sh, hit0.r, ["", "", "", "", "", who, stamp]);   // 줄은 그대로 두고 비움 (체크 기록은 남음)
+    return json({ result: "success", deleted: id0 });
+  }
+  var pl = data.plan || {};
+  var start = mealYmd(pl.start), end = mealYmd(pl.end);
+  if (!start || !end || end < start) return json({ result: "error", message: "기간을 확인해 주세요." });
+  if (hwShift(start, 62) < end) return json({ result: "error", message: "숙제 기간은 두 달까지예요." });
+  var items = (Array.isArray(pl.items) ? pl.items : []).map(function (x) { return { t: cleanText(x && x.t, 30), d: cleanText(x && x.d, 60) }; }).filter(function (x) { return x.t; }).slice(0, 6);
+  if (!items.length) return json({ result: "error", message: "숙제 항목을 하나 이상 적어 주세요." });
+  var gs = String(pl.grades || "전체");
+  var grades = gs.indexOf("전체") !== -1 ? "전체" : gs.split(",").map(function (g) { return String(g).replace(/[^0-9]/g, ""); }).filter(function (g, i, a) { return g.length === 1 && a.indexOf(g) === i; }).join(",") || "전체";
+  var id = cleanId(pl.id, 30), hit = null;
+  if (id) plans.forEach(function (x) { if (x.id === id) hit = x; });
+  if (!hit) id = "H" + Utilities.formatDate(new Date(), "Asia/Seoul", "yyMMddHHmmss");
+  var row = [id, start, end, grades, JSON.stringify(items), who, stamp];
+  writeRow(sh, hit ? hit.r : sh.getLastRow() + 1, row);
+  return json({ result: "success", id: id });
 }
 
 // ==========================================================
