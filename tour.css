@@ -1,0 +1,37 @@
+/* ==========================================================
+   🦉 부캉이 둘러보기 (v2.234.0) — tour.js 가 body 에 .tr-ov 하나를 얹음 (화면 배치는 그대로)
+   · 짚는 곳 = 어두운 막(.tr-dim)에 clip-path 로 둥근 구멍 + .tr-hole 노란 테두리 · 말풍선 = .tr-card (꼬리 --tr-ax)
+   · 글자 크기 배율(--ui-zoom)은 body zoom 을 그대로 따름
+   ========================================================== */
+.tr-ov{position:fixed;inset:0;z-index:2147482500;opacity:0;transition:opacity .2s ease;touch-action:none;-webkit-tap-highlight-color:transparent}
+.tr-ov.on{opacity:1}
+.tr-dim{position:fixed;inset:0;background:rgba(5,12,25,.62)}
+.tr-hole{position:fixed;border-radius:14px;box-shadow:0 0 0 2px #f5b301,0 0 0 6px rgba(245,179,1,.35);pointer-events:none;animation:trGlow 1.6s ease-in-out infinite}
+.tr-hole.none{display:none}
+@keyframes trGlow{50%{box-shadow:0 0 0 2px #f5b301,0 0 0 10px rgba(245,179,1,.18)}}
+.tr-card{position:fixed;background:#fff;color:#0b2240;border-radius:18px;padding:14px 14px 12px;box-shadow:0 14px 34px rgba(0,0,0,.32);transition:left .28s ease,top .28s ease;outline:none;font-family:inherit}
+.tr-card::after{content:"";position:absolute;left:calc(var(--tr-ax,50%) - 9px);width:18px;height:18px;background:#fff;transform:rotate(45deg);display:none}
+.tr-card.down::after{display:block;top:-8px;border-radius:4px 0 0 0}
+.tr-card.up::after{display:block;bottom:-8px;border-radius:0 0 4px 0}
+.tr-top{display:flex;gap:12px;align-items:flex-start}
+.tr-bk{flex:0 0 58px;width:58px;height:62px;background:center/contain no-repeat;filter:drop-shadow(0 3px 4px rgba(11,34,64,.18));animation:trBob 2.4s ease-in-out infinite}
+@keyframes trBob{50%{transform:translateY(-3px)}}
+.tr-tx{flex:1;min-width:0}
+.tr-tx b{display:block;font-size:17px;font-weight:800;letter-spacing:-.3px;margin:2px 0 4px}
+.tr-tx p{margin:0;font-size:14.5px;line-height:1.5;color:#334155;word-break:keep-all}
+.tr-ft{display:flex;align-items:center;gap:6px;margin-top:12px}
+.tr-dots{display:flex;gap:4px;margin-right:auto}
+.tr-dots i{width:6px;height:6px;border-radius:3px;background:#d3dce8;transition:width .2s,background .2s}
+.tr-dots i.on{width:16px;background:#c8102e}
+.tr-ft button{font:inherit;border:0;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.tr-skip{background:none;color:#64748b;font-size:13.5px;padding:9px 8px}
+.tr-prev{background:#eef2f7;color:#0b2240;font-size:18px;font-weight:700;width:40px;height:40px}
+.tr-next{background:#c8102e;color:#fff;font-size:15px;font-weight:800;padding:0 18px;height:40px;box-shadow:0 4px 10px rgba(200,16,46,.28)}
+.tr-next:active,.tr-prev:active{transform:scale(.96)}
+@media (prefers-color-scheme:dark){
+.tr-card,.tr-card::after{background:#16233a}
+.tr-card{color:#e8eef7}
+.tr-tx p{color:#c3cbd8}
+.tr-prev{background:#22324d;color:#e8eef7}
+}
+@media (prefers-reduced-motion:reduce){.tr-hole,.tr-bk{animation:none}.tr-card,.tr-ov{transition:none}}
