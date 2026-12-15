@@ -175,6 +175,7 @@
   // ---------- 그림 한 판 (도감) ----------
   function show(mode) {
     if (!game()) build(); const g = game(); g.style.display = ''; g.className = 'pz-layer sp ' + mode;
+    P1.style.visibility = ''; P2.style.visibility = '';   // [D45-07] 멈춤 창에서 「도감 · 처음 화면」으로 나가면 숨긴 그림이 그대로 남아, 다음 그림이 배경만 보이던 것
     const st = mode === 'stage';
     $('#sHint').style.display = st ? '' : 'none'; $('#sSkip').style.display = st ? '' : 'none'; if (Z.on) zoomSet(false); $('#sBar').style.display = st ? 'none' : '';
     chip('cTk', st ? '시간' : '남은 시간'); chip('cT', st ? '0:00' : PZ.clock(RUSH_SEC * 1000)); $('#sBar i').style.transform = '';
