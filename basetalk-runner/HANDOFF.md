@@ -206,7 +206,7 @@ base-runner/
 ## 6. 데이터 형식
 
 ### 6.1 `songs/index.json`
-곡 id 배열 381개. id 규칙: `<등번호>_entry`(등장곡 숏), `<등번호>_long`, `<등번호>_ex<n>`(추가곡), 시제품 3곡은 `03_marsungmin_jiljoo`처럼 이름이 붙어 있음.
+곡 id 배열 381개. id 규칙: `<등번호>_entry`(등장곡 숏), `<등번호>_long`, `<등번호>_ex<n>`(추가곡), 시제품 3곡은 `<등번호>_proto_<곡>`(예: `03_proto_jiljoo`).
 
 ### 6.2 `songs/<id>/meta.json`
 ```json

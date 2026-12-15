@@ -53,7 +53,7 @@ base-runner/
 ```json
 {
   "version": 1,
-  "song": "03_marsungmin_jiljoo",
+  "song": "03_proto_jiljoo",
   "keys": 6,
   "difficulty": "easy",
   "bpm": 165,
