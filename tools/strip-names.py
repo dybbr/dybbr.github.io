@@ -254,7 +254,7 @@ def main():
     left = []
     if names:
         pat = re.compile('|'.join(re.escape(n) for n in sorted(names, key=len, reverse=True)))
-        files = ['cheer-songs.json', 'player-videos.json', 'announce/list.json', 'family-songs.json']
+        files = ['cheer-songs.json', 'player-videos.json', 'announce/list.json', 'family-songs.json', 'basetalk-runner/songs/all.json']
         files += glob.glob('basetalk-runner/songs/*/meta.json') + glob.glob('basetalk-runner/songs/*/lyrics.lrc')
         for f in files:
             if os.path.exists(f) and pat.search(open(f, encoding='utf-8').read()):

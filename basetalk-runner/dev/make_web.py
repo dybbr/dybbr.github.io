@@ -60,6 +60,9 @@ for i in ids:
         os.makedirs(f'{OUT}/charts/{i}')
         for f in os.listdir(f'{B}/charts/{i}'):
             if f[0].isdigit() and f.endswith('.json'): shutil.copy(f'{B}/charts/{i}/{f}', f'{OUT}/charts/{i}/'); n += 1
+# ⚡ 대연초 앱 v2.233.0: 곡 정보를 all.json 한 파일로도 묶음 (게임이 417번 대신 1번 받음 · 저장소 tools/bundle-songs.py 와 같은 모양)
+_all = [json.load(open(f'{OUT}/songs/{i}/meta.json', encoding='utf-8')) for i in ids if os.path.exists(f'{OUT}/songs/{i}/meta.json')]
+open(f'{OUT}/songs/all.json', 'w', encoding='utf-8', newline='\n').write(json.dumps(_all, ensure_ascii=False, separators=(',', ':')) + '\n')
 # 게임 첫 주소: /basetalk-runner/ → game/
 open(f'{OUT}/index.html', 'w', encoding='utf-8').write('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url=game/"><a href="game/">베이스톡 러너</a>\n')
 # 스마트폰 4키 전용 주소: /basetalk-runner/m/ → game/?m
