@@ -214,7 +214,7 @@
   BK.releaseAll = () => { if (G && G.P) for (const k in G.held) if (G.held[k]) BK.release(+k); };
   addEventListener('keydown', e => {
     if (!G || !G.P || G.done || e.repeat) return;
-    if (e.code === 'Escape' || e.code === 'KeyP') { G.paused ? resume() : pause(); return; }
+    if (e.code === 'Escape' || e.code === 'KeyP') { G.paused && !G.counting ? resume() : pause(); return; }
     const l = C.keys[e.code]; if (l == null) return;
     e.preventDefault(); BK.press(l, 'k' + e.code);
   });
@@ -262,16 +262,18 @@
   }
 
   // ---------- 멈춤 ----------
+  // [D49] 3 · 2 · 1 세는 중에도 멈출 수 있게 (전엔 세는 중 멈춤 · 다른 앱으로 가기가 무시돼, 숨은 채로 노래가 다시 나왔음)
   function pause() {
-    if (!G || !G.P || G.done || G.paused) return;
+    if (!G || !G.P || G.done || (G.paused && !G.counting)) return;
+    G.cnt = (G.cnt || 0) + 1; if (G.counting) { G.counting = false; hud.j.className = 'bk-j'; }
     G.paused = true; BK.releaseAll(); ac.suspend();
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${PZ.esc(G.song.title)} · ${dname(G.diff)}</p><div class="row"><button class="pz-btn hot" data-a="resume">▶ 계속</button></div><div class="row"><button class="pz-btn ghost" data-a="retry">처음부터</button><button class="pz-btn ghost" data-a="quit">곡 고르기</button></div>`);
   }
   function resume() {
     if (!G || !G.paused || G.counting) return;
-    PZ.close(); G.counting = true;
+    PZ.close(); G.counting = true; const tok = G.cnt = (G.cnt || 0) + 1, g0 = G;
     let n = 3; hud.j.className = 'bk-j cnt on'; hud.j.style.left = '180px'; hud.j.style.top = '300px'; hud.j.style.color = '#fff';
-    const step = () => { if (!G || !G.paused) return; if (n === 0) { hud.j.className = 'bk-j'; G.paused = false; G.counting = false; ac.resume(); return; } hud.j.textContent = n--; PZ.sfx.tick(); setTimeout(step, 600); };
+    const step = () => { if (G !== g0 || !G.paused || G.cnt !== tok) return; if (n === 0) { hud.j.className = 'bk-j'; G.paused = false; G.counting = false; ac.resume(); return; } hud.j.textContent = n--; PZ.sfx.tick(); setTimeout(step, 600); };
     step();
   }
   PZ.on('pause', () => pause());
@@ -335,7 +337,7 @@
 
   BK.boot = cfg => {
     C = cfg;
-    PZ.boot({ id: cfg.id, bg: { night: cfg.bg }, unit: '점', onBack: () => { if (G && !G.done && !G.loading) { G.paused ? resume() : pause(); return true; } if (PZ.isOpen()) { PZ.close(); return true; } if (selOn()) { selEl.remove(); showTitle(); return true; } return false; } });
+    PZ.boot({ id: cfg.id, bg: { night: cfg.bg }, unit: '점', autoPause: false, onBack: () => { if (G && G.loading) { G = null; PZ.close(); return true; } if (G && !G.done) { G.paused && !G.counting ? resume() : pause(); return true; } if (PZ.isOpen()) { PZ.close(); return true; } if (selOn()) { selEl.remove(); showTitle(); return true; } return false; } });
     loadAll().catch(() => {});
     if (QS.has('song') || AUTO) { opt.diff = QS.get('diff') || opt.diff; BK.openSelect().then(() => { if (QS.has('play') || AUTO) start(); }); }
     else showTitle();

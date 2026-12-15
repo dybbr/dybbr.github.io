@@ -117,7 +117,7 @@
   function newGame(mode, seed) {
     if (!game()) build();
     S = { mode, r: 0, score: 0, life: 3, streak: 0, best: 0, right: 0, c: { b: 0, s: 0, o: 0 }, rnd: PZ.mkRnd(seed || PZ.seed()), phase: 'idle', over: false, pauseAt: 0, pauseSum: 0 };
-    game().classList.toggle('net', mode === 'race');
+    game().classList.toggle('net', mode === 'race'); game().classList.remove('hold');
     $('#rac').className = 'rac'; $('#call').className = 'call'; okBtn(false);
     chips(); board(S.c, 'show', '준비'); say(''); pcDots(0, 2); $('#cLv').innerHTML = '';
     PZ.awake(true);
@@ -191,13 +191,14 @@
       if (traps.length) setTimeout(() => PZ.toast(PASS[traps[0]], 900), 1100);
       say(traps.length ? '함정까지 정확해요!' : '좋아요!');
       prog(true);
-      const s0 = S; setTimeout(() => { if (S === s0) after(); }, traps.length ? 2200 : 1500);
+      const s0 = S; wait(traps.length ? 2200 : 1500, s0).then(ok => { if (ok) after(); });   // [D49] 멈춤 중엔 기다림 (setTimeout 이면 멈춤 창 뒤에서 다음 문제가 시작됐음)
       return;
     }
     S.life--; S.streak = 0; chips(); PZ.sfx.bad(); PZ.vib([40, 40, 40]); PZ.shake($('#cb'));
     say('앗, 아까워요!'); prog(true);
     const s0 = S;
-    setTimeout(() => { if (S === s0) PZ.modal(explain(a, p, traps) + `<div class="row"><button class="pz-btn hot" data-a="cNext">${S.life > 0 && !(S.mode === 'race' && S.r >= RACE_N) ? '다음 문제 ▶' : '결과 보기'}</button></div>`); }, 700);
+    // [D49] 멈춤 창이 떠 있으면 풀릴 때까지 기다렸다가 설명 창 (전엔 설명 창이 멈춤 창을 덮어써서, 「다음 문제」 뒤 게임이 멈춘 채 굳었음)
+    wait(700, s0).then(ok => { if (ok) PZ.modal(explain(a, p, traps) + `<div class="row"><button class="pz-btn hot" data-a="cNext">${S.life > 0 && !(S.mode === 'race' && S.r >= RACE_N) ? '다음 문제 ▶' : '결과 보기'}</button></div>`); });
   }
   // 정답 · 내 답 · 투구마다 카운트 · 함정 설명
   function explain(a, p, traps) {
@@ -300,10 +301,10 @@
   PZ.on('home', home);
   PZ.on('pause', () => {
     if (!S) return; const net = PZ.net.on();
-    if (!net && !S.over && !S.pauseAt) S.pauseAt = PZ.now();
+    if (!net && !S.over && !S.pauseAt) { S.pauseAt = PZ.now(); game().classList.add('hold'); }   // [D49] hold: 던지는 공 · 판정 글자 움직임도 같이 멈춤 (전엔 멈춤 창 뒤에서 판정이 지나가 버려 그 공을 놓쳤음)
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${net ? '대결 중이에요. 나가면 대결이 끝나요.' : '투구도 같이 멈췄어요.'}</p><div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="resume">계속하기</button></div>`);
   });
-  PZ.on('resume', () => { PZ.close(); if (S && S.pauseAt) { S.pauseSum += PZ.now() - S.pauseAt; S.pauseAt = 0; } });
+  PZ.on('resume', () => { PZ.close(); if (S && S.pauseAt) { S.pauseSum += PZ.now() - S.pauseAt; S.pauseAt = 0; } const g = game(); if (g) g.classList.remove('hold'); });
   function onBack() {
     if (PZ.isOpen()) { if (S && S.pauseAt) PZ.ACT.resume(); else if (!S || S.phase !== 'judge') PZ.close(); return true; }
     if (S && !S.over && !S.tut) { PZ.ACT.pause(); return true; }

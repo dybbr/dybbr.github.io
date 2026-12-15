@@ -121,7 +121,7 @@
     if (!S || S.over) return;
     clear(); S.i++;
     if (S.i >= S.list.length) return end();
-    const s = S.list[S.i]; S.cur = s; S.phase = 'watch'; S.t0 = PZ.now(); S.pauseAt = 0; S.askAt = 0;
+    const s = S.list[S.i]; S.cur = s; S.phase = 'watch'; S.t0 = PZ.now(); if (S.pauseAt) S.pauseAt = S.t0; S.askAt = 0;   // [D49] 멈춤 중이면 멈춤을 이어감 (전엔 첫 문제가 멈춤 창 뒤에서 흘러가 「늦음」이 됐음)
     chip('cQ', S.tut ? '연습' : `${S.i + 1}/${S.list.length}`); chip('cScore', PZ.fmt(S.score)); setSit(s);
     $('#dPos').innerHTML = Object.keys(POS).map(k => k === s.to ? `<div class="fd" id="dFd" style="left:${POS[k][0]}px;top:${POS[k][1]}px"><small>${POS[k][2]}</small></div>` : `<div class="pos" style="left:${POS[k][0]}px;top:${POS[k][1] - 10}px">${SHORT[k]}</div>`).join('');
     S.runs = plan(s);

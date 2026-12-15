@@ -512,8 +512,8 @@
     if (S.over) return; S.over = true; judgeWatch(); PZ.awake(false); drawBoard();
     const diff = S.runs[0] - S.runs[1], draw = diff === 0;
     win = diff > 0;
-    const pts = (win ? 500 : 0) + S.runs[0] * 30 + Math.max(0, diff) * 20 + S.decOk * 100;
-    await PZ.sleep(600);
+    const pts = (win ? 500 : 0) + S.runs[0] * 30 + Math.max(0, diff) * 20 + S.decOk * 100, s0 = S;
+    await PZ.sleep(600); if (S !== s0) return;   // [D49] 그 사이 「구단으로」 나가면 S 가 비어 오류 · 나간 경기가 시즌에 기록되던 것
     if (S.mode === 'race') { PZ.race.finish(-(diff * 1000 + S.runs[0] * 10 + S.decOk), `${S.runs[0]}:${S.runs[1]} ${win ? '승' : draw ? '무' : '패'} · 작전${S.decOk}`); return; }
     if (S.tut) PZ.set('tutG', 1);
     const s = seasonState(); s.g++; if (win) s.w++; else if (!draw) s.l++;
