@@ -6,7 +6,7 @@
 <title>틀린 그림 찾기 · 대연초 야구부 게임</title>
 <meta name="theme-color" content="#060a1c">
 <link rel="icon" href="../../icons/favicon-48.png">
-<link rel="stylesheet" href="../pzkit/pzkit.css?v=10">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=11">
 <style>
 /* [D45-02] 틀린 그림 찾기 — 위아래 두 그림에서 다른 곳 찾기 (games/spot/)
    시안 A(위아래 · 도감) + B(마주 보고 둘이)에서 완성 (games/retro/spot.html). 그림은 scene.js 가 다른 게임 그림을 짜 맞춰 만듦 */
@@ -15,7 +15,6 @@
 .pic .vw canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
 .pic.zoom { touch-action:none; cursor:grab; box-shadow:0 0 0 2px var(--cy), 0 8px 22px #000a; }
 .pic.zoom .vw { transition:none; }
-.pic .tag { position:absolute; left:6px; top:6px; padding:2px 8px; border-radius:8px; background:#000a; font:12px var(--uf); color:#fff; pointer-events:none; }
 .pic .load { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; gap:10px; font:15px var(--uf); color:#fff; background:#0b1030; }
 .pic .load i { width:22px; height:22px; border-radius:50%; border:3px solid #ffffff30; border-top-color:var(--gold); animation:spSpin .8s linear infinite; }
 @keyframes spSpin { to { transform:rotate(360deg); } }
@@ -40,7 +39,7 @@
 .sp .tools .pz-btn small { font-size:12px; opacity:.75; }
 .sp .tip { position:absolute; left:10px; right:10px; top:614px; text-align:center; font-size:13px; color:var(--sub); }
 .sp .tip b { color:var(--gold); font-weight:normal; }
-.sp.rush .tip { top:572px; font-size:14.5px; }
+.sp.rush .tip { font-size:13.5px; }
 .sp.race .info { display:none; } .sp.race .tbar { top:96px; }
 /* 📖 도감 */
 .sp-sel .sc { position:absolute; left:0; right:0; top:54px; bottom:84px; overflow-y:auto; padding:4px 10px 16px; -webkit-overflow-scrolling:touch; }
@@ -56,6 +55,8 @@
 .sp-sel .ch.pro .hd b { color:#ffb36b; }
 .sp-sel .proh { margin:16px 4px 8px; font:16px var(--tf); color:#ffb36b; display:flex; align-items:center; gap:8px; }
 .sp-sel .proh small { font:12.5px var(--uf); color:var(--sub); }
+.sp-sel .proh.ill { margin-top:6px; color:#7fe8ff; } .sp-sel .proh.old { color:#ffe27a; }
+.sp-sel .proh:first-child { margin-top:4px; }
 .sp-sel .g { display:grid; grid-template-columns:repeat(4,1fr); gap:6px; margin-top:10px; }
 .sp-sel .s { position:relative; border:0; border-radius:9px; padding:0; background:#0b1030; box-shadow:inset 0 0 0 1.5px #ffffff22; color:#fff; overflow:hidden; aspect-ratio:3/2; }
 .sp-sel .s .th { position:absolute; inset:0; display:grid; place-items:center; }
@@ -91,7 +92,9 @@
 <script src="../rank.js?v=3"></script>
 <script src="../net.js?v=1"></script>
 <script src="../pzkit/pzkit.js?v=1"></script>
-<script src="scene.js?v=2"></script>
-<script src="game.js?v=2"></script>
+<script src="scene.js?v=3"></script>
+<script src="illu.js?v=1"></script>
+<script src="illu-spots.js?v=1"></script>
+<script src="game.js?v=3"></script>
 </body>
 </html>

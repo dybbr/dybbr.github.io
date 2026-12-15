@@ -4,6 +4,7 @@
 //   시제품이라 순위 · 대결 서버는 안 붙임. ?demo=1 캡처용 장면, ?seed=N 같은 판
 (function () {
   'use strict';
+  const SST = SPOT.STAGES.filter(s => !s.ill);   // 시안은 조립 그림만 ([D45-05] 일러스트 그림은 games/spot 에서만)
   const QS = PZ.QS, VS = ['a', 'b', 'c', 'd'];
   const V = VS.includes(QS.get('v')) ? QS.get('v') : 'a';
   const INFO = {
@@ -82,7 +83,7 @@
       setInterval(() => { if (S && !S.won && S.t0) chip('cT', PZ.clock(PZ.now() - S.t0)); }, 250);
     }
     async function go(i, seed) {
-      i = (i + SPOT.STAGES.length) % SPOT.STAGES.length; const st = SPOT.STAGES[i], my = {};
+      i = (i + SST.length) % SST.length; const st = SST[i], my = {};
       S = my; $$('.ring, .hintc, .book').forEach(e => e.remove());
       const c = SPOT.CH[st.ch]; $('#aName').innerHTML = `${c.icon} <b>${c.name}</b> · ${st.no}번`; $('#aDots').innerHTML = dots(st.n, 0); chip('cF', `0/${st.n}`);
       const g = await makeStage(st, seed || PZ.seed()); if (S !== my) return;
@@ -110,9 +111,9 @@
     async function book() {
       if ($('.book')) { $('.book').remove(); return; }
       const el = document.createElement('div'); el.className = 'book';
-      el.innerHTML = SPOT.CH.map((c, ci) => `<div class="ch">${c.icon} ${c.name}<small>${c.sub}</small></div><div class="g">${SPOT.STAGES.filter(s => s.ch === ci).map(s => `<button data-a="aPick" data-i="${SPOT.STAGES.indexOf(s)}"><canvas width="180" height="120"></canvas><em>${s.no}</em><i>${ci < 2 ? '★★★' : ci < 3 ? '★★☆' : ''}</i></button>`).join('')}</div>`).join('');
+      el.innerHTML = SPOT.CH.map((c, ci) => c.ill ? '' : `<div class="ch">${c.icon} ${c.name}<small>${c.sub}</small></div><div class="g">${SST.filter(s => s.ch === ci).map(s => `<button data-a="aPick" data-i="${SST.indexOf(s)}"><canvas width="180" height="120"></canvas><em>${s.no}</em><i>${ci < 2 ? '★★★' : ci < 3 ? '★★☆' : ''}</i></button>`).join('')}</div>`).join('');
       $('#game').append(el);
-      for (const b of el.querySelectorAll('button')) { const st = SPOT.STAGES[+b.dataset.i]; let sc = SPOT.scene(st); await SPOT.load(sc); sc = SPOT.scene(st); const g = b.querySelector('canvas').getContext('2d'); g.scale(.25, .25); SPOT.draw(g, sc); }
+      for (const b of el.querySelectorAll('button')) { const st = SST[+b.dataset.i]; let sc = SPOT.scene(st); await SPOT.load(sc); sc = SPOT.scene(st); const g = b.querySelector('canvas').getContext('2d'); g.scale(.25, .25); SPOT.draw(g, sc); }
       document.title = 'book';
     }
     PZ.on('aPick', b => { $('.book').remove(); go(+b.dataset.i); });
@@ -140,7 +141,7 @@
       pT.addEventListener('pointerdown', e => tap(e, pT, 1)); pB.addEventListener('pointerdown', e => tap(e, pB, 0));
     }
     async function start(seed) {
-      const st = SPOT.randomStage(seed || PZ.seed(), Math.floor(Math.random() * 3)); st.n = 5;
+      const st = SPOT.randomStage(seed || PZ.seed(), 1); st.n = 5;
       const my = {}; S = my; $$('.ring, .freeze').forEach(e => e.remove()); chip('bS1', 0); chip('bS2', 0);
       const g = await makeStage(st, (seed || 7) + 3); if (S !== my) return;
       Object.assign(S, g, { sc2: [0, 0], fz: [0, 0], won: false }); $('#bDots').innerHTML = dots(g.regs.length, 0);
