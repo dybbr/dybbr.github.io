@@ -29,6 +29,10 @@
     // ---------- 다른 기능이 보태는 할 일 줄 ----------
     const sources = [];
     function addSource(fn) { if (typeof fn === 'function' && sources.indexOf(fn) === -1) sources.push(fn); }
+    // 🏠 v2.230.0: 할 일 아래에 들어가는 카드 (집 숙제 체크 등) — fn() → html 문자열 (클릭은 그 기능이 직접 받음)
+    const cards = [];
+    function addCard(fn) { if (typeof fn === 'function' && cards.indexOf(fn) === -1) cards.push(fn); }
+    function cardsHtml() { return cards.map(f => { try { return f() || ''; } catch (e) { console.warn('오늘 탭 카드:', e); return ''; } }).join(''); }
 
     // ---------- 🌤 날씨 예보 (WX) ----------
     const WX_KEY = 'daeyeon_wxd', WX_TTL = 60 * 60 * 1000;
@@ -279,7 +283,7 @@
         let ok = false; try { ok = canViewSchedule(); } catch (e) {}
         if (!ok) { el.innerHTML = ''; lastHtml = ''; return; }
         let loaded = true; try { loaded = schedLoaded; } catch (e) {}
-        const h = (loaded ? nextHtml() : `<div class="td-card"><div class="bk-state loading"><span class="bk-img" aria-hidden="true"></span><div class="bk-msg">일정을 불러오는 중...</div></div></div>`) + todoHtml() + sayHtml();
+        const h = (loaded ? nextHtml() : `<div class="td-card"><div class="bk-state loading"><span class="bk-img" aria-hidden="true"></span><div class="bk-msg">일정을 불러오는 중...</div></div></div>`) + todoHtml() + cardsHtml() + sayHtml();
         if (h !== lastHtml) { el.innerHTML = h; lastHtml = h; }
         if (loaded) attLoad(false);
     }
@@ -371,5 +375,5 @@
     });
     window.TDX = { chgOf, isNew, bandHtml, badges, chipCls, markSeen, wxLine, unseenChanges };
 
-    window.TD = { render, refresh: () => { att.at = 0; render(); }, addSource, wxFor, wxChips, wxLabel, onWx, cancelled, todoItems: () => todoItems() };
+    window.TD = { render, refresh: () => { att.at = 0; render(); }, addSource, addCard, wxFor, wxChips, wxLabel, onWx, cancelled, todoItems: () => todoItems() };
 })();
