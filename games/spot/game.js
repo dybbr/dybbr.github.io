@@ -74,7 +74,7 @@
       <div class="tbar" id="sBar"><i></i></div>
       <div class="tools"><button class="pz-btn ghost" id="sHint" data-a="sHint">💡 힌트 <small>별 −1</small></button><button class="pz-btn ghost" id="sZoom" data-a="sZoom">🔍 크게</button><button class="pz-btn ghost" id="sSkip" data-a="sSkip">🔄 다른 곳</button></div>
       <div class="tip" id="sTip">위 · 아래 그림에서 <b>다른 곳</b>을 찾아 톡! 어느 그림을 눌러도 돼요</div>
-      <div class="res" id="sRes"></div><button class="pz-btn hot sp-back" data-a="stCard">🏆 결과 다시 보기</button>`;
+      <div class="res" id="sRes"></div>`;
     ST.insertBefore(L, $('.pz-fx'));
     P1 = pic(L, 86); P2 = pic(L, 323);
     [P1, P2].forEach(bindPic);
@@ -199,26 +199,21 @@
     const extra = `${!prev ? '<b>📖 도감에 새 그림!</b>' : ''}${nc >= 0 ? `<b>🔓 ${CH[nc].icon} ${CH[nc].name}이 열렸어요!</b>` : ''}`;
     const sum = `${PZ.fmtT(PZ.now() - S.t0)} · 헛누름 ${S.miss}번${S.hints ? ` · 힌트 ${S.hints}번` : ''}`;
     const btns = `<button class="pz-btn ghost" data-a="toSel">도감</button><button class="pz-btn ghost" data-a="stRetry">다시</button>${open ? '<button class="pz-btn hot" data-a="stNext">다음 ▶</button>' : ''}`;
-    const card = peek => `${peek ? '<button class="sp-peek" data-a="stPeek">👀 그림 보기</button>' : ''}<div class="hero" style="background-image:url(../crossing/assets/bk-win.webp)"></div><h2>${S.regs.length}곳 다 찾았어요!</h2><div class="stars">${'★'.repeat(v)}${'☆'.repeat(3 - v)}</div>
+    const card = () => `<div class="hero" style="background-image:url(../crossing/assets/bk-win.webp)"></div><h2>${S.regs.length}곳 다 찾았어요!</h2><div class="stars">${'★'.repeat(v)}${'☆'.repeat(3 - v)}</div>
       <p>${sum}${extra ? '<br>' + extra.replace(/<b>/g, '<b style="color:var(--gold)">').replace('</b><b', '</b><br><b') : ''}</p>
       <div class="row">${btns}</div>
       <p style="font-size:12.5px;color:var(--sub);margin-top:8px">「다시」 하면 같은 그림에서 <b style="color:var(--gold)">다른 곳</b>이 바뀌어요</p>`;
-    // [D39-01] 다 찾은 뒤 결과 창이 그림을 가리던 것 — 시안 A 아래 띠 · B 그림 보기 버튼 · C 잠깐 크게 → 아래 띠로 접힘 (?rv=A|B|C, 시안 비교용)
+    // [D39-01] 다 찾은 뒤 결과 창이 그림을 가리던 것 — 하코 C안: 큰 축하 창 1.8초 → 아래 띠(도구 자리)로 접힘. 어두운 바깥을 누르면 바로 접힘
     const bar = () => {
       const R = $('#sRes'); R.innerHTML = `<div class="rt"><b>${S.regs.length}곳 다 찾았어요!</b><span class="st">${'★'.repeat(v)}${'☆'.repeat(3 - v)}</span><small>${sum}</small></div>
         <div class="row">${btns.replace('>다시<', '>다시 <small>다른 곳</small><')}</div>`;
       game().classList.add('done'); if (extra) $('#sName').innerHTML = `<span class="ex">${extra}</span>`;
     };
-    const rv = (PZ.QS.get('rv') || 'C').toUpperCase();
-    if (rv === 'A') { bar(); PZ.banner(`${S.regs.length}곳 다 찾았어요!`, '★'.repeat(v), 1300); return; }
-    if (rv === 'B') { S.card = card(true); PZ.modal(S.card); return; }
-    PZ.modal(card(false)); S.fold = setTimeout(() => fold(), 1800);
-    function fold() { const ov = $('.pz-ov'); if (!ov.classList.contains('on') || S.mode !== 'stage' || !S.over) return; clearTimeout(S.fold); ov.classList.add('fold'); bar(); setTimeout(() => { ov.classList.remove('on'); setTimeout(() => ov.classList.remove('fold'), 250); }, 380); }
+    PZ.modal(card(), 'spClear'); S.fold = setTimeout(() => fold(), 1800);
+    function fold() { const ov = $('.pz-ov'); if (!ov.classList.contains('on') || !ov.querySelector('.pz-card.spClear') || S.mode !== 'stage' || !S.over) return; clearTimeout(S.fold); ov.classList.add('fold'); bar(); setTimeout(() => { ov.classList.remove('on'); setTimeout(() => ov.classList.remove('fold'), 250); }, 380); }
     S.foldNow = fold;
   }
   ST.addEventListener('click', e => { if (e.target.classList && e.target.classList.contains('pz-ov') && S && S.foldNow) S.foldNow(); });   // [D39-01] 어두운 바깥을 누르면 바로 접힘
-  PZ.on('stPeek', () => { PZ.close(); game().classList.add('peek'); });
-  PZ.on('stCard', () => { game().classList.remove('peek'); if (S && S.card) PZ.modal(S.card); });
   PZ.on('toSel', () => select(S && S.st && S.mode === 'stage' ? S.st : null));
   PZ.on('stRetry', () => { if (S && S.st) { PZ.close(); stage(S.st); } });
   PZ.on('stNext', () => { if (!S || !S.st) return; const nx = ORDER[ORDER.indexOf(S.st) + 1]; PZ.close(); if (nx) stage(nx); else select(); });
