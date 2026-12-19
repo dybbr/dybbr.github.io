@@ -1,4 +1,5 @@
 // ==========================================================
+// v2.239.1 D42-01: 바꾸기 창 「빈 번호」 글자를 span 으로 (칸 맞춤)
 // 🔢 배번 관리 (v2.238.0 · D40-03 · 하코 12-19 A안 「관리 탭 배번 관리 화면」 · 서버 v2.78.0)
 //   · 관리 탭 「🔢 배번 관리」 → 전체 화면: 최근 배번 변경 기록 · 학년별 선수 명단 (예전 배번 표시)
 //   · 선수를 누르면 바꾸기 창: 지금 → 새 배번 · 빈 번호 바로 고르기 · 다른 선수가 쓰는 번호면 알려 줌 · 메모
@@ -152,7 +153,7 @@
         return `<div class="jn-dim" data-jn="shx"></div><div class="jn-sh" role="dialog" aria-label="배번 바꾸기">
             <div class="hd"><span class="jn-no">${esc(p.no || '-')}</span><div><b>${esc(p.name)} ${can ? '배번 바꾸기' : '배번 이력'}</b><small>${esc(gradeTxt(p.grade))}${p.pos && p.pos !== '-' ? ' · ' + esc(p.pos) : ''}</small></div></div>
             ${can ? `<div class="jn-in"><label>지금</label><span class="jn-big cur">${esc(p.no || '-')}</span><span class="jn-arr">→</span><input id="jnNew" class="jn-big" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="새 번호" value="${esc(S.val || '')}" aria-label="새 배번"${S.busy ? ' disabled' : ''}></div>
-            ${fr.length ? `<div class="jn-free">빈 번호 ${fr.map(x => `<button type="button" data-jn="pick:${x}">${x}</button>`).join('')}</div>` : ''}
+            ${fr.length ? `<div class="jn-free"><span>빈 번호</span>${fr.map(x => `<button type="button" data-jn="pick:${x}">${x}</button>`).join('')}</div>` : ''}
             <div id="jnChk">${k.msg ? `<div class="${k.cls}">${esc(k.msg)}</div>` : ''}</div>
             <input id="jnMemo" class="jn-memo" type="text" maxlength="60" placeholder="메모 (예: 새 학년 배번 변경)" value="${esc(S.memo || '')}"${S.busy ? ' disabled' : ''}>` : `<div class="jn-warn">${noNo && D && D.can ? '배번이 없는 분은 여기서 바꿀 수 없어요. 선수정보 탭에 배번을 먼저 넣어 주세요.' : `배번은 ${esc(whoTxt((D && D.cfg) || cfgNow()))}만 바꿀 수 있어요.`}</div>`}
             ${histHtml(p)}

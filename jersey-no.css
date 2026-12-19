@@ -32,47 +32,54 @@
 .jn-pl .nm small { display: block; color: #64708a; font-weight: 600; font-size: 12px; }
 .jn-chip { flex: 0 0 auto; font-size: 11.5px; background: #eef2ff; color: #3730a3; border-radius: 999px; padding: 3px 8px; font-weight: 800; white-space: nowrap; }
 /* 바꾸기 창 (휴대폰 아래에서 올라옴 · 넓은 화면은 가운데) */
-.jn-dim { position: fixed; inset: 0; z-index: 9004; background: rgba(15,23,42,.4); }
-.jn-sh { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9005; background: #fff; color: #101a30; border-radius: 20px 20px 0 0; box-shadow: 0 -10px 30px rgba(15,23,42,.2); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; overflow-y: auto; box-sizing: border-box; }
-.jn-sh .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+.jn-dim { position: fixed; inset: 0; z-index: 9004; background: rgba(8,14,28,.58); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+/* v2.239.1 D42-01: 뒤 명단과 섞이지 않게 — 뒤를 더 어둡게 + 창 테두리 · 그림자 · 위쪽 색 띠 */
+.jn-sh { position: fixed; left: 0; right: 0; bottom: 0; z-index: 9005; background: #fff; color: #101a30; border-radius: 20px 20px 0 0; border: 1px solid #d5dbe7; border-top: 4px solid #c8102e; box-shadow: 0 -12px 40px rgba(8,14,28,.35); padding: 16px 16px calc(16px + env(safe-area-inset-bottom, 0px)); max-height: 88vh; max-height: calc(88dvh / var(--ui-zoom, 1)); overflow-y: auto; box-sizing: border-box; }
+.jn-sh .hd { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
 .jn-sh .hd b { font-size: 17px; font-weight: 900; display: block; }
 .jn-sh .hd small { font-size: 12px; color: #64708a; }
-.jn-in { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
-.jn-in label { font-weight: 800; font-size: 13px; color: #64708a; min-width: 36px; }
-.jn-big { font-size: 26px; font-weight: 900; width: 90px; text-align: center; border: 2px solid #0f2244; border-radius: 12px; padding: 6px; font-family: inherit; color: #101a30; background: #fff; box-sizing: border-box; }
-.jn-big::placeholder { font-size: 14px; font-weight: 700; color: #94a3b8; }
-.jn-big.cur { border-color: #dfe4ee; color: #64708a; display: inline-block; }
-.jn-arr { font-size: 22px; font-weight: 900; color: #c8102e; }
-.jn-free { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 6px; align-items: center; font-size: 12px; color: #64708a; font-weight: 700; }
-.jn-free button { border: 1px solid #cfe9d8; background: #f0fdf4; color: #166534; border-radius: 999px; padding: 4px 10px; font-weight: 800; font-size: 13px; font-family: inherit; }
+/* 지금 → 새 번호: 두 칸을 같은 크기로 · 빈 번호 칩 · 메모 · 버튼 높이를 맞춤 */
+.jn-in { display: flex; align-items: center; gap: 10px; margin: 6px 0 10px; }
+.jn-in label, .jn-free > span { flex: 0 0 52px; font-weight: 800; font-size: 13px; color: #64708a; }
+.jn-big { flex: 0 0 auto; width: 96px; height: 60px; font-size: 28px; line-height: 1; font-weight: 900; text-align: center; border: 2px solid #0f2244; border-radius: 14px; padding: 0; margin: 0; font-family: inherit; color: #101a30; background: #fff; box-sizing: border-box; font-variant-numeric: tabular-nums; }
+.jn-big::placeholder { font-weight: 700; color: #94a3b8; }
+.jn-big:placeholder-shown { font-size: 15px; }
+.jn-big.cur { border-color: #dfe4ee; color: #64708a; display: inline-flex; align-items: center; justify-content: center; }
+.jn-arr { flex: 0 0 auto; font-size: 24px; font-weight: 900; color: #c8102e; }
+.jn-free { display: flex; gap: 5px; flex-wrap: wrap; margin: 4px 0 8px; align-items: center; }
+.jn-free > span { align-self: center; }
+.jn-free button { min-width: 40px; height: 36px; padding: 0 8px; border: 1px solid #cfe9d8; background: #f0fdf4; color: #166534; border-radius: 999px; font-weight: 900; font-size: 14.5px; font-family: inherit; font-variant-numeric: tabular-nums; }
 .jn-ok, .jn-warn, .jn-bad { font-size: 13px; border-radius: 10px; padding: 8px 10px; margin: 6px 0; line-height: 1.5; font-weight: 700; }
 .jn-ok { color: #047857; background: #ecfdf5; }
 .jn-warn { color: #b45309; background: #fffbeb; }
 .jn-bad { color: #b91c1c; background: #fef2f2; }
-.jn-memo { width: 100%; box-sizing: border-box; border: 1px solid #dfe4ee; border-radius: 10px; padding: 10px; font-size: 14px; font-family: inherit; margin: 6px 0; background: #fbfcfe; color: inherit; }
+.jn-memo { width: 100%; box-sizing: border-box; height: 48px; border: 1px solid #dfe4ee; border-radius: 12px; padding: 0 12px; font-size: 15px; font-family: inherit; margin: 6px 0; background: #fbfcfe; color: inherit; }
 .jn-hist { font-size: 12.5px; color: #64708a; margin-top: 6px; line-height: 1.7; }
 .jn-hist b { color: #101a30; }
-.jn-btns { display: flex; gap: 8px; margin-top: 10px; }
-.jn-btns button { flex: 1; min-height: 48px; border: 0; border-radius: 12px; font-weight: 900; font-size: 15px; background: #eef2f7; color: #101a30; font-family: inherit; }
+.jn-btns { display: flex; gap: 8px; margin-top: 12px; }
+.jn-btns button { flex: 1; min-height: 50px; border: 0; border-radius: 12px; font-weight: 900; font-size: 15px; background: #eef2f7; color: #101a30; font-family: inherit; }
 .jn-btns button.pri { background: #0f2244; color: #fff; }
-.jn-btns button[disabled] { opacity: .5; }
+.jn-btns button[disabled] { opacity: .45; }
 @media (min-width: 760px) {
-    .jn-sh { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 440px; border-radius: 20px; padding-bottom: 18px; }
+    .jn-sh { left: 50%; right: auto; bottom: auto; top: 50%; transform: translate(-50%, -50%); width: 480px; max-width: calc(100vw / var(--ui-zoom, 1) - 32px); border-radius: 20px; padding: 20px 22px 20px; box-shadow: 0 24px 70px rgba(0,0,0,.45); }
 }
 @media (prefers-color-scheme: dark) {
-    .jn-card, .jn-pl, .jn-sh { background: #111a2c; border-color: #26324a; color: #e5eaf3; }
+    .jn-card, .jn-pl { background: #111a2c; border-color: #26324a; color: #e5eaf3; }
+    .jn-dim { background: rgba(0,0,0,.66); }
+    .jn-sh { background: #1a2540; border-color: #3a4a6e; border-top-color: #c8102e; color: #e5eaf3; box-shadow: 0 24px 70px rgba(0,0,0,.7); }
     .jn-lg { background: #162238; }
-    .jn-h small, .jn-lg .d, .jn-lg .by, .jn-lg .w small, .jn-empty, .jn-pl .nm small, .jn-cr > span small, .jn-sh .hd small, .jn-in label, .jn-hist, .jn-free { color: #9aa7bf; }
+    .jn-h small, .jn-lg .d, .jn-lg .by, .jn-lg .w small, .jn-empty, .jn-pl .nm small, .jn-cr > span small, .jn-sh .hd small, .jn-in label, .jn-free > span, .jn-hist, .jn-free { color: #9aa7bf; }
     .jn-pl, .jn-big { color: #e5eaf3; }
     .jn-no { background: #3b6fd8; }
     .jn-chip { background: #1e2a4a; color: #c7d2fe; }
     .jn-seg button, .jn-flt button { background: #162238; border-color: #2c3a55; color: #e5eaf3; }
     .jn-seg button.on { background: #3b6fd8; border-color: #3b6fd8; }
     .jn-big { background: #0f1729; border-color: #3b6fd8; }
+    .jn-memo { color: #e5eaf3; }
     .jn-big.cur { border-color: #2c3a55; color: #9aa7bf; }
     .jn-memo { background: #0f1729; border-color: #2c3a55; }
     .jn-hist b { color: #e5eaf3; }
-    .jn-btns button { background: #1e293b; color: #e5eaf3; }
+    .jn-btns button { background: #2a3654; color: #e5eaf3; }
     .jn-btns button.pri { background: #3b6fd8; }
     .jn-ok { background: #0f2e22; color: #6ee7b7; } .jn-warn { background: #33270a; color: #fcd34d; } .jn-bad { background: #3b1218; color: #fca5a5; }
     .jn-free button { background: #0f2e22; border-color: #1f5136; color: #86efac; }
