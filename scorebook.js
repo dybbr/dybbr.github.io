@@ -133,6 +133,26 @@
     //   기록: log {y:'pit', t:'them', i, no, name} = 이 회(상대 공격)부터 던지는 우리 투수 · 투구 수 G.pcnt['배번|이름'] (비워도 됨)
     const PITV = (typeof window !== 'undefined' && window.SB_PIT) || 'A';
     const pkey = q => String(q.no || '') + '|' + String(q.name || '');
+    // 🔢 v2.237.0 (D40-02): 우리 수비 기록(투수 · 실책 · 투구 수)에 적힌 선수를 타순과 맞춤
+    //   예전엔 「타순 · 선수 고치기」로 배번을 바꾸면 타격만 따라가고 투수 · 실책은 옛 배번에 남았음 (12-19 대표님: 김민준 8→1→8)
+    const nsp = v => String(v == null ? '' : v).replace(/\s+/g, '');
+    const sameQ = (a, b) => !!a && !!b && String(a.no || '') === String(b.no || '') && nsp(a.name) === nsp(b.name);
+    function inUs(q) { return G.tm.us.ln.some(sl => sl.ps.some(x => sameQ(x, q))); }
+    function defRecs(fn) { G.log.forEach(e => { if (e.t !== 'them') return; if (e.y === 'pit' || e.y === 'err') fn(e, e); else if (e.ef) fn(e.ef, e); }); }
+    function renameDef(old, nw) {   // 타순에서 old → nw 로 바꿨을 때: old 가 우리 타순 어디에도 안 남았으면 수비 기록도 같이
+        if (!old || (!old.no && !old.name) || sameQ(old, nw) || inUs(old) || (!nw.no && !nw.name)) return 0;
+        let n = 0;
+        defRecs((q, e) => { if (sameQ(q, old)) { if (q === e) { e.no = nw.no; e.name = nw.name; } else e.ef = Object.assign({}, e.ef, { no: nw.no, name: nw.name }); n++; } });
+        const pc = G.pcnt || {}, ko = pkey(old), kn = pkey(nw);
+        if (pc[ko] != null) { if (pc[kn] == null) pc[kn] = pc[ko]; delete pc[ko]; n++; }
+        return n;
+    }
+    function fixDefNames() {   // 보내기 전: 타순에 없는 배번인데 같은 이름이 타순에 딱 한 명이면 그 배번으로 (이름만 같은 다른 선수는 그대로)
+        const fit = q => { if (!q || !q.name || inUs(q)) return null; const c = []; G.tm.us.ln.forEach(sl => sl.ps.forEach(x => { if (nsp(x.name) === nsp(q.name) && !c.some(y => sameQ(y, x))) c.push(x); })); return c.length === 1 ? c[0] : null; };
+        let n = 0;
+        defRecs((q, e) => { const t = fit(q); if (!t) return; const ko = pkey(q); if (q === e) { e.no = t.no; e.name = t.name; } else e.ef = Object.assign({}, e.ef, { no: t.no, name: t.name }); const pc = G.pcnt || {}; if (pc[ko] != null && pc[pkey(t)] == null) { pc[pkey(t)] = pc[ko]; delete pc[ko]; } n++; });
+        return n;
+    }
     function curPit() { let p = null; G.log.forEach(e => { if (e.y === 'pit') p = e; }); return p; }
     function pitHalf() { return G.log.some(e => e.y === 'pit' && e.t === 'them' && e.i === G.cur.i); }
     function playedHalf() { return G.log.some(e => e.t === 'them' && e.i === G.cur.i && e.y !== 'pit') || runs('them', G.cur.i) > 0; }
@@ -208,7 +228,7 @@
     const LNV = (typeof window !== 'undefined' && window.SB_LN) || 'B';   // 11-26 하코 선택 B안 (자동 창)
     function emptyBat() { if (!G || G.done || !G.begun || G.cur.t !== 'us') return false; const q = curP('us', G.cur.s); return !q.no && !q.name; }
     function lnFree() { const u = {}; G.tm.us.ln.forEach(sl => sl.ps.forEach(q => { u[pkey(q)] = 1; })); return roster().filter(q => !u[pkey(q)]); }
-    function lnSet(s, q) { const sl = slotOf('us', s), p = sl.ps.length - 1; sl.ps[p] = { no: q.no || '', name: q.name || '', pos: (sl.ps[p] || {}).pos || '' }; ui.msg = s + '번 타자 · ' + (q.name || '#' + q.no); }
+    function lnSet(s, q) { const sl = slotOf('us', s), p = sl.ps.length - 1, was = sl.ps[p]; sl.ps[p] = { no: q.no || '', name: q.name || '', pos: (sl.ps[p] || {}).pos || '' }; ui.msg = s + '번 타자 · ' + (q.name || '#' + q.no); renameDef(was, sl.ps[p]); }
     function lnAsk() {
         if (!emptyBat()) return '';
         const s = G.cur.s;
@@ -987,7 +1007,7 @@
             const w = ui.who, sl = slotOf(w.t, w.s);
             const p = { no: (document.getElementById('sbNo').value || '').replace(/[^0-9]/g, '').slice(0, 3), name: (document.getElementById('sbName').value || '').trim().slice(0, 10), pos: document.getElementById('sbPos').value };
             if (w.sub) { if (!p.no && !p.name) { ui.msg = '바꿔 들어갈 선수의 배번이나 이름을 넣어 주세요'; } else { sl.ps.push(p); push({ y: 'sub', t: w.t, s: w.s }); ui.msg = '🔁 ' + w.s + '번 교체 · ' + (p.name || '#' + p.no); } }
-            else sl.ps[w.p] = p;
+            else { const was = sl.ps[w.p]; sl.ps[w.p] = p; if (w.t === 'us' && renameDef(was, p)) ui.msg = '투수 · 실책 기록도 ' + (p.no ? p.no + '번 ' : '') + (p.name || '') + '(으)로 같이 바꿨어요'; }   // 🔢 v2.237.0
             if (w.t === 'them' && (p.no || p.name)) { const cur = oppList(G.tm.them.name); if (!cur.some(c => c.no === p.no && c.name === p.name)) { cur.push({ no: p.no, name: p.name, pos: '' }); oppSet(G.tm.them.name, cur); G.oppDirty = true; } }
             ui.panel = ''; ui.who = null; save(); draw(); return;
         }
@@ -1069,6 +1089,7 @@
             if (sv && paCount(sv) > paCount(G) && sig(sj) !== G.sentSig) { ui.srv = sj; ui.panel = 'conflict'; draw(); return; }
         }
         ui.force = false;
+        fixDefNames();   // 🔢 v2.237.0: 투수 · 실책 선수 배번을 타순과 맞춤
         G.done = true; save();
         const body = bodyOf(), us = total('us'), th = total('them');
         if (body.length > 150000) { note('fail', '기록이 너무 길어서 못 보냈캉…', '개발자에게 알려 주세요.'); return; }

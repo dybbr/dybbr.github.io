@@ -411,7 +411,7 @@
         const m = seenMap(); m[pkey(p)] = R.ms.filter(x => x.at).map(x => x.k);
         try { localStorage.setItem(LS_SEEN, JSON.stringify(m)); } catch (e) {}
     }
-    function cachedRecs() { try { const c = JSON.parse(localStorage.getItem('daeyeon_ps_cache') || 'null'); return c && Array.isArray(c.recs) ? c : null; } catch (e) { return null; } }
+    function cachedRecs() { try { const c = JSON.parse(localStorage.getItem('daeyeon_ps_cache') || 'null'); if (c && Array.isArray(c.recs) && window.PS && PS.canonRecs) c.recs = PS.canonRecs(c.recs); return c && Array.isArray(c.recs) ? c : null; } catch (e) { return null; } }   // 🔢 v2.237.0: 옛 배번 연결
     let bgTried = false;
     function bgLoad() {   // 저장본이 없거나 서버 번호가 바뀌었으면 한 번만 조용히 받아 둠 (새 경기 기록이 올라왔을 때)
         if (bgTried || !window.PS || !PS.load) return;

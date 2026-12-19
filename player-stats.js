@@ -19,13 +19,40 @@
     function snapData() { try { const s = JSON.parse(localStorage.getItem('daeyeon_snap') || 'null'); return s && s.data ? s.data : {}; } catch (e) { return {}; } }
     function curVer() { const d = snapData(); return { ver: d.gameRecVer || '', ids: Array.isArray(window.SB_REC_IDS) ? window.SB_REC_IDS : (Array.isArray(d.gameRecs) ? d.gameRecs : []) }; }
 
+    // 🔢 v2.237.0 (D40-02 · 하코 A안): 옛 배번 연결 — 배번이 바뀐 선수의 예전 기록을 지금 배번으로 합쳐 셈
+    //   ① 명단 「이전배번」 칸(서버 v2.76.0 prev)에 적힌 번호 + 같은 이름 → 지금 배번
+    //   ② 한 경기 안에서 투수 · 실책 선수가 그 경기 우리 타순에 없는 배번인데 같은 이름이 타순에 딱 한 명 → 타순의 배번
+    //      (기록 앱에서 타순만 고쳐 생긴 어긋남 — 12-19 김민준 6/15 경기 투수 기록이 1번으로 남았던 것)
+    //   시트 · 기기 저장본은 그대로 두고 계산할 때만 바꿈. 이름만 같은 다른 선수(김민준 8번 · 15번)는 합치지 않음
+    const nsp = v => String(v == null ? '' : v).replace(/\s+/g, '');
+    function aliasMap() {
+        const R = snapData().players || [], m = {}, have = {};
+        R.forEach(p => { if (+p.no > 0) have[nsp(p.name) + '|' + (+p.no)] = 1; });
+        R.forEach(p => (Array.isArray(p.prev) ? p.prev : []).forEach(o => { o = parseInt(o, 10) || 0; const k = nsp(p.name) + '|' + o; if (o > 0 && +p.no > 0 && o !== +p.no && !have[k]) m[k] = String(p.no); }));
+        return m;
+    }
+    function canonRecs(recs) {
+        if (!Array.isArray(recs)) return recs;
+        const A = aliasMap();
+        const fix = q => { if (!q) return q; const a = A[nsp(q.name) + '|' + (parseInt(q.no, 10) || 0)]; return a ? Object.assign({}, q, { no: a }) : q; };
+        return recs.map(g => {
+            if (!g) return g;
+            const ln = (g.ln || []).map(sl => Object.assign({}, sl, { ps: (sl.ps || []).map(fix) }));
+            const inLn = {}, byName = {};
+            ln.forEach(sl => sl.ps.forEach(q => { if (!q) return; const n = nsp(q.name); inLn[String(q.no || '') + '|' + n] = 1; if (n) (byName[n] = byName[n] || {})[String(q.no || '')] = 1; }));
+            const fit = q => { q = fix(q); if (!q || !q.name) return q; const n = nsp(q.name); if (inLn[String(q.no || '') + '|' + n]) return q; const c = Object.keys(byName[n] || {}); return c.length === 1 ? Object.assign({}, q, { no: c[0] }) : q; };
+            return Object.assign({}, g, { ln: ln, pit: (g.pit || []).map(fit), fe: (g.fe || []).map(fit) });
+        });
+    }
+
     // 예전 서버: 경기마다 받아서 같은 모양으로
     function slim(id, j) {
         const g = JSON.parse(j);
         return { id: g.id || id, ev: g.ev, date: g.date, title: g.title, opp: (g.tm && g.tm.them && g.tm.them.name) || '', ln: ((g.tm && g.tm.us && g.tm.us.ln) || []).map(sl => ({ ps: (sl.ps || []).map(q => ({ no: q.no, name: q.name })) })), log: (g.log || []).filter(e => e.t === 'us' && e.y !== 'end'), pit: g.pit || [], fe: (g.log || []).filter(e => e.t === 'them' && ((e.y === 'pa' && e.k === 'E' && e.ef) || e.y === 'err')).map(e => e.y === 'err' ? { no: e.no || '', name: e.name || '', pos: e.pos || '' } : e.ef) };
     }
     let loading = null;
-    function load(force) {
+    function load(force) { return loadRaw(force).then(canonRecs); }   // 🔢 v2.237.0: 옛 배번 연결한 기록으로
+    function loadRaw(force) {
         const v = curVer(), c = lsGet();
         if (!force && c && Array.isArray(c.recs) && (c.pv || !c.recs.length) && (v.ver ? c.ver === v.ver : (c.ids || []).join() === v.ids.join() && c.recs.length)) return Promise.resolve(c.recs);
         if (loading) return loading;
@@ -159,7 +186,7 @@
     // 경기 기록 화면(투수 고르기)에서 바로 씀 — 기기에 저장된 기록만 (서버에 안 물음)
     function pitRest(q, onDate) {
         const c = lsGet(); if (!c || !Array.isArray(c.recs)) return null;
-        const x = pitchers(c.recs).find(p => String(p.no) === String(q.no || '') && p.name === (q.name || ''));
+        const x = pitchers(canonRecs(c.recs)).find(p => String(p.no) === String(q.no || '') && p.name === (q.name || ''));
         if (!x) return null;
         const d = String(onDate || today()).slice(0, 10);
         return { last: x.last, n: x.lastN, est: x.lastEst, next: x.next, wait: x.next > d && x.last < d };
@@ -421,5 +448,5 @@
                 Promise.resolve(save(d)).then(r => { admDraft = null; setPub(r || d); }).catch(() => { t.disabled = false; }); } });
     }
 
-    window.PS = { load, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard };
+    window.PS = { load, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard };
 })();

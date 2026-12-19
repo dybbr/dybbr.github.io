@@ -34,7 +34,9 @@
     function cheerSongFor(p) {
         if (!p || !p.no || !p.name) return null;
         const no = String(p.no), name = String(p.name).trim(), nk = cheerNameKey(name);
-        const s = SONGS.find(x => String(x.no) === no && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
+        const hit = n => SONGS.find(x => String(x.no) === n && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
+        let s = hit(no);
+        if (!s && Array.isArray(p.prev)) for (const o of p.prev) { s = hit(String(o)); if (s) break; }   // 🔢 v2.237.0: 배번이 바뀌었으면 명단 「이전배번」으로 옛 곡 찾기 (이름 확인 글자도 맞아야)
         return s ? cheerFilled(s, name) : null;
     }
 
