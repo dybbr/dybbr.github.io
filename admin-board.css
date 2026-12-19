@@ -1,0 +1,33 @@
+/* 🗂 v2.239.0 관리 탭 메뉴판 (admin-board.js · D41-01 하코 A안 · 접두어 ab-) — 전체 화면 틀은 roll.css 의 .rl-sheet */
+#adminSection.adm-a .admin-panel > .admin-group, #adminSection.adm-a #adminRoleDesc { display: none !important; }
+.adm-board { margin-top: 4px; }
+.ab-todo { display: flex; align-items: center; gap: 8px; width: 100%; text-align: left; background: #fffbeb; border: 1px solid #fde68a; color: #78350f; border-radius: 14px; padding: 11px 12px; margin: 0 0 12px; font-family: inherit; font-size: 13.5px; line-height: 1.45; }
+.ab-todo span { flex: 1 1 auto; min-width: 0; }
+.ab-todo i { flex: 0 0 auto; font-style: normal; font-weight: 900; color: #b45309; font-size: 12.5px; }
+.ab-sec { margin: 0 0 14px; }
+.ab-t { font-size: 13px; font-weight: 900; color: #475569; margin: 0 2px 7px; }
+.ab-tiles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.ab-tile { position: relative; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; min-height: 84px; padding: 11px 12px; border: 1px solid #e2e8f0; border-radius: 14px; background: #fff; color: #0f172a; font-family: inherit; box-shadow: 0 1px 2px rgba(15,23,42,.04); }
+.ab-tile:active { transform: scale(.98); }
+.ab-tile .ic { font-size: 22px; line-height: 1; margin-bottom: 4px; }
+.ab-tile b { font-size: 14.5px; font-weight: 900; line-height: 1.3; }
+.ab-tile small { font-size: 12px; color: #64748b; font-weight: 600; line-height: 1.35; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ab-tile.new::after { content: '새로'; position: absolute; top: -8px; right: 10px; background: #c8102e; color: #fff; font-size: 10.5px; font-weight: 900; border-radius: 999px; padding: 2px 7px; }
+.ab-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 18px; height: 18px; border-radius: 9px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 900; padding: 0 5px; margin-right: 2px; }
+.ab-on { color: #15803d; font-weight: 900; }
+.ab-off { color: #b91c1c; font-weight: 900; }
+.ab-empty { color: #64748b; font-size: 13px; }
+.ab-full .rl-list { max-width: 760px; }
+.ab-full .ab-body > .admin-group { display: block !important; margin: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
+.ab-full .ab-body > .admin-group > .admin-fold { display: none; }   /* 전체 화면에서는 늘 펼친 채 (제목은 위 띠에) */
+@media (min-width: 600px) { .ab-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .ab-tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); } .ab-tile { min-height: 92px; } }
+@media (prefers-color-scheme: dark) {
+    .ab-tile { background: #111a2c; border-color: #26324a; color: #e5eaf3; }
+    .ab-tile small, .ab-empty { color: #9aa7bf; }
+    .ab-full .ab-body > .admin-group { background: #111a2c; border-color: #26324a; }
+    .ab-t { color: #9aa7bf; }
+    .ab-todo { background: #2a2210; border-color: #5a4614; color: #fde68a; }
+    .ab-todo i { color: #fcd34d; }
+    .ab-on { color: #4ade80; } .ab-off { color: #f87171; }
+}

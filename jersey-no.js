@@ -231,5 +231,12 @@
         if (cmd === 'part') { const k = v.indexOf(':'), id = k === -1 ? v : v.slice(0, k), pt = PARTS.find(x => x.id === id); if (pt && pt.click && S) safe(() => pt.click(k === -1 ? '' : v.slice(k + 1), S.p, ctxOf())); return; }
     }
 
-    window.JN = { open, close, isOpen, sheetOpen, closeTop, canView, canChange, cfg: cfgNow, setCfg, addPart, _d: () => D };
+    // 👥 v2.239.0 (D41-01): 선수 · 가족 관리에서 「배번 관리에서 바꾸기」 → 그 선수 바꾸기 창을 바로 엶
+    function openFor(no, name) {
+        open();
+        const p = roster().find(x => Number(x.no) === Number(no) && nsp(x.name) === nsp(name));
+        if (p) { S = { p, val: '', memo: '', busy: false, focus: canChange() && !matchMedia('(pointer: coarse)').matches }; draw(); }
+    }
+
+    window.JN = { open, openFor, close, isOpen, sheetOpen, closeTop, canView, canChange, cfg: cfgNow, setCfg, addPart, _d: () => D };
 })();

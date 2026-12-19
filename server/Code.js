@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.78.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.79.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -649,7 +649,7 @@ function joinInfo(ss) {
 // 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
 //   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
 //   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
-var SERVER_VERSION = "v2.78.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
+var SERVER_VERSION = "v2.79.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
 function getDeployCheckOn() { return PropertiesService.getScriptProperties().getProperty("DEPLOY_CHECK") !== "false"; }   // 기본 켜짐
 function setDeployCheckOn(on) { PropertiesService.getScriptProperties().setProperty("DEPLOY_CHECK", on ? "true" : "false"); }
 function deployCheck(ss) {
@@ -1102,6 +1102,274 @@ function handleChangeJerseyNo(ss, data, session) {
   writeRow(ls, ls.getLastRow() + 1, [stamp, name, grade, String(oldNo), String(newNo), roleName(session ? session.role : ""), memo + (dupWho ? (memo ? " / " : "") + "겹침 " + dupWho : ""), String(cn)]);
   rosterChanged();
   return json({ result: "success", name: name, from: oldNo, to: newNo, prev: prev, contacts: cn, at: stamp });
+}
+
+// 👥 v2.79.0 (D41-01 · 하코 12-19 「구글 시트는 DB, 사람이 시트를 고치는 건 문제 생겼을 때 확인용 · 모든 기능은 관리 탭에서」): 선수 · 가족 관리
+//   · famAdmin(GET): 숨긴 선수까지 전체 명단 + (비상연락망 볼 수 있는 분만) 보호자 칸 · 노란 칸(웹 최초 등록 미확인) · 최근 변경 기록 · 설정
+//   · famSave(GET · 잠금 안에서 쓰고 새 내용을 답에 실어 보냄) — op:
+//       edit    이름 · 학년 · 포지션 · 투타 · 생년월일 · 명단에 보이기 · 사진 공개 / 배번이 빈 선수에게 첫 배번 (배번 바꾸기는 「🔢 배번 관리」)
+//               이름 · 학년 · 첫 배번이 바뀌면 비상연락망 그 선수 줄도 같이
+//       add     신입 추가 (생년월일 필수 — 보호자 최초 등록 때 본인 확인에 씀) · 순번은 맨 끝 다음 번호
+//       confirm 노란 칸 확인 (배경색 · 메모 지움) · reject 노란 칸 번호 지우기 · phone 번호 넣기 · 고치기 · 지우기 (연락망 줄이 없으면 새로)
+//       ctext   비상연락망의 다른 칸 (통학 · 비고 등 · 순번 · 배번 · 이름 · 학년 · 번호 칸 제외)
+//       cfg     슈퍼관리자 설정 (대표님 · 개발자)
+//   · 「명단변경기록」 탭에 한 줄씩 (언제 · 작업 · 선수 · 배번 · 내용 · 바꾼 분 — 번호는 가운데를 가림) · 명단 · 연락망 보관본은 바로 비움
+//   · 지우기는 없음 — 그만둔 선수는 「명단에 보이기」를 끔 (되돌릴 수 있게)
+//   · 슈퍼관리자 설정 FAM_CFG: edit 선수 정보 고치는 분(top 대표님 · 개발자 / gen +총무님 / admin +코치진) · fam 보호자 번호 고치는 분(top / gen) · add 신입 추가 켜기 · 끄기
+var FAMLOG_SHEET_NAME = "명단변경기록";
+var FAMLOG_HEADERS = ["일시", "작업", "선수", "배번", "내용", "바꾼분"];
+var FAM_SLOTS = [["아버님", ["아버님", "아버지"]], ["어머님", ["어머님", "어머니"]], ["기타", ["기타연락처", "기타", "추가연락처"]], ["학생", ["학생연락처", "선수연락처"]]];
+var FAM_KEY_COLS = ["순번", "No", "배번", "등번호", "번호", "선수이름", "이름", "선수명", "학년", "구분"];
+function getFamCfg() {
+  var d = { edit: "gen", fam: "gen", add: true };
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty("FAM_CFG") || "null"); if (v) {
+    if (v.edit === "top" || v.edit === "gen" || v.edit === "admin") d.edit = v.edit;
+    if (v.fam === "top" || v.fam === "gen") d.fam = v.fam;
+    if (typeof v.add === "boolean") d.add = v.add;
+  } } catch (e) {}
+  return d;
+}
+function setFamCfg(v) {
+  var o = { edit: (v.edit === "top" || v.edit === "admin") ? v.edit : "gen", fam: v.fam === "top" ? "top" : "gen", add: !(v.add === false || v.add === "false" || v.add === "0") };
+  PropertiesService.getScriptProperties().setProperty("FAM_CFG", JSON.stringify(o));
+  return getFamCfg();
+}
+function famLevelOk(r, lv) {
+  if (r === "super" || r === "dev") return true;
+  if (lv === "gen") return r === "general";
+  if (lv === "admin") return r === "general" || r === "sub";
+  return false;
+}
+function famCan(r) {
+  var c = getFamCfg(), ed = famLevelOk(r, c.edit);
+  return { view: isAdminRole(r) || isContactOnlyRole(r), edit: ed, add: ed && c.add, seeFam: canSeeContactsRole(r), fam: canSeeContactsRole(r) && famLevelOk(r, c.fam), cfg: r === "super" || r === "dev" };
+}
+function famCell(v) {
+  if (v && typeof v.getFullYear === "function") return Utilities.formatDate(v, "Asia/Seoul", "yyyy-MM-dd");
+  return String(v == null ? "" : v).trim();
+}
+function famRosterCols(H) {
+  return { seq: findColIdx(H, ["순번"]), no: findColIdx(H, ["배번", "등번호", "번호"]), name: findColIdx(H, ROSTER_NAME_COLS), grade: findColIdx(H, ["구분", "학년", "직책"]),
+           pos: findColIdx(H, ["포지션", "역할"]), bt: findColIdx(H, ["투타", "투/타"]), birth: findColIdx(H, ["생년월일", "생일"]),
+           vis: findColIdx(H, ["노출여부"]), photo: findColIdx(H, ["사진공개", "사진노출"]), prev: findColIdx(H, PREV_NO_COLS),
+           bOpen: findColIdx(H, ["생년월일공개", "생일공개"]), hOpen: findColIdx(H, ["키공개"]), wOpen: findColIdx(H, ["몸무게공개"]) };
+}
+function famOff(v) { v = String(v || "").toUpperCase().trim(); return v === "OFF" || v === "비공개"; }
+function famMask(d) { d = String(d || "").replace(/[^0-9]/g, ""); return d.length >= 8 ? d.slice(0, 3) + "-****-" + d.slice(-4) : (d ? "****" : ""); }
+function famPhoneFmt(d) { return d.length === 11 ? d.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3") : d.replace(/(\d{3})(\d{3})(\d{4})/, "$1-$2-$3"); }
+function famBirth(v) {   // "2016.3.4" · "20160304" · "2016-03-04" → "2016-03-04" (모르면 "")
+  var s = String(v == null ? "" : v).trim(), m = s.match(/^(\d{4})\D*(\d{1,2})\D*(\d{1,2})$/);
+  if (!m && /^\d{8}$/.test(s)) m = [s, s.slice(0, 4), s.slice(4, 6), s.slice(6, 8)];
+  if (!m) return "";
+  var y = +m[1], mo = +m[2], d = +m[3];
+  if (y < 1950 || y > 2100 || mo < 1 || mo > 12 || d < 1 || d > 31) return "";
+  return y + "-" + (mo < 10 ? "0" : "") + mo + "-" + (d < 10 ? "0" : "") + d;
+}
+function famGradeNo(g) { var d = String(g || "").replace(/[^0-9]/g, ""); return d.length === 1 ? d : ""; }
+function readFamLog(ss, max) {
+  var sh = ss.getSheetByName(FAMLOG_SHEET_NAME), out = [];
+  if (!sh || sh.getLastRow() < 2) return out;
+  var n = sh.getLastRow() - 1, from = Math.max(0, n - (max || 40));
+  var v = sh.getRange(2 + from, 1, n - from, FAMLOG_HEADERS.length).getValues();
+  for (var i = v.length - 1; i >= 0; i--) {
+    out.push({ at: famCell(v[i][0]), op: String(v[i][1] || ""), name: String(v[i][2] || ""), no: String(v[i][3] || ""), what: String(v[i][4] || ""), by: String(v[i][5] || "") });
+  }
+  return out;
+}
+function famLog(ss, session, op, name, no, what) {
+  var ls = ensureSheet(ss, FAMLOG_SHEET_NAME, FAMLOG_HEADERS);
+  writeRow(ls, ls.getLastRow() + 1, [Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm"), op, name, no ? String(no) : "", String(what || "").substring(0, 300), roleName(session ? session.role : "")]);
+}
+// 비상연락망: 머리줄 · 칸 찾기 · 선수 줄 찾기 (배번이 둘 다 있으면 배번 + 이름, 한쪽이 비었으면 이름)
+function famContactSheet(ss, withBg) {
+  var cs = getContactSheet(ss); if (!cs) return null;
+  var rg = cs.getDataRange(), cv = rg.getValues(), bg = null;
+  if (withBg) { try { bg = rg.getBackgrounds(); } catch (e) {} }
+  var CH = cv[0].map(function (h) { return String(h).trim(); });
+  var C = { sh: cs, v: cv, bg: bg, H: CH, seq: findColIdx(CH, ["순번", "No"]), no: findColIdx(CH, ["배번", "등번호", "번호"]), name: findColIdx(CH, ["선수이름", "이름", "선수명"]), grade: findColIdx(CH, ["학년", "구분"]),
+            slots: FAM_SLOTS.map(function (s) { return findColIdx(CH, s[1]); }), extra: [] };
+  var keys = FAM_KEY_COLS.map(function (k) { return k.replace(/\s+/g, ""); });
+  CH.forEach(function (h, j) { if (!h || keys.indexOf(h.replace(/\s+/g, "")) !== -1 || C.slots.indexOf(j) !== -1) return; C.extra.push(j); });
+  return C;
+}
+function famContactRow(C, no, name) {
+  if (C.name === -1) return -1;
+  var nm = rollNm(name), loose = -1;
+  for (var i = 1; i < C.v.length; i++) {
+    if (rollNm(C.v[i][C.name]) !== nm) continue;
+    var cNo = C.no !== -1 ? (parseInt(C.v[i][C.no], 10) || 0) : 0;
+    if (no > 0 && cNo > 0) { if (cNo === no) return i; continue; }
+    if (loose === -1) loose = i;
+  }
+  return loose;
+}
+function famPayload(ss, session) {
+  var role = session ? session.role : "", can = famCan(role), top = role === "super" || role === "dev";
+  var sh = getRosterSheet(ss), v = sh.getDataRange().getValues(), c = famRosterCols(v[0]), players = [];
+  for (var i = 1; i < v.length; i++) {
+    var r = v[i], name = c.name !== -1 ? famCell(r[c.name]) : ""; if (!name) continue;
+    var vis = c.vis === -1 || String(r[c.vis] || "").toUpperCase().trim() !== "OFF";
+    if (!vis && !(can.edit || top)) continue;
+    var no = c.no !== -1 ? (parseInt(r[c.no], 10) || 0) : 0;
+    var o = { seq: c.seq !== -1 ? (parseInt(r[c.seq], 10) || 0) : i, no: no, name: name, grade: c.grade !== -1 ? famCell(r[c.grade]) : "", pos: c.pos !== -1 ? famCell(r[c.pos]) : "",
+              bt: c.bt !== -1 ? famCell(r[c.bt]) : "", vis: vis, photo: c.photo === -1 || !famOff(r[c.photo]), prev: c.prev !== -1 ? parsePrevNos(r[c.prev], no) : [] };
+    if (can.edit) o.birth = c.birth !== -1 ? famBirth(famCell(r[c.birth])) || famCell(r[c.birth]) : "";
+    players.push(o);
+  }
+  var out = { result: "success", can: can, cfg: getFamCfg(), dup: getNoChgCfg().dup, players: players, cols: { vis: c.vis !== -1, photo: c.photo !== -1, birth: c.birth !== -1, pos: c.pos !== -1, bt: c.bt !== -1 } };
+  if (can.seeFam) {
+    var C = famContactSheet(ss, true);
+    if (C) {
+      var rows = [];
+      for (var j = 1; j < C.v.length; j++) {
+        var cn = C.name !== -1 ? famCell(C.v[j][C.name]) : "", cno = C.no !== -1 ? (parseInt(C.v[j][C.no], 10) || 0) : 0;
+        if (!cn && !cno) continue;
+        rows.push({ no: cno, name: cn, grade: C.grade !== -1 ? famCell(C.v[j][C.grade]) : "",
+                    s: C.slots.map(function (col) { if (col === -1) return null; var t = famCell(C.v[j][col]); return [t, (t && C.bg && isPendingBg(C.bg[j] && C.bg[j][col])) ? 1 : 0]; }),
+                    x: C.extra.map(function (col) { return famCell(C.v[j][col]); }) });
+      }
+      out.fam = { slots: FAM_SLOTS.map(function (s) { return s[0]; }), has: C.slots.map(function (col) { return col !== -1; }), extra: C.extra.map(function (col) { return C.H[col]; }), rows: rows };
+    }
+  }
+  if (can.view) out.log = readFamLog(ss, 40).filter(function (x) { return can.seeFam || !/^(보호자|연락망)/.test(x.op); });   // 코치진에게는 연락망 기록 빼고
+  return out;
+}
+function handleFamSave(ss, p, session) {
+  var role = session ? session.role : "", can = famCan(role), op = String(p.op || "");
+  var err = function (m) { return { result: "error", message: m }; };
+  var no = parseInt(p.no, 10) || 0, name = cleanText(p.name, 30), done = "";
+  if (op === "cfg") {
+    if (!can.cfg) return err("대표님 · 개발자만 바꿀 수 있어요.");
+    var nc = setFamCfg({ edit: p.edit, fam: p.fam, add: p.add });
+    var lvN = { top: "대표님 · 개발자", gen: "+총무님", admin: "+총무님 · 코치진" };
+    famLog(ss, session, "설정", "", "", "정보 고치기 " + lvN[nc.edit] + " / 보호자 번호 " + lvN[nc.fam] + " / 신입 추가 " + (nc.add ? "켬" : "끔"));
+    done = "설정을 저장했어요.";
+  } else if (op === "edit" || op === "add") {
+    if (!(op === "add" ? can.add : can.edit)) return err(op === "add" ? "신입 추가 권한이 없어요." : "선수 정보를 고칠 권한이 없어요.");
+    var cfgDup = getNoChgCfg().dup;
+    var sh = getRosterSheet(ss), v = sh.getDataRange().getValues(), H = v[0], c = famRosterCols(H);
+    if (c.name === -1) return err("선수정보 탭에서 이름 칸을 못 찾았어요.");
+    var dupOf = function (n, skip) { if (!(n > 0) || c.no === -1) return ""; for (var i = 1; i < v.length; i++) if (i !== skip && (parseInt(v[i][c.no], 10) || 0) === n && famCell(v[i][c.name])) return famCell(v[i][c.name]); return ""; };
+    if (op === "add") {
+      var aName = cleanText(p.nname, 30), aGrade = cleanText(p.grade, 10), aBirth = famBirth(p.birth), aNo = parseInt(p.newNo, 10) || 0;
+      if (!aName) return err("이름을 넣어 주세요.");
+      if (!aGrade) return err("학년(또는 감독 · 코치)을 넣어 주세요.");
+      if (!aBirth && famGradeNo(aGrade)) return err("생년월일을 넣어 주세요. 보호자가 처음 등록할 때 본인 확인에 써요.");
+      if (aNo && !(aNo > 0 && aNo < 1000)) return err("배번은 1~999 숫자로 넣어 주세요.");
+      for (var k = 1; k < v.length; k++) if (rollNm(v[k][c.name]) === rollNm(aName) && (c.no === -1 || (parseInt(v[k][c.no], 10) || 0) === aNo)) return err("같은 이름 · 배번의 선수가 이미 있어요.");
+      var dA = dupOf(aNo, -1); if (dA && !cfgDup) return err(aNo + "번은 " + dA + " 선수가 쓰고 있어요.");
+      var row = H.map(function () { return ""; }), seq = 0;
+      if (c.seq !== -1) for (var q = 1; q < v.length; q++) seq = Math.max(seq, parseInt(v[q][c.seq], 10) || 0);
+      if (c.seq !== -1) row[c.seq] = seq + 1;
+      if (c.no !== -1 && aNo) row[c.no] = aNo;
+      row[c.name] = aName;
+      if (c.grade !== -1) row[c.grade] = aGrade;
+      if (c.pos !== -1) row[c.pos] = cleanText(p.pos, 20);
+      if (c.bt !== -1) row[c.bt] = cleanText(p.bt, 10);
+      if (c.vis !== -1) row[c.vis] = "ON";
+      if (c.photo !== -1) row[c.photo] = p.photo === "0" ? "OFF" : "ON";
+      if (c.bOpen !== -1) row[c.bOpen] = "OFF"; if (c.hOpen !== -1) row[c.hOpen] = "OFF"; if (c.wOpen !== -1) row[c.wOpen] = "OFF";   // 생일 · 키 · 몸무게는 처음엔 비공개 (보호자가 바꿈)
+      var rn = sh.getLastRow() + 1;
+      sh.getRange(rn, 1, 1, row.length).setValues([row]);
+      if (c.birth !== -1 && aBirth) sh.getRange(rn, c.birth + 1).setNumberFormat("@").setValue(aBirth);
+      famLog(ss, session, "신입", aName, aNo, aGrade + (aBirth ? " · 생일 있음" : "") + (dA ? " · 겹침 " + dA : ""));
+      done = aName + (famGradeNo(aGrade) ? " 선수를" : " 님을") + " 명단에 넣었어요.";
+    } else {
+      var R = rosterRowOf(ss, no, name);
+      if (R.row === -1) return err("명단에서 " + (no ? no + "번 " : "") + name + " 선수를 못 찾았어요. 새로 불러온 뒤 다시 해 주세요.");
+      var cur = R.v[R.row], ch = [], newName = name, newNo = no, gradeTo = null;
+      var put = function (label, col, val, text) {
+        if (val === undefined || val === null || col === -1) return false;
+        var was = famCell(cur[col]); if (was === val) return false;
+        rosterSet(R, col, val, text); ch.push(label + " " + (was || "빈칸") + "→" + (val || "빈칸")); return true;
+      };
+      if (p.nname !== undefined) { var nn = cleanText(p.nname, 30); if (!nn) return err("이름을 비울 수 없어요."); if (put("이름", c.name, nn)) newName = nn; }
+      if (p.grade !== undefined) { var g = cleanText(p.grade, 10); if (!g) return err("학년을 비울 수 없어요."); if (put("학년", c.grade, g)) gradeTo = g; }
+      if (p.pos !== undefined) put("포지션", c.pos, cleanText(p.pos, 20));
+      if (p.bt !== undefined) put("투타", c.bt, cleanText(p.bt, 10));
+      if (p.birth !== undefined) { var b = p.birth === "" ? "" : famBirth(p.birth); if (p.birth !== "" && !b) return err("생년월일은 2016-03-04 처럼 넣어 주세요."); if (famBirth(famCell(cur[c.birth])) !== b) put("생년월일", c.birth, b, true); }
+      if (p.vis !== undefined) put("명단에 보이기", c.vis, p.vis === "0" ? "OFF" : "ON");
+      if (p.photo !== undefined) put("사진 공개", c.photo, p.photo === "0" ? "OFF" : "ON");
+      if (p.newNo !== undefined && String(p.newNo) !== "") {
+        var nNo = parseInt(p.newNo, 10) || 0;
+        if (no > 0) return err("배번 바꾸기는 「🔢 배번 관리」에서 해 주세요. (예전 기록을 이어 주려고요)");
+        if (!(nNo > 0 && nNo < 1000)) return err("배번은 1~999 숫자로 넣어 주세요.");
+        if (c.no === -1) return err("선수정보 탭에서 배번 칸을 못 찾았어요.");
+        var dE = dupOf(nNo, R.row); if (dE && !cfgDup) return err(nNo + "번은 " + dE + " 선수가 쓰고 있어요.");
+        rosterSet(R, c.no, nNo); newNo = nNo; ch.push("첫 배번 " + nNo + (dE ? " (겹침 " + dE + ")" : ""));
+      }
+      if (!ch.length) return err("바뀐 것이 없어요.");
+      var cnt = 0;   // 비상연락망 그 선수 줄도 같이 (이름 · 학년 · 첫 배번)
+      if (newName !== name || newNo !== no || gradeTo !== null) {
+        try {
+          var C = famContactSheet(ss, false), ci = C ? famContactRow(C, no, name) : -1;
+          if (ci > 0) {
+            if (newName !== name && C.name !== -1) C.sh.getRange(ci + 1, C.name + 1).setValue(newName);
+            if (newNo !== no && C.no !== -1) C.sh.getRange(ci + 1, C.no + 1).setValue(newNo);
+            if (gradeTo !== null && C.grade !== -1 && famGradeNo(gradeTo)) C.sh.getRange(ci + 1, C.grade + 1).setValue(famGradeNo(gradeTo));
+            cnt = 1;
+          }
+        } catch (eC) {}
+      }
+      famLog(ss, session, "정보", newName, newNo, ch.join(" · ") + (cnt ? " · 연락망 같이" : ""));
+      done = newName + " 선수 정보를 고쳤어요." + (cnt ? " 비상연락망도 같이 바꿨어요." : "");
+    }
+  } else if (op === "confirm" || op === "reject" || op === "phone" || op === "ctext") {
+    if (!can.fam) return err("보호자 번호를 고칠 권한이 없어요.");
+    var C2 = famContactSheet(ss, true);
+    if (!C2) return err("비상연락망 탭을 못 찾았어요.");
+    if (C2.name === -1) return err("비상연락망에서 선수이름 칸을 못 찾았어요.");
+    var ri = famContactRow(C2, no, name), col = -1, label = "";
+    if (op === "ctext") {
+      var hn = String(p.col || "").trim();
+      C2.extra.forEach(function (j) { if (C2.H[j] === hn) col = j; });
+      if (col === -1) return err("고칠 수 없는 칸이에요.");
+      label = hn;
+    } else {
+      var si = -1; FAM_SLOTS.forEach(function (s, k) { if (s[0] === p.slot) si = k; });
+      if (si === -1) return err("보호자 관계를 다시 골라 주세요.");
+      col = C2.slots[si]; label = FAM_SLOTS[si][0];
+      if (col === -1) return err("비상연락망에 " + label + " 칸이 없어요.");
+    }
+    if (ri === -1) {
+      if (op !== "phone" && op !== "ctext") return err("비상연락망에서 " + name + " 선수 줄을 못 찾았어요.");
+      var Rr = rosterRowOf(ss, no, name); if (Rr.row === -1) return err("명단에 없는 선수예요.");
+      var nr = C2.H.map(function () { return ""; });
+      if (C2.seq !== -1) { var mx = 0; for (var s1 = 1; s1 < C2.v.length; s1++) mx = Math.max(mx, parseInt(C2.v[s1][C2.seq], 10) || 0); nr[C2.seq] = mx + 1; }
+      if (C2.no !== -1 && no > 0) nr[C2.no] = no;
+      nr[C2.name] = famCell(Rr.v[Rr.row][Rr.col.name]);
+      if (C2.grade !== -1 && Rr.col.grade !== -1) nr[C2.grade] = famGradeNo(Rr.v[Rr.row][Rr.col.grade]);
+      C2.sh.appendRow(nr); ri = C2.sh.getLastRow() - 1; C2.v.push(nr); if (C2.bg) C2.bg.push(nr.map(function () { return "#ffffff"; }));
+    }
+    var cell = C2.sh.getRange(ri + 1, col + 1), was = famCell(C2.v[ri][col]), pend = C2.bg && isPendingBg(C2.bg[ri] && C2.bg[ri][col]);
+    if (op === "confirm") {
+      if (!was) return err("번호가 없는 칸이에요.");
+      if (!pend) done = "이미 확인된 번호예요.";
+      else { cell.setBackground(null); cell.clearNote(); famLog(ss, session, "보호자 확인", name, no, label + " " + famMask(was)); done = name + " " + label + " 번호를 확인했어요."; }
+    } else if (op === "reject") {
+      if (!was) return err("번호가 없는 칸이에요.");
+      cell.setValue(""); cell.setBackground(null); cell.clearNote();
+      famLog(ss, session, "보호자 지움", name, no, label + " " + famMask(was) + (pend ? " (확인 전)" : ""));
+      done = name + " " + label + " 번호를 지웠어요.";
+    } else if (op === "phone") {
+      var dg = String(p.phone || "").replace(/[^0-9]/g, "");
+      if (dg && dg.length !== 10 && dg.length !== 11) return err("휴대폰 번호는 숫자 10~11자리로 넣어 주세요.");
+      var fm = dg ? famPhoneFmt(dg) : "";
+      if (fm === was && !pend) return err("바뀐 것이 없어요.");
+      cell.setNumberFormat("@").setValue(fm); cell.setBackground(null); cell.clearNote();
+      famLog(ss, session, dg ? "보호자 번호" : "보호자 지움", name, no, label + " " + (famMask(was) || "빈칸") + "→" + (famMask(fm) || "빈칸"));
+      done = name + " " + label + (dg ? " 번호를 저장했어요." : " 번호를 지웠어요.");
+    } else {
+      var tv = cleanText(p.val, 60);
+      if (tv === was) return err("바뀐 것이 없어요.");
+      cell.setNumberFormat("@").setValue(tv);
+      famLog(ss, session, "연락망", name, no, label + " " + (was || "빈칸") + "→" + (tv || "빈칸"));
+      done = name + " " + label + " 칸을 저장했어요.";
+    }
+  } else return err("모르는 작업이에요.");
+  rosterChanged();
+  var out = famPayload(ss, session); out.done = done;
+  return out;
 }
 
 // 🔒 v2.43.0: 주제곡 숨기기 — 「선수정보」 탭 「숨긴주제곡」 칸에 곡 키를 쉼표로 (예: "l,m1")
@@ -2177,10 +2445,22 @@ function doGet(e) {
       try { bo.pop = songPopList(ss); } catch (eB5) {}   // 📊 v2.44.0: 학부모 화면 인기곡 (곡 id 순서만)
       try { if (canSeeBoard(role)) { bo.gameRecs = gameRecIds(); bo.gameRecVer = PropertiesService.getScriptProperties().getProperty("GAME_REC_VER") || ""; } } catch (eB6) {}   // v2.47.0: 기록이 바뀌면 번호가 바뀜 → 사이트가 선수 기록을 다시 받음   // ⚾ v2.46.0: 기록표가 있는 경기(일정 ID) 목록 — 시트 안 읽음(속성 한 칸)
       try { var dfm = devFamPublic(role); if (dfm) bo.devFam = dfm; } catch (eB8) {}   // 🔒 v2.62.0: 부캉이 가족 답변 (속성 DEV_FAMILY · 보호자 · 운영진만)
+      try { if (canSeeContactsRole(role)) { var fpN = 0; (readContactIndex(ss) || []).forEach(function (e) { if (e[5]) fpN++; }); bo.famPend = fpN; } } catch (eB9) {}   // 👥 v2.79.0 (D41-01): 확인 안 한 새 보호자 번호 수 (보관본에서 셈 · 시트 안 읽음)
       bo.bka = 1;   // 🦉 v2.45.0: 「못 알아들은 말 받기(bkaMiss)」를 아는 서버라는 표시 → 사이트가 이걸 본 뒤에만 보냄
       return json(bo);
     }
 
+    // 👥 v2.79.0 (D41-01): 선수 · 가족 관리 — 읽기(famAdmin) · 쓰기(famSave, 잠금 안에서 쓰고 새 내용을 답에 실음)
+    if (p.action === "famAdmin") {
+      if (!session || !famCan(role).view) return json({ result: "error", message: "운영진만 볼 수 있어요." });
+      return json(famPayload(ss, session));
+    }
+    if (p.action === "famSave") {
+      if (!session) return json({ result: "error", auth: true, message: "로그인이 풀렸어요. 다시 로그인해 주세요." });
+      var fmLock = LockService.getScriptLock();
+      if (!fmLock.tryLock(20000)) return json({ result: "error", message: "서버가 바쁩니다. 잠시 후 다시 해 주세요." });
+      try { return json(handleFamSave(ss, p, session)); } finally { fmLock.releaseLock(); }
+    }
     if (p.action === "jerseyLog") {   // 🔢 v2.78.0 (D40-03): 배번 변경 기록 — 보는 사람은 NOCHG_CFG.view
       if (!session || !canViewNoLogRole(role)) return json({ result: "error", message: "운영진만 볼 수 있어요." });
       return json({ result: "success", cfg: getNoChgCfg(), can: canChangeNoRole(role), rows: readNoLog(ss, 200) });
