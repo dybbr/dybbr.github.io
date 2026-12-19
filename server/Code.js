@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.77.1)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.78.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setDeployCheck", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll", "saveFee"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setDeployCheck", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "changeJerseyNo", "setNoChgCfg", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll", "saveFee"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -1014,6 +1014,96 @@ function canonNo(no, name) {   // 예전 배번이면 지금 배번으로 (이�
   return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : no;
 }
 
+// 🔢 v2.78.0 (D40-03 · 하코 12-19 「시트에서 수동 말고 앱 안에서 대표·관리자가 고치고 보기」): 앱에서 배번 바꾸기
+//   · 선수정보 탭 배번 칸을 새 번호로, 「이전배번」 칸에 옛 번호를 더함 (칸이 없으면 머리줄을 만듦)
+//   · 비상연락망 탭에서 같은 옛 배번 + 같은 선수 이름 줄의 배번도 같이 바꿈 (보호자 로그인 · 우리 아이 연결)
+//   · 경기 기록 · 출석 · 숙제 · 회비 · 주제곡 원본은 그대로 — 「이전배번」으로 이어짐 (v2.76.0 canonNo · 사이트 PS.canonRecs)
+//   · 「배번변경기록」 탭에 한 줄씩 남김 (언제 · 누구 · 옛 → 새 · 바꾼 분 · 메모 · 연락망 줄 수) → 앱의 배번 관리 화면에서 봄
+//   · 슈퍼관리자 설정 NOCHG_CFG: who 바꿀 수 있는 사람(top 대표님 · 개발자 / admin 운영진) · view 기록 보는 사람(admin / top) · dup 다른 선수가 쓰는 번호 허용
+var NOLOG_SHEET_NAME = "배번변경기록";
+var NOLOG_HEADERS = ["일시", "선수", "학년", "옛배번", "새배번", "바꾼분", "메모", "연락망줄"];
+function getNoChgCfg() {
+  var d = { who: "top", view: "admin", dup: false };
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty("NOCHG_CFG") || "null"); if (v) {
+    if (v.who === "top" || v.who === "admin") d.who = v.who;
+    if (v.view === "top" || v.view === "admin") d.view = v.view;
+    if (typeof v.dup === "boolean") d.dup = v.dup;
+  } } catch (e) {}
+  return d;
+}
+function setNoChgCfg(v) {
+  v = v || {}; if (typeof v === "string") { try { v = JSON.parse(v); } catch (e) { v = {}; } }
+  var o = { who: v.who === "admin" ? "admin" : "top", view: v.view === "top" ? "top" : "admin", dup: v.dup === true || v.dup === "true" };
+  PropertiesService.getScriptProperties().setProperty("NOCHG_CFG", JSON.stringify(o));
+  return getNoChgCfg();
+}
+function canChangeNoRole(r) { return r === "super" || r === "dev" || (getNoChgCfg().who === "admin" && isAdminRole(r)); }
+function canViewNoLogRole(r) { return r === "super" || r === "dev" || (getNoChgCfg().view === "admin" && isAdminRole(r)); }
+function readNoLog(ss, max) {
+  var sh = ss.getSheetByName(NOLOG_SHEET_NAME), out = [];
+  if (!sh || sh.getLastRow() < 2) return out;
+  var n = sh.getLastRow() - 1, from = Math.max(0, n - (max || 200));
+  var v = sh.getRange(2 + from, 1, n - from, NOLOG_HEADERS.length).getValues();
+  for (var i = v.length - 1; i >= 0; i--) {
+    var at = v[i][0]; at = (at && typeof at.getFullYear === "function") ? Utilities.formatDate(at, "Asia/Seoul", "yyyy-MM-dd HH:mm") : String(at || "");
+    out.push({ at: at, name: String(v[i][1] || ""), grade: String(v[i][2] || ""), from: parseInt(v[i][3], 10) || 0, to: parseInt(v[i][4], 10) || 0, by: String(v[i][5] || ""), memo: String(v[i][6] || ""), cn: parseInt(v[i][7], 10) || 0 });
+  }
+  return out;
+}
+// 명단 줄 찾기 · 쓰기 도우미 (D40-03 · D41 명단 고치기도 같이 씀)
+//   rosterRowOf(ss, no, name) → { sh, v, H, row(0부터 · 머리줄 0), col:{ no, name, grade, prev } } — 배번 + 이름이 둘 다 맞는 줄 (못 찾으면 row -1)
+//   rosterSet(R, colIdx, value, text) → 그 줄 한 칸 쓰기 (text 면 글자 형식) · rosterChanged() → 명단 · 연락망 보관본 비우기 + 옛 배번 표 다시
+function rosterRowOf(ss, no, name) {
+  var sh = getRosterSheet(ss), v = sh.getDataRange().getValues(), H = v[0];
+  var col = { no: findColIdx(H, ["배번", "등번호", "번호"]), name: findColIdx(H, ROSTER_NAME_COLS), grade: findColIdx(H, ["구분", "학년", "직책"]), prev: findColIdx(H, PREV_NO_COLS) };
+  var row = -1; no = parseInt(no, 10) || 0;
+  if (col.name !== -1) for (var i = 1; i < v.length; i++) {
+    var rNo = col.no !== -1 ? (parseInt(v[i][col.no], 10) || 0) : 0;
+    if (rNo === no && rollNm(v[i][col.name]) === rollNm(name)) { row = i; break; }
+  }
+  return { sh: sh, v: v, H: H, row: row, col: col };
+}
+function rosterSet(R, c, value, text) {
+  if (R.row < 1 || c < 0) return;
+  var rg = R.sh.getRange(R.row + 1, c + 1); if (text) rg.setNumberFormat("@"); rg.setValue(value);
+}
+function rosterChanged() { dropDataCache(["C_ROSTER", "C_CONTACTS", "C_DUTY", "C_OFFICERS"]); _noAlias = null; }
+function handleChangeJerseyNo(ss, data, session) {
+  var oldNo = parseInt(data.playerNo, 10) || 0, name = cleanText(data.playerName, 30), newNo = parseInt(data.newNo, 10) || 0;
+  var memo = cleanText(data.memo, 60), cfg = getNoChgCfg();
+  if (!name || !(oldNo > 0)) return json({ result: "error", message: "선수를 다시 골라 주세요." });
+  if (!(newNo > 0 && newNo < 1000)) return json({ result: "error", message: "새 배번은 1~999 숫자로 넣어 주세요." });
+  if (newNo === oldNo) return json({ result: "error", message: "지금과 같은 배번이에요." });
+  var R = rosterRowOf(ss, oldNo, name), pv = R.v;
+  if (R.col.no === -1 || R.col.name === -1) return json({ result: "error", message: "선수정보 탭에서 배번 · 이름 칸을 못 찾았어요." });
+  if (R.row === -1) return json({ result: "error", message: "명단에서 " + oldNo + "번 " + name + " 선수를 못 찾았어요. 새로고침 뒤 다시 해 주세요." });
+  var dupWho = "";
+  for (var i = 1; i < pv.length; i++) if (i !== R.row && (parseInt(pv[i][R.col.no], 10) || 0) === newNo && String(pv[i][R.col.name] || "").trim()) { dupWho = String(pv[i][R.col.name]).trim(); break; }
+  if (dupWho && !cfg.dup) return json({ result: "error", dup: dupWho, message: newNo + "번은 " + dupWho + " 선수가 쓰고 있어요." });
+  if (R.col.prev === -1) { R.col.prev = R.sh.getLastColumn(); R.sh.getRange(1, R.col.prev + 1).setValue(PREV_NO_COLS[0]); }
+  var prev = parsePrevNos(R.col.prev < pv[R.row].length ? pv[R.row][R.col.prev] : "", newNo);
+  if (prev.indexOf(oldNo) === -1) prev.push(oldNo);
+  rosterSet(R, R.col.no, newNo);
+  rosterSet(R, R.col.prev, prev.join(","), true);
+  var cn = 0;   // 비상연락망: 옛 배번 + 같은 이름 줄
+  try {
+    var cs = getContactSheet(ss);
+    if (cs) {
+      var cv = cs.getDataRange().getValues(), CH = cv[0].map(function (h) { return String(h).trim(); });
+      var cNo = findColIdx(CH, ["배번", "등번호", "번호"]), cNm = findColIdx(CH, ["선수이름", "이름", "선수명"]);
+      if (cNo !== -1 && cNm !== -1) for (var j = 1; j < cv.length; j++) {
+        if ((parseInt(cv[j][cNo], 10) || 0) === oldNo && rollNm(cv[j][cNm]) === rollNm(name)) { cs.getRange(j + 1, cNo + 1).setValue(newNo); cn++; }
+      }
+    }
+  } catch (eC) {}
+  var grade = R.col.grade !== -1 ? String(pv[R.row][R.col.grade] || "").trim() : "";
+  var stamp = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm");
+  var ls = ensureSheet(ss, NOLOG_SHEET_NAME, NOLOG_HEADERS);
+  writeRow(ls, ls.getLastRow() + 1, [stamp, name, grade, String(oldNo), String(newNo), roleName(session ? session.role : ""), memo + (dupWho ? (memo ? " / " : "") + "겹침 " + dupWho : ""), String(cn)]);
+  rosterChanged();
+  return json({ result: "success", name: name, from: oldNo, to: newNo, prev: prev, contacts: cn, at: stamp });
+}
+
 // 🔒 v2.43.0: 주제곡 숨기기 — 「선수정보」 탭 「숨긴주제곡」 칸에 곡 키를 쉼표로 (예: "l,m1")
 //   곡 키: cheer-songs.json 의 m0 · m1 … (추가 곡) · s (숏) · l (롱) — 사이트 cheerVersions 와 같음
 //   숨긴 곡은 사이트가 다른 분 목록 · 재생에서 빼고, 그 선수 보호자 · 운영진에게만 「숨김」으로 보여 줌 (명단 데이터는 모두에게 같이 감)
@@ -1339,7 +1429,9 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "경기 기록은 대표님만 저장할 수 있습니다." });
-    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setVsCfg" || a === "setDeployCheck" || a === "setJerseyColors") {
+    } else if (a === "changeJerseyNo") {   // 🔢 v2.78.0 (D40-03): 배번 바꾸기 — 누가 바꿀 수 있는지는 NOCHG_CFG.who
+      if (!canChangeNoRole(role)) return json({ result: "error", message: "배번은 대표님만 바꿀 수 있어요." });
+    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setVsCfg" || a === "setDeployCheck" || a === "setJerseyColors" || a === "setNoChgCfg") {
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "권한이 없습니다." });
     } else if (a === "setHiddenSongs" && (role === "sub" || role === "general")) {
       // 🔒 v2.43.0: 코치진 · 총무님은 모든 선수 곡을 숨기고 되돌릴 수 있음 (대표 · 개발자는 아래 scopeHasPlayer 가 허용)
@@ -1368,6 +1460,8 @@ function doPost(e) {
       case "saveVenue":         return handleSaveVenue(ss, data);     // v2.6.0: 📍 구장 등록/수정
       case "deleteVenue":       return handleDeleteVenue(ss, data);
       case "saveGameRecord":    return handleSaveGameRecord(ss, data);   // ⚾ v2.46.0
+      case "changeJerseyNo":    return handleChangeJerseyNo(ss, data, session);   // 🔢 v2.78.0
+      case "setNoChgCfg":       return json({ result: "success", noChgCfg: setNoChgCfg(data.cfg) });   // 🔢 v2.78.0
       case "saveAttend":        return handleSaveAttend(ss, data, session);   // 🙋 v2.49.0
       case "saveCarplan":       return handleSaveCarplan(ss, data);           // 🚗 v2.49.0
       case "saveRoll":          return handleSaveRoll(ss, data, session);     // 📋 v2.71.0
@@ -2011,7 +2105,7 @@ function doGet(e) {
     // [0] 공용 설정 (유니폼 접수 ON/OFF) — 로그인한 사람만
     if (p.action === "getSettings") {
       if (!session) return json({ error: "auth", uniformActive: false });
-      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg(), deployCheck: getDeployCheckOn() });
+      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg(), deployCheck: getDeployCheckOn(), noChgCfg: getNoChgCfg() });
     }
 
     // [0-0] 👕 v2.41.0: 유니폼 내 신청 조회 · 신청/수정 · 취소 — 앱이 답을 읽도록 GET 으로 받음 (쓰기는 잠금)
@@ -2070,7 +2164,7 @@ function doGet(e) {
       if (!session) return json({ result: "error", message: "인증이 필요합니다." });
       prefetchData(DATA_KEYS);   // ⚡ v2.16.0: 보관본 6칸을 한 번에
       waitForWarm(DATA_KEYS);    // ⏳ v2.17.0: 미리 데우기가 읽는 중이면 기다렸다 씀
-      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg() }, ver: {}, same: [] };
+      var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg(), noChgCfg: getNoChgCfg() }, ver: {}, same: [] };
       // 🔢 v2.23.0: 사이트 저장본과 번호가 같은 묶음은 빼고 보냄 (same)
       verGroup(bo, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), season: seasonCurrent() });
       if (canSeeBoard(role)) {   // 🔒 v2.24.0: 일반 열람자에게는 일정 · 공지를 보내지 않음
@@ -2087,6 +2181,10 @@ function doGet(e) {
       return json(bo);
     }
 
+    if (p.action === "jerseyLog") {   // 🔢 v2.78.0 (D40-03): 배번 변경 기록 — 보는 사람은 NOCHG_CFG.view
+      if (!session || !canViewNoLogRole(role)) return json({ result: "error", message: "운영진만 볼 수 있어요." });
+      return json({ result: "success", cfg: getNoChgCfg(), can: canChangeNoRole(role), rows: readNoLog(ss, 200) });
+    }
     // ⚾ v2.46.0: 경기 기록 한 경기 읽기 — 로그인한 사람 모두 (학부모는 상대 팀 이름 없이)
     if (p.action === "oppTeams") {   // 상대 팀 선수 명단 — 대표님 · 개발자만 (다른 학교 아이들 이름이라 학부모 화면에는 안 보냄)
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "대표님만 볼 수 있어요." });
@@ -4001,7 +4099,7 @@ function handleRollStats(ss, session, p) {
   rows.forEach(function (r) {
     evs[r.ev] = 1;
     var k = rollKey(r.no, r.name);
-    var x = P[k] = P[k] || { no: r.no, name: r.name, o: 0, l: 0, x: 0, e: 0, m: {}, last: "" };
+    var x = P[k] = P[k] || { no: canonNo(r.no, r.name), name: r.name, o: 0, l: 0, x: 0, e: 0, m: {}, last: "" };
     x[r.s]++;
     var mm = r.d.slice(0, 7);
     (x.m[mm] = x.m[mm] || [0, 0, 0, 0])[ROLL_ST.indexOf(r.s)]++;
@@ -4076,7 +4174,7 @@ function handleHw(ss, session, p) {
     if (hwDone(c, pl)) { cnt[c.id] = cnt[c.id] || {}; cnt[c.id][c.d] = (cnt[c.id][c.d] || 0) + 1; }
     if (admin) {
       var k = c.id + "|" + rollKey(c.no, c.name);
-      var x = kids[k] = kids[k] || { id: c.id, no: c.no, name: c.name, days: 0, any: 0, dates: [] };
+      var x = kids[k] = kids[k] || { id: c.id, no: canonNo(c.no, c.name), name: c.name, days: 0, any: 0, dates: [] };
       if (c.v !== "") x.any++;
       if (hwDone(c, pl)) { x.days++; x.dates.push(c.d); }
     } else if (scopeHasPlayer(session, c.no, c.name)) mine.push({ d: c.d, id: c.id, no: c.no, name: c.name, v: c.v });
