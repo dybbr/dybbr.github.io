@@ -649,7 +649,7 @@ function joinInfo(ss) {
 // 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
 //   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
 //   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
-var SERVER_VERSION = "v2.79.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
+var SERVER_VERSION = "v2.80.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
 function getDeployCheckOn() { return PropertiesService.getScriptProperties().getProperty("DEPLOY_CHECK") !== "false"; }   // 기본 켜짐
 function setDeployCheckOn(on) { PropertiesService.getScriptProperties().setProperty("DEPLOY_CHECK", on ? "true" : "false"); }
 function deployCheck(ss) {
