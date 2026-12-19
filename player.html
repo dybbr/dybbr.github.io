@@ -1218,7 +1218,7 @@
     })();
     function isParentOfPlayer(p) {
         if (!activeUser || !activeUser.children || !activeUser.children.length) return false;
-        return activeUser.children.some(c => (p.no && c.no) ? (c.no === p.no) : (c.name === p.name));
+        return activeUser.children.some(c => (p.no && c.no) ? (c.no === p.no || (c.name === p.name && Array.isArray(p.prev) && p.prev.indexOf(+c.no) !== -1)) : (c.name === p.name));   // 🔢 v2.238.0: 배번이 바뀐 뒤 다시 로그인 전이면 옛 배번으로도
     }
     // 🟨 v2.98.0: 웹으로 처음 등록하고 아직 대표님 · 총무님 확인 전(비상연락망 노란 칸)인 내 자녀 → 사진 · 정보 수정은 확인 뒤에 (서버 v2.40.0도 막음)
     function isPendingChild(p) {
@@ -1425,6 +1425,7 @@
                     hideHeight: !!row.hideHeight,
                     hideWeight: !!row.hideWeight,
                     hideSongs: Array.isArray(row.hideSongs) ? row.hideSongs : [],
+                    prev: Array.isArray(row.prev) ? row.prev.map(n => parseInt(n, 10)).filter(n => n > 0) : [],   // 🔢 v2.238.0: 「이전배번」 (옛 주제곡 · 우리 아이)
                     photoLink: String(row.photoLink || '').trim()
                 };
             }).filter(Boolean);
