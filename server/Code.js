@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.75.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.76.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -666,9 +666,10 @@ function scopeHasPlayer(session, no, name) {
   if (!session) return false;
   if (session.role === "super" || session.role === "dev") return true;
   var list = session.scope || [];
+  no = canonNo(no, name);   // 🔢 v2.76.0: 옛 배번 기록도 우리 아이로
   for (var i = 0; i < list.length; i++) {
-    var c = list[i];
-    if (no > 0 && c.no > 0) { if (Number(c.no) === Number(no)) return true; }
+    var c = list[i], cn = canonNo(c.no, c.name || name);
+    if (no > 0 && cn > 0) { if (cn === no) return true; }
     else if (name && String(c.name) === String(name)) return true;
   }
   return false;
@@ -909,7 +910,8 @@ function readRosterRaw(ss) {
       birth: findColIdx(H, ["생년월일", "생일"]), height: findColIdx(H, ["키", "신장"]), weight: findColIdx(H, ["몸무게", "체중"]),
       visible: findColIdx(H, ["노출여부"]), photo: findColIdx(H, ["사진공개", "사진노출"]), birthOpen: findColIdx(H, ["생년월일공개", "생일공개"]),
       heightOpen: findColIdx(H, ["키공개"]), weightOpen: findColIdx(H, ["몸무게공개"]), link: findColIdx(H, ["사진링크", "드라이브사진", "사진URL"]),
-      songs: findColIdx(H, [SONG_HIDE_COL])   // 🔒 v2.43.0: 보호자가 모든 분 목록에서 숨긴 주제곡 (칸이 없으면 빈 목록)
+      songs: findColIdx(H, [SONG_HIDE_COL]),   // 🔒 v2.43.0: 보호자가 모든 분 목록에서 숨긴 주제곡 (칸이 없으면 빈 목록)
+      prev: findColIdx(H, PREV_NO_COLS)   // 🔢 v2.76.0: 예전에 달았던 배번 (칸이 없으면 빈 목록)
     };
     var g = function (row, idx, fb) { var t = idx !== -1 ? idx : fb; return (t !== undefined && t < row.length) ? String(row[t] || "").trim() : ""; };
     var off = function (val) { val = String(val || "").toUpperCase().trim(); return val === "OFF" || val === "비공개"; };
@@ -925,7 +927,7 @@ function readRosterRaw(ss) {
                  bt: g(row, c.bt, 5) || "-", birth: birth, height: g(row, c.height, 7), weight: g(row, c.weight, 8),
                  visible: g(row, c.visible, 9).toUpperCase() !== "OFF",
                  hidePhoto: off(g(row, c.photo, 10)), hideBirth: off(g(row, c.birthOpen, 11)), hideHeight: off(g(row, c.heightOpen, 12)), hideWeight: off(g(row, c.weightOpen, 13)),
-                 photoLink: g(row, c.link, 14), hideSongs: c.songs !== -1 ? parseSongKeys(row[c.songs]) : [] });
+                 photoLink: g(row, c.link, 14), hideSongs: c.songs !== -1 ? parseSongKeys(row[c.songs]) : [], prev: c.prev !== -1 ? parsePrevNos(row[c.prev], no) : [] });
     }
     return out;
   });
@@ -946,9 +948,39 @@ function buildRosterPayload(ss, session) {
     if (r.hidePhoto && !canPhoto) link = "";   // 비공개 사진 링크는 열람권자만
     out.push({ id: r.id, no: r.no, name: r.name, grade: r.grade, pos: r.pos,
                bt: r.bt, birth: birth, height: height, weight: weight, visible: r.visible,
-               hidePhoto: r.hidePhoto, hideBirth: hB, hideHeight: hH, hideWeight: hW, photoLink: link, hideSongs: r.hideSongs || [] });
+               hidePhoto: r.hidePhoto, hideBirth: hB, hideHeight: hH, hideWeight: hW, photoLink: link, hideSongs: r.hideSongs || [], prev: r.prev || [] });
   }
   return out;
+}
+
+// 🔢 v2.76.0 (D40-02 · 하코 A안): 옛 배번 연결 — 「선수정보」 탭 「이전배번」 칸에 예전 배번을 적어 두면 (예: "8" · 여러 번 바뀌었으면 "8,12")
+//   그 배번 + 같은 이름으로 남은 기록(출석 · 숙제 · 회비 · 투표 · 가족 범위)을 지금 배번의 선수로 봄. 기록 원본은 그대로 둠
+//   · 이름도 같아야 연결 (예: 김민준 8번 · 15번은 다른 아이) · 지금 그 배번+이름을 단 선수가 따로 있으면 연결 안 함
+//   · 사이트도 같은 칸(prev)으로 경기 기록 · 선수 기록 · 주제곡을 합쳐 보여 줌 (사이트 v2.237.0)
+//   · 칸이 없으면 아무 일도 없음 — 대표님이 시트에 「이전배번」 머리줄을 만들고 배번을 바꿀 때 옛 번호를 적으면 됨
+var PREV_NO_COLS = ["이전배번", "예전배번", "옛배번"];
+function parsePrevNos(v, cur) {
+  var out = [];
+  String(v == null ? "" : v).split(/[^0-9]+/).forEach(function (t) { var n = parseInt(t, 10); if (n > 0 && n < 1000 && n !== cur && out.indexOf(n) < 0) out.push(n); });
+  return out.slice(0, 10);
+}
+var _noAlias = null;   // 한 번 실행하는 동안만 기억 (명단 캐시에서 만듦)
+function noAliasMap() {
+  if (_noAlias) return _noAlias;
+  var m = {}, have = {};
+  try {
+    var raw = readRosterRaw(SpreadsheetApp.getActiveSpreadsheet());
+    raw.forEach(function (p) { if (p.no > 0) have[rollNm(p.name) + "|" + p.no] = 1; });
+    raw.forEach(function (p) { (p.prev || []).forEach(function (o) { var k = rollNm(p.name) + "|" + o; if (p.no > 0 && !have[k]) m[k] = p.no; }); });
+  } catch (e) {}
+  _noAlias = m;
+  return m;
+}
+function canonNo(no, name) {   // 예전 배번이면 지금 배번으로 (이름이 없거나 연결 안 된 번호는 그대로)
+  no = parseInt(no, 10) || 0;
+  if (!(no > 0) || !name) return no;
+  var m = noAliasMap(), k = rollNm(name) + "|" + no;
+  return Object.prototype.hasOwnProperty.call(m, k) ? m[k] : no;
 }
 
 // 🔒 v2.43.0: 주제곡 숨기기 — 「선수정보」 탭 「숨긴주제곡」 칸에 곡 키를 쉼표로 (예: "l,m1")
@@ -3652,6 +3684,7 @@ function handleSaveGameRecord(ss, data) {
   var row = [id, evId, cleanText(r.date, 10), cleanText(r.title, 60), cleanText(r.opp, 30), String(us), String(them), res, stamp];
   for (var i = 0; i < 4; i++) row.push(body.substring(i * 40000, (i + 1) * 40000));
   var at = findRowById(sh, id);
+  if (at !== -1) { try { archiveGameRec(ss, sh, at, body); } catch (eA) {} }   // 🗂 v2.76.0: 덮어쓰기 전에 이전판 보관
   writeRow(sh, at === -1 ? sh.getLastRow() + 1 : at, row);
   PropertiesService.getScriptProperties().setProperty("GAME_REC_VER", stamp + "|" + id);   // v2.47.0: 선수 기록 다시 받기 신호
   if (evId) {
@@ -3665,6 +3698,31 @@ function handleSaveGameRecord(ss, data) {
   try { if (r.oppTeam && r.oppTeam.name) saveOppTeam(ss, r.oppTeam, stamp); } catch (eO) {}
   return json({ result: "success", id: id, updated: stamp });
 }
+// 🗂 v2.76.0 (D40-02): 경기 기록 이전판 — 같은 경기를 다시 보내 덮어쓸 때, 덮어쓰기 전 줄을 「경기기록 이전판」 탭에 한 줄 남김
+//   · 잘못 고쳐 보냈을 때 이 줄의 기록1~4 를 「경기기록」 탭 같은 경기 줄에 다시 붙이면 되돌아감 (지금은 개발자가 시트에서)
+//   · 경기마다 최근 GAMEREC_KEEP 개(스크립트 속성, 기본 5 · 0 이면 안 남김 · 최대 20)만 두고 더 오래된 이전판은 지움
+//   · 내용이 같으면(그대로 다시 보내기) 안 남김
+var GAMEREC_OLD_SHEET = "경기기록 이전판";
+var GAMEREC_OLD_HEADERS = ["경기ID", "보관일시", "그때수정일시", "날짜", "상대", "결과", "기록1", "기록2", "기록3", "기록4"];
+function gameRecKeep() {
+  var v = parseInt(PropertiesService.getScriptProperties().getProperty("GAMEREC_KEEP"), 10);
+  return isNaN(v) ? 5 : Math.max(0, Math.min(20, v));
+}
+function archiveGameRec(ss, sh, at, newBody) {
+  var keep = gameRecKeep();
+  if (!keep) return;
+  var old = sh.getRange(at, 1, 1, GAMEREC_HEADERS.length).getValues()[0].map(function (x) { return String(x == null ? "" : x); });
+  var oldBody = old[9] + old[10] + old[11] + old[12];
+  if (!oldBody || oldBody === newBody) return;
+  var os = ensureSheet(ss, GAMEREC_OLD_SHEET, GAMEREC_OLD_HEADERS);
+  var stamp = Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss");
+  var r = os.getLastRow() + 1, line = [old[0], stamp, old[8], old[2], old[4], old[7], old[9], old[10], old[11], old[12]];
+  var rng = os.getRange(r, 1, 1, line.length); rng.setNumberFormat("@"); rng.setValues([line]);
+  var ids = os.getRange(2, 1, os.getLastRow() - 1, 1).getValues(), mine = [];
+  for (var i = 0; i < ids.length; i++) if (String(ids[i][0]) === old[0]) mine.push(i + 2);
+  for (var k = mine.length - keep - 1; k >= 0; k--) os.deleteRow(mine[k]);   // 오래된 것부터 (아래에서 위로 지워 줄 번호가 안 밀리게)
+}
+
 // 상대 팀 선수 명단 — 시트 「상대팀」 탭 (팀 · 배번 · 이름 · 수비 · 수정일시). 한 팀을 보낼 때마다 그 팀 줄을 통째로 바꿈
 var OPP_SHEET_NAME = "상대팀";
 var OPP_HEADERS = ["팀", "배번", "이름", "수비", "수정일시"];
@@ -3834,10 +3892,11 @@ function rollRows(ss) {
 // v2.75.0: 배번이 같아도 이름이 다르면 다른 아이 — 졸업생 배번을 새 선수가 받으면 졸업생의 출석 · 숙제 · 회비 기록이 새 선수에게 붙던 것 (이름은 띄어쓰기 무시)
 function rollNm(s) { return String(s == null ? "" : s).replace(/\s+/g, ""); }
 function rollSame(a, no, name) {
-  if (no > 0 && a.no > 0) return a.no === no && (!name || !a.name || rollNm(a.name) === rollNm(name));
+  var an = canonNo(a.no, a.name || name), bn = canonNo(no, name || a.name);   // 🔢 v2.76.0: 옛 배번 연결
+  if (bn > 0 && an > 0) return an === bn && (!name || !a.name || rollNm(a.name) === rollNm(name));
   return !!name && rollNm(a.name) === rollNm(name);
 }
-function rollKey(no, name) { return (no > 0 ? "n" + no + "|" : "m") + rollNm(name); }
+function rollKey(no, name) { no = canonNo(no, name); return (no > 0 ? "n" + no + "|" : "m") + rollNm(name); }   // 🔢 v2.76.0: 옛 배번은 지금 배번 열쇠로
 function handleSaveRoll(ss, data, session) {
   var ev = cleanId(data.ev, 30), d = mealYmd(data.date), t = cleanText(data.type, 10);
   var marks = Array.isArray(data.marks) ? data.marks.slice(0, 80) : [];
