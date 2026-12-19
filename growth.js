@@ -428,7 +428,7 @@
         ctx.kids.slice(0, 3).forEach(k => {
             const p = full(k); if (!p || !p.name) return;
             const mine = sorted(c.recs).map(g => gameOf(g, p)).filter(Boolean);
-            const ms = milestones(mine, mvpsOf(p)), was = seen[pkey(p)] || [];
+            const ms = milestones(mine, mvpsOf(p)), was = seen[pkey(p)] || (Array.isArray(p.prev) ? p.prev.map(n => seen[pkey({ no: n, name: p.name })]).find(Boolean) : null) || [];   // 🔢 v2.240.0 (D43): 배번이 바뀌어도 이미 본 축하는 다시 안 띄움
             const fresh = ms.filter(m => m.at && m.at >= since && was.indexOf(m.k) === -1);
             if (!fresh.length) return;
             out.push({ k: 'grow', p: 45, ico: '🏅', bg: '#fff4cc', t: `${p.name} 새 기록 이정표: ${fresh.slice(0, 2).map(m => m.i + ' ' + m.t).join(', ')}${fresh.length > 2 ? ` 외 ${fresh.length - 2}개` : ''}`, s: '📈 성장 리포트에서 보기', act: '보기', fn: () => open(p) });

@@ -152,7 +152,7 @@
         base = base.filter(id => byId.has(id)); order = order.filter(id => byId.has(id));
         if (built) renderAll();
     }
-    function famBroPerson() { return famBro ? people.find(p => p.no === famBro.no && (famBro.nk ? window.cheerNameKey && window.cheerNameKey(p.name) === famBro.nk : p.name === String(famBro.name).trim())) || null : null; }   // 🔒 v2.217.0: 형은 nk 로
+    function famBroPerson() { return famBro ? people.find(p => (p.no === famBro.no || (p.src && Array.isArray(p.src.prev) && p.src.prev.indexOf(Number(famBro.no)) !== -1)) && (famBro.nk ? window.cheerNameKey && window.cheerNameKey(p.name) === famBro.nk : p.name === String(famBro.name).trim())) || null : null; }   // 🔒 v2.217.0: 형은 nk 로
     function famIds(k) {
         if (k === 'bro') { const b = famBroPerson(); return b ? b.tracks.map(t => t.id).filter(i => !isOff(i)) : []; }
         const f = fam.find(x => x.key === k); return f ? f.tracks.map(t => t.id) : [];
@@ -205,6 +205,25 @@
     }
     window.plJerseySync = function () { try { jerseySync(); } catch (e) {} };
 
+    // 🔢 v2.240.0 (D43-01): 이 기기에 저장된 곡 id · 선수 id 는 「배번/이름」 — 배번이 바뀌면 명단 「이전배번」으로 옛 id 를 새 id 로 바꿔 저장
+    //   (예전엔 타석 모드 타순에서 그 선수가 말없이 빠지고, 내 목록 · 뺀 곡 · 고른 등장곡이 사라졌음)
+    function pidRemap(ppl) {
+        const map = {};
+        ppl.forEach(p => (p.src && Array.isArray(p.src.prev) ? p.src.prev : []).forEach(o => { const op = o + '/' + p.name; if (!ppl.some(x => x.pid === op)) map[op] = p.pid; }));
+        if (!Object.keys(map).length) return;
+        const pidOf = pid => map[pid] || pid;
+        const idOf = id => { const a = String(id).split('/'); if (a.length < 3) return id; const np = map[a[0] + '/' + a[1]]; return np ? np + '/' + a.slice(2).join('/') : id; };
+        const uniq = a => Array.from(new Set(a));
+        const before = JSON.stringify([cfg.lineup, cfg.sets, cfg.walkSong, cfg.off, cfg.fav]);
+        cfg.lineup = cfg.lineup.map(pidOf);
+        cfg.sets.forEach(x => { x.lineup = x.lineup.map(pidOf); });
+        const ws = {}; Object.keys(cfg.walkSong).forEach(k => { ws[pidOf(k)] = cfg.walkSong[k]; }); cfg.walkSong = ws;
+        cfg.off = uniq(cfg.off.map(idOf));
+        cfg.fav.forEach(f => { f.ids = uniq(f.ids.map(idOf)); });
+        if (JSON.stringify([cfg.lineup, cfg.sets, cfg.walkSong, cfg.off, cfg.fav]) === before) return;
+        offSet.clear(); cfg.off.forEach(id => offSet.add(id));
+        saveCfg();
+    }
     // ---------------- 곡 목록 만들기 (명단 + cheer-songs.json) ----------------
     function sync() {
         jerseySync();
@@ -249,6 +268,7 @@
             if (byId.has(cur.id)) { cur = byId.get(cur.id); qi = order.indexOf(cur.id); if (qi < 0) { setQueue(tracks.map(t => t.id), cur.id); } }
             else stopAll();
         }
+        pidRemap(ppl);   // 🔢 v2.240.0 (D43): 배번이 바뀐 선수의 타순 · 저장한 타순 · 등장곡 · 내 목록 · 뺀 곡을 새 배번으로
         const n0 = cfg.lineup.length;
         cfg.lineup = cfg.lineup.filter(pid => !!personOf(pid));
         if (cfg.lineup.length !== n0) { cfg.batIdx = -1; saveCfg(); }

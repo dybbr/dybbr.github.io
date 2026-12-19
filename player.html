@@ -33,7 +33,7 @@
     <link rel="stylesheet" href="player-stats.css?v=2.185.0">
     <link rel="stylesheet" href="growth.css?v=2.228.0">
     <script src="player-stats.js?v=2.237.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
-    <script src="growth.js?v=2.237.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
+    <script src="growth.js?v=2.240.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
     <script src="roll.js?v=2.229.0"></script>   <!-- 📋 v2.229.0: 성장 리포트 안 출석 칸 -->
     <script src="hw.js?v=2.230.0"></script>   <!-- 🏠 v2.230.0: 성장 리포트 안 집 숙제 칸 -->
@@ -2164,7 +2164,8 @@
         if (!p || !p.no || !p.name) return [];
         const no = String(p.no), name = String(p.name).trim();
         const nk = typeof window.cheerNameKey === 'function' ? window.cheerNameKey(name) : '';   // 🔒 v2.217.0: 공개 목록엔 이름 대신 nk
-        const hit = hvList.find(x => x && String(x.no) === no && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
+        const nos = [no].concat((Array.isArray(p.prev) ? p.prev : []).map(String));   // 🔢 v2.240.0 (D43): 배번이 바뀌어도 옛 배번으로 올린 영상
+        const hit = hvList.find(x => x && nos.indexOf(String(x.no)) !== -1 && (x.nk ? x.nk === nk : String(x.name || '').trim() === name));
         if (!hit || !Array.isArray(hit.videos)) return [];
         return hit.videos.map(v => {
             if (!v) return null;

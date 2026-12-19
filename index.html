@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.239.2 · 고르기 메뉴 화면 밖 고침";
+        const APP_VERSION = "v2.240.0 · 배번 바뀐 뒤 우리 아이 · 타순 이어짐";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -132,7 +132,7 @@
     <script src="song-stat.js?v=2.194.0" defer></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
     <!-- 🎧 주제곡 플레이리스트 (v2.106.0) — 「음악」 탭 · 아래 작은 플레이어 띠 · 큰 플레이어 · ⚾ 타석 모드 · playlist.js / playlist.css 를 고칠 때만 아래 ?v= 숫자 올리기 -->
     <link rel="stylesheet" href="playlist.css?v=2.194.1">
-    <script src="playlist.js?v=2.217.0" defer></script>
+    <script src="playlist.js?v=2.240.0" defer></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
     <script src="bukang-ai.js?v=2.226.0" defer></script>
@@ -150,7 +150,7 @@
     <link rel="stylesheet" href="today.css?v=2.227.0">
     <script src="today.js?v=2.236.3" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
     <link rel="stylesheet" href="growth.css?v=2.228.0">
-    <script src="growth.js?v=2.237.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
+    <script src="growth.js?v=2.240.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
     <script src="roll.js?v=2.229.0" defer></script>   <!-- 📋 v2.229.0: 출석부 · 출석률 (서버 v2.71.0) -->
     <link rel="stylesheet" href="hw.css?v=2.230.0">
@@ -8609,7 +8609,7 @@
     function nwOpen(path, key) { nwMark(); closeModal('nwModal'); window.location.href = `player.html?path=${encodeURIComponent(path)}` + (key ? `&song=${encodeURIComponent(key)}` : ''); }
     function nwRows() {   // 명단에서 찾은 신입 → [{ p, k, songs: [{ key, title }] }]
         return NW_KIDS.map(k => {
-            const p = players.find(x => String(x.grade) === String(k.grade) && String(x.no) === String(k.no) && (k.nk ? window.cheerNameKey && window.cheerNameKey(x.name) === k.nk : x.name === k.name));   // 🔒 v2.217.0: 이름 대신 nk (이름 확인 글자)
+            const p = players.find(x => String(x.grade) === String(k.grade) && (String(x.no) === String(k.no) || (x.prev || []).indexOf(Number(k.no)) !== -1) && (k.nk ? window.cheerNameKey && window.cheerNameKey(x.name) === k.nk : x.name === k.name));   // 🔒 v2.217.0: 이름 대신 nk (이름 확인 글자)
             if (!p || p.visible === false) return null;
             const song = typeof window.cheerSongFor === 'function' ? window.cheerSongFor(p) : null;
             let vers = [];
@@ -9040,6 +9040,21 @@
     function saveActiveUser(userObj) {
         localStorage.setItem('daeyeon_active_user', JSON.stringify(userObj));
         sessionStorage.setItem('daeyeon_active_user', JSON.stringify(userObj));
+    }
+    // 🔢 v2.240.0 (D43-01): 배번이 바뀌면 이 기기에 저장된 「우리 아이」 배번(로그인 때 받은 것)을 명단 「이전배번」으로 새 번호로 고침
+    //   → 참석 · 출석 · 숙제 · 회비 · 급식 · 청소 당번 「우리 집 차례」 · 우리 아이 카드가 다시 로그인하지 않아도 이어짐 (이름까지 같을 때만)
+    function kidNoSync() {
+        let u = null; try { u = JSON.parse(localStorage.getItem('daeyeon_active_user') || sessionStorage.getItem('daeyeon_active_user') || 'null'); } catch (e) { return; }
+        if (!u || !Array.isArray(u.children) || !u.children.length || !players.length) return;
+        const ns = x => String(x || '').replace(/\s+/g, '');
+        let ch = false;
+        u.children.forEach(c => {
+            const n = Number(c.no) || 0; if (!n || !c.name) return;
+            if (players.some(p => p.no === n && ns(p.name) === ns(c.name))) return;   // 지금 명단 그대로
+            const p = players.find(x => x.no > 0 && ns(x.name) === ns(c.name) && x.prev.indexOf(n) !== -1);
+            if (p) { if (Number(u.no) === n) u.no = p.no; c.no = p.no; ch = true; }
+        });
+        if (ch) { try { if (localStorage.getItem('daeyeon_active_user')) localStorage.setItem('daeyeon_active_user', JSON.stringify(u)); sessionStorage.setItem('daeyeon_active_user', JSON.stringify(u)); } catch (e) {} }
     }
 
     function updateUserIdentityBadge() {
@@ -10006,7 +10021,7 @@
         let map = newSeenMap();
         const first = !map, today = ymdOf(bkNow());
         map = map || {};
-        players.forEach(p => { if (p.visible === false) return; const k = playerKey(p); if (!map[k]) map[k] = first ? '2000-01-01' : today; });
+        players.forEach(p => { if (p.visible === false) return; const k = playerKey(p); if (!map[k]) { const o = (p.prev || []).map(n => map[p.name + '#' + n]).find(Boolean); map[k] = o || (first ? '2000-01-01' : today); } });   // 🔢 v2.240.0: 배번만 바뀐 선수는 NEW 아님 (옛 배번 날짜 이어받음)
         try { localStorage.setItem('daeyeon_seen_players', JSON.stringify(map)); } catch (e) {}
     }
     function isNewPlayer(p) {
@@ -12657,6 +12672,7 @@
         })).filter(g => g.name);
         rosterSeason = parseInt(res.season, 10) || 0;
         syncGradFilter();
+        kidNoSync();       // 🔢 v2.240.0: 배번이 바뀐 우리 아이 (다시 로그인 전)
         updateNewSeen();   // 🦈 NEW 스티커용: 이 기기에서 처음 보는 선수 기록
         switchView(currentView);
         // 명단이 들어오면 "우리 아이" 학년을 알 수 있으므로 일정 화면도 다시 그림

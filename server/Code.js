@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.79.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.80.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -1018,6 +1018,8 @@ function canonNo(no, name) {   // 예전 배번이면 지금 배번으로 (이�
 //   · 선수정보 탭 배번 칸을 새 번호로, 「이전배번」 칸에 옛 번호를 더함 (칸이 없으면 머리줄을 만듦)
 //   · 비상연락망 탭에서 같은 옛 배번 + 같은 선수 이름 줄의 배번도 같이 바꿈 (보호자 로그인 · 우리 아이 연결)
 //   · 경기 기록 · 출석 · 숙제 · 회비 · 주제곡 원본은 그대로 — 「이전배번」으로 이어짐 (v2.76.0 canonNo · 사이트 PS.canonRecs)
+//   · 🔢 v2.80.0 (D43 전수 점검): 청소 당번 순서표 · 「지정」 칸, 참석 응답 · 차량 배정, 출석 · 숙제 · 회비 · 급식당번 줄, 투표 응답 가정 열쇠,
+//     재생 통계 곡 id, 유니폼 신청 찾기도 읽을 때 canonNo 로 지금 배번에 맞춤 (시트 원본은 그대로 · 새로 쓰는 줄은 새 배번)
 //   · 「배번변경기록」 탭에 한 줄씩 남김 (언제 · 누구 · 옛 → 새 · 바꾼 분 · 메모 · 연락망 줄 수) → 앱의 배번 관리 화면에서 봄
 //   · 슈퍼관리자 설정 NOCHG_CFG: who 바꿀 수 있는 사람(top 대표님 · 개발자 / admin 운영진) · view 기록 보는 사람(admin / top) · dup 다른 선수가 쓰는 번호 허용
 var NOLOG_SHEET_NAME = "배번변경기록";
@@ -1067,7 +1069,7 @@ function rosterSet(R, c, value, text) {
   if (R.row < 1 || c < 0) return;
   var rg = R.sh.getRange(R.row + 1, c + 1); if (text) rg.setNumberFormat("@"); rg.setValue(value);
 }
-function rosterChanged() { dropDataCache(["C_ROSTER", "C_CONTACTS", "C_DUTY", "C_OFFICERS"]); _noAlias = null; }
+function rosterChanged() { dropDataCache(["C_ROSTER", "C_CONTACTS", "C_DUTY", "C_OFFICERS", "C_POP", "C_STAT_7", "C_STAT_30", "C_STAT_365"]); _noAlias = null; }   // 🔢 v2.80.0 (D43): 인기곡 · 재생 통계도 새 배번 열쇠로 다시
 function handleChangeJerseyNo(ss, data, session) {
   var oldNo = parseInt(data.playerNo, 10) || 0, name = cleanText(data.playerName, 30), newNo = parseInt(data.newNo, 10) || 0;
   var memo = cleanText(data.memo, 60), cfg = getNoChgCfg();
@@ -1492,11 +1494,18 @@ function readPlayRows(ss, days) {
   });
   return out;
 }
+// 🔢 v2.80.0 (D43): 곡 id 「8/김민준/s」 → 지금 배번 「1/김민준/s」 (배번이 바뀌어도 옛 재생 수 · 인기곡이 이어짐)
+function playIdCanon(id) {
+  var m = String(id).match(/^(\d{1,3})\/([^\/]+)\/(.+)$/);
+  if (!m) return id;
+  var c = canonNo(m[1], m[2]);
+  return c === parseInt(m[1], 10) ? id : c + "/" + m[2] + "/" + m[3];
+}
 function playAggregate(rows) {
   var by = {}, hours = [], dev = {}, plays = 0, bat = 0, dayset = {};
   for (var i = 0; i < 24; i++) hours.push(0);
   rows.forEach(function (r) {
-    var d = r[0], id = r[1];
+    var d = r[0], id = playIdCanon(r[1]);
     if (id === "(기기)") { dev[d] = (dev[d] || 0) + r[3]; return; }
     if (id === "(시간대)") { r[5].split(",").forEach(function (x, i) { if (i < 24) hours[i] += playInt(x, 1e9); }); return; }
     var o = by[id] || (by[id] = [id, 0, 0, 0]);
@@ -1562,7 +1571,7 @@ function songStatsData(ss, days) {
     var now = [], prev = [];
     rows.forEach(function (r) { (r[0] >= cut ? now : prev).push(r); });
     var a = playAggregate(now), b = playAggregate(prev), cfg = getPopCfg(), rep = {};
-    now.forEach(function (r) { if (r[2] >= 30 && r[1].charAt(0) !== "(") rep[r[1]] = 1; });   // 🔁 v2.58.0: 하루 30회 넘게 재생된 곡 (반복 재생 의심 표시 · 운영진만)
+    now.forEach(function (r) { if (r[2] >= 30 && r[1].charAt(0) !== "(") rep[playIdCanon(r[1])] = 1; });   // 🔁 v2.58.0: 하루 30회 넘게 재생된 곡 (반복 재생 의심 표시 · 운영진만)
     a.songs = popScore(a.songs, cfg.w).map(function (s) { s.push(rep[s[0]] ? 1 : 0); return s; }).sort(function (x, y) { return y[4] - x[4] || y[1] - x[1]; });
     return { result: "success", popCfg: cfg, days: days, from: cut, to: playToday(0), plays: a.plays, prevPlays: b.plays, bat: a.bat, hours: a.hours, songs: a.songs, dataDays: a.days, famAvg: a.famAvg, famMax: a.famMax, at: Date.now() };
   });
@@ -1971,7 +1980,7 @@ function findOrderRow(info, reqNo, reqName, reqGrade) {
     var rName = info.nameIdx !== -1 ? String(v[i][info.nameIdx] || '').trim() : '';
     var rNo = info.noIdx !== -1 ? (parseInt(v[i][info.noIdx], 10) || 0) : 0;
     var rGrade = info.gradeIdx !== -1 ? String(v[i][info.gradeIdx] || '').replace(/[^0-9]/g, '') : '';
-    if (reqNo > 0 && rNo > 0) { if (reqNo === rNo) return i; }
+    if (reqNo > 0 && rNo > 0) { if (canonNo(reqNo, reqName) === canonNo(rNo, rName || reqName)) return i; }   // 🔢 v2.80.0 (D43): 배번이 바뀐 뒤에도 옛 배번으로 낸 신청을 우리 아이 것으로 (새 줄이 하나 더 생기지 않게)
     else if (rName === reqName) { if (!reqGrade || !rGrade || reqGrade === rGrade) return i; }
   }
   return -1;
@@ -2915,7 +2924,8 @@ function readDutySheet(ss) {
     var v = vals[j], name = String(v[1] || "").trim();
     if (name) {
       var ord = parseFloat(String(v[0]).replace(/[^\d.]/g, ""));
-      rows.push({ r: j + 1, order: isFinite(ord) ? ord : null, name: name, no: parseInt(v[2], 10) || 0, note: String(v[3] || "").trim(),
+      rows.push({ r: j + 1, order: isFinite(ord) ? ord : null, name: name, no: canonNo(v[2], name),   // 🔢 v2.80.0 (D43): 순서표에 옛 배번이 적혀 있어도 지금 배번으로
+                  note: String(v[3] || "").trim(),
                   count: Math.max(0, parseInt(v[4], 10) || 0), last: dutyYmd(v[5], tz) });
     }
     var exd = dutyYmd(v[7], tz), kind = String(v[8] || "").trim();
@@ -3017,6 +3027,7 @@ function dutyCompute(raw, roster, today, upto, fam) {
   var skip = {}, move = {}, fix = {};
   var findActive = function (who) {
     var w = dutyWho(who), hit = null;
+    if (w.no) w.no = canonNo(w.no, w.name);   // 🔢 v2.80.0 (D43): 「지정」 칸 「김OO(8)」 옛 배번도
     active.forEach(function (e) { if (!hit && dutyNsp(e.p.name) === w.name && (!w.no || e.p.no === w.no)) hit = e; });
     return hit;
   };
@@ -4228,7 +4239,7 @@ function handleSaveAttend(ss, data, session) {
     var at = -1;
     for (var r = 0; r < vals.length; r++) {
       if (String(vals[r][0]) !== ev) continue;
-      if (no ? String(vals[r][1]) === String(no) : String(vals[r][2]) === nm) { at = r + 2; break; }
+      if (no ? rollSame({ no: parseInt(vals[r][1], 10) || 0, name: String(vals[r][2] || "") }, no, nm) : String(vals[r][2]) === nm) { at = r + 2; break; }   // 🔢 v2.80.0 (D43): 옛 배번 응답 줄을 고쳐 씀 (새 줄이 하나 더 생기지 않게)
     }
     if (at === -1) { at = sh.getLastRow() + 1; vals.push([ev, row[1], nm]); }
     writeRow(sh, at, row);
@@ -4236,6 +4247,18 @@ function handleSaveAttend(ss, data, session) {
   }
   if (!saved) return json({ result: "error", message: "본인 자녀 응답만 보낼 수 있어요." });
   return json({ result: "success", saved: saved, updated: stamp });
+}
+// 🔢 v2.80.0 (D43): 저장된 차량 배정 안 아이 배번 · 운전 가족 열쇠(n8)를 지금 배번으로 (배번이 바뀐 아이가 「안 탄 아이」로 보이지 않게)
+function carPlanCanon(body) {
+  if (!body) return body;
+  try {
+    var pl = JSON.parse(body), ch = false;
+    ["go", "back"].forEach(function (k) { (pl[k] || []).forEach(function (car) {
+      (car.kids || []).forEach(function (kd) { var n = parseInt(kd.no, 10) || 0, c = canonNo(n, kd.name); if (c !== n) { kd.no = c; ch = true; } });
+      var m = String(car.d || "").match(/^n(\d+)$/); if (m && car.dn) { var c2 = canonNo(m[1], car.dn); if (c2 !== parseInt(m[1], 10)) { car.d = "n" + c2; ch = true; } }
+    }); });
+    return ch ? JSON.stringify(pl) : body;
+  } catch (e) { return body; }
 }
 function handleSaveCarplan(ss, data) {
   var ev = cleanId(data.ev, 30), body = String(data.plan || "");
@@ -4258,7 +4281,7 @@ function readAttend(ss, ids, session) {
     for (var i = 0; i < vals.length; i++) {
       var v = vals[i].map(String), o = out[v[0]];
       if (!o) continue;
-      var row = { no: v[1], name: v[2], st: v[3], memo: v[4], mv: v[5], seats: v[6], dir: v[7], bag: v[8] === "Y", at: v[9] };
+      var row = { no: v[1] ? String(canonNo(v[1], v[2])) : v[1], name: v[2], st: v[3], memo: v[4], mv: v[5], seats: v[6], dir: v[7], bag: v[8] === "Y", at: v[9] };
       if (o.cnt[row.st] != null) o.cnt[row.st]++;
       var mine = scopeHasPlayer(session, parseInt(row.no, 10) || 0, row.name);
       if (admin || mine) o.rows.push(row);
@@ -4268,7 +4291,7 @@ function readAttend(ss, ids, session) {
   var cs = ss.getSheetByName(CAR_SHEET_NAME);
   if (cs && cs.getLastRow() >= 2) {
     var cv = cs.getRange(2, 1, cs.getLastRow() - 1, CAR_HEADERS.length).getValues();
-    for (var j = 0; j < cv.length; j++) { var oo = out[String(cv[j][0])]; if (oo) { oo.plan = String(cv[j][1] || ""); oo.planAt = String(cv[j][2] || ""); } }
+    for (var j = 0; j < cv.length; j++) { var oo = out[String(cv[j][0])]; if (oo) { oo.plan = carPlanCanon(String(cv[j][1] || "")); oo.planAt = String(cv[j][2] || ""); } }
   }
   if (!admin) {   // 학부모: 내 아이가 탄 차만 남김
     ids.forEach(function (id) {
@@ -4304,7 +4327,7 @@ function rollRows(ss) {
     var id = String(v[i][0] || "").trim();
     if (!id) continue;
     var d = v[i][1] instanceof Date ? Utilities.formatDate(v[i][1], "Asia/Seoul", "yyyy-MM-dd") : String(v[i][1] || "").trim();
-    out.push({ r: i + 2, ev: id, d: d, t: String(v[i][2] || ""), no: parseInt(v[i][3], 10) || 0, name: String(v[i][4] || "").trim(), s: String(v[i][5] || "").trim(), why: String(v[i][6] || ""), by: String(v[i][7] || ""), at: String(v[i][8] || "") });
+    out.push({ r: i + 2, ev: id, d: d, t: String(v[i][2] || ""), no: canonNo(v[i][3], String(v[i][4] || "").trim()), name: String(v[i][4] || "").trim(), s: String(v[i][5] || "").trim(), why: String(v[i][6] || ""), by: String(v[i][7] || ""), at: String(v[i][8] || "") });
   }
   return out;
 }
@@ -4432,7 +4455,7 @@ function hwChecks(ss) {
   var v = sh.getRange(2, 1, sh.getLastRow() - 1, HWC_HEADERS.length).getValues(), out = [];
   for (var i = 0; i < v.length; i++) {
     var d = hwCell(v[i][0]); if (!d) continue;
-    out.push({ r: i + 2, d: d, id: String(v[i][1] || ""), no: parseInt(v[i][2], 10) || 0, name: String(v[i][3] || "").trim(), v: String(v[i][4] == null ? "" : v[i][4]) });
+    out.push({ r: i + 2, d: d, id: String(v[i][1] || ""), no: canonNo(v[i][2], String(v[i][3] || "").trim()), name: String(v[i][3] || "").trim(), v: String(v[i][4] == null ? "" : v[i][4]) });
   }
   return out;
 }
@@ -4526,6 +4549,11 @@ function pollFamily(session) {
   if (keys.length) return { k: keys.join(","), who: sc.map(function (c) { return String(c.name || ""); }).filter(String).join("·") };
   return session && session.phone ? { k: "p" + String(session.phone).slice(-4), who: String(session.name || "") } : null;
 }
+// 🔢 v2.80.0 (D43): 예전에 낸 응답의 가정 열쇠(「n8|김민준」)를 지금 배번으로 — 배번이 바뀐 가정이 「안 냄」으로 보이거나 두 번 세지지 않게
+function pollKeyCanon(k) {
+  if (k.charAt(0) !== "n") return k;
+  return k.split(",").map(function (x) { var m = x.match(/^n(\d+)\|(.*)$/); return m ? rollKey(parseInt(m[1], 10), m[2]) : x; }).sort().join(",");
+}
 function pollList(ss) {
   var sh = ss.getSheetByName(POLL_SHEET_NAME);
   if (!sh || sh.getLastRow() < 2) return [];
@@ -4542,7 +4570,7 @@ function pollAnswers(ss) {
   var sh = ss.getSheetByName(POLLR_SHEET_NAME);
   if (!sh || sh.getLastRow() < 2) return [];
   var v = sh.getRange(2, 1, sh.getLastRow() - 1, POLLR_HEADERS.length).getValues(), out = [];
-  for (var i = 0; i < v.length; i++) { var id = String(v[i][0] || "").trim(); if (!id || !String(v[i][1] || "")) continue; out.push({ r: i + 2, id: id, k: String(v[i][1] || ""), who: String(v[i][2] || ""), v: String(v[i][3] == null ? "" : v[i][3]), memo: String(v[i][4] || ""), at: String(v[i][5] || "") }); }
+  for (var i = 0; i < v.length; i++) { var id = String(v[i][0] || "").trim(); if (!id || !String(v[i][1] || "")) continue; out.push({ r: i + 2, id: id, k: pollKeyCanon(String(v[i][1] || "")), who: String(v[i][2] || ""), v: String(v[i][3] == null ? "" : v[i][3]), memo: String(v[i][4] || ""), at: String(v[i][5] || "") }); }
   return out;
 }
 function pollOpen(pl, now) { return !pl.closed && (!pl.until || now < pl.until); }
@@ -4658,7 +4686,7 @@ function feePays(ss) {
   var v = sh.getRange(2, 1, sh.getLastRow() - 1, FEEP_HEADERS.length).getValues(), out = [];
   for (var i = 0; i < v.length; i++) {
     var id = String(v[i][0] || "").trim(); if (!id) continue;
-    out.push({ r: i + 2, id: id, no: parseInt(v[i][1], 10) || 0, name: String(v[i][2] || ""), amt: feeAmt(v[i][3]), d: hwCell(v[i][4]), how: String(v[i][5] || ""), ex: String(v[i][6]) === "Y", owe: feeAmt(v[i][7]), memo: String(v[i][8] || ""), by: String(v[i][9] || ""), at: String(v[i][10] || "") });
+    out.push({ r: i + 2, id: id, no: canonNo(v[i][1], String(v[i][2] || "")), name: String(v[i][2] || ""), amt: feeAmt(v[i][3]), d: hwCell(v[i][4]), how: String(v[i][5] || ""), ex: String(v[i][6]) === "Y", owe: feeAmt(v[i][7]), memo: String(v[i][8] || ""), by: String(v[i][9] || ""), at: String(v[i][10] || "") });
   }
   return out;
 }
@@ -4859,7 +4887,7 @@ function mealRows(ss) {
   for (var i = 0; i < v.length; i++) {
     var d = v[i][0] instanceof Date ? Utilities.formatDate(v[i][0], "Asia/Seoul", "yyyy-MM-dd") : String(v[i][0] || "").trim();
     if (!d) continue;
-    out.push({ r: i + 2, d: d, s: String(v[i][1] || "").trim(), no: parseInt(v[i][2], 10) || 0, name: String(v[i][3] || ""), g: String(v[i][4] || ""), at: String(v[i][5] || ""), by: String(v[i][6] || "") });
+    out.push({ r: i + 2, d: d, s: String(v[i][1] || "").trim(), no: canonNo(v[i][2], String(v[i][3] || "")), name: String(v[i][3] || ""), g: String(v[i][4] || ""), at: String(v[i][5] || ""), by: String(v[i][6] || "") });
   }
   return out;
 }
@@ -4878,6 +4906,7 @@ function mealBoard(ss, session, c, rows, extra) {
 }
 function mealFindPlayer(ss, no, name) {
   var raw = readRosterRaw(ss);
+  no = canonNo(no, name);   // 🔢 v2.80.0 (D43): 다시 로그인 전(옛 배번)이어도 찾음
   for (var i = 0; i < raw.length; i++) {
     var r = raw[i];
     if ((no > 0 && Number(r.no) > 0) ? Number(r.no) === no : (name && r.name === name)) return r;
