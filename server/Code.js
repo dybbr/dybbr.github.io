@@ -1,11 +1,11 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.77.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.77.1)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
 var API_KEY = PropertiesService.getScriptProperties().getProperty("API_KEY") || null;
 
-var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll", "saveFee"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
+var ALLOWED_POST_ACTIONS = ["login", "logout", "uploadPhoto", "deletePhoto", "submitOrder", "cancelOrder", "registerContact", "setUniformActive", "setGamesOn", "setRankPub", "setPopCfg", "setVsCfg", "setDeployCheck", "setJerseyColors", "changeAdminPw", "updatePlayerInfo", "setHiddenSongs", "songPlays", "bkaMiss", "saveEvents", "deleteEvent", "saveNotice", "deleteNotice", "saveVenue", "deleteVenue", "saveGameRecord", "saveAttend", "saveCarplan", "saveRoll", "saveHw", "savePoll", "saveFee"];   // v2.14.0: 실시간 접속 알림(presence) 없앰 · v2.15.0: 보안 활동 로그(logActivity) 없앰 · v2.20.0: 공지 읽음(viewNotice) 없앰
 var ALLOWED_ORDER_ITEMS = ["모자", "바지 (허리)", "바지 (기장)", "유니폼상의", "여름훈련티", "겨울훈련티", "바람막이", "풀오버", "겨울점퍼", "응원복"];   // v2.41.0: 📣 응원복 (학부모 응원용)
 
 // ★ 1. 드라이브 권한 및 폴더 생성 테스트 함수
@@ -649,7 +649,9 @@ function joinInfo(ss) {
 // 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
 //   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
 //   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
-var SERVER_VERSION = "v2.77.0";
+var SERVER_VERSION = "v2.77.1";
+function getDeployCheckOn() { return PropertiesService.getScriptProperties().getProperty("DEPLOY_CHECK") !== "false"; }   // 기본 켜짐
+function setDeployCheckOn(on) { PropertiesService.getScriptProperties().setProperty("DEPLOY_CHECK", on ? "true" : "false"); }
 function deployCheck(ss) {
   var out = { result: "success", version: SERVER_VERSION, at: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss") };
   try {
@@ -657,13 +659,15 @@ function deployCheck(ss) {
     raw.forEach(function (r) { if (r.visible !== false) vis++; if (r.prev && r.prev.length) withPrev++; });
     out.roster = { total: raw.length, visible: vis, withPrev: withPrev };
   } catch (e) { out.roster = { error: true }; }
-  try {
-    var sh = ss.getSheetByName("선수정보");
-    if (sh) { var H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (x) { return String(x).replace(/\s+/g, ""); }); out.prevCol = PREV_NO_COLS.some(function (n) { return H.indexOf(n) !== -1; }); }
+  try {   // v2.77.1: 실제 명단 탭(gid로 찾음)의 머리줄에서 「이전배번」 칸 찾기
+    var rs = getRosterSheet(ss), H = rs.getRange(1, 1, 1, rs.getLastColumn()).getValues()[0];
+    out.prevCol = findColIdx(H, PREV_NO_COLS) !== -1;
   } catch (e2) { out.prevCol = null; }
-  var tabs = {};
-  ["선수정보", "비상연락망", "일정", "공지", GAMEREC_SHEET_NAME, GAMEREC_OLD_SHEET].forEach(function (n) {
-    try { var t = ss.getSheetByName(n); tabs[n] = t ? Math.max(0, t.getLastRow() - 1) : -1; } catch (e3) { tabs[n] = null; }
+  var tabs = {}, cnt = function (t) { return t ? Math.max(0, t.getLastRow() - 1) : -1; };   // 시트를 새로 만들지 않고 읽기만
+  try { tabs["선수정보"] = cnt(getRosterSheet(ss)); } catch (e3) { tabs["선수정보"] = null; }
+  try { tabs["비상연락망"] = cnt(getContactSheet(ss)); } catch (e3) { tabs["비상연락망"] = null; }
+  [["일정", SCHEDULE_SHEET_NAME], ["공지", NOTICE_SHEET_NAME], ["경기기록", GAMEREC_SHEET_NAME], ["경기기록 이전판", GAMEREC_OLD_SHEET]].forEach(function (x) {
+    try { tabs[x[0]] = cnt(ss.getSheetByName(x[1])); } catch (e3) { tabs[x[0]] = null; }
   });
   out.tabs = tabs;   // -1 = 탭 없음
   try {
@@ -1335,7 +1339,7 @@ function doPost(e) {
       if (!isAdminRole(role)) return json({ result: "error", message: "차량 배정은 운영진만 할 수 있어요." });
     } else if (a === "saveGameRecord") {   // ⚾ v2.46.0: 경기 기록은 대표님 · 개발자만
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "경기 기록은 대표님만 저장할 수 있습니다." });
-    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setVsCfg" || a === "setJerseyColors") {
+    } else if (a === "setUniformActive" || a === "setGamesOn" || a === "setRankPub" || a === "setPopCfg" || a === "setVsCfg" || a === "setDeployCheck" || a === "setJerseyColors") {
       if (!(role === "super" || role === "dev")) return json({ result: "error", message: "권한이 없습니다." });
     } else if (a === "setHiddenSongs" && (role === "sub" || role === "general")) {
       // 🔒 v2.43.0: 코치진 · 총무님은 모든 선수 곡을 숨기고 되돌릴 수 있음 (대표 · 개발자는 아래 scopeHasPlayer 가 허용)
@@ -1387,6 +1391,9 @@ function doPost(e) {
         return json({ result: "success", popCfg: setPopCfg(data.cfg) });
       case "setVsCfg":     // 🤝 v2.60.0 (D32-02)
         return json({ result: "success", vsCfg: setVsCfg(data.cfg) });
+      case "setDeployCheck":   // 🩺 v2.77.1: 배포 점검 창구 켜기 · 끄기 (대표님 · 개발자)
+        setDeployCheckOn(data.active === true || data.active === "true");
+        return json({ result: "success", deployCheck: getDeployCheckOn() });
       case "setJerseyColors":
         return json({ result: "success", jerseyColors: setJerseyColors(data.colors) });
       case "verifyAdminPw":       return handleVerifyAdminPw(ss, data);
@@ -1992,6 +1999,7 @@ function doGet(e) {
 
     // 🩺 v2.77.0 (D1-21 하코): 배포 점검 — 로그인 없이 숫자 · 예/아니오만 (이름 · 번호 · 기록 내용은 안 보냄)
     if (p.action === "deployCheck") {
+      if (!getDeployCheckOn()) return json({ result: "error", message: "off" });   // v2.77.1: 슈퍼관리자가 끌 수 있음
       if (!rateOk("dchk", 30, 600)) return json({ result: "error", message: "busy" });
       return json(deployCheck(ss));
     }
@@ -2003,7 +2011,7 @@ function doGet(e) {
     // [0] 공용 설정 (유니폼 접수 ON/OFF) — 로그인한 사람만
     if (p.action === "getSettings") {
       if (!session) return json({ error: "auth", uniformActive: false });
-      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg() });
+      return json({ uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg(), deployCheck: getDeployCheckOn() });
     }
 
     // [0-0] 👕 v2.41.0: 유니폼 내 신청 조회 · 신청/수정 · 취소 — 앱이 답을 읽도록 GET 으로 받음 (쓰기는 잠금)
