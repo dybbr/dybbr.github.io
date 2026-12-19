@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.76.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.77.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -644,6 +644,33 @@ function joinInfo(ss) {
   var c = joinCfg();
   var out = { result: "success", coach: c.coach, rep: joinRepPhone(ss), cut: c.cut };
   try { if (ch) ch.put(JOIN_CACHE_KEY, JSON.stringify(out), 600); } catch (e2) {}
+  return out;
+}
+// 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
+//   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
+//   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
+var SERVER_VERSION = "v2.77.0";
+function deployCheck(ss) {
+  var out = { result: "success", version: SERVER_VERSION, at: Utilities.formatDate(new Date(), "Asia/Seoul", "yyyy-MM-dd HH:mm:ss") };
+  try {
+    var raw = readRosterRaw(ss), vis = 0, withPrev = 0;
+    raw.forEach(function (r) { if (r.visible !== false) vis++; if (r.prev && r.prev.length) withPrev++; });
+    out.roster = { total: raw.length, visible: vis, withPrev: withPrev };
+  } catch (e) { out.roster = { error: true }; }
+  try {
+    var sh = ss.getSheetByName("선수정보");
+    if (sh) { var H = sh.getRange(1, 1, 1, sh.getLastColumn()).getValues()[0].map(function (x) { return String(x).replace(/\s+/g, ""); }); out.prevCol = PREV_NO_COLS.some(function (n) { return H.indexOf(n) !== -1; }); }
+  } catch (e2) { out.prevCol = null; }
+  var tabs = {};
+  ["선수정보", "비상연락망", "일정", "공지", GAMEREC_SHEET_NAME, GAMEREC_OLD_SHEET].forEach(function (n) {
+    try { var t = ss.getSheetByName(n); tabs[n] = t ? Math.max(0, t.getLastRow() - 1) : -1; } catch (e3) { tabs[n] = null; }
+  });
+  out.tabs = tabs;   // -1 = 탭 없음
+  try {
+    var pr = PropertiesService.getScriptProperties();
+    out.props = {};
+    ["API_KEY", "GUEST_CODE", "ADMIN_PW_DEV", "DEV_FAMILY"].forEach(function (k) { out.props[k] = !!pr.getProperty(k); });   // 있는지만
+  } catch (e4) {}
   return out;
 }
 function dropJoinInfo() { try { CacheService.getScriptCache().remove(JOIN_CACHE_KEY); } catch (e) {} }
@@ -1962,6 +1989,12 @@ function doGet(e) {
 
     // 🌐 v2.52.0: 신입 모집 페이지(/join/) — 로그인 없이: 감독님 · 학부모 대표 번호 + 연도 바뀌는 달만
     if (p.action === "joinInfo") return json(joinInfo(ss));
+
+    // 🩺 v2.77.0 (D1-21 하코): 배포 점검 — 로그인 없이 숫자 · 예/아니오만 (이름 · 번호 · 기록 내용은 안 보냄)
+    if (p.action === "deployCheck") {
+      if (!rateOk("dchk", 30, 600)) return json({ result: "error", message: "busy" });
+      return json(deployCheck(ss));
+    }
 
     // 🔐 토큰(세션)으로 역할 확인 — 아래 모든 조회는 로그인(토큰)이 있어야 하고 역할에 따라 걸러진다.
     var session = resolveSession(p.token);
