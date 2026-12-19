@@ -32,6 +32,7 @@
                 return n ? `<span class="ab-badge">${n}</span> 새 보호자 확인` : '정보 고치기 · 신입 · 보호자';
             }, () => FAM.open(), true],
             ['🔢', '배번 관리', () => shown('btnJerseyNo'), () => '배번 바꾸기 · 기록', () => press('btnJerseyNo')],
+            ['🎓', '졸업 처리', () => FAMV.indexOf(role()) !== -1 && !!window.GRAD, () => '6학년 → 졸업생 · 배번 비우기', () => GRAD.open(), true],   // 🎓 v2.241.0 (D44-01)
             ['🎓', '새 학년도', () => shown('adminGroupSeason'), () => txt('seasonStat') || '졸업 · 학년 올리기', 'g:adminGroupSeason'],
             ['📞', '집행부 버튼', () => shown('adminGroupOfc'), () => txt('ofaSum') || '맡는 분 고르기', 'g:adminGroupOfc'],
         ]],

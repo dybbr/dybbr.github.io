@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.80.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.81.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -649,7 +649,7 @@ function joinInfo(ss) {
 // 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
 //   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
 //   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
-var SERVER_VERSION = "v2.80.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
+var SERVER_VERSION = "v2.81.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
 function getDeployCheckOn() { return PropertiesService.getScriptProperties().getProperty("DEPLOY_CHECK") !== "false"; }   // 기본 켜짐
 function setDeployCheckOn(on) { PropertiesService.getScriptProperties().setProperty("DEPLOY_CHECK", on ? "true" : "false"); }
 function deployCheck(ss) {
@@ -700,10 +700,17 @@ function scopeHasPlayer(session, no, name) {
   no = canonNo(no, name);   // 🔢 v2.76.0: 옛 배번 기록도 우리 아이로
   for (var i = 0; i < list.length; i++) {
     var c = list[i], cn = canonNo(c.no, c.name || name);
-    if (no > 0 && cn > 0) { if (cn === no) return true; }
+    if (no > 0 && cn > 0) { if (cn === no && !(name && c.name && rollNm(c.name) !== rollNm(name) && isGradKid(cn, c.name))) return true; }   // 🎓 v2.81.0: 졸업한 아이 번호를 받은 신입은 졸업생 보호자의 우리 아이가 아님
     else if (name && String(c.name) === String(name)) return true;
   }
   return false;
+}
+
+// 🎓 v2.81.0 (D44-01): 「졸업생 명단」 탭에 이 배번 + 이름이 있는지 (명단 보관본 · 한 번 실행하는 동안 기억)
+var _gradKeys = null;
+function isGradKid(no, name) {
+  if (!_gradKeys) { _gradKeys = {}; try { readGradRaw(SpreadsheetApp.getActiveSpreadsheet()).forEach(function (g) { _gradKeys[(parseInt(g.no, 10) || 0) + "|" + rollNm(g.name)] = 1; }); } catch (e) {} }
+  return !!_gradKeys[(parseInt(no, 10) || 0) + "|" + rollNm(name)];
 }
 
 // v2.75.0: 배번과 이름이 모두 같은 우리 아이인지 (명단에 없는 졸업생 기록용 — 배번만 같은 새 선수 가족에게 안 보이게)
@@ -1233,6 +1240,7 @@ function famPayload(ss, session) {
       out.fam = { slots: FAM_SLOTS.map(function (s) { return s[0]; }), has: C.slots.map(function (col) { return col !== -1; }), extra: C.extra.map(function (col) { return C.H[col]; }), rows: rows };
     }
   }
+  if (can.view) out.grad = gradAdminInfo(ss, role);   // 🎓 v2.81.0 (D44-01): 졸업생 목록 · 졸업 처리 권한 · 설정
   if (can.view) out.log = readFamLog(ss, 40).filter(function (x) { return can.seeFam || !/^(보호자|연락망)/.test(x.op); });   // 코치진에게는 연락망 기록 빼고
   return out;
 }
@@ -1368,10 +1376,140 @@ function handleFamSave(ss, p, session) {
       famLog(ss, session, "연락망", name, no, label + " " + (was || "빈칸") + "→" + (tv || "빈칸"));
       done = name + " " + label + " 칸을 저장했어요.";
     }
+  } else if (op === "grad" || op === "ungrad" || op === "gcfg") {   // 🎓 v2.81.0 (D44-01): 졸업 처리 · 되돌리기 · 설정
+    var gr = handleGradOp(ss, p, session, op);
+    if (gr.error) return err(gr.error);
+    done = gr.done;
   } else return err("모르는 작업이에요.");
   rosterChanged();
   var out = famPayload(ss, session); out.done = done;
   return out;
+}
+
+// 🎓 v2.81.0 (D44-01 · 대표님 12-19 「6학년 졸업생을 명단에서 숨기고(삭제는 싫음) 번호를 비워 신입에게」): 졸업 처리
+//   · 새 학년도 넘기기(2월)를 기다리지 않고, 6학년을 지금 「졸업생 명단」 탭으로 옮김 (넘기기 ②단계와 같은 곳 · 같은 졸업연도)
+//     → 선수정보 탭에서 빠지니 배번이 바로 비어 신입이 그 번호를 쓸 수 있음 · 학년은 그대로 (학년 +1 은 넘기기 때)
+//   · 졸업생은 명단 탭 「🎓 졸업생」에서 봄 · 경기 기록 · 주제곡 원본은 그대로 (기록 열쇠가 「배번|이름」이라 같은 번호 신입과 안 섞임)
+//   · 비상연락망은 그대로 둠 → 졸업생 보호자는 넘기기 때까지 로그인됨 (scopeHasPlayer 가 같은 번호 신입을 우리 아이로 보지 않게 막음)
+//   · 되돌리기(ungrad): 졸업생 명단 → 선수정보 맨 끝 (그 번호를 다른 선수가 쓰고 있으면 멈춤)
+//   · 「명단변경기록」 탭에 「졸업」 · 「졸업 취소」로 남김 · 시트 줄은 칸 이름으로 맞춰 옮김 (졸업생 탭에 없는 칸은 새로 만듦)
+//   · 슈퍼관리자 설정 GRAD_CFG: who 졸업 처리하는 분(top 대표님 · 개발자 / gen +총무님) · ob 졸업생 목록 보는 분(all 로그인한 모두 / admin 운영진)
+//                              music 음악 탭에 졸업생 주제곡 남기기(true/false)
+function getGradCfg() {
+  var d = { who: "top", ob: "all", music: true };
+  try { var v = JSON.parse(PropertiesService.getScriptProperties().getProperty("GRAD_CFG") || "null"); if (v) {
+    if (v.who === "top" || v.who === "gen") d.who = v.who;
+    if (v.ob === "all" || v.ob === "admin") d.ob = v.ob;
+    if (typeof v.music === "boolean") d.music = v.music;
+  } } catch (e) {}
+  return d;
+}
+function setGradCfg(v) {
+  var o = { who: v.who === "gen" ? "gen" : "top", ob: v.ob === "admin" ? "admin" : "all", music: !(v.music === false || v.music === "false" || v.music === "0") };
+  PropertiesService.getScriptProperties().setProperty("GRAD_CFG", JSON.stringify(o));
+  return getGradCfg();
+}
+function canGradRole(r) { return r === "super" || r === "dev" || (r === "general" && getGradCfg().who === "gen"); }
+function gradYearNow() { return seasonCurrent() + 1; }   // 12월이면 다음 해 2월 졸업 · 넘기기를 이미 했으면 그다음 해
+function gradAdminInfo(ss, role) {
+  var list = [];
+  try { list = readGradRaw(ss).map(function (g) { return { no: g.no, name: g.name, pos: g.pos, gradYear: g.gradYear, vis: g.visible }; }); } catch (e) {}
+  return { can: canGradRole(role), cfg: getGradCfg(), year: gradYearNow(), list: list };
+}
+// 졸업생 탭 준비: 머리줄이 없으면 명단 머리줄 + 졸업연도 · 명단에만 있는 칸은 뒤에 더함 → { sh, H }
+function gradSheet(ss, srcH) {
+  var sh = ss.getSheetByName(GRAD_ROSTER_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(GRAD_ROSTER_SHEET, ss.getSheets().length);
+    sh.getRange(1, 1, 1, srcH.length + 1).setValues([srcH.concat(["졸업연도"])]).setFontWeight("bold");
+    sh.setFrozenRows(1);
+  }
+  var w = Math.max(1, sh.getLastColumn()), H = sh.getRange(1, 1, 1, w).getValues()[0].map(function (h) { return String(h).trim(); });
+  srcH.concat(["졸업연도"]).forEach(function (h) {
+    if (!h || H.indexOf(h) !== -1) return;
+    H.push(h); sh.getRange(1, H.length).setValue(h).setFontWeight("bold");
+  });
+  return { sh: sh, H: H };
+}
+function gradRowNm(v, H) { var c = findColIdx(H, ROSTER_NAME_COLS); return c !== -1 ? String(v[c] == null ? "" : v[c]).trim() : ""; }
+function gradRowNo(v, H) { var c = findColIdx(H, ["배번", "등번호", "번호"]); return c !== -1 ? (parseInt(v[c], 10) || 0) : 0; }
+function handleGradOp(ss, p, session, op) {
+  var role = session ? session.role : "";
+  if (op === "gcfg") {
+    if (!(role === "super" || role === "dev")) return { error: "대표님 · 개발자만 바꿀 수 있어요." };
+    var nc = setGradCfg({ who: p.who, ob: p.ob, music: p.music });
+    famLog(ss, session, "설정", "", "", "졸업 처리 " + (nc.who === "gen" ? "+총무님" : "대표님 · 개발자") + " / 졸업생 목록 " + (nc.ob === "admin" ? "운영진만" : "로그인한 모두") + " / 음악 탭 졸업생 곡 " + (nc.music ? "남김" : "뺌"));
+    dropDataCache(["C_GRADS"]);
+    return { done: "졸업 설정을 저장했어요." };
+  }
+  if (!canGradRole(role)) return { error: "졸업 처리 권한이 없어요." };
+  var rs = getRosterSheet(ss), rv = rs.getDataRange().getValues(), RH = rv[0].map(function (h) { return String(h).trim(); });
+  var rc = famRosterCols(RH);
+  if (rc.name === -1) return { error: "선수정보 탭에서 이름 칸을 못 찾았어요." };
+  var year = String(gradYearNow());
+  if (op === "grad") {
+    var want = String(p.list || "").split(";").map(function (t) { var i = t.indexOf("|"); return i < 0 ? null : { no: parseInt(t.slice(0, i), 10) || 0, name: cleanText(t.slice(i + 1), 30) }; })
+      .filter(function (x) { return x && x.name; }).slice(0, 30);
+    if (!want.length) return { error: "졸업할 선수를 골라 주세요." };
+    var rows = [], miss = [];
+    want.forEach(function (w) {
+      var hit = -1;
+      for (var i = 1; i < rv.length; i++) {
+        if (rollNm(rv[i][rc.name]) !== rollNm(w.name)) continue;
+        if ((rc.no !== -1 ? (parseInt(rv[i][rc.no], 10) || 0) : 0) !== w.no) continue;
+        hit = i; break;
+      }
+      if (hit === -1) { miss.push(w.name); return; }
+      if (rc.grade !== -1 && famGradeNo(rv[hit][rc.grade]) !== "6") { miss.push(w.name + "(6학년 아님)"); return; }
+      if (rows.indexOf(hit) === -1) rows.push(hit);
+    });
+    if (miss.length) return { error: "명단에서 못 찾았거나 6학년이 아니에요: " + miss.join(", ") + ". 새로 불러온 뒤 다시 해 주세요." };
+    var feeN = 0;   // 회비: 다 안 낸 회비는 「회비납부」에 낼 금액 줄로 남김 (명단에서 빠져도 총무님 목록에 미납으로 보이게 · 넘기기와 같은 방식)
+    try { feeN = seasonFeeKeepWrite(ss, rows.map(function (r) { return { no: rc.no !== -1 ? (parseInt(rv[r][rc.no], 10) || 0) : 0, name: String(rv[r][rc.name] || "").trim() }; }), year, "졸업 처리", "졸업 처리"); } catch (eF) {}
+    var G = gradSheet(ss, RH), gv = G.sh.getDataRange().getValues(), have = {};
+    var key = function (no, name, y) { return no + "|" + rollNm(name) + "|" + y; };
+    var gy = G.H.indexOf("졸업연도");
+    for (var k = 1; k < gv.length; k++) have[key(gradRowNo(gv[k], G.H), gradRowNm(gv[k], G.H), String(gv[k][gy] || "").trim())] = 1;
+    var add = [], names = [];
+    rows.forEach(function (r) {
+      var nm = String(rv[r][rc.name] || "").trim(), no = rc.no !== -1 ? (parseInt(rv[r][rc.no], 10) || 0) : 0;
+      names.push((no ? no + " " : "") + nm);
+      if (have[key(no, nm, year)]) return;   // 이미 옮긴 줄 (중간에 멈췄다 다시 누른 경우)
+      add.push(G.H.map(function (h) { if (h === "졸업연도") return year; var j = RH.indexOf(h); return j !== -1 && h ? rv[r][j] : ""; }));
+    });
+    if (add.length) G.sh.getRange(G.sh.getLastRow() + 1, 1, add.length, G.H.length).setValues(add);
+    rows.slice().sort(function (a, b) { return b - a; }).forEach(function (r) { safeDeleteRows(rs, r + 1, 1); });
+    rows.forEach(function (r) {
+      var nm = String(rv[r][rc.name] || "").trim(), no = rc.no !== -1 ? (parseInt(rv[r][rc.no], 10) || 0) : 0;
+      famLog(ss, session, "졸업", nm, no, year + "년 졸업 · 「졸업생 명단」 탭으로" + (no ? " · " + no + "번 비움" : ""));
+    });
+    dropDataCache(["C_GRADS"]);
+    return { done: rows.length + "명을 졸업생으로 옮겼어요" + (names.length ? " (" + names.join(", ") + ")" : "") + ". 배번이 비었어요." + (feeN ? " 다 안 낸 회비 " + feeN + "건은 미납으로 남겼어요." : "") };
+  }
+  // ungrad: 졸업생 명단 → 선수정보 맨 끝
+  var gs = ss.getSheetByName(GRAD_ROSTER_SHEET);
+  if (!gs || gs.getLastRow() < 2) return { error: "졸업생 명단 탭이 비어 있어요." };
+  var gv2 = gs.getDataRange().getValues(), GH = gv2[0].map(function (h) { return String(h).trim(); }), gyc = GH.indexOf("졸업연도");
+  var uNo = parseInt(p.no, 10) || 0, uName = cleanText(p.name, 30), uYear = String(p.year || "").trim(), at = -1;
+  for (var q = 1; q < gv2.length; q++) {
+    if (rollNm(gradRowNm(gv2[q], GH)) !== rollNm(uName) || gradRowNo(gv2[q], GH) !== uNo) continue;
+    if (uYear && gyc !== -1 && String(gv2[q][gyc] || "").trim() !== uYear) continue;
+    at = q; break;
+  }
+  if (at === -1) return { error: "졸업생 명단에서 " + (uNo ? uNo + "번 " : "") + uName + " 선수를 못 찾았어요." };
+  if (uNo > 0 && rc.no !== -1) for (var t = 1; t < rv.length; t++) {
+    if ((parseInt(rv[t][rc.no], 10) || 0) === uNo && String(rv[t][rc.name] || "").trim())
+      return { error: uNo + "번은 지금 " + String(rv[t][rc.name]).trim() + " 선수가 쓰고 있어요. 그 선수 배번을 먼저 바꾸거나, 되돌린 뒤 쓸 번호를 정해 주세요." };
+  }
+  var seqUsed = {}, mx = 0;
+  if (rc.seq !== -1) for (var s2 = 1; s2 < rv.length; s2++) { var sq = parseInt(rv[s2][rc.seq], 10) || 0; seqUsed[sq] = 1; mx = Math.max(mx, sq); }
+  var nr = RH.map(function (h) { var j = GH.indexOf(h); return j !== -1 && h ? gv2[at][j] : ""; });
+  if (rc.seq !== -1) { var os = parseInt(nr[rc.seq], 10) || 0; nr[rc.seq] = (os > 0 && !seqUsed[os]) ? os : mx + 1; }
+  rs.getRange(rs.getLastRow() + 1, 1, 1, nr.length).setValues([nr]);
+  safeDeleteRows(gs, at + 1, 1);
+  famLog(ss, session, "졸업 취소", uName, uNo, "졸업생 명단 → 선수정보로 되돌림");
+  dropDataCache(["C_GRADS"]);
+  return { done: uName + " 선수를 다시 명단에 넣었어요." };
 }
 
 // 🔒 v2.43.0: 주제곡 숨기기 — 「선수정보」 탭 「숨긴주제곡」 칸에 곡 키를 쉼표로 (예: "l,m1")
@@ -2425,7 +2563,7 @@ function doGet(e) {
       if (!session) return json({ result: "error", message: "인증이 필요합니다." });
       prefetchData(["C_ROSTER", "C_GRADS"]); waitForWarm(["C_ROSTER", "C_GRADS"]);
       var ro = { result: "success", role: role, ver: {}, same: [] };
-      verGroup(ro, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), season: seasonCurrent() });   // v2.9.0: 🎓 졸업생 · 학년도 · v2.23.0: 번호가 같으면 생략
+      verGroup(ro, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), gradMusic: getGradCfg().music, season: seasonCurrent() });   // v2.9.0: 🎓 졸업생 · 학년도 · v2.23.0: 번호가 같으면 생략
       return json(ro);
     }
 
@@ -2443,7 +2581,7 @@ function doGet(e) {
       waitForWarm(DATA_KEYS);    // ⏳ v2.17.0: 미리 데우기가 읽는 중이면 기다렸다 씀
       var bo = { result: "success", role: role, settings: { uniformActive: getUniformActive(), jerseyColors: getJerseyColors(), joinCut: joinCfg().cut, gamesOn: getGamesOn(), rankPub: getRankPub(), popCfg: getPopCfg(), vsCfg: getVsCfg(), noChgCfg: getNoChgCfg() }, ver: {}, same: [] };
       // 🔢 v2.23.0: 사이트 저장본과 번호가 같은 묶음은 빼고 보냄 (same)
-      verGroup(bo, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), season: seasonCurrent() });
+      verGroup(bo, p, "roster", "vr", { players: buildRosterPayload(ss, session), grads: buildGradPayload(ss, session), gradMusic: getGradCfg().music, season: seasonCurrent() });
       if (canSeeBoard(role)) {   // 🔒 v2.24.0: 일반 열람자에게는 일정 · 공지를 보내지 않음
         try { verGroup(bo, p, "sched", "vs", { events: readEvents(ss), venues: readVenues(ss) }); } catch (eB1) {}
         try { verGroup(bo, p, "notice", "vn", { notices: readNotices(ss) }); } catch (eB2) {}
@@ -3786,6 +3924,17 @@ function seasonFeeKeepPlan(ss, grads) {
   });
   return out;
 }
+// 회비 미납 줄 남기기 (넘기기 · 🎓 v2.81.0 졸업 처리 같이 씀) → 남긴 줄 수
+function seasonFeeKeepWrite(ss, grads, gradYear, why, by) {
+  var keep = seasonFeeKeepPlan(ss, grads);
+  if (!keep.length) return 0;
+  var fs = ensureSheet(ss, FEEP_SHEET_NAME, FEEP_HEADERS), now = mealNow(), memo = "졸업(" + gradYear + ") — " + why + " 때 남김";
+  var mk = function (k) { return [k.cid, k.no ? String(k.no) : "", k.name, "", "", "", "", String(k.owe || ""), memo, by, now]; };
+  keep.filter(function (k) { return k.r; }).forEach(function (k) { writeRow(fs, k.r, mk(k)); });
+  var add = keep.filter(function (k) { return !k.r; }).map(mk);
+  if (add.length) { var rg = fs.getRange(fs.getLastRow() + 1, 1, add.length, FEEP_HEADERS.length); rg.setNumberFormat("@"); rg.setValues(add); }
+  return keep.length;
+}
 // 한 칸(열)을 한 번에 씀 — changes: [{ r: 시트 줄, to: 새 값 }] · 수식 칸은 그대로 두고 글자 칸으로
 function seasonWriteCol(sh, col, changes) {
   if (!sh || !changes.length || sh.getLastRow() < 2) return 0;
@@ -3814,6 +3963,8 @@ function seasonPreviewData(ss) {
   var cNames = C && C.grads ? C.grads.map(function (x) { return x.name; }) : [];
   var uRows = U && U.values ? U.values.slice(1).filter(function (r) { return r.join("").trim(); }).length : 0;
   var mon = Number(Utilities.formatDate(new Date(), "Asia/Seoul", "M"));
+  var earlyNames = [];
+  try { readGradRaw(ss).forEach(function (g) { if (String(g.gradYear) === String(yrs.gradYear)) earlyNames.push(rollNm(g.name)); }); } catch (eE) {}
   var out = {
     result: "success", season: yrs.season, gradYear: yrs.gradYear, last: last,
     already: !wip && !!(last && Number(last.season) === yrs.season),
@@ -3823,7 +3974,8 @@ function seasonPreviewData(ss) {
     uniform: { rows: uRows, grads: U && U.grads ? U.grads.length : 0, archiveName: seasonUniformArchiveName(yrs.season),
                archiveExists: !!ss.getSheetByName(seasonUniformArchiveName(yrs.season)) },
     onlyRoster: wip ? [] : rNames.filter(function (n) { return cNames.indexOf(n) === -1; }),     // 명단엔 6학년인데 연락망엔 없음
-    onlyContacts: wip ? [] : cNames.filter(function (n) { return rNames.indexOf(n) === -1; })    // 연락망엔 6학년인데 명단엔 없음
+    onlyContacts: wip ? [] : cNames.filter(function (n) { return rNames.indexOf(n) === -1 && earlyNames.indexOf(rollNm(n)) === -1; }),   // 연락망엔 6학년인데 명단엔 없음 (🎓 v2.81.0: 미리 졸업 처리한 아이 빼고)
+    early: earlyNames.length   // 🎓 v2.81.0: 관리 탭 「졸업 처리」로 이미 옮긴 졸업생 수 (이번 졸업연도)
   };
   try {   // 🔢 학년이 적힌 다른 기록 (일정 · 숙제 · 투표 · 회비 · 급식당번)
     var S = seasonShiftPlan(ss), lite = function (x) { return { d: x.d || "", title: x.title, from: x.from, to: x.to }; };
@@ -3961,16 +4113,7 @@ function seasonRollover(ss, session, p) {
   if (wip.shift) {
     var S = null, plan = function () { return S || (S = seasonShiftPlan(ss)); };
     sh = {};
-    sh.feeKeep = step("feeKeep", function () {
-      var keep = seasonFeeKeepPlan(ss, wip.grads);
-      if (!keep.length) return 0;
-      var fs = ensureSheet(ss, FEEP_SHEET_NAME, FEEP_HEADERS), now = mealNow(), memo = "졸업(" + wip.gradYear + ") — 새 학년도 넘기기 때 남김";
-      var mk = function (k) { return [k.cid, k.no ? String(k.no) : "", k.name, "", "", "", "", String(k.owe || ""), memo, "새 학년도", now]; };
-      keep.filter(function (k) { return k.r; }).forEach(function (k) { writeRow(fs, k.r, mk(k)); });
-      var add = keep.filter(function (k) { return !k.r; }).map(mk);
-      if (add.length) { var rg = fs.getRange(fs.getLastRow() + 1, 1, add.length, FEEP_HEADERS.length); rg.setNumberFormat("@"); rg.setValues(add); }
-      return keep.length;
-    });
+    sh.feeKeep = step("feeKeep", function () { return seasonFeeKeepWrite(ss, wip.grads, wip.gradYear, "새 학년도 넘기기", "새 학년도"); });
     sh.fees = step("fees", function () { return seasonWriteCol(ss.getSheetByName(FEE_SHEET_NAME), 5, plan().fees); });
     sh.events = step("events", function () { return seasonWriteCol(ss.getSheetByName(SCHEDULE_SHEET_NAME), 9, plan().events); });
     sh.hw = step("hw", function () { return seasonWriteCol(ss.getSheetByName(HW_SHEET_NAME), 4, plan().hw); });
@@ -4045,6 +4188,7 @@ function readGradRaw(ss) {   // ⚡ v2.13.0: 졸업생 시트 읽은 결과도 �
 function buildGradPayload(ss, session) {
   var role = session ? session.role : "guest";
   if (role === "guest") return [];   // 🔒 v2.25.0: 일반 열람자에게는 졸업생 명단을 보내지 않음
+  if (getGradCfg().ob === "admin" && !isAdminRole(role)) return [];   // 🎓 v2.81.0: 슈퍼관리자 설정 — 졸업생 목록은 운영진만
   var canPhoto = (role === "sub" || role === "general" || role === "super" || role === "dev");
   var raw = readGradRaw(ss), out = [];
   for (var i = 0; i < raw.length; i++) {

@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.240.0 · 배번 바뀐 뒤 우리 아이 · 타순 이어짐";
+        const APP_VERSION = "v2.241.0 · 🎓 졸업 처리 (배번 비우기)";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -132,7 +132,7 @@
     <script src="song-stat.js?v=2.194.0" defer></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
     <!-- 🎧 주제곡 플레이리스트 (v2.106.0) — 「음악」 탭 · 아래 작은 플레이어 띠 · 큰 플레이어 · ⚾ 타석 모드 · playlist.js / playlist.css 를 고칠 때만 아래 ?v= 숫자 올리기 -->
     <link rel="stylesheet" href="playlist.css?v=2.194.1">
-    <script src="playlist.js?v=2.240.0" defer></script>
+    <script src="playlist.js?v=2.241.0" defer></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
     <script src="bukang-ai.js?v=2.226.0" defer></script>
@@ -158,9 +158,11 @@
     <link rel="stylesheet" href="jersey-no.css?v=2.239.1">
     <script src="jersey-no.js?v=2.239.1" defer></script>   <!-- 🔢 v2.238.0: 배번 관리 (서버 v2.78.0) · v2.239.0: openFor -->
     <link rel="stylesheet" href="fam-admin.css?v=2.239.0">
-    <script src="fam-admin.js?v=2.239.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
+    <script src="fam-admin.js?v=2.241.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
+    <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
+    <script src="grad-admin.js?v=2.241.0" defer></script>   <!-- 🎓 v2.241.0 (D44-01): 졸업 처리 (서버 v2.81.0) -->
     <link rel="stylesheet" href="admin-board.css?v=2.239.0">
-    <script src="admin-board.js?v=2.239.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
+    <script src="admin-board.js?v=2.241.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
     <link rel="stylesheet" href="poll.css?v=2.231.0">
     <script src="poll.js?v=2.236.5" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
@@ -5535,7 +5537,7 @@
     //      그 묶음은 받지 않고 저장본을 그대로 씀 (바뀐 묶음만 받음 · 평소 121KB → 몇백 바이트)
     //      저장본을 기기에서 고치면(구장 이름 바꾸기 등) 그 묶음 번호를 지워 다음엔 꼭 새로 받음
     const SNAP_KEY = 'daeyeon_snap', SNAP_FRESH_MS = 60 * 1000, TAB_STALE_MS = 2 * 60 * 1000;
-    const SNAP_GROUP = { roster: ['players', 'grads', 'season'], sched: ['events', 'venues'], notice: ['notices'] };
+    const SNAP_GROUP = { roster: ['players', 'grads', 'season', 'gradMusic'], sched: ['events', 'venues'], notice: ['notices'] };
     const SNAP_VPARAM = { roster: 'vr', sched: 'vs', notice: 'vn' };
     function snapWho() {   // player.html 에도 같은 함수가 있음 (바꾸면 같이)
         let r = '', u = '';
@@ -5564,7 +5566,7 @@
     // 🔢 v2.76.0: 저장본에 있는 묶음 번호를 요청에 붙임 (&vr= · &vs= · &vn=)
     function snapVerQS(s, groups) {
         if (!s || !s.ver || !s.data) return '';
-        return groups.filter(g => s.ver[g] && SNAP_GROUP[g].every(k => k === 'season' || Array.isArray(s.data[k])))
+        return groups.filter(g => s.ver[g] && SNAP_GROUP[g].every(k => k === 'season' || k === 'gradMusic' || Array.isArray(s.data[k])))
             .map(g => '&' + SNAP_VPARAM[g] + '=' + encodeURIComponent(s.ver[g])).join('');
     }
     // 서버가 「같음(same)」이라고 한 묶음을 저장본으로 채움 → 아래 코드는 예전처럼 전부 받은 것처럼 처리
@@ -5962,7 +5964,7 @@
         const me = getActiveUser();
         if (!me || !Array.isArray(me.children) || !me.children.length || !u || !Array.isArray(u.p)) return false;
         const ns = x => String(x || '').replace(/\s+/g, '');
-        const hit = x => me.children.some(c => (c.no && x.no) ? Number(c.no) === Number(x.no) : ns(c.name) === ns(x.n));
+        const hit = x => me.children.some(c => (c.no && x.no) ? Number(c.no) === Number(x.no) && !gradOtherKid(c, { no: x.no, name: x.n }) : ns(c.name) === ns(x.n));
         return u.p.some(x => hit(x) || (x.sib || []).some(hit));   // v2.86.0: 형제 이름으로 로그인해도 우리 집
     }
     function dutyMineNext() { return dutyUp().find(u => !u.s && dutyIsMine(u)) || null; }
@@ -9495,16 +9497,23 @@
         let c = null; try { c = JSON.parse(localStorage.getItem('daeyeon_nochg_cfg') || 'null'); } catch (e) {}
         return ['super', 'dev'].indexOf(currentRole) !== -1 || ((!c || c.view !== 'top') && ['sub', 'general'].indexOf(currentRole) !== -1);
     }
+    // 🎓 v2.241.0 (D44-01): 배번은 같은데 이름이 다르고, 한쪽이 졸업생이면 다른 아이 (졸업한 아이 번호를 신입이 받았을 때)
+    function gradOtherKid(c, p) {
+        const ns = x => String(x || '').replace(/\s+/g, '');
+        if (!c.name || !p.name || ns(c.name) === ns(p.name)) return false;
+        const isG = (no, nm) => gradPlayers.some(g => g.no === Number(no) && ns(g.name) === ns(nm));
+        return isG(c.no, c.name) || isG(p.no, p.name);
+    }
     function isParentOfPlayer(p) {
         const activeUser = getActiveUser();
         if (!activeUser || !activeUser.children || !activeUser.children.length) return false;
-        return activeUser.children.some(c => (p.no && c.no) ? (c.no === p.no || (c.name === p.name && Array.isArray(p.prev) && p.prev.indexOf(+c.no) !== -1)) : (c.name === p.name));   // 🔢 v2.238.0: 배번이 바뀐 뒤 다시 로그인 전이면 옛 배번으로도
+        return activeUser.children.some(c => (p.no && c.no) ? ((c.no === p.no && !gradOtherKid(c, p)) || (c.name === p.name && Array.isArray(p.prev) && p.prev.indexOf(+c.no) !== -1)) : (c.name === p.name));   // 🔢 v2.238.0: 배번이 바뀐 뒤 다시 로그인 전이면 옛 배번으로도
     }
     // 🟨 v2.98.0: 웹으로 처음 등록하고 아직 대표님 · 총무님 확인 전(비상연락망 노란 칸)인 내 자녀 → 보기만 되고 사진 · 정보 수정은 확인 뒤에 (서버 v2.40.0도 막음)
     function isPendingChild(p) {
         const activeUser = getActiveUser();
         if (!activeUser || !activeUser.children) return false;
-        return activeUser.children.some(c => c.pending && ((p.no && c.no) ? (c.no === p.no) : (c.name === p.name)));
+        return activeUser.children.some(c => c.pending && ((p.no && c.no) ? (c.no === p.no && !gradOtherKid(c, p)) : (c.name === p.name)));
     }
 
     // 👕 학년별·코치진 유니폼 색 (v2.29.0) — 서버 설정(getSettings.jerseyColors) → localStorage 캐시 → 기본값
@@ -12558,6 +12567,7 @@
             (window.HW && HW.admOpen() ? 1 : 0) +   // 🏠 v2.230.0: 집 숙제 (운영진)
             (window.JN ? (JN.isOpen() ? 1 : 0) + (JN.sheetOpen() ? 1 : 0) : 0) +   // 🔢 v2.238.0: 배번 관리 · 바꾸기 창
             (window.FAM ? (FAM.isOpen() ? 1 : 0) + (FAM.sheetOpen() ? 1 : 0) : 0) +   // 👥 v2.239.0: 선수 · 가족 관리 · 선수 창
+            (window.GRAD ? (GRAD.isOpen() ? 1 : 0) + (GRAD.confOpen() ? 1 : 0) : 0) +   // 🎓 v2.241.0: 졸업 처리 · 확인 창
             (window.ADM && ADM.isOpen() ? 1 : 0) +   // 🗂 v2.239.0: 관리 메뉴 전체 화면
             (window.VT && VT.admOpen() ? 1 : 0) +   // 🗳 v2.231.0: 투표 만들기 · 자세히 (운영진)
             (window.FEE ? (FEE.admOpen() ? 1 : 0) + (FEE.mineOpen() ? 1 : 0) : 0) +   // 💰 v2.232.0: 회비 · 장부 / 우리 집 회비
@@ -12582,7 +12592,9 @@
         if (window.RL && RL.statsOpen()) { RL.closeStats(); return true; }   // 📋 v2.229.0: 출석 현황
         if (window.HW && HW.admOpen()) { HW.closeAdm(); return true; }   // 🏠 v2.230.0: 집 숙제 (운영진)
         if (window.JN && JN.isOpen()) { JN.closeTop(); return true; }   // 🔢 v2.238.0: 배번 관리 (바꾸기 창 → 화면)
+        if (window.GRAD && GRAD.confOpen()) { GRAD.closeTop(); return true; }   // 🎓 v2.241.0: 졸업 처리 확인 창 (어느 화면 위든)
         if (window.FAM && FAM.isOpen()) { FAM.closeTop(); return true; }   // 👥 v2.239.0: 선수 · 가족 관리 (선수 창 → 화면)
+        if (window.GRAD && GRAD.isOpen()) { GRAD.closeTop(); return true; }   // 🎓 v2.241.0: 졸업 처리 화면
         if (window.ADM && ADM.isOpen()) { ADM.closeTop(); return true; }   // 🗂 v2.239.0: 관리 메뉴 전체 화면
         if (window.VT && VT.admOpen()) { VT.closeTop(); return true; }   // 🗳 v2.231.0: 투표 (고치는 중이면 자세히로)
         if (window.FEE && FEE.isOpen()) { FEE.closeTop(); return true; }   // 💰 v2.232.0: 회비 · 장부 (열린 칸 → 편집 → 자세히 → 닫기)
@@ -12671,6 +12683,7 @@
             visible: g.visible !== false, hidePhoto: !!g.hidePhoto, photoLink: String(g.photoLink || '').trim()
         })).filter(g => g.name);
         rosterSeason = parseInt(res.season, 10) || 0;
+        window.gradMusicOn = res.gradMusic === true;   // 🎓 v2.241.0 (서버 v2.81.0 GRAD_CFG.music): 음악 탭에 졸업생 주제곡
         syncGradFilter();
         kidNoSync();       // 🔢 v2.240.0: 배번이 바뀐 우리 아이 (다시 로그인 전)
         updateNewSeen();   // 🦈 NEW 스티커용: 이 기기에서 처음 보는 선수 기록

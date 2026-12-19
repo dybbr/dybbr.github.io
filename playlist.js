@@ -110,7 +110,11 @@
     let annMan = null, annQ = [], annDone = null, annTok = 0, annText = '', annWarmed = false, annGuard = 0;   // 장내 아나운서: 조각 목록 · 남은 조각 · 끝나면 할 일 · 안내 글
 
     const personOf = pid => people.find(p => p.pid === pid) || null;
-    const who = t => t.fam ? `${String(t.name).slice(1)} · ${t.rel}` : `${t.name} · ${t.g ? t.g + '학년 ' : ''}${t.no ? t.no + '번' : ''}`.trim();
+    const GRADG = 7;   // 🎓 v2.241.0 (D44-01): 졸업생 주제곡 묶음 (학년 7 = 졸업 · 목록 맨 끝)
+    const gTxt = g => g === GRADG ? '🎓 졸업' : g + '학년';
+    const gOrd = g => g === GRADG ? -1 : (g || 0);
+    const batPeople = () => people.filter(p => p.g !== GRADG);   // 타순 · 대타 · 등번호 버튼(타석 모드)에는 졸업생을 안 넣음 · 「전체」 목록에서도 빠지고 「🎓 졸업」 칩에서만
+    const who = t => t.fam ? `${String(t.name).slice(1)} · ${t.rel}` : `${t.name} · ${t.g ? gTxt(t.g) + ' ' : ''}${t.no ? t.no + '번' : ''}`.trim();
     const mood = t => [t.beat, t.vocal].filter(Boolean).join(' · ');
     // 🏷️ v2.150.0 (하코 선택 B안): 큰 플레이어 선수 이름 아래 「추천 상황」 · 「발매일」 이름표 (하코: 「만듦」 대신 「발매」) 뒤에 장르 글자 · 최신곡 NEW 는 제목 옆
     function bigTags(t) {
@@ -230,6 +234,13 @@
         famLoad();
         let ps;
         try { ps = players; } catch (e) { return; }   // index.html 의 명단
+        try {   // 🎓 v2.241.0 (D44-01): 졸업생 주제곡도 「🎓 졸업」 묶음으로 (슈퍼관리자 설정 GRAD_CFG.music · 같은 번호 신입과는 이름 확인 글자로 갈림)
+            if (Array.isArray(ps) && window.gradMusicOn && Array.isArray(gradPlayers) && gradPlayers.length) {
+                const have = new Set(ps.map(p => (p.no || 0) + '/' + String(p.name || '').replace(/\s+/g, '')));
+                ps = ps.concat(gradPlayers.filter(g => g && g.name && g.visible !== false && !have.has((g.no || 0) + '/' + g.name.replace(/\s+/g, '')))
+                    .map(g => ({ no: g.no, name: g.name, grade: '', gradG: true, pos: g.pos, photoLink: g.photoLink, hidePhoto: g.hidePhoto, visible: true, prev: [], hideSongs: [] })));
+            }
+        } catch (e) {}
         if (!Array.isArray(ps) || typeof window.cheerSongFor !== 'function' || typeof window.cheerVersions !== 'function') return;
         const ppl = [];
         ps.forEach(p => {
@@ -240,7 +251,7 @@
             const vers = window.cheerVersions(song);
             if (!vers.length) return;
             const hid = window.cheerHiddenKeys ? window.cheerHiddenKeys(p) : new Set();   // 🔒 보호자가 모든 분 목록에서 숨긴 곡
-            const g = parseInt(String(p.grade || '').replace(/[^0-9]/g, ''), 10) || parseInt(song.grade, 10) || 0;
+            const g = p.gradG ? GRADG : (parseInt(String(p.grade || '').replace(/[^0-9]/g, ''), 10) || parseInt(song.grade, 10) || 0);
             const pid = (p.no || 0) + '/' + p.name;
             let mine = false;
             try { mine = !!isParentOfPlayer(p); } catch (e) {}
@@ -256,7 +267,7 @@
             person.tracks.forEach(t => { t.isNew = !!(t.made && lastTs - t.made.ts < 1.5 * 86400e3 && Date.now() - t.made.ts < 14 * 86400e3); });
             if (person.tracks.length) ppl.push(person);
         });
-        ppl.sort((a, b) => (b.g - a.g) || (a.no - b.no) || a.name.localeCompare(b.name));
+        ppl.sort((a, b) => (gOrd(b.g) - gOrd(a.g)) || (a.no - b.no) || a.name.localeCompare(b.name));
         const s = ppl.map(p => p.pid + (p.mine ? '*' : '') + '~' + p.pos + '~' + (p.src.photoLink || '') + (p.src.hidePhoto ? 'h' : '') + ':' + p.tracks.map(t => t.key + (t.hidAll ? '#' : '') + '~' + t.title + '~' + t.src.slice(-14)).join(',')).join('|');
         if (s === sig) return;
         sig = s; people = ppl; tracks = []; byId = new Map();
@@ -1438,7 +1449,7 @@
         root.style.setProperty('--pl-tabh', h + 'px');
         const m = $('plMini'); if (m && !m.hidden && m.offsetHeight) root.style.setProperty('--pl-minih', m.offsetHeight + 'px');   // 띠 높이 → 타순 띠가 그 위에 붙음
     }
-    function inFilter(t) { return filter === 'all' || filter === 'off' ? true : filter === 'hot' ? popRank.has(t.id) : /^fav\d$/.test(filter) ? favHas(+filter.slice(3), t.id) : filter === 'mine' ? (personOf(t.pid) || {}).mine : String(t.g) === String(filter); }
+    function inFilter(t) { return filter === 'all' ? t.g !== GRADG : filter === 'off' ? true : filter === 'hot' ? popRank.has(t.id) : /^fav\d$/.test(filter) ? favHas(+filter.slice(3), t.id) : filter === 'mine' ? (personOf(t.pid) || {}).mine : String(t.g) === String(filter); }
     // 🔥 v2.124.0: 인기곡 (서버 v2.44.0 bootstrap 의 pop = 최근 7일 많은 가족이 들은 곡 id 순서 · 숫자 없음) → 숨긴 곡 · 뺀 곡 · 없는 곡은 빼고 순위
     let popRaw = [], popIds = [], popRank = new Map();
     const POP_MIN = 3;   // 이만큼은 모여야 「인기」를 보여 줌 (처음 며칠은 안 보임)
@@ -1545,14 +1556,14 @@
         const nOff = offCount(), live = tracks.filter(t => !isOff(t.id));
         const total = live.reduce((a, t) => a + lenSec(t.len), 0), m = Math.round(total / 60);
         cnt.textContent = tracks.length ? `${live.length}곡 · 선수 ${people.length}명` + (m ? ` · 약 ${m >= 60 ? Math.floor(m / 60) + '시간 ' + (m % 60) + '분' : m + '분'}` : '') + (nOff ? ` · ${nOff}곡 뺌` : '') : '';
-        const grades = Array.from(new Set(people.map(p => p.g))).filter(Boolean).sort((a, b) => b - a);
+        const grades = Array.from(new Set(people.map(p => p.g))).filter(Boolean).sort((a, b) => gOrd(b) - gOrd(a));
         popCalc();
         if (filter === 'hot' && !popIds.length) filter = 'all';
         if (/^fav\d$/.test(filter) && !favIds(+filter.slice(3)).length) filter = 'all';
         const chips = popIds.length ? [['hot', '🔥 인기순'], ['all', '전체']] : [['all', '전체']];
         cfg.fav.forEach((f, n) => { const k = favIds(n).length; if (k) chips.push(['fav' + n, '⭐ ' + esc(f.name) + ' ' + k]); });   // ⭐ v2.139.0: 내 목록
         if (people.some(p => p.mine)) chips.push(['mine', '우리 아이']);
-        grades.forEach(g => chips.push([String(g), g + '학년']));
+        grades.forEach(g => chips.push([String(g), gTxt(g)]));
         if (nOff) chips.push(['off', '🚫 빠진 곡 ' + nOff]);
         $('plChips').innerHTML = chips.map(c => `<button type="button" data-pl="chip" data-f="${c[0]}" class="${String(filter) === c[0] ? 'on' : ''}${c[0] === 'off' ? ' offc' : ''}${c[0] === 'hot' ? ' hotc' : ''}${/^fav/.test(c[0]) ? ' favc' : ''}">${c[1]}</button>`).join('');
         const hot = $('plHot'), top = popIds.length ? byId.get(popIds[0]) : null;
@@ -1570,7 +1581,7 @@
             const tag = (t.hidAll ? '<i class="pl-htag">🔒 모든 학부모에게 숨김</i>' : '') + popTag(id);
             const row = `<button type="button" class="pl-row${cur && cur.id === id ? ' cur' : ''}" data-pl="row" data-id="${esc(id)}"><span class="n${filter === 'hot' && i < 3 ? ' top' : ''}">${i + 1}</span>${cover(t)}` +
                 `<span class="t"><b>${esc(t.title)}</b><small>${tag ? '<span class="tg">' + tag + '</span>' : ''}<span class="nb">${esc(t.name)}${t.beat ? ' · ' + esc(t.beat) : ''}</span></small></span>` +
-                `<span class="c-nm">${esc(t.name)}${t.g ? ' <small>' + t.g + '학년</small>' : ''}</span><span class="c-bt">${esc(t.beat || '')}</span><span class="d">${esc(t.len)}</span>` +
+                `<span class="c-nm">${esc(t.name)}${t.g ? ' <small>' + gTxt(t.g) + '</small>' : ''}</span><span class="c-bt">${esc(t.beat || '')}</span><span class="d">${esc(t.len)}</span>` +
                 `<span class="go" aria-hidden="true">${I.play}<span class="eq"><i></i><i></i><i></i></span></span></button>`;
             const add = `<button type="button" class="pl-add" data-pl="addm" data-id="${esc(id)}" aria-label="${esc(t.title)} 내 목록에 담기">${I.plus}</button>`;
             if (t.hidAll) return `<div class="pl-rw off">${row}<button type="button" class="pl-ox back hid" data-pl="unhide" data-id="${esc(id)}" aria-label="${esc(t.title)} 다시 공개">🔓 다시 공개</button></div>`;
@@ -1625,11 +1636,11 @@
             ? `<b><span class="hot">${luFix + 1}번</span>과 자리를 바꿀 번호를 아래 띠에서 누르세요</b><small>같은 번호를 다시 누르면 취소 · 목록에서 선수를 누르면 그 선수로 바뀌어요</small>`
             : n >= LU_MAX ? `<b><span class="hot">${n}명</span>을 다 넣었어요</b><small>「완료」를 누르세요</small>`
             : `<b><span class="hot">${n + 1}번 타자</span>를 누르세요</b><small>1번 타자부터 차례로 누르면 끝! 다시 누르면 빠져요</small>`;
-        const gs = [...new Set(people.map(p => p.g))];
-        const chips = [['all', '전체']].concat(gs.map(g => [String(g), g ? g + '학년' : '기타'])).map(c => `<button type="button" data-pl="lu-f" data-f="${c[0]}" class="${luFilter === c[0] ? 'on' : ''}">${c[1]}</button>`).join('');
+        const gs = [...new Set(batPeople().map(p => p.g))];
+        const chips = [['all', '전체']].concat(gs.map(g => [String(g), g ? gTxt(g) : '기타'])).map(c => `<button type="button" data-pl="lu-f" data-f="${c[0]}" class="${luFilter === c[0] ? 'on' : ''}">${c[1]}</button>`).join('');
         const list = gs.filter(g => luFilter === 'all' || String(g) === luFilter).map(g => {
-            const ps = people.filter(p => p.g === g);
-            return `<div class="pl-gh"><i class="pl-g${g || 0}"></i>${g ? g + '학년' : '기타'}<span>${ps.length}명</span></div>` + ps.map(p => {
+            const ps = batPeople().filter(p => p.g === g);
+            return `<div class="pl-gh"><i class="pl-g${g || 0}"></i>${g ? gTxt(g) : '기타'}<span>${ps.length}명</span></div>` + ps.map(p => {
                 const k = luEdit.indexOf(p.pid);
                 return `<button type="button" class="pl-lrow${k >= 0 ? ' in' : ''}" data-pl="lu-pick" data-pid="${esc(p.pid)}" aria-label="${esc(p.no)}번 ${esc(p.name)}${k >= 0 ? ' · ' + (k + 1) + '번 타자 (누르면 빠짐)' : ' · 타순에 넣기'}">${photo(p, 32)}` +
                     `<span class="t"><b>${esc(p.name)}</b><small>${esc(p.no)}번${p.pos ? ' · ' + esc(p.pos) : ''}</small></span>` +
@@ -1684,7 +1695,7 @@
         if (n) {
             const ord = (cfg.batIdx + 1) % n + 1;
             const phPanel = mode !== 'ph' ? '' : `<div class="pl-php"><div class="pl-h"><b>대타 고르기</b><small>이번 타석만 · 타순은 그대로</small><button type="button" class="pl-sbtn" data-pl="ph-close">취소</button></div><div class="pl-lue-list">` +
-                [...new Set(people.map(p => p.g))].map(g => `<div class="pl-gh"><i class="pl-g${g || 0}"></i>${g ? g + '학년' : '기타'}</div>` + people.filter(p => p.g === g).map(p => {
+                [...new Set(batPeople().map(p => p.g))].map(g => `<div class="pl-gh"><i class="pl-g${g || 0}"></i>${g ? gTxt(g) : '기타'}</div>` + people.filter(p => p.g === g).map(p => {
                     const k = cfg.lineup.indexOf(p.pid);
                     return `<button type="button" class="pl-lrow${k >= 0 ? ' dim' : ''}" data-pl="ph-pick" data-pid="${esc(p.pid)}" aria-label="대타 ${esc(p.no)}번 ${esc(p.name)}">${photo(p, 32)}<span class="t"><b>${esc(p.name)}</b><small>${esc(p.no)}번</small></span>${k >= 0 ? `<span class="k">${k + 1}번</span>` : ''}</button>`;
                 }).join('')).join('') + `</div></div>`;
@@ -1718,7 +1729,7 @@
             </div>
             <div class="pl-box">
                 <div class="pl-h"><b>등번호 버튼</b><small>${mode === 'song' ? '선수를 누르면 곡을 고를 수 있어요' : '누르면 바로 나옵니다'}</small><button type="button" class="pl-sbtn${mode === 'song' ? ' on' : ''}" data-pl="song-edit">${mode === 'song' ? '완료' : '타석 곡 고르기'}</button></div>
-                ${[...new Set(people.map(p => p.g))].map(g => `<div class="pl-gl"><i class="pl-g${g || 0}"></i>${g ? g + '학년' : '기타'}</div><div class="pl-batgrid">${people.filter(p => p.g === g).map(p => {
+                ${[...new Set(batPeople().map(p => p.g))].map(g => `<div class="pl-gl"><i class="pl-g${g || 0}"></i>${g ? gTxt(g) : '기타'}</div><div class="pl-batgrid">${batPeople().filter(p => p.g === g).map(p => {
                     const li = cfg.lineup.indexOf(p.pid);
                     return `<button type="button" class="pl-bat pl-g${p.g || 0}${curPid === p.pid ? ' cur' : ''}" data-pl="bat" data-pid="${esc(p.pid)}" aria-label="${esc(p.no)}번 ${esc(p.name)}${li >= 0 ? ' · ' + (li + 1) + '번 타자' : ''}"><b>${esc(p.no || '♪')}</b><span>${esc(p.name)}</span>${li >= 0 ? `<em>${li + 1}</em>` : ''}</button>`;
                 }).join('')}</div>`).join('')}
@@ -2110,13 +2121,13 @@
         // 🔥 v2.194.0 (D28-01): 서버 v2.58.0 은 [id, 재생, 가족, 타석, 점수, 반복] · 점수 순 — 예전 서버면 재생 순 그대로
         const scored = r.songs.some(x => typeof x[4] === 'number');
         const top = r.songs.filter(x => x[1] > 0).slice(0, 10), mx = Math.max(1, top.length ? (scored ? top[0][4] : top[0][1]) : 1);
-        const topHtml = top.map((x, i) => { const f = statInfo(x[0]), val = scored ? x[4] : x[1]; return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}${f.hid ? '<i class="pl-htag">🔒 숨김</i>' : ''}${x[5] ? '<i class="pl-htag rep" title="어느 날 하루 30회 넘게 재생됐어요 (반복 재생일 수 있어요)">🔁 반복</i>' : ''}</b><small>${esc(f.name)}${f.g ? ' · ' + f.g + '학년' : ''}${f.no ? ' ' + f.no + '번' : ''}</small><span class="bar"><i style="width:${Math.max(2, Math.round(val / mx * 100))}%"></i></span></div><span class="v">${scored ? `<b>${Math.round(x[4])}점</b>${x[1].toLocaleString()}회 · ${x[2]}가족` : `<b>${x[1].toLocaleString()}회</b>${x[2]}가족`}</span></div>`; }).join('');
+        const topHtml = top.map((x, i) => { const f = statInfo(x[0]), val = scored ? x[4] : x[1]; return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}${f.hid ? '<i class="pl-htag">🔒 숨김</i>' : ''}${x[5] ? '<i class="pl-htag rep" title="어느 날 하루 30회 넘게 재생됐어요 (반복 재생일 수 있어요)">🔁 반복</i>' : ''}</b><small>${esc(f.name)}${f.g ? ' · ' + gTxt(f.g) : ''}${f.no ? ' ' + f.no + '번' : ''}</small><span class="bar"><i style="width:${Math.max(2, Math.round(val / mx * 100))}%"></i></span></div><span class="v">${scored ? `<b>${Math.round(x[4])}점</b>${x[1].toLocaleString()}회 · ${x[2]}가족` : `<b>${x[1].toLocaleString()}회</b>${x[2]}가족`}</span></div>`; }).join('');
         const hours = r.hours.map((v, i) => `<i class="${i === peak && v ? 'pk' : ''}" style="height:${Math.max(2, Math.round(v / hMax * 100))}%" title="${hourName(i)} ${v}회"></i>`).join('');
         const by = {};
         r.songs.forEach(x => { const f = statInfo(x[0]); const o = by[f.pid] || (by[f.pid] = { name: f.name, g: f.g, plays: 0 }); o.plays += x[1]; });
         const pl = Object.keys(by).map(k => by[k]).filter(o => o.plays > 0).sort((a, b) => b.plays - a.plays), pmx = Math.max(1, pl.length ? pl[0].plays : 1);
         const plShow = statAll ? pl : pl.slice(0, 12);
-        const plHtml = plShow.map((o, i) => `<div class="pl-st-r pp"><span class="n">${i + 1}</span><div class="t"><b>${esc(o.name)} <small>${o.g ? o.g + '학년' : ''}</small></b><span class="bar navy"><i style="width:${Math.max(2, Math.round(o.plays / pmx * 100))}%"></i></span></div><span class="v"><b>${o.plays.toLocaleString()}</b></span></div>`).join('');
+        const plHtml = plShow.map((o, i) => `<div class="pl-st-r pp"><span class="n">${i + 1}</span><div class="t"><b>${esc(o.name)} <small>${o.g ? gTxt(o.g) : ''}</small></b><span class="bar navy"><i style="width:${Math.max(2, Math.round(o.plays / pmx * 100))}%"></i></span></div><span class="v"><b>${o.plays.toLocaleString()}</b></span></div>`).join('');
         const bat = r.songs.filter(x => x[3] > 0).sort((a, b) => b[3] - a[3]).slice(0, 5);
         const batHtml = bat.length ? bat.map((x, i) => { const f = statInfo(x[0]); return `<div class="pl-st-r"><span class="n">${i + 1}</span><span class="pl-cv pl-g${f.g || 0}" aria-hidden="true">${esc(f.no || '♪')}</span><div class="t"><b>${esc(f.title)}</b><small>${esc(f.name)}</small></div><span class="v"><b>${x[3]}번</b></span></div>`; }).join('') : '<p class="pl-st-none">이 기간에는 타석 모드에서 튼 곡이 없어요.</p>';
         html += `<div class="pl-st-grid"><div><div class="pl-st-card"><h4>🔥 ${scored ? '인기 점수' : '많이 들은 곡'} TOP 10<small>${scored ? '가족 ' + ((r.popCfg && r.popCfg.w) || 70) + '% + 재생 등수 ' + (100 - ((r.popCfg && r.popCfg.w) || 70)) + '%' : '재생 · 들은 가족'}</small></h4>${topHtml}</div></div>

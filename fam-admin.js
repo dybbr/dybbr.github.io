@@ -350,5 +350,6 @@
         if (cmd === 'xs') { famOp('ctext', p, null, { col: D.fam.extra[+v], val: S.edit['x' + v] || '' }); return; }
     }
 
-    window.FAM = { open, close, isOpen, sheetOpen, closeTop, reload: fetchAll, pend: () => (D && D.fam ? famPendList().length : null), _d: () => D };
+    function take(r) { if (r && r.result === 'success' && Array.isArray(r.players)) { D = r; setPend(); draw(); } }   // 🎓 v2.241.0: 졸업 처리가 받은 새 내용
+    window.FAM = { open, close, isOpen, sheetOpen, closeTop, reload: fetchAll, take, redraw: draw, pend: () => (D && D.fam ? famPendList().length : null), _d: () => D };
 })();
