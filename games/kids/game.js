@@ -655,7 +655,7 @@
       X.later(() => { S.busy = false; const b = S.btns.find(x => +x.dataset.v === S.n); b && b.classList.add('glow'); say(`${CNTW[S.n - 1]} 개!`); }, ord.length * 700 + 300);
     }
     stars(PER, 0); ask();
-    if (DEMO === '1') { S.obs.slice(0, Math.min(2, S.obs.length - 1)).forEach(tap); }
+    if (DEMO === '1') { S.lv = 2; S.first = false; ask(); S.obs.slice(0, Math.min(3, S.obs.length - 1)).forEach(tap); }
     if (DEMO === '2') { S.lv = 2; ask(); X.later(() => pick(S.n === 1 ? 2 : S.n - 1, S.btns.find(b => +b.dataset.v !== S.n)), 300); }
   }
 
