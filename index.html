@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.241.1 · 명단 긴 이름도 배번 표시";
+        const APP_VERSION = "v2.242.0 · 새 학년도 넘기기 예외 아이 빼기";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -161,6 +161,8 @@
     <script src="fam-admin.js?v=2.241.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
     <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
     <script src="grad-admin.js?v=2.241.0" defer></script>   <!-- 🎓 v2.241.0 (D44-01): 졸업 처리 (서버 v2.81.0) -->
+    <link rel="stylesheet" href="season-ex.css?v=2.242.0">
+    <script src="season-ex.js?v=2.242.0" defer></script>   <!-- ✋ v2.242.0 (D45-02): 새 학년도 넘기기 예외 아이 빼기 (서버 v2.82.0) -->
     <link rel="stylesheet" href="admin-board.css?v=2.239.0">
     <script src="admin-board.js?v=2.241.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
     <link rel="stylesheet" href="poll.css?v=2.231.0">
@@ -10795,6 +10797,7 @@
         if (gc.due > 0) due.innerHTML = `<div class="season-due"><span>🗑️ 졸업생 연락처 ${gc.due}명 — 보관 기간(3월 31일)이 지났어요</span><button type="button" onclick="seasonPurge()">지우기</button></div>`;
         else if (gc.total > 0) due.innerHTML = `<div class="season-stat">🗂️ 졸업생 연락처 ${gc.total}명 보관 중 · ${escapeHtml(gc.dueAfter || '')} 지나면 지우기 알림</div>`;
         else due.innerHTML = '';
+        if (window.SEX) due.insertAdjacentHTML('beforeend', SEX.leftHtml(r.left));   // ✋ v2.242.0: 떠난 선수 · 되돌리기
     }
     async function seasonPurge() {
         const gc = (seasonStatusCache && seasonStatusCache.gradContacts) || {};
@@ -10823,6 +10826,7 @@
             const r = await apiGetJson('action=seasonPreview');
             if (!r || r.result !== 'success') throw new Error((r && r.message) || '미리보기를 못 만들었어요');
             seasonPv = r;
+            if (window.SEX) SEX.reset(r);   // ✋ v2.242.0: 예외 아이 고른 것 새로
         } catch (e) { body.innerHTML = `<div class="ss-danger">${escapeHtml(e.message)}</div>`; return; }
         renderSeasonPreview();
     }
@@ -10831,6 +10835,8 @@
         const R = r.roster || {}, C = r.contacts || {}, U = r.uniform || {}, W = r.wip, S = r.shift;
         if (R.error || C.error) { body.innerHTML = `<div class="ss-danger">${escapeHtml(R.error || C.error)}</div>`; go.disabled = true; return; }
         const wDone = k => !!(W && (W.done || []).indexOf(k) !== -1);
+        const SX = !!(window.SEX && SEX.active(r));   // ✋ v2.242.0 (D45-02): 예외 아이 빼기 — 학년별 이름 칸
+        document.getElementById('seasonModal').classList.toggle('sx-wide', SX);
         const nG = (R.grads || []).length, from = R.from || {};
         const ups = [5, 4, 3, 2, 1].filter(g => from[g]).map(g => `${g}→${g + 1}학년 <b>${from[g]}명</b>`).join(' · ') || '없음';
         const chips = (R.grads || []).map(g => `<span class="ss-chip">${g.no ? 'No.' + g.no + ' ' : ''}${escapeHtml(g.name)}</span>`).join('');
@@ -10865,12 +10871,13 @@
             (r.late ? `<div class="ss-warn">⚠️ 3월(새 학기)이 지났어요. 지금 넘기면 <b>${r.season}학년도 → ${r.season + 1}학년도</b>로 적혀요. 지난 학년도를 넘기려던 거라면 먼저 개발자에게 물어봐 주세요.</div>` : '') +
             `<div class="ss-head">${r.season}학년도 → ${r.season + 1}학년도</div>` +
             (wDone('roster') ? `<div class="ss-box">✅ 선수정보는 이미 넘겼어요 (졸업 · 학년 올림 끝)</div>`
-                : `<div class="ss-box">🎓 졸업 <b>${nG}명</b> <small>(${r.gradYear}년 졸업으로 기록)</small><div class="ss-chips">${chips || '<span class="ss-chip">없음</span>'}</div></div>` +
+                : SX ? SEX.box(r)
+                : (window.SEX ? SEX.offHtml(r) : '') + `<div class="ss-box">🎓 졸업 <b>${nG}명</b> <small>(${r.gradYear}년 졸업으로 기록)</small><div class="ss-chips">${chips || '<span class="ss-chip">없음</span>'}</div></div>` +
                   `<div class="ss-box">⬆️ ${ups}<br><small>감독 · 코치님은 그대로예요</small></div>`) +
             (warn.length ? `<div class="ss-warn">${warn.map(w => '⚠️ ' + w).join('<br>')}</div>` : '') +
             `<div class="ss-box"><ul class="ss-list">
                 <li>💾 ${W ? '백업은 처음 누를 때 만들었어요' + (W.backupName ? ' (' + escapeHtml(W.backupName) + ')' : '') : '바꾸기 전에 <b>시트 전체를 드라이브에 백업</b> (같은 폴더)'}</li>
-                <li>👥 선수정보: ${wDone('roster') ? '끝남' : `졸업생 ${nG}명 → 「졸업생 명단」 탭으로 옮김 (명단 탭 「🎓 졸업생」에서 볼 수 있어요)`}</li>
+                <li>👥 선수정보: ${wDone('roster') ? '끝남' : `졸업생 ${SX ? SEX.count(6) : nG}명 → 「졸업생 명단」 탭으로 옮김 (명단 탭 「🎓 졸업생」에서 볼 수 있어요)`}</li>${SX ? SEX.exLine() : ''}
                 <li>🚨 비상연락망: ${wDone('contacts') ? '끝남' : `졸업생 ${(C.grads || []).length}명 → 「졸업생 연락망」 탭으로 옮김 · 졸업생 보호자는 더 이상 로그인 안 돼요 · ${r.gradYear}년 3월 31일이 지나면 지우기 알림`}</li>
                 <li>👕 유니폼 신청(${U.rows || 0}줄): ${wDone('uniform') ? '끝남' : `「${escapeHtml(U.archiveName || '')}」 탭으로 복사해 보관${U.archiveExists ? ' (이미 있어서 그대로)' : ''}`}
                     ${W ? '' : `<label class="ss-opt"><input type="checkbox" id="seasonClearUniform" checked> 보관 후 비우고 새로 시작</label>
@@ -10883,7 +10890,8 @@
     async function seasonGo() {
         const r = seasonPv; if (!r || seasonBusy) return;
         const nG = (r.roster.grads || []).length, W = r.wip;
-        const ok = await bkConfirm(W ? `${r.season}학년도 넘기기를 이어서 할까요?` : `${r.season}학년도를 넘길까요?`, { sub: W ? '끝난 단계는 건너뛰고 남은 것만 해요.' : `6학년 ${nG}명 졸업 · 나머지는 한 학년씩 올라가요. 바꾸기 전에 백업본을 만들어서 되돌릴 수 있어요.`, ok: W ? '이어서' : r.already ? '다시 넘기기' : '넘기기', danger: true });
+        const SX = !!(window.SEX && SEX.active(r)), exJ = SX && !W ? SEX.json() : '';   // ✋ v2.242.0: 예외 아이
+        const ok = await bkConfirm(W ? `${r.season}학년도 넘기기를 이어서 할까요?` : `${r.season}학년도를 넘길까요?`, { sub: W ? '끝난 단계는 건너뛰고 남은 것만 해요.' : `6학년 ${SX ? SEX.count(6) : nG}명 졸업 · 나머지는 한 학년씩 올라가요.${SX ? SEX.confirmTxt() : ''} 바꾸기 전에 백업본을 만들어서 되돌릴 수 있어요.`, ok: W ? '이어서' : r.already ? '다시 넘기기' : '넘기기', danger: true });
         if (!ok || seasonBusy) return;
         const chk = id => { const el = document.getElementById(id); return el ? el.checked : null; };
         const clear = chk('seasonClearUniform') !== false, shift = chk('seasonShift'), restart = !!chk('seasonRestart');
@@ -10892,7 +10900,7 @@
         body.innerHTML = bkState('loading', '넘기는 중... (1~2분쯤 걸려요)', '백업하고 옮기는 중이캉 · 창을 닫지 마세요');
         let res;
         try {
-            res = await apiGetJson(`action=seasonRollover&expectR=${nG}&expectC=${(r.contacts.grads || []).length}&clearUniform=${clear ? 1 : 0}&shift=${shift === false ? 0 : 1}${restart ? '&restart=1' : ''}${r.already ? '&force=1' : ''}`);
+            res = await apiGetJson(`action=seasonRollover&expectR=${nG}&expectC=${(r.contacts.grads || []).length}&clearUniform=${clear ? 1 : 0}&shift=${shift === false ? 0 : 1}${restart ? '&restart=1' : ''}${r.already ? '&force=1' : ''}${exJ && exJ !== '[]' ? '&ex=' + encodeURIComponent(exJ) : ''}`);
         } catch (e) { res = { result: 'error', code: 'net', message: '서버 답을 못 받았어요. 서버에서는 계속 진행 중일 수 있어요 — 1~2분 뒤 미리보기를 다시 열어 「이미 넘겼어요」 또는 「중간에 멈췄어요」가 보이는지 확인해 주세요. (' + e.message + ')' }; }
         seasonBusy = false; close.disabled = false;
         if (!res || res.result !== 'success') {
@@ -10902,7 +10910,7 @@
         }
         const sh = res.shift, shTxt = sh ? [sh.events ? `일정 ${sh.events}개` : '', sh.hw ? `숙제 ${sh.hw}개` : '', sh.polls ? `투표 ${sh.polls}개` : '', sh.fees ? `회비 ${sh.fees}개` : '', sh.mealCfg ? `급식당번 ${sh.mealCfg}` : '', sh.feeKeep ? `졸업생 회비 미납 ${sh.feeKeep}건 남김` : ''].filter(Boolean).join(' · ') : '';
         body.innerHTML = `<div class="ss-head">✅ ${res.season}학년도 넘기기 끝!${res.resumed ? ' (이어서)' : ''}</div>
-            <div class="ss-box">🎓 졸업 <b>${res.grads}명</b> (${res.gradYear}년 졸업) · ⬆️ 학년 올림 <b>${res.bumped}명</b><br>🚨 졸업생 연락처 ${res.contacts}명 보관<br>👕 유니폼: ${escapeHtml(res.uniform || '')}${shTxt ? '<br>🔢 학년 맞춤: ' + escapeHtml(shTxt) : ''}</div>
+            <div class="ss-box">🎓 졸업 <b>${res.grads}명</b> (${res.gradYear}년 졸업) · ⬆️ 학년 올림 <b>${res.bumped}명</b><br>🚨 졸업생 연락처 ${res.contacts}명 보관<br>👕 유니폼: ${escapeHtml(res.uniform || '')}${shTxt ? '<br>🔢 학년 맞춤: ' + escapeHtml(shTxt) : ''}${window.SEX ? SEX.resultTxt(res.ex) : ''}</div>
             ${sh && (sh.gradOnly || []).length ? `<div class="ss-warn">⚠️ 6학년만 대상이던 앞으로의 일정은 그대로예요: ${sh.gradOnly.map(escapeHtml).join(', ')}</div>` : ''}
             <div class="ss-box"><ul class="ss-list"><li>🧹 청소 당번 순서표의 졸업생 줄은 저절로 빠져요 (동생이 있는 가족은 「빠진 가족」에 떠요)</li><li>📞 집행부 번호 중 졸업생 보호자가 있으면 「연락망에서 못 찾음」으로 떠요 — 다시 지정해 주세요</li></ul></div>
             <div class="ss-box">💾 백업: ${escapeHtml(res.backupName || '')}<br><button type="button" class="ss-link" data-u="${escapeHtml(res.backupUrl || '')}" onclick="openUrl(this.dataset.u)">백업 파일 열기</button></div>`;
