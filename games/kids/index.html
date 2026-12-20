@@ -6,9 +6,9 @@
 <title>꼬마 놀이터 · 대연초 야구부 게임</title>
 <meta name="theme-color" content="#5bb8f5">
 <link rel="icon" href="../../icons/favicon-48.png">
-<link rel="stylesheet" href="../pzkit/pzkit.css?v=13">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=14">
 <style>
-/* [D40-02] 꼬마 놀이터 — 3~4세 동생용 미니게임 5가지 모음 (games/kids/)
+/* [D40-02] 꼬마 놀이터 — 동생용 미니게임 모음 (games/kids/) · [D52] 🍼 아기 놀이(2~3세) 5가지 + ⭐ 형님 놀이(4세~) 5가지
    시안(games/retro/kids.html)에서 완성. 공 톡톡 · 색깔 바구니 · 부캉이 까꿍 · 뻥! 홈런 · 그림자 짝꿍
    유아용 약속: 글 없이 그림 · 목소리, 큰 터치, 실패 · 시간 제한 · 점수 · 순위 없음, 🏠는 어른이 길게, 10분마다 쉬는 화면
    그림은 다른 게임 것을 고치지 않고 불러 씀 (부캉이 · 너구리 투수 · 색 야구공 · 야구 물건 · 낮 구장) */
@@ -57,11 +57,17 @@ body { background:radial-gradient(ellipse at 50% -10%,#7cc8ff 0%,#2f7fd0 55%,#17
 .k-hold.hold rect { transition:stroke-dashoffset 1.2s linear; stroke-dashoffset:0; }
 
 /* ============ 놀이터 (고르는 화면) ============ */
-.hub .hero { position:absolute; left:0; right:0; top:54px; height:172px; pointer-events:none; }
-.hub .hero .bk { position:absolute; left:6px; top:4px; width:150px; height:168px; background:url(../crossing/assets/bk-cheer.webp) center bottom/contain no-repeat; animation:kBob 1.8s ease-in-out infinite; }
-.hub .hero h1 { position:absolute; left:154px; top:36px; margin:0; font:40px/1 var(--tf); color:#fff; -webkit-text-stroke:2px #0b2a7a; text-shadow:0 4px 0 #0b2a7a; white-space:nowrap; }
-.hub .hero p { position:absolute; left:156px; top:88px; right:8px; margin:0; font:15px/1.4 var(--uf); color:#fff; text-shadow:0 2px 0 #0b2a7a, 0 0 6px #0b2a7a; }
-.hub .tiles { position:absolute; left:12px; right:12px; top:226px; bottom:12px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:12px; }
+.hub .hero { position:absolute; left:0; right:0; top:52px; height:122px; pointer-events:none; }
+.hub .hero .bk { position:absolute; left:10px; top:2px; width:112px; height:120px; background:url(../crossing/assets/bk-cheer.webp) center bottom/contain no-repeat; animation:kBob 1.8s ease-in-out infinite; }
+.hub .hero h1 { position:absolute; left:126px; top:22px; margin:0; font:38px/1 var(--tf); color:#fff; -webkit-text-stroke:2px #0b2a7a; text-shadow:0 4px 0 #0b2a7a; white-space:nowrap; }
+.hub .hero p { position:absolute; left:128px; top:68px; right:8px; margin:0; font:14.5px/1.4 var(--uf); color:#fff; text-shadow:0 2px 0 #0b2a7a, 0 0 6px #0b2a7a; }
+/* [D52] 두 방: 🍼 아기 놀이(2~3세) · ⭐ 형님 놀이(4세~) */
+.hub .grp { position:absolute; left:12px; right:12px; top:176px; height:50px; display:flex; gap:10px; }
+.hub .grp button { flex:1; border:0; border-radius:16px; background:#ffffffc4; color:#0b2a7a; font:19px/1.05 var(--tf); box-shadow:0 4px 0 #0002; }
+.hub .grp button small { display:block; font:12px var(--uf); margin-top:2px; }
+.hub .grp button.on { background:#ff3b6b; color:#fff; box-shadow:0 4px 0 #a0103a; }
+.hub .grp button.on[data-r="big"] { background:#2f6bff; box-shadow:0 4px 0 #173f9e; }
+.hub .tiles { position:absolute; left:12px; right:12px; top:238px; bottom:12px; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:repeat(3,1fr); gap:10px; }
 .hub .tile { position:relative; border:0; padding:0; border-radius:24px; background:var(--c); box-shadow:inset 0 -8px 0 #0002, inset 0 0 0 3px #ffffff66, 0 6px 0 #0003; overflow:hidden; animation:kIn .35s var(--spring) backwards; transition:transform .1s; }
 .hub .tile:active { transform:scale(.95); }
 .hub .tile .pic { position:absolute; inset:6px 6px 30px; background-repeat:no-repeat; }
@@ -139,11 +145,78 @@ body { background:radial-gradient(ellipse at 50% -10%,#7cc8ff 0%,#2f7fd0 55%,#17
 .g-shadow .it.sel { transform:scale(1.1); filter:drop-shadow(0 0 10px #fff) drop-shadow(0 0 16px #ffd23f); }
 .g-shadow .it.done { display:none; }
 .g-shadow .floor { position:absolute; left:14px; right:14px; top:400px; height:210px; border-radius:26px; background:#0a3a1a33; box-shadow:inset 0 0 0 3px #ffffff55; }
+/* ============ [D52] ⭐ 형님 놀이 (4세~) ============ */
+/* 짝꿍 카드 */
+.g-cards .cd { position:absolute; border:0; padding:0; background:none; perspective:700px; touch-action:none; }
+.g-cards .cd .in { position:absolute; inset:0; transition:transform .35s var(--ease); transform-style:preserve-3d; }
+.g-cards .cd.open .in { transform:rotateY(180deg); }
+.g-cards .cd .f, .g-cards .cd .b { position:absolute; inset:0; border-radius:16px; backface-visibility:hidden; -webkit-backface-visibility:hidden; }
+.g-cards .cd .b { background:url(../crossing/assets/ball.webp) center/44% no-repeat, repeating-linear-gradient(45deg,#ffffff18 0 8px,#0000 8px 16px), linear-gradient(160deg,#4f8bff,#1f3fa8); box-shadow:inset 0 0 0 4px #fff, 0 5px 0 #0003; }
+.g-cards .cd .f { transform:rotateY(180deg); background:#fff center/68% no-repeat; box-shadow:inset 0 0 0 4px #ffd23f, 0 5px 0 #0003; }
+.g-cards .cd.ok .f { box-shadow:inset 0 0 0 5px #3fe07a, 0 0 18px #3fe07a, 0 5px 0 #0003; }
+.g-cards .cd.ok { animation:kHop .4s var(--spring); }
+.g-cards .cd.no { animation:kWig .35s ease-in-out 2; }
+/* 몇 개일까? */
+.g-howmany .fieldb { position:absolute; left:14px; right:14px; top:128px; height:318px; border-radius:26px; background:#ffffffa6; box-shadow:inset 0 0 0 3px #fff, 0 8px 0 #0002; }
+.g-howmany .ob { position:absolute; width:66px; height:66px; margin:-33px 0 0 -33px; border:0; padding:0; background:center/contain no-repeat; filter:drop-shadow(0 5px 4px #0004); touch-action:none; }
+.g-howmany .ob.on::after { content:attr(data-n); position:absolute; right:-6px; top:-8px; width:30px; height:30px; border-radius:50%; background:#ff3b6b; color:#fff; font:18px/30px var(--nf); text-align:center; box-shadow:0 2px 0 #0003; }
+.g-howmany .ob.jump { animation:kHop .4s var(--spring); }
+.g-howmany .ob.wig { animation:kWig .3s ease-in-out 2; }
+.g-howmany .ans { position:absolute; left:14px; right:14px; top:464px; height:150px; display:flex; gap:12px; }
+.g-howmany .ans button { flex:1; border:0; border-radius:22px; background:#fff; color:#0b2a7a; box-shadow:inset 0 -6px 0 #0001, 0 6px 0 #0003; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; touch-action:none; }
+.g-howmany .ans b { font:62px/1 var(--nf); font-weight:normal; }
+.g-howmany .ans .dt { display:grid; grid-template-columns:repeat(5,12px); gap:4px; justify-content:center; }
+.g-howmany .ans .dt i { width:12px; height:12px; border-radius:50%; background:#ff8a1f; }
+.g-howmany .ans button.no { animation:kWig .35s ease-in-out 2; }
+.g-howmany .ans button.glow { box-shadow:0 0 0 5px #ffd23f, 0 0 26px #ffd23f; animation:kPulse .6s ease-in-out infinite; }
+.g-howmany .ans button.yes { background:#3fe07a; color:#fff; }
+.g-howmany .ans button.yes .dt i { background:#fff; }
+/* 조각 퍼즐 */
+.g-jigsaw .board { position:absolute; left:30px; top:128px; width:300px; height:300px; border-radius:6px; background:#ffffffb3; box-shadow:0 0 0 5px #fff, 0 10px 0 #0002; }
+.g-jigsaw .ghost { position:absolute; inset:0; background:center/cover no-repeat; opacity:.2; filter:grayscale(.3); transition:opacity .4s; }
+.g-jigsaw .slot { position:absolute; box-shadow:inset 0 0 0 1.5px #0b2a7a44; transition:box-shadow .2s; }
+.g-jigsaw .slot.glow { box-shadow:inset 0 0 0 4px #ffd23f, inset 0 0 24px #ffd23f; }
+.g-jigsaw .board.done { box-shadow:0 0 0 6px #ffd23f, 0 0 40px #ffd23f; }
+.g-jigsaw .board.done .ghost { opacity:0; }
+.g-jigsaw .tray { position:absolute; left:10px; right:10px; top:446px; height:178px; border-radius:22px; background:#0a3a1a3d; box-shadow:inset 0 0 0 3px #ffffff55; }
+.g-jigsaw .pc { position:absolute; left:0; top:0; border:0; padding:0; background-repeat:no-repeat; box-shadow:0 0 0 3px #fff, 0 6px 8px #0005; transform-origin:0 0; touch-action:none; z-index:40; }
+.g-jigsaw .pc.back { transition:transform .3s var(--ease); }
+.g-jigsaw .pc.drag { z-index:60; box-shadow:0 0 0 3px #fff, 0 16px 20px #0006; }
+.g-jigsaw .pc.sel { box-shadow:0 0 0 5px #ffd23f, 0 0 20px #ffd23f; }
+.g-jigsaw .pc.ok { box-shadow:none; z-index:30; }
+/* 다음은 뭘까? */
+.g-pattern .row { position:absolute; left:8px; right:8px; top:186px; height:132px; display:flex; justify-content:center; align-items:center; gap:4px; border-radius:24px; background:#ffffffb3; box-shadow:inset 0 0 0 3px #fff, 0 8px 0 #0002; }
+.g-pattern .row i { width:52px; height:52px; background:center/contain no-repeat; transition:transform .2s var(--spring); flex:none; font-style:normal; }
+.g-pattern .row i.hl { transform:scale(1.32) translateY(-8px); }
+.g-pattern .row i.q { border-radius:14px; box-shadow:inset 0 0 0 4px #ff3b6b; display:grid; place-items:center; font:34px var(--tf); color:#ff3b6b; background-color:#fff; animation:kPulse 1s ease-in-out infinite; }
+.g-pattern .row i.q.fill { animation:none; box-shadow:none; background-color:transparent; color:transparent; }
+.g-pattern .ans { position:absolute; left:14px; right:14px; top:420px; height:150px; display:flex; gap:12px; }
+.g-pattern .ans button { flex:1; border:0; border-radius:22px; background:#fff center/62% no-repeat; box-shadow:inset 0 -6px 0 #0001, 0 6px 0 #0003; touch-action:none; }
+.g-pattern .ans button.no { animation:kWig .35s ease-in-out 2; }
+.g-pattern .ans button.glow { box-shadow:0 0 0 5px #ffd23f, 0 0 26px #ffd23f; }
+/* 숫자 잇기 */
+.g-dots .board { position:absolute; left:20px; top:128px; width:320px; height:320px; border-radius:26px; background:#ffffffc4; box-shadow:inset 0 0 0 3px #fff, 0 8px 0 #0002; }
+.g-dots svg { position:absolute; left:0; top:0; width:320px; height:320px; overflow:visible; }
+.g-dots .ln { stroke:#ff3b6b; stroke-width:9; stroke-linecap:round; }
+.g-dots .fl { opacity:0; transition:opacity .6s; }
+.g-dots .fl.on { opacity:.85; }
+.g-dots .dt { position:absolute; width:52px; height:52px; margin:-26px 0 0 -26px; border:0; padding:0; border-radius:50%; background:#fff; color:#0b2a7a; font:24px/52px var(--nf); box-shadow:inset 0 0 0 4px #2f6bff, 0 4px 0 #0003; z-index:5; touch-action:none; transition:background .2s, color .2s; }
+.g-dots .dt.done { background:#2f6bff; color:#fff; }
+.g-dots .dt.nx { animation:kPulse .6s ease-in-out infinite; box-shadow:inset 0 0 0 5px #ffd23f, 0 0 20px #ffd23f; }
+.g-dots .dt.no { animation:kWig .35s ease-in-out 2; }
+.g-dots .board.fin .dt { opacity:0; transition:opacity .4s; }
+.g-dots .rev { position:absolute; background:center/contain no-repeat; opacity:0; transform:scale(.6); transition:opacity .5s, transform .6s var(--spring); pointer-events:none; z-index:6; }
+.g-dots .rev.on { opacity:1; transform:none; }
+.g-dots .name { position:absolute; left:0; right:0; top:466px; text-align:center; font:44px var(--tf); color:#fff; -webkit-text-stroke:2px #0b2a7a; text-shadow:0 4px 0 #0b2a7a; opacity:0; transform:scale(.5); transition:transform .35s var(--spring), opacity .2s; pointer-events:none; }
+.g-dots .name.on { opacity:1; transform:none; }
+.g-dots .k-say { top:536px; }
+.g-jigsaw .k-say { top:84px; }
+.g-howmany .k-say img, .g-cards .k-say img { width:30px; height:30px; }
 @media (prefers-reduced-motion:reduce) { .hub .hero .bk, .k-start .pic, .g-basket .bb.idle { animation:none; } }
 </style>
 </head>
 <body>
 <script src="../pzkit/pzkit.js?v=3"></script>
-<script src="game.js?v=1"></script>
+<script src="game.js?v=2"></script>
 </body>
 </html>
