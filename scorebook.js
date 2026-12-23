@@ -134,7 +134,7 @@
     const PITV = (typeof window !== 'undefined' && window.SB_PIT) || 'A';
     const pkey = q => String(q.no || '') + '|' + String(q.name || '');
     // 🔢 v2.237.0 (D40-02): 우리 수비 기록(투수 · 실책 · 투구 수)에 적힌 선수를 타순과 맞춤
-    //   예전엔 「타순 · 선수 고치기」로 배번을 바꾸면 타격만 따라가고 투수 · 실책은 옛 배번에 남았음 (12-19 대표님: 김민준 8→1→8)
+    //   예전엔 「타순 · 선수 고치기」로 배번을 바꾸면 타격만 따라가고 투수 · 실책은 옛 배번에 남았음 (12-19 대표님 제보: 한 선수 8→1→8)
     const nsp = v => String(v == null ? '' : v).replace(/\s+/g, '');
     const sameQ = (a, b) => !!a && !!b && String(a.no || '') === String(b.no || '') && nsp(a.name) === nsp(b.name);
     function inUs(q) { return G.tm.us.ln.some(sl => sl.ps.some(x => sameQ(x, q))); }

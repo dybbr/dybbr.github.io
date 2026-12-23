@@ -993,7 +993,7 @@ function buildRosterPayload(ss, session) {
 
 // 🔢 v2.76.0 (D40-02 · 하코 A안): 옛 배번 연결 — 「선수정보」 탭 「이전배번」 칸에 예전 배번을 적어 두면 (예: "8" · 여러 번 바뀌었으면 "8,12")
 //   그 배번 + 같은 이름으로 남은 기록(출석 · 숙제 · 회비 · 투표 · 가족 범위)을 지금 배번의 선수로 봄. 기록 원본은 그대로 둠
-//   · 이름도 같아야 연결 (예: 김민준 8번 · 15번은 다른 아이) · 지금 그 배번+이름을 단 선수가 따로 있으면 연결 안 함
+//   · 이름도 같아야 연결 (예: 같은 이름의 8번 · 15번은 다른 아이) · 지금 그 배번+이름을 단 선수가 따로 있으면 연결 안 함
 //   · 사이트도 같은 칸(prev)으로 경기 기록 · 선수 기록 · 주제곡을 합쳐 보여 줌 (사이트 v2.237.0)
 //   · 칸이 없으면 아무 일도 없음 — 대표님이 시트에 「이전배번」 머리줄을 만들고 배번을 바꿀 때 옛 번호를 적으면 됨
 var PREV_NO_COLS = ["이전배번", "예전배번", "옛배번"];
@@ -1632,7 +1632,7 @@ function readPlayRows(ss, days) {
   });
   return out;
 }
-// 🔢 v2.80.0 (D43): 곡 id 「8/김민준/s」 → 지금 배번 「1/김민준/s」 (배번이 바뀌어도 옛 재생 수 · 인기곡이 이어짐)
+// 🔢 v2.80.0 (D43): 곡 id 「8/(이름)/s」 → 지금 배번 「1/(이름)/s」 (배번이 바뀌어도 옛 재생 수 · 인기곡이 이어짐)
 function playIdCanon(id) {
   var m = String(id).match(/^(\d{1,3})\/([^\/]+)\/(.+)$/);
   if (!m) return id;
@@ -4842,7 +4842,7 @@ function pollFamily(session) {
   if (keys.length) return { k: keys.join(","), who: sc.map(function (c) { return String(c.name || ""); }).filter(String).join("·") };
   return session && session.phone ? { k: "p" + String(session.phone).slice(-4), who: String(session.name || "") } : null;
 }
-// 🔢 v2.80.0 (D43): 예전에 낸 응답의 가정 열쇠(「n8|김민준」)를 지금 배번으로 — 배번이 바뀐 가정이 「안 냄」으로 보이거나 두 번 세지지 않게
+// 🔢 v2.80.0 (D43): 예전에 낸 응답의 가정 열쇠(「n8|(이름)」)를 지금 배번으로 — 배번이 바뀐 가정이 「안 냄」으로 보이거나 두 번 세지지 않게
 function pollKeyCanon(k) {
   if (k.charAt(0) !== "n") return k;
   return k.split(",").map(function (x) { var m = x.match(/^n(\d+)\|(.*)$/); return m ? rollKey(parseInt(m[1], 10), m[2]) : x; }).sort().join(",");
