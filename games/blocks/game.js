@@ -79,7 +79,9 @@ function updBlocks(dt) {
 }
 
 // ---------- 효과 ----------
+const on3 = () => !!(window.D3 && D3.on);   // [D53-02] 3D 화면이면 판 · 블록 · 불꽃은 view3d.js 가 그림 (글자 · 손가락 안내만 여기서)
 function burst(x, y, color, n) {
+  if (on3()) { const u = 56 / cell; D3.fx.sparks(x * u, y * u, Math.min(n, 16), [color, color, '#ffffff'], 40); return; }
   for (let i = 0; i < n; i++) { const a = Math.random() * Math.PI * 2, v = (1.5 + Math.random() * 4) * cell; fx.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - cell * 2, t: 0, life: 0.35 + Math.random() * 0.4, color: Math.random() < 0.3 ? '#ffffff' : color, s: (0.07 + Math.random() * 0.13) * cell, star: Math.random() < 0.35 }); }
   if (fx.parts.length > 420) fx.parts.splice(0, fx.parts.length - 420);
 }
@@ -120,6 +122,7 @@ function setTip(html) { const t = $('tip'); t.innerHTML = html || ''; t.classLis
 
 // ---------- 그리기 공통 ----------
 function tile(t, x, y, s, o) {
+  if (on3()) return;
   o = o || {}; const sc = o.sc == null ? 1 : o.sc, sx = (o.sx || 1) * sc, sy = (o.sy || 1) * sc;
   const w = s * sx, h = s * sy, sp = BlockArt.sprite(t, s * dpr);
   const dx = x + (s - w) / 2, dy = o.bottom ? y + s - h : y + (s - h) / 2;
@@ -141,6 +144,7 @@ function drawLinks() {   // 같은 그림이 붙어 있으면 한 덩어리처�
   ctx.globalAlpha = 1;
 }
 function drawBlocks() {
+  if (on3()) return;
   drawLinks();
   eachBlock((b, r, c) => {
     const x = c * cell, y = yOf(r - b.oy), o = {};
@@ -160,6 +164,7 @@ function fitSize(s, size, maxW, w) { ctx.font = (w || 900) + ' ' + size + 'px ' 
 function star(x, y, r) { ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * q, y + Math.sin(a) * q); } ctx.closePath(); ctx.fill(); }
 function rrect(x, y, w, h, r) { ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(x, y, w, h, r); else ctx.rect(x, y, w, h); }
 function drawBoardBg() {
+  if (on3()) { ctx.clearRect(-20, -20, W + 40, H + 40); return; }
   ctx.fillStyle = '#060a22'; ctx.fillRect(0, 0, W, H);
   if (bgImg.complete && bgImg.naturalWidth) {   // 판 안쪽에도 밤 야구장이 살짝 비치게
     const k = Math.max(W / bgImg.naturalWidth, H / bgImg.naturalHeight), w = bgImg.naturalWidth * k, h = bgImg.naturalHeight * k;
@@ -666,8 +671,9 @@ function demo() {
   best = Math.max(best, 15200); hud.score = -1; hudUpdate(); drawNext(); draw();
   masc('happy', d === '3' ? '황금공 받았다!' : '나이스 2루타!', 600000);
 }
-window.__blocks = { get state() { return state; }, G, DIFFS, start, pause, demo, draw, resize, showTitle, showOver, put, get grid() { return grid; }, get score() { return score; }, set score(v) { score = v; }, step(dt) { G.update(dt); fxUpdate(dt); hudUpdate(); draw(); }, set frozen(v) { frozen = v; }, over() { gameOver(); } };
+window.__blocks = { v3: { get p() { return G.p; }, ghost: () => G.p ? G.ghost(G.p) : [], get cell() { return cell; }, get W() { return W; }, get H() { return H; }, get grid() { return grid; }, get playT() { return playT; }, get dng() { return G.dng; }, get shake() { return fx.shake; }, get practice() { return !!practice; }, ROWS, COLS, GOLD, POP, color: t => BlockArt.color(t) }, get state() { return state; }, G, DIFFS, start, pause, demo, draw, resize, showTitle, showOver, put, get grid() { return grid; }, get score() { return score; }, set score(v) { score = v; }, step(dt) { G.update(dt); fxUpdate(dt); hudUpdate(); draw(); }, set frozen(v) { frozen = v; }, over() { gameOver(); } };
 init();
+['d3on', 'd3off'].forEach(k => addEventListener(k, () => draw()));
 // [D16-01] 팀 순위 공통 모듈 (../rank.js)
 if (window.DYRank) DYRank.setup({ game: 'blocks', modes: Object.fromEntries(DIFFS.map(d => [d.id, d.ko])), unit: '점' });
 })();
