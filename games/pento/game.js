@@ -155,8 +155,10 @@
     }
     return out;
   }
+  // [D53-02] 3D 화면이면 판 · 조각 · 터지는 칸은 view3d.js 가 그림 (미리보기 테 · 글자 · 손가락만 여기서). V3.list = 이번 장에 그릴 조각들
+  const on3 = () => !!(window.D3 && D3.on), V3 = { mid: 0, list: [], clear: null, N, C, fragments: () => fragments(), drawTop: t => drawTop(t), get HERO() { return HERO; }, get theme() { return THEME; }, get T() { return T; }, get gray() { return !!(S.over && grayT); } };
   function drawMid() {
-    if (!L) return; M.clearRect(0, 0, L.W, L.H);
+    V3.mid++; if (!L) return; M.clearRect(0, 0, L.W, L.H); if (on3()) return;
     const s = L.cell, gray = S.over && grayT;
     const list = fragments().map(f => { const bb = A.bbox(f.cells), fr = A.fragment(THEME, f.cells, s, { ci: f.ci, lk: C.LETTER_K[C.LETTERS[f.ci]], gray }); return { fr, x: L.bx + bb.x0 * s - fr.m, y: L.by + bb.y0 * s - fr.m }; });
     list.forEach(o => M.drawImage(o.fr.under, o.x, o.y));
@@ -172,6 +174,7 @@
     x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = L.cell * .28; x.shadowOffsetX = 10000; x.drawImage(sp.face, -10000, 0); return (sp.lift = c);
   }
   function drawPiece(p, cx, cy, k, alpha, ang, gray, lifted) {
+    if (on3()) { V3.list.push({ p, cx, cy, k, ang, gray, lifted }); return; }
     const sp = spriteOf(p, gray), z = C.size(p.cells), w = z.w * L.cell, h = z.h * L.cell;
     X.save(); X.translate(cx, cy); if (ang) X.rotate(ang); X.scale(k, k); X.globalAlpha = alpha;
     if (lifted) { X.globalAlpha = alpha * .6; X.drawImage(liftShadow(sp), -w / 2 - sp.m + L.cell * .16, -h / 2 - sp.m + L.cell * .42); X.globalAlpha = alpha; }
@@ -190,7 +193,7 @@
     X.restore();
   }
   function drawTop(t) {
-    X.clearRect(0, 0, L.W, L.H);
+    X.clearRect(0, 0, L.W, L.H); V3.list.length = 0;
     const s = L.cell;
     // 놓을 자리 미리보기 + 지워질 줄
     if (drag && drag.snap) {
@@ -200,8 +203,8 @@
       sn.lines.rows.forEach(r => glow(L.bx, L.by + r * s, L.S, s));
       sn.lines.cols.forEach(c => glow(L.bx + c * s, L.by, s, L.S));
       X.restore();
-      const sp = spriteOf(drag.p);
-      X.save(); X.globalAlpha = .5; X.drawImage(sp.face, L.bx + sn.gx * s - sp.m, L.by + sn.gy * s - sp.m); X.restore();
+      const sp = !on3() && spriteOf(drag.p); if (!sp) V3.list.push({ p: drag.p, ghost: 1, gx: sn.gx, gy: sn.gy });
+      if (sp) X.save(), X.globalAlpha = .5, X.drawImage(sp.face, L.bx + sn.gx * s - sp.m, L.by + sn.gy * s - sp.m), X.restore();
       X.save(); X.lineWidth = Math.max(1.5, s * .05); X.strokeStyle = 'rgba(' + T.ui.ghost + ',.95)'; X.beginPath();
       drag.p.cells.forEach(c => { const x = L.bx + (sn.gx + c.x) * s, y = L.by + (sn.gy + c.y) * s; X.rect(x + s * .06, y + s * .06, s * .88, s * .88); }); X.stroke(); X.restore();
     }
@@ -262,6 +265,7 @@
     } });
   }
   function burst(x, y, col, n, pow) {
+    if (on3()) return;
     for (let i = 0; i < n; i++) {
       const ang = Math.random() * 6.283, v = (Math.random() * .7 + .3) * pow, vx = Math.cos(ang) * v, vy = Math.sin(ang) * v - pow * .5, sz = L.cell * (.08 + Math.random() * .12), rot = Math.random() * 6;
       anims.push({ t0: now(), dur: 520 + Math.random() * 260, draw(q) {
@@ -278,7 +282,7 @@
     } });
   }
   function clearAnim(list, ox, oy) {
-    const s = L.cell, t = now();
+    const s = L.cell, t = now(); if (on3() && V3.clear) { V3.clear(list, ox, oy); return; }
     list.forEach(c => {
       const dist = Math.abs(c.x - ox) + Math.abs(c.y - oy), fr = A.fragment(THEME, [{ x: 0, y: 0, k: 9 }], s, { ci: c.ci, lk: -1 });
       const x = L.bx + c.x * s, y = L.by + c.y * s, spin = (Math.random() - .5) * 1.2, col = T.colors[c.ci];
@@ -710,7 +714,8 @@
     S.shown = S.score; $('pScoreV').textContent = fmt(S.score); drawMid(); hudAll();
   }
   function dropFake() { if (drag && drag.snap) { const d = drag; drag = null; commit(d.slot, d.snap.gx, d.snap.gy); } }
-  window.__p = { S, fakeDrag, dropFake, get L() { return L; }, start, pracStart, pracSetup, get prac() { return prac; }, get pracT() { return pracT; }, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, showSet, applySkin, SKINS, SIZES, SOUNDS, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N, mode: MODE, snd: Sfx.pack() }) };
+  ['d3on', 'd3off'].forEach(k => window.addEventListener(k, () => drawMid()));
+  window.__p = { v3: V3, S, fakeDrag, dropFake, get L() { return L; }, start, pracStart, pracSetup, get prac() { return prac; }, get pracT() { return pracT; }, bot, botMove, commit, rotateSlot, pause, resume, gameOver, slotRect, layout, showTitle, showHow, showSet, applySkin, SKINS, SIZES, SOUNDS, state: () => ({ score: S.score, placed: S.placed, lines: S.lines, over: S.over, tray: S.tray.map(p => p && p.ch), theme: THEME, n: N, mode: MODE, snd: Sfx.pack() }) };
 
   // ---------- 준비 ----------
   (function init() {
