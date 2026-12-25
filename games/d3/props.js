@@ -49,9 +49,12 @@
   //   th = 그 자리를 내려다보는 각도, up = 보이고 싶은 각도(0 = 앞에서 본 것처럼, th = 진짜 그대로). s = 크기(수 또는 [x,y,z])
   // 비스듬히 내려다보는 바닥(D3.slope): th = 내려다보는 각도, (ox, oy) = 기준 자리(무대 px). 안쪽 좌표는 x 오른쪽 · y 바닥 위 · z 앞, 단위 px
   //   g.at(sx, sy, y) → 화면 자리 (sx, sy) 에 보이는 바닥(높이 y) 점 { x, z, k }. k 를 크기에 곱하면 화면에서 딱 그 px 크기
+  const SM = new T.Matrix4(), SE = new T.Euler();
   D3.slope = (th, ox, oy) => {
     const g = new T.Group(), E = new T.Vector3(), P = new T.Vector3(), N = new T.Vector3(), O = new T.Vector3(); g.set = (a, x, y) => { th = a; g.rotation.x = a; g.position.set(x, -y, 0); }; g.set(th, ox, oy);
     g.at = (sx, sy, y = 0) => { const L = D3.L, bx = D3.eyeBase.x == null ? L.cx : D3.eyeBase.x, by = D3.eyeBase.y == null ? L.cy : D3.eyeBase.y; E.set(bx, -by, D3.EYE); P.set(sx, -sy, 0).sub(E); N.set(0, Math.cos(th), Math.sin(th)); O.copy(g.position).addScaledVector(N, y); const t = (N.dot(O) - N.dot(E)) / N.dot(P); P.multiplyScalar(t).add(E); const k = (D3.EYE - P.z) / D3.EYE, w = P.clone(); P.sub(g.position); const c = Math.cos(th), s = Math.sin(th); return { x: P.x, z: -P.y * s + P.z * c, k, w }; };
+    // 세우기: 바닥 높이 y, 발이 화면 (sx, sy), 키 h px. up = 보이고 싶은 각도(0 = 앞모습), 숨은 바닥 기울기만큼 눕혀서 화면에선 똑바로
+    g.stand = (o, sx, sy, h, yaw = 0, { y = 0, up = .5, rx = 0, rz = 0, sx: wx = 1, sy: wy = 1 } = {}) => { const q = g.at(sx, sy, y), s = h * q.k; o.matrixAutoUpdate = false; o.matrix.makeTranslation(q.x, y, q.z).multiply(SM.makeRotationX(up - th)).multiply(SM.makeRotationFromEuler(SE.set(rx, yaw, rz, 'YXZ'))).multiply(SM.makeScale(s * wx, s * wy, s * wx)); o.matrixWorldNeedsUpdate = true; return q; };
     return g;
   };
   const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler();

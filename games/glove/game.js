@@ -38,6 +38,9 @@
   PZ.boot({ id: 'glove', unit: '점', bg: { night: '../catch/assets/a-bg-t.jpg' }, onBack, autoPause: false });   // 앱 전환 멈춤은 아래 visibilitychange 가 따로 함
   const ST = PZ.stage, $ = s => ST.querySelector(s);
 
+  // [D53-07] 3D 화면(view3d.js)이 켜지면 2D 는 손 안내(조이스틱)와 폭탄 체력만 그림
+  const on3 = () => !!(window.D3 && D3.on);
+
   // ---------- 그림 ----------
   const SRC = { iron: '../catch/assets/iron.webp', fire: '../catch/assets/fire.webp', bomb: '../catch/assets/bomb.webp', gold: '../catch/assets/gold.webp', rac: '../numbase/assets/rac-idle.webp', racS: '../numbase/assets/rac-shock.webp',
     bk: '../catch/assets/bk-catch.webp', bkOuch: '../crossing/assets/bk-sad.webp', glove: '../crossing/assets/glove.webp', ball: '../catch/assets/ball.webp', bat: '../brick/assets/bat.webp', field: '../catch/assets/a-bg-t.jpg' };
@@ -343,6 +346,7 @@
     if (!S) return;
     const c = ctx, P = S.p;
     c.setTransform(1, 0, 0, 1, 0, 0);
+    if (on3()) { c.clearRect(0, 0, cv.width, cv.height); c.setTransform(dpr, 0, 0, dpr, 0, 0); for (const e of S.en) hpBar(c, e); joy(c); return; }
     const b = bg(); if (b) c.drawImage(b, 0, 0); else { c.fillStyle = '#2f6b2a'; c.fillRect(0, 0, cv.width, cv.height); }
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     // 별
@@ -361,7 +365,7 @@
       if (e.k === 'fire') { c.rotate(e.ang - Math.PI / 2); c.drawImage(im, -d.sz / 2, -d.sz * 1.9 + d.sz / 2, d.sz, d.sz * 1.9); }
       else { c.rotate(e.life * (e.k === 'iron' ? 4 : 1.5)); if (e.hit > 0) c.globalAlpha = .55; c.drawImage(im, -d.sz / 2, -d.sz / 2, d.sz, d.sz); }
       c.restore();
-      if (e.k === 'big' && e.hp < e.mhp) { c.fillStyle = '#0009'; c.fillRect(e.x - 18, e.y - 31, 36, 5); c.fillStyle = '#ff5a5a'; c.fillRect(e.x - 18, e.y - 31, 36 * e.hp / e.mhp, 5); }
+      hpBar(c, e);
     }
     // 송구 공
     const bi = spr('ball', 14, 14); if (bi) for (const s of S.sh) c.drawImage(bi, s.x - 7, s.y - 7, 14, 14);
@@ -380,6 +384,12 @@
     const o = ORB[S.ab.orbit || 0], gi = spr('glove', 34, 34);
     if (o && gi) for (let i = 0; i < o.n; i++) { const a = S.orbA + i * Math.PI * 2 / o.n; c.save(); c.translate(P.x + Math.cos(a) * o.r, P.y + Math.sin(a) * o.r); c.rotate(a + Math.PI / 2); c.drawImage(gi, -17, -17, 34, 34); c.restore(); }
     // 조이스틱
+    joy(c);
+  }
+  function hpBar(c, e) {
+    if (e.k === 'big' && e.hp < e.mhp) { c.fillStyle = '#0009'; c.fillRect(e.x - 18, e.y - 31, 36, 5); c.fillStyle = '#ff5a5a'; c.fillRect(e.x - 18, e.y - 31, 36 * e.hp / e.mhp, 5); }
+  }
+  function joy(c) {
     if (S.joy) { c.strokeStyle = 'rgba(255,255,255,.35)'; c.lineWidth = 3; c.beginPath(); c.arc(S.joy.ax, S.joy.ay, 34, 0, 7); c.stroke(); const l = Math.hypot(S.joy.dx, S.joy.dy), k = l > 34 ? 34 / l : 1; c.fillStyle = 'rgba(255,255,255,.4)'; c.beginPath(); c.arc(S.joy.ax + S.joy.dx * k, S.joy.ay + S.joy.dy * k, 14, 0, 7); c.fill(); }
   }
   function drawBoss(c, e) {
@@ -491,5 +501,5 @@
     else if (PZ.demo === '3') { S.w = 8; S.ab.orbit = 5; S.ab.throw = 4; S.ab.swing = 3; S.ab.feet = 2; S.lv = 24; S.kills = 1203; S.time = 262; S.score = 61250; S.p.hp = 3; S.over = false; S.paused = false; S.en = []; end(true); }
     loopOn();
   } else { home(); if (room) setTimeout(() => netOpen(room), 300); }
-  window.__gl = { get S() { return S; }, step, add, offer, need, play, end };
+  window.__gl = { EK, ORB, SWG, get S() { return S; }, step, add, offer, need, play, end };
 })();
