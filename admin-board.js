@@ -43,7 +43,6 @@
             ['🏠', '집 숙제', () => shown('btnHomework'), () => '숙제 내기 · 확인', () => press('btnHomework')],
             ['⚾', '선수 기록', () => shown('btnPlayerStats'), () => '타율 · 투수 순위', () => press('btnPlayerStats')],
             ['🧊', '3D 기록실', () => shown('btnPlayerStats') && !!window.S3D, () => '돌려 보는 기록 비교', () => S3D.staff('sky'), true],   // 🧊 v2.246.0 (D54)
-            ['🏟️', '3D 메뉴 구장', () => !!window.S3D, () => '구장을 돌며 메뉴 고르기', () => S3D.menu('park'), true],   // 🧊 v2.249.0 (D55)
         ]],
         ['🎛 화면 · 기능 설정', [
             ['👕', '유니폼 접수', () => shown('btnToggleUniform'), () => onOff(stOf('btnToggleUniform')), () => press('btnToggleUniform')],
@@ -58,6 +57,7 @@
             ['🔑', '비번 관리', () => shown('btnManagePw'), () => (role() === 'dev' || role() === 'super') ? '역할별 비밀번호' : '내 비밀번호', () => press('btnManagePw')],
             ['📊', '시트 열기', () => shown('btnSheetLink'), () => '문제 확인용 (직접 고치지 않기)', () => press('btnSheetLink')],
             ['🛠', '개발 도구', () => shown('adminGroupDev'), () => '업데이트 기록 · 음악 코드', 'g:adminGroupDev'],
+            ['🏟️', '앱 메뉴 3D', () => role() === 'dev' && !!window.S3D, () => '다듬는 중 · 개발자만 보임', () => S3D.menu('park'), true],   // 🧊 v2.251.0 (D55-02): 메뉴 3D 10화면은 여기서만
         ]],
     ];
     function onOff(s) { s = String(s || '').toUpperCase(); return s === 'ON' ? '<span class="ab-on">ON</span> 켜져 있어요' : s === 'OFF' ? '<span class="ab-off">OFF</span> 꺼져 있어요' : '켜기 · 끄기'; }

@@ -1,5 +1,5 @@
 // ==========================================================
-// 🧊 3D로 보기 — 시작 파일 (v2.249.0). 이 파일만 처음에 받고, 단추를 누를 때 나머지(three.js · 야구장 · 선수)를 받음 → 앱 첫 화면 속도 그대로
+// 🧊 3D로 보기 — 시작 파일 (v2.251.0). 이 파일만 처음에 받고, 단추를 누를 때 나머지(three.js · 야구장 · 선수)를 받음 → 앱 첫 화면 속도 그대로
 //   S3D.player(선수, {tab}) 선수별 · S3D.team(부문) 시상대 · S3D.staff() 운영진 비교 · S3D.game(일정id) 경기 다시 보기 · S3D.menu(탭) 앱 메뉴 3D
 //   기록은 player-stats.js 가 받아 둔 것(gameStats)만 씀 — 서버에 새로 묻지 않음, 계산은 stat3d/data.js
 // ==========================================================
@@ -9,6 +9,8 @@
     const LIB = [[G + 'vendor/three/three.min.js?v=r187', 40], [G + 'hr3d/phys.js?v=3', 2], [G + 'hr3d/field.js?v=11', 6], [G + 'hr3d/rig.js?v=15', 5]].concat(['data', 'engine', 'stage', 'parts', 'view', 'sc-player', 'sc-team', 'sc-game'].map(n => [BASE + 'stat3d/' + n + '.js?' + Q, 2]));
     const nsp = v => String(v == null ? '' : v).replace(/\s+/g, '');
     const MORE = ['sc-menu', 'sc-club', 'sc-cal', 'sc-stage'].map(n => [BASE + 'stat3d/' + n + '.js?' + Q, 2]);   // 앱 메뉴 3D 는 그 화면을 열 때만 받음
+    // 앱 메뉴 3D(S3D.menu)는 다듬는 중 — 개발자의 관리 탭 타일에서만 열림 (v2.251.0). 모두에게 다시 열려면 MENU_ALL 을 true 로. 선수 기록 3D(player · team · staff · game)는 그대로 모두에게
+    const MENU_ALL = false, menuOk = () => { if (MENU_ALL) return true; try { return currentRole === 'dev'; } catch (e) { return false; } };
     let view = null, el = null, libs = null, more = null, kit = null, seq = 0, last = null, cur = null;
 
     // ---------- 파일 받기 ----------
@@ -72,10 +74,10 @@
     // ---------- 앱 화면에 붙는 단추 ----------
     //   data-s3d="player|team|staff|game" + data-no · data-name · data-tab · data-id — 누르기는 여기서 한꺼번에 받음
     const at = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
-    function go(kind, o, label, cls, sub) { o = o || {}; return `<button type="button" class="${/^=/.test(cls || '') ? cls.slice(1) : 's3-go ' + (cls || '')}" data-s3d="${kind}"${['no', 'name', 'tab', 'id'].map(k => o[k] != null && o[k] !== '' ? ` data-${k}="${at(o[k])}"` : '').join('')}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`; }
+    function go(kind, o, label, cls, sub) { if (kind === 'menu' && !MENU_ALL) return ''; o = o || {}; return `<button type="button" class="${/^=/.test(cls || '') ? cls.slice(1) : 's3-go ' + (cls || '')}" data-s3d="${kind}"${['no', 'name', 'tab', 'id'].map(k => o[k] != null && o[k] !== '' ? ` data-${k}="${at(o[k])}"` : '').join('')}>${label}${sub ? `<small>${sub}</small>` : ''}</button>`; }
     // 탭마다 한 줄: 그 탭에서 볼 수 있는 3D 화면들 (옆으로 밀어서 더 보기). 졸업생 단추는 앱이 졸업생 거르기 단추와 같이 보이고 숨김
     const ROW = { park: '🏟️ 메뉴 구장', squad: '📸 단체 사진', locker: '👕 배번 라커룸', grad: '🎓 졸업생', cal: '📅 3D 달력', games3: '🏆 시즌 승패', map: '🗺️ 구장 지도', stage: '🎤 주제곡 콘서트 무대' };
-    const row = L => `<div class="s3-row"><span aria-hidden="true">🧊 3D</span>${L.map(t => `<button type="button" class="s3-chip" data-s3d="menu" data-tab="${t}"${t === 'grad' ? ' data-grade="grad" hidden' : ''}>${ROW[t]}</button>`).join('')}</div>`;
+    const row = L => !MENU_ALL ? '' : `<div class="s3-row"><span aria-hidden="true">🧊 3D</span>${L.map(t => `<button type="button" class="s3-chip" data-s3d="menu" data-tab="${t}"${t === 'grad' ? ' data-grade="grad" hidden' : ''}>${ROW[t]}</button>`).join('')}</div>`;
     const today = () => `<div class="td-card"><div class="td-lbl">🧊 3D로 둘러보기</div>${go('menu', { tab: 'park' }, '🏟️ 메뉴 구장 들어가기', 'w', '구장을 돌며 메뉴를 골라요')}</div>`;
     document.addEventListener('click', e => {
         const b = e.target && e.target.closest && e.target.closest('[data-s3d]'); if (!b || b.closest('#s3d')) return; e.preventDefault(); e.stopPropagation(); const d = b.dataset, k = d.s3d;
@@ -95,12 +97,12 @@
         team: cat => S3D.open(staff() ? ['podium', 'tspray', 'sky', 'stars'] : ['podium', 'tspray'], 'podium', { cat, title: '대연초 야구부', file: 'team' }),
         staff: tab => open({ tabs: ['sky', 'stars', 'podium', 'tspray'], tab: tab === 'att' ? 'sky' : tab || 'sky', S: tab === 'att' ? { mode: 'att' } : undefined, hist: hist(), ctx: async () => base({ recs: await recsOf(), title: '선수 기록 비교', file: 'team' }) }),
         // 앱 메뉴 3D: 기록을 못 받는 사람(일반 열람자)도 볼 수 있는 화면만 열림 — 기록이 필요한 단추만 빠짐
-        menu: (tab, id) => open({ tabs: music() ? ['stage'] : ['park', 'squad', 'locker', 'grad', 'cal', 'games3', 'map', 'stage', 'vote', 'fee'], tab: tab || 'park', S: id ? { id } : undefined, menu: true, hist: hist(), load: '3D 구장을 여는 중', ctx: async () => { let recs = null; try { recs = window.PS ? await PS.load(false) : null; } catch (e) {} return base({ recs: Array.isArray(recs) ? recs : [], canRec: Array.isArray(recs), title: '대연초 야구부', file: 'menu' }); } }),
+        menu: (tab, id) => menuOk() && open({ tabs: music() ? ['stage'] : ['park', 'squad', 'locker', 'grad', 'cal', 'games3', 'map', 'stage', 'vote', 'fee'], tab: tab || 'park', S: id ? { id } : undefined, menu: true, hist: hist(), load: '3D 구장을 여는 중', ctx: async () => { let recs = null; try { recs = window.PS ? await PS.load(false) : null; } catch (e) {} return base({ recs: Array.isArray(recs) ? recs : [], canRec: Array.isArray(recs), title: '대연초 야구부', file: 'menu' }); } }),
         game: id => S3D.open(['replay', 'gspray'], 'replay', { ev: id, title: '경기 다시 보기', file: 'game' }),
         // 선수 화면(player.html): 시즌 기록 카드가 보이는 사람에게만 단추 (기록을 받을 수 없는 일반 열람자는 안 보임)
         mount(box, p) { if (!box || !p || !window.PS || !(typeof getToken === 'function' && getToken())) return; box.innerHTML = ''; PS.load(false).then(() => { box.innerHTML = go('player', p, '🧊 3D로 보기', 'w', '선수 카드 · 타구 지도 · 시즌 한 바퀴'); }).catch(() => {}); },
         go, row,
     };
     document.querySelectorAll('[data-s3row]').forEach(b => { b.outerHTML = row(b.dataset.s3row.split(',')); });
-    if (window.TD && TD.addCard) TD.addCard(today); else document.addEventListener('DOMContentLoaded', () => { if (window.TD && TD.addCard) TD.addCard(today); });
+    if (!MENU_ALL) { /* 오늘 탭 카드 없음 */ } else if (window.TD && TD.addCard) TD.addCard(today); else document.addEventListener('DOMContentLoaded', () => { if (window.TD && TD.addCard) TD.addCard(today); });
 })();

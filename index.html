@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.250.0 · 게임 30가지 진짜 3D 화면";
+        const APP_VERSION = "v2.251.0 · 화면 정리 (3D 단추)";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -157,7 +157,7 @@
     <script src="hw.js?v=2.236.5" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
     <link rel="stylesheet" href="jersey-no.css?v=2.239.1">
     <script src="jersey-no.js?v=2.239.1" defer></script>   <!-- 🔢 v2.238.0: 배번 관리 (서버 v2.78.0) · v2.239.0: openFor -->
-    <script defer src="stat3d/stat3d.js?v=2.249.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
+    <script defer src="stat3d/stat3d.js?v=2.251.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
     <link rel="stylesheet" href="fam-admin.css?v=2.239.0">
     <script src="fam-admin.js?v=2.241.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
     <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
@@ -165,7 +165,7 @@
     <link rel="stylesheet" href="season-ex.css?v=2.242.0">
     <script src="season-ex.js?v=2.242.0" defer></script>   <!-- ✋ v2.242.0 (D45-02): 새 학년도 넘기기 예외 아이 빼기 (서버 v2.82.0) -->
     <link rel="stylesheet" href="admin-board.css?v=2.239.0">
-    <script src="admin-board.js?v=2.249.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
+    <script src="admin-board.js?v=2.251.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
     <link rel="stylesheet" href="poll.css?v=2.249.0">
     <script src="poll.js?v=2.249.0" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
