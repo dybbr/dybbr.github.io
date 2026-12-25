@@ -5,6 +5,7 @@ export const FONT = '"DashNum","DashKo","Apple SD Gothic Neo","Malgun Gothic","N
 const TAU = Math.PI * 2;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const lerp = (a, b, t) => a + (b - a) * t;
+const on3 = () => !!(window.D3 && window.D3.on);   // [D53-04] 3D 화면이면 구장 · 캐릭터 · 물건은 view3d.js 가 그림 (글자 · 점수판만 여기서)
 const rnd = (a, b) => a + Math.random() * (b - a);
 const easeOutBack = t => { const c = 1.70158; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 export const fmt = n => Math.floor(n).toLocaleString('en-US');
@@ -21,7 +22,7 @@ function glowSprite(size, stops) {
 export class Renderer {
   constructor(canvas, A, cfg) {
     this.cv = canvas;
-    this.ctx = canvas.getContext('2d', { alpha: false });
+    this.ctx = canvas.getContext('2d');
     this.A = A; this.cfg = cfg;
     this.parts = []; this.pops = []; this.banner = null; this.twinkles = []; this.lines = [];
     this.shake = 0; this.flash = 0; this.flashCol = '#fff'; this.t = 0; this.zoom = 1;
@@ -96,17 +97,22 @@ export class Renderer {
   }
 
   // ---------- 효과 넣기 ----------
+  px3(x, y) { return [this.X(x) * this.zoom, this.gy - y * this.s * this.zoom]; }
   dust(x, y, n, sp = 1) {
+    if (on3()) { window.D3.fx.dust(...this.px3(x, y), Math.ceil(n * 1.3), '#d9a37a'); return; }
     for (let i = 0; i < n; i++) this.parts.push({ k: 'dust', x: x + rnd(-14, 14), y: y + rnd(0, 10), vx: rnd(-160, 40) * sp, vy: rnd(20, 130) * sp, r: rnd(7, 15), life: 0, dur: rnd(0.3, 0.6) });
   }
   burst(x, y, n, col, sp = 1) {
+    if (on3()) { window.D3.fx.sparks(...this.px3(x, y), n, [col, '#ffffff']); return; }
     for (let i = 0; i < n; i++) { const a = Math.random() * TAU, v = rnd(140, 420) * sp; this.parts.push({ k: 'spark', x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v + 120, r: rnd(2.5, 5), life: 0, dur: rnd(0.3, 0.6), col }); }
   }
-  ring(x, y, col) { this.parts.push({ k: 'ring', x, y, vx: 0, vy: 0, r: 20, life: 0, dur: 0.35, col }); }
+  ring(x, y, col) { if (on3()) { window.D3.fx.ring(...this.px3(x, y), col); return; } this.parts.push({ k: 'ring', x, y, vx: 0, vy: 0, r: 20, life: 0, dur: 0.35, col }); }
   stars(x, y, n) {
+    if (on3()) { window.D3.fx.sparks(...this.px3(x, y), n * 3, ['#ffd23f', '#ffffff', '#ff2e88']); return; }
     for (let i = 0; i < n; i++) { const a = -Math.PI / 2 + rnd(-1.2, 1.2), v = rnd(260, 520); this.parts.push({ k: 'star', x, y, vx: Math.cos(a) * v, vy: -Math.sin(a) * v, r: rnd(9, 16), life: 0, dur: rnd(0.5, 0.9), rot: Math.random() * 6, col: ['#ffd23f', '#fff', '#ff2e88'][i % 3] }); }
   }
   confetti(n) {
+    if (on3()) { window.D3.fx.confetti(n); return; }
     const cols = ['#ff2e88', '#36e6ff', '#ffd23f', '#ffffff', '#7CFF6B'];
     for (let i = 0; i < n; i++) this.parts.push({ k: 'conf', scr: true, x: Math.random() * this.W, y: -20 - Math.random() * this.H * 0.4, vx: rnd(-60, 60), vy: rnd(160, 380), r: rnd(5, 10), life: 0, dur: rnd(1.6, 2.8), rot: Math.random() * 6, vr: rnd(-8, 8), col: cols[i % cols.length] });
   }
@@ -163,13 +169,15 @@ export class Renderer {
     const shx = this.shake ? rnd(-1, 1) * this.shake : 0, shy = this.shake ? rnd(-1, 1) * this.shake * 0.6 : 0;
 
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.fillStyle = this.cfg.colors.night; ctx.fillRect(0, 0, W, H);
+    const v3 = on3(); this.shx = shx; this.shy = shy;
+    if (v3) ctx.clearRect(0, 0, W, H); else { ctx.fillStyle = this.cfg.colors.night; ctx.fillRect(0, 0, W, H); }
     // 세계: 바닥 왼쪽 아래를 기준으로 줌
     ctx.setTransform(dpr * z, 0, 0, dpr * z, shx * dpr, (this.gy * (1 - z) + shy) * dpr);
     const VW = W / z, top = -(this.gy * (1 - z)) / z;      // 줌 뒤 보이는 범위
     this.VW = VW;
     const fever = g.feverT > 0;
 
+    if (v3) this.labels(g, t); else {
     this.sky(top, VW, fever);
     const k = this.k;
     const yWallTop = this.gy - (150 + 355 * k) * s;
@@ -186,12 +194,13 @@ export class Renderer {
     this.runner(g, dt, t, uiState);
     this.entities(g, t, true);
     this.particles(dt, false);
+    }
     this.popups(dt);
     if (fever || g.dashT > 0) this.speedLines(dt, VW, fever);
 
     // 화면 고정 요소
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    this.particles(dt, true);
+    if (!v3) this.particles(dt, true);
     ctx.fillStyle = this.vignette; ctx.fillRect(0, 0, W, H);
     if (fever) { ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `hsla(${(t * 90) % 360},100%,60%,.07)`; ctx.fillRect(0, 0, W, H); ctx.globalCompositeOperation = 'source-over'; }
     if (this.flash > 0) { ctx.globalAlpha = this.flash; ctx.fillStyle = this.flashCol; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; this.flash = Math.max(0, this.flash - dt * 2.2); }
@@ -310,12 +319,7 @@ export class Renderer {
         if (e.live) {
           if (x > VW - 10) {
             // 화면 밖에서 날아오는 중: 경고
-            const a = 0.5 + 0.5 * Math.sin(t * 22);
-            ctx.globalAlpha = 0.5 + a * 0.5;
-            ctx.fillStyle = '#ff2040'; ctx.beginPath(); ctx.moveTo(VW - 6, y); ctx.lineTo(VW - 34 * s - 6, y - 22 * s); ctx.lineTo(VW - 34 * s - 6, y + 22 * s); ctx.closePath(); ctx.fill();
-            ctx.fillStyle = '#fff'; ctx.font = `${26 * s}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-            ctx.fillText('!', VW - 56 * s, y);
-            ctx.globalAlpha = 1;
+            this.linerWarn(y, VW, t);
           }
           const gr = ctx.createLinearGradient(x, y, x + 190 * s, y);
           gr.addColorStop(0, 'rgba(255,255,255,.75)'); gr.addColorStop(1, 'rgba(255,60,90,0)');
@@ -328,7 +332,6 @@ export class Renderer {
 
   baseDraw(e, x, g, t) {
     const { ctx, s } = this;
-    const d = e.x - g.px;
     // 베이스 위 빛 기둥
     const col = e.no === 4 ? '255,210,63' : '54,230,255';
     const bw = 70 * s, bh = 330 * s;
@@ -337,6 +340,10 @@ export class Renderer {
     ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = gr; ctx.fillRect(x - bw / 2, this.gy - bh, bw, bh); ctx.globalCompositeOperation = 'source-over';
     this.shadow(x, 120, 0.3);
     this.prop('base', x, this.gy + 10 * s, 40);
+    this.baseText(e, x, g, t);
+  }
+  baseText(e, x, g, t) {
+    const { s } = this, d = e.x - g.px, bh = 330 * s, col = e.no === 4 ? '255,210,63' : '54,230,255';
     if (!e.done) {
       const label = e.no === 4 ? 'HOME' : e.no + '루';
       this.text(label, x, this.gy - bh - 6 * s, 30 * s, '#fff', 'center', `rgb(${col})`);
@@ -345,6 +352,24 @@ export class Renderer {
         this.text(this.diveHint || '지금 터치!', x - 150 * s, this.gy - 215 * s - p * 8 * s, 26 * s, '#ffd23f', 'center', '#ff2e88');
       }
     }
+  }
+
+  // 3D 화면일 때 물건에 붙는 글자 · 경고만
+  labels(g, t) {
+    const { ctx, s, VW } = this;
+    for (const e of g.ents) {
+      if (e.gone) continue; const x = this.X(e.x); if (x < -200 * s) continue; if (x > VW + 260 * s && e.type !== 'liner') break;
+      if (e.type === 'base') this.baseText(e, x, g, t); else if (e.type === 'liner' && e.live && x > VW - 10) this.linerWarn(this.Y(e.y), VW, t);
+    }
+  }
+  linerWarn(y, VW, t) {
+    const { ctx, s } = this;
+    const a = 0.5 + 0.5 * Math.sin(t * 22);
+    ctx.globalAlpha = 0.5 + a * 0.5;
+    ctx.fillStyle = '#ff2040'; ctx.beginPath(); ctx.moveTo(VW - 6, y); ctx.lineTo(VW - 34 * s - 6, y - 22 * s); ctx.lineTo(VW - 34 * s - 6, y + 22 * s); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#fff'; ctx.font = `${26 * s}px ${FONT}`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText('!', VW - 56 * s, y);
+    ctx.globalAlpha = 1;
   }
 
   frame(g, uiState) {

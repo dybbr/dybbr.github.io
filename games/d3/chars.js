@@ -167,7 +167,7 @@
   const S = Math.sin, C = Math.cos;
   const POSE = {
     idle: (t) => ({ b: [0, 0, 0], h: [S(t * 1.7) * .03, S(t * .7) * .12, S(t * .9) * .03], aL: [S(t * 2) * .06, .52], aR: [S(t * 2 + 1) * .06, .52], sq: S(t * 2.6) * .012, tl: S(t * 2.2) * .35 }),
-    run: (t, o) => { const f = t * (o.v || 11), s = S(f); return { b: [.2, s * .14, 0], h: [-.1, -s * .08, 0], aL: [-.35 + s * 1.15, .3], aR: [-.35 - s * 1.15, .3], lL: [-s * 1.05, .02], lR: [s * 1.05, .02], up: Math.abs(C(f)) * .065, tl: S(f) * .5 }; },
+    run: (t, o) => { const f = o.f != null ? o.f : t * (o.v || 11), s = S(f); return { b: [.2, s * .14, 0], h: [-.1, -s * .08, 0], aL: [-.35 + s * 1.15, .3], aR: [-.35 - s * 1.15, .3], lL: [-s * 1.05, .02], lR: [s * 1.05, .02], up: Math.abs(C(f)) * .065, tl: S(f) * .5 }; },
     walk: (t, o) => { const f = t * (o.v || 7), s = S(f); return { b: [.04, s * .07, s * .04], aL: [s * .6, .3], aR: [-s * .6, .3], lL: [-s * .6, 0], lR: [s * .6, 0], up: Math.abs(C(f)) * .028, tl: s * .3 }; },
     cheer: (t) => { const s = Math.abs(S(t * 7)); return { b: [-.08, S(t * 3.5) * .1, 0], h: [-.16, 0, S(t * 7) * .08], aL: [-2.75 + S(t * 14) * .16, .5], aR: [-2.75 - S(t * 14) * .16, .5], lL: [.0, .12 + s * .14], lR: [.0, .12 + s * .14], up: s * .17, tl: S(t * 9) * .5 }; },
     hold: (t, o) => ({ b: [-.06, (o.lean || 0) * .3, (o.lean || 0) * .16], h: [-.2, 0, 0], aL: [-2.95, .3], aR: [-2.95, .3], lL: [0, .14], lR: [0, .14], up: o.up || 0, sq: S(t * 3) * .01, tl: S(t * 5) * .3 }),   // 두 팔로 머리 위에 물건 받치기
@@ -178,6 +178,7 @@
     hit: (t) => ({ b: [-.3, 0, S(t * 20) * .08], h: [-.3, 0, S(t * 16) * .16], aL: [-1.2, 1.2], aR: [-1.2, 1.2], lL: [-.4, .3], lR: [.3, .3], up: .02 }),
     jump: (t) => ({ b: [.08, 0, 0], h: [-.1, 0, 0], aL: [-2.4, .6], aR: [-2.4, .6], lL: [-.7, .16], lR: [.5, .16], tl: .5 }),
     slide: () => ({ b: [-.15, 0, 0], h: [.35, 0, 0], aL: [-.9, .9], aR: [-1.5, .75], lL: [-.3, .1], lR: [-.75, .12], roll: -1.08, up: .05 }),
+    dive: () => ({ b: [0, 0, 0], h: [-.75, 0, 0], aL: [-2.95, .18], aR: [-2.8, .24], lL: [.2, .1], lR: [.5, .12], roll: 1.22, up: .2 }),   // 앞으로 몸 던지기
     catch: (t) => ({ b: [-.05, 0, 0], h: [-.25, 0, 0], aL: [-2.5, .22], aR: [-.8, .4], lL: [0, .16], lR: [0, .16], tl: S(t * 5) * .3 }),
     reach: () => ({ b: [.1, .15, 0], h: [0, 0, 0], aL: [-1.45, .05], aR: [-.4, .5], lL: [-.6, .1], lR: [.5, .1] }),
     // 던지기 p 0→1 (0.55 에서 공을 놓음)
@@ -204,14 +205,14 @@
     if (K.chest) lab(K.chest, 0); if (K.back) lab(K.back, PI);
     let cur = 'idle', opt = {}, tm = Math.random() * 6, face = '', st = null, blink = 2 + Math.random() * 3;
     g.face = (e, m) => { const k = e + '|' + (m || ''); if (k === face) return g; face = k; eyes.material = decal(`e_${K.kind}_${e}`, eyesTex(K, e)); if (m) mouth.material = decal(`m_${K.kind}_${m}`, mouthTex(K, m)); g.eye = e; return g; };
-    const FACE = { sad: ['sad', 'sad'], hit: ['x', 'o'], cheer: ['happy', 'smile'], think: ['open', 'flat'], pitch: ['angry', 'grin'], swing: ['angry', 'grin'], ready: ['open', 'smile'] };
+    const FACE = { dive: ['angry', 'grin'], sad: ['sad', 'sad'], hit: ['x', 'o'], cheer: ['happy', 'smile'], think: ['open', 'flat'], pitch: ['angry', 'grin'], swing: ['angry', 'grin'], ready: ['open', 'smile'] };
     g.play = (n, o) => { if (o) opt = o; else if (n !== cur) opt = {}; if (n === cur) return g; cur = n; if (!g.lockFace) { const f = FACE[n] || ['open', 'smile']; g.face(f[0], f[1]); } return g; };
     Object.defineProperty(g, 'now', { get: () => cur });
     g.hold = (ob, hand = 'R') => { const j = J['arm' + hand], s = new T.Group(); s.position.set(0, -.215, .02); s.add(ob); j.add(s); return s; };   // 손에 쥐기 (단위: 키 1)
     g.snap = () => { st = null; g.tick(0); return g; };
     g.tick = dt => {
       tm += dt * (opt.rate || 1); const p = (POSE[cur] || POSE.idle)(tm, opt), q = { b: p.b || Z, h: p.h || Z, aL: p.aL || ZA, aR: p.aR || ZA, lL: p.lL || ZL, lR: p.lR || ZL, up: p.up || 0, sq: p.sq || 0, roll: p.roll || 0, tl: p.tl || 0 };
-      const fast = cur === 'pitch' || cur === 'swing' ? 40 : 16, f = (a, b) => st ? D3.damp(a, b, fast, dt) : b; const o = st || (st = { b: [0, 0, 0], h: [0, 0, 0], aL: [0, .5], aR: [0, .5], lL: [0, 0], lR: [0, 0], up: 0, sq: 0, roll: 0, tl: 0, z: 1 }); const z = o.z; if (z) { st = null; o.z = 0; }
+      const fast = cur === 'pitch' || cur === 'swing' ? 40 : opt.f != null ? 30 : 16, f = (a, b) => st ? D3.damp(a, b, fast, dt) : b; const o = st || (st = { b: [0, 0, 0], h: [0, 0, 0], aL: [0, .5], aR: [0, .5], lL: [0, 0], lR: [0, 0], up: 0, sq: 0, roll: 0, tl: 0, z: 1 }); const z = o.z; if (z) { st = null; o.z = 0; }
       for (const k in q) { if (Array.isArray(q[k])) for (let i = 0; i < q[k].length; i++) o[k][i] = f(o[k][i], q[k][i]); else o[k] = f(o[k], q[k]); } st = o;
       body.rotation.set(o.b[0], o.b[1], o.b[2]); J.head.rotation.set(o.h[0] + (g.look ? g.look[0] : 0), o.h[1] + (g.look ? g.look[1] : 0), o.h[2]);
       J.armL.rotation.set(o.aL[0], 0, o.aL[1]); J.armR.rotation.set(o.aR[0], 0, -o.aR[1]); J.legL.rotation.set(o.lL[0], 0, o.lL[1]); J.legR.rotation.set(o.lR[0], 0, -o.lR[1]); J.tail.rotation.y = o.tl + (K.tail === 'puff' || K.tail === 'curl' ? 0 : -.75);

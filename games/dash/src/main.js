@@ -60,6 +60,8 @@ async function boot() {
   $('loading').remove();
   last = performance.now();
   requestAnimationFrame(frame);
+  window.__dashV = { R, V, get g() { return ui === 'title' || ui === 'howto' ? demo : game; }, get ui() { return ui; }, set ui(v) { ui = v; }, get game() { return game; }, start, frame };   // [D53-04] 3D 화면(view3d.js)이 읽는 곳
+  window.dash3 && window.dash3();
   if (QS.has('debug')) window.__dash = { get game() { return game; }, get demo() { return demo; }, R, snd, start, layout, cfg, K, showResult, set ui(v) { ui = v; }, get ui() { return ui; } };
 }
 

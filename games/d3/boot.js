@@ -2,6 +2,7 @@
 //   게임은 예전 그대로(2D) 먼저 뜨고, 3D 묶음(three.js + d3 + 게임별 view3d.js)을 뒤에서 받아 준비되면 갈아 끼움
 //   판정 · 점수 · 저장 · 순위는 게임 쪽 코드 그대로. 3D 는 「보이는 것」만 맡음 → 3D 를 끄면 언제든 예전 화면
 //   쓰는 법: <script src="../d3/boot.js?v=2" data-view="view3d.js?v=1"></script>  (게임 스크립트 뒤)
+//   게임 준비가 늦게 끝나면 boot.js 앞에서 window.D3WAIT = Promise 를 만들어 두기 (그때까지 기다렸다 켬)
 //   주소: ?3d=0 끄기 · ?3d=1 켜기 · ?3dq=0|1|2 화질 고정(자동 조절 안 함)
 (function () {
   'use strict';
@@ -23,5 +24,5 @@
   const list = [DIR + '../vendor/three/three.min.js?v=r187', DIR + 'd3.js?v=' + V, DIR + 'world.js?v=' + V, DIR + 'chars.js?v=' + V, DIR + 'props.js?v=' + V];
   if (window.PZ) list.push(DIR + 'pz3.js?v=' + V);
   (me.dataset.view || '').split(/\s+/).filter(Boolean).forEach(v => list.push(v));
-  B.ready = Promise.all(list.map(load)).then(() => window.D3.start()).catch(e => { B.on = false; console.warn('[3D] 못 켬 → 2D 로 계속', (e && (e.stack || e.message)) || e); window.D3 && D3.stop && D3.stop(); });
+  B.ready = Promise.all([...list.map(load), window.D3WAIT]).then(() => window.D3.start()).catch(e => { B.on = false; console.warn('[3D] 못 켬 → 2D 로 계속', (e && (e.stack || e.message)) || e); window.D3 && D3.stop && D3.stop(); });
 })();
