@@ -89,6 +89,16 @@
   };
   // 창(카드 · 결과) 안의 2D 그림도 3D 로 찍은 사진으로: D3.photos([[선택자, () => 물건, 옵션]]) — 한가할 때 한 장씩
   D3.photos = list => { const go = () => { const l = list.shift(); if (!l) return; if (!D3.on) return; const [sel, mk, o = {}] = l, g = mk(), u = D3.snap(g, { w: 160, h: 200, bg: null, fov: 20, pos: [0, 60, 330], at: [0, 47, 0], ...o }); if (u) { const st = document.createElement('style'); st.textContent = `html.d3 ${sel} { background:url(${u}) center bottom/contain no-repeat !important; }`; document.head.append(st); } setTimeout(go, 160); }; setTimeout(go, 900); };
+  // 숫자 공 (반지름 1): 'n' 보통 · 'x' 꺼진 공 · 'q' 숨긴 공
+  D3.numBall = (v, kind = 'n') => {
+    const g = new T.Group(), q = kind === 'q', x = kind === 'x', b = D3.ball(q ? 'blue' : x ? 'black' : v >= 7 ? 'gold' : 'white', 1); b.rotation.set(.18, .72, 1.25); g.add(b); g.b = b;
+    g.l = D3.ballLabel(q ? '?' : v, q ? { c: '#ffe14a', st: '#10205e' } : x ? { c: '#8b95b5', st: '#1a2036' } : { c: v >= 7 ? '#8a1220' : '#d0182a', st: '#ffffff' }); g.add(g.l); if (q) { g.h = D3.halo(1.7, '#38e8ff', .5); g.h.position.z = -.5; g.add(g.h); } return g;
+  };
+  // 전광판 전구 (반지름 1): .set(켜짐)
+  D3.bulb = c => {
+    const g = new T.Group(), a = D3.mesh(D3.geo('p_blr', () => new T.TorusGeometry(1.08, .2, 10, 32)), D3.metal('#6a7396'), 0, 0, 0), k = new T.Color(c), m = new T.MeshPhysicalMaterial({ color: k.clone().multiplyScalar(.16), roughness: .18, clearcoat: 1, emissive: c, emissiveIntensity: 0 }), d = D3.mesh(D3.geo('p_bld', () => new T.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2).rotateX(PI / 2)), m), h = D3.halo(2.6, c, .75);
+    d.scale.z = .7; h.position.z = .9; h.visible = false; g.add(a, d, h); g.on = null; g.set = on => { if (on === g.on) return g; g.on = on; m.emissiveIntensity = on ? 1.5 : 0; m.color.copy(k).multiplyScalar(on ? 1 : .16); h.visible = on; return g; }; return g;
+  };
   // 3D 숫자 · 물건이 톡 튀는 도우미
   D3.pulse = (o, to = 1.2, dur = .28) => { const s = o.scale.x; D3.tween(dur, k => o.scale.setScalar(s * (1 + (to - 1) * Math.sin(k * Math.PI))), () => o.scale.setScalar(s)); };
   // 판 게임의 뒤판: 두꺼운 네온 테 + 어두운 유리
