@@ -5,7 +5,7 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `boot.js` | 켜기 스크립트. 게임 `index.html` 맨 끝에 `<script src="../d3/boot.js?v=1" data-view="view3d.js?v=1"></script>` |
+| `boot.js` | 켜기 스크립트. 게임 `index.html` 맨 끝에 `<script src="../d3/boot.js?v=2" data-view="view3d.js?v=1"></script>` |
 | `d3.js` | 카메라(z=0 이 게임 좌표와 꼭 맞음) · 빛 · 재질 · 야구공 · DOM 거울 · 효과 · 화질 자동 조절 |
 | `chars.js` | 3D 부캉이와 동물 친구들 · 아이, 움직임 17가지 |
 | `world.js` | 3D 야구장(관중석 · 전광판 · 조명탑), 흐린 배경 |

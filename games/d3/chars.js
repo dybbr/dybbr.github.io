@@ -1,7 +1,7 @@
 // [D53-01] 3D 캐릭터 (games/d3/chars.js) — 부캉이 · 너구리 투수 · 강아지 · 고양이 · 토끼 · 수달 · 어린이 선수
 //   파일 없이 코드로 빚음(모두 합쳐 30KB 안쪽). 키 1 = 발바닥 ~ 모자 꼭대기, 앞은 +z, 발이 원점
 //   쓰는 법: const b = D3.char('bukang'); b.scale.setScalar(90); b.play('run'); 매 장 b.tick(dt)
-//   관절마다 한 덩어리(점마다 색)로 합쳐서 한 명에 그리기 12번 안쪽
+//   온몸을 한 덩어리(점마다 색 + 관절 번호)로 합쳐서 한 명에 그리기 5번 안쪽
 (function () {
   'use strict';
   const D3 = window.D3, T = D3.T, PI = Math.PI;
@@ -11,18 +11,26 @@
     let n = 0, ni = 0; for (const [g] of list) { n += g.attributes.position.count; ni += g.index ? g.index.count : g.attributes.position.count; }
     const P = new Float32Array(n * 3), N = new Float32Array(n * 3), C = new Float32Array(n * 3), I = n > 65535 ? new Uint32Array(ni) : new Uint16Array(ni); let o = 0, oi = 0;
     for (const [g, m, col] of list) {
-      const p = g.attributes.position, q = g.attributes.normal, c = new T.Color(col); NM.getNormalMatrix(m); const flip = m.determinant() < 0;
-      for (let i = 0; i < p.count; i++) { TMP.fromBufferAttribute(p, i).applyMatrix4(m).toArray(P, (o + i) * 3); TMP.fromBufferAttribute(q, i).applyMatrix3(NM).normalize().toArray(N, (o + i) * 3); C[(o + i) * 3] = c.r; C[(o + i) * 3 + 1] = c.g; C[(o + i) * 3 + 2] = c.b; }
+      const p = g.attributes.position, q = g.attributes.normal, cc = col == null ? g.attributes.color : null, c = new T.Color(col || '#fff'); NM.getNormalMatrix(m); const flip = m.determinant() < 0;
+      for (let i = 0; i < p.count; i++) { TMP.fromBufferAttribute(p, i).applyMatrix4(m).toArray(P, (o + i) * 3); TMP.fromBufferAttribute(q, i).applyMatrix3(NM).normalize().toArray(N, (o + i) * 3); if (cc) c.fromBufferAttribute(cc, i); C[(o + i) * 3] = c.r; C[(o + i) * 3 + 1] = c.g; C[(o + i) * 3 + 2] = c.b; }
       const cnt = g.index ? g.index.count : p.count; for (let i = 0; i < cnt; i += 3) { const a = g.index ? g.index.getX(i) : i, b = g.index ? g.index.getX(i + 1) : i + 1, d = g.index ? g.index.getX(i + 2) : i + 2; I[oi++] = o + a; I[oi++] = o + (flip ? d : b); I[oi++] = o + (flip ? b : d); }
       o += p.count;
     }
     const r = new T.BufferGeometry(); r.setAttribute('position', new T.BufferAttribute(P, 3)); r.setAttribute('normal', new T.BufferAttribute(N, 3)); r.setAttribute('color', new T.BufferAttribute(C, 3)); r.setIndex(new T.BufferAttribute(I, 1)); r.computeBoundingSphere(); return r;
   }
   D3.merge = merge;
+  // 안 움직이는 부품들을 재질별로 한 덩어리로 (그리기 횟수 줄이기). 그림(map)이 붙은 것 · 비치는 것 · keep 은 그대로 둠
+  D3.fuse = (ob, keep = []) => {
+    ob.updateMatrixWorld(true); const inv = new T.Matrix4().copy(ob.matrixWorld).invert(), by = new Map(), k = new Set(); for (const o of keep) if (o) o.traverse(q => k.add(q));
+    ob.traverse(q => { if (!q.isMesh || q.isSkinnedMesh || q.isInstancedMesh || k.has(q) || q.material.map || q.material.transparent || q.material.vertexColors || !q.visible) return; const id = q.material.uuid + q.castShadow; if (!by.has(id)) by.set(id, []); by.get(id).push(q); });
+    for (const [, l] of by) if (l.length > 1) { const g = merge(l.map(q => [q.geometry, new T.Matrix4().multiplyMatrices(inv, q.matrixWorld), '#fff'])), m = new T.Mesh(g, l[0].material); m.castShadow = l[0].castShadow; m.receiveShadow = l[0].receiveShadow; for (const q of l) q.removeFromParent(); ob.add(m); }
+    return ob;
+  };
   const mtx = (x = 0, y = 0, z = 0, sx = 1, sy = sx, sz = sx, rx = 0, ry = 0, rz = 0) => new T.Matrix4().compose(new T.Vector3(x, y, z), new T.Quaternion().setFromEuler(new T.Euler(rx, ry, rz)), new T.Vector3(sx, sy, sz));
   D3.mtx = mtx;
-  const G = D3.geo, SPH = () => G('c_sph', () => new T.SphereGeometry(1, 28, 20)), SPL = () => G('c_spl', () => new T.SphereGeometry(1, 16, 12));
-  const CAP = (r, l) => G(`c_cap${r}_${l}`, () => new T.CapsuleGeometry(r, l, 6, 16));
+  let LO = 0;                              // 1 = 가벼운 모양으로 빚는 중 (여러 명이 뛰는 장면)
+  const G = D3.geo, SPH = () => LO ? G('c_sphL', () => new T.SphereGeometry(1, 16, 11)) : G('c_sph', () => new T.SphereGeometry(1, 28, 20)), SPL = () => LO ? G('c_splL', () => new T.SphereGeometry(1, 9, 7)) : G('c_spl', () => new T.SphereGeometry(1, 16, 12));
+  const CAP = (r, l) => LO ? G(`c_capL${r}_${l}`, () => new T.CapsuleGeometry(r, l, 3, 9)) : G(`c_cap${r}_${l}`, () => new T.CapsuleGeometry(r, l, 6, 16));
   // 굵기가 변하는 관 (꼬리 · 귀)
   function sweep(pts, rad, seg = 14, n = 18, flat = 1) {
     const cv = new T.CatmullRomCurve3(pts.map(p => new T.Vector3(...p))), F = cv.computeFrenetFrames(n), P = [], N = [], I = [], v = new T.Vector3(), nn = new T.Vector3();
@@ -95,9 +103,10 @@
 
   // ---------- 빚기 ----------
   const TPL = {};
+  const JOINT = ['body', 'head', 'armL', 'armR', 'legL', 'legR', 'tail'];
   function template(K, key) {
-    if (TPL[key]) return TPL[key]; const J = { body: [[], []], head: [[], []], armL: [[], []], armR: [[], []], legL: [[], []], legR: [[], []], tail: [[], []] };
-    const add = (j, cloth, g, m, c) => J[j][cloth ? 1 : 0].push([g, m, c]), h = K.head || 1, hx = .3 * h, hy = .268 * h, hz = .275 * h;
+    if (TPL[key]) return TPL[key]; const LO0 = LO, J = { body: [[], []], head: [[], []], armL: [[], []], armR: [[], []], legL: [[], []], legR: [[], []], tail: [[], []] };
+    const add = (j, cloth, g, m, c) => J[j][cloth || LO ? 1 : 0].push([g, m, c]), h = K.head || 1, hx = .3 * h, hy = .268 * h, hz = .275 * h;
     // 머리 (목이 원점: 머리 묶음은 Y.neck 높이에 달림)
     const HY = Y.head - Y.neck;
     add('head', 0, SPH(), mtx(0, HY, 0, hx, hy, hz), K.skin);
@@ -110,7 +119,7 @@
     if (K.ears === 'long') for (const s of [-1, 1]) { add('head', 0, SPL(), mtx(s * .115, HY + .45, -.07, .058, .2, .034, -.12, 0, -s * .14), K.earC); add('head', 0, SPL(), mtx(s * .114, HY + .45, -.05, .034, .155, .024, -.12, 0, -s * .14), K.earIn); }
     if (K.ears === 'human') for (const s of [-1, 1]) add('head', 0, SPL(), mtx(s * .28, HY - .03, .0, .04, .06, .045), K.earC);
     // 모자
-    const dome = G('c_dome', () => new T.SphereGeometry(1, 32, 16, 0, PI * 2, 0, PI * .5)), rx = hx * 1.075, ry = hy * .98, rz = hz * 1.12, by = HY + .098;
+    const dome = LO ? G('c_domeL', () => new T.SphereGeometry(1, 16, 8, 0, PI * 2, 0, PI * .5)) : G('c_dome', () => new T.SphereGeometry(1, 32, 16, 0, PI * 2, 0, PI * .5)), rx = hx * 1.075, ry = hy * .98, rz = hz * 1.12, by = HY + .098;
     if (K.hat === 'helmet') {
       add('head', 0, dome, mtx(0, by, -.008, rx, ry, rz), K.hatC);
       add('head', 0, G('c_band', () => new T.TorusGeometry(1, .03, 8, 40)), mtx(0, by, -.008, rx, rz, .5, PI / 2), K.hatC);
@@ -123,7 +132,7 @@
     if (K.fin) add('head', 0, fin(), mtx(0, HY + (K.hat ? .335 : .26), -.09, .21, .21, .21), K.fin);
     // 몸통
     const pr = [[.0, .125], [.17, .125], [.222, .14], [.232, .2], [.224, .29], [.205, .37], [.178, .435], [.14, .478], [.0, .49]], lz = .86;
-    add('body', 1, G('c_tors', () => { const c = new T.SplineCurve(pr.map(p => new T.Vector2(p[0], p[1]))); return new T.LatheGeometry(c.getPoints(30), 32); }), mtx(0, 0, 0, 1, 1, lz), K.jersey);
+    add('body', 1, G('c_tors' + LO, () => { const c = new T.SplineCurve(pr.map(p => new T.Vector2(p[0], p[1]))); return new T.LatheGeometry(c.getPoints(LO0 ? 12 : 30), LO0 ? 16 : 32); }), mtx(0, 0, 0, 1, 1, lz), K.jersey);
     if (K.trim) add('body', 1, G('c_trm', () => new T.TorusGeometry(1, .022, 8, 36)), mtx(0, .142, 0, .226, .226 * lz, .5, PI / 2), K.trim);
     for (const y of [.225, .305, .385]) add('body', 0, SPL(), mtx(0, y, (y < .3 ? .236 : y < .35 ? .226 : .206) * lz, .011, .011, .006), '#fff');
     add('body', K.pants === K.skin ? 0 : 1, SPH(), mtx(0, .15, 0, .205, .1, .178), K.pants); if (K.belly) add('body', 0, SPH(), mtx(0, .138, .035, .17, .085, .152), K.belly);
@@ -144,7 +153,8 @@
     if (K.tail === 'curl') { add('tail', 1, G('c_tcu', () => sweep([[0, 0, 0], [0, .06, -.09], [0, .17, -.1], [0, .2, -.02], [0, .14, .0]], [.045, .062, .064, .055, .03], 14, 22)), mtx(), K.tailC[0]); }
     if (K.tail === 'thin') { add('tail', 1, G('c_tth', () => sweep([[0, 0, 0], [0, 0, -.12], [0, .08, -.22], [0, .22, -.24]], [.04, .038, .034, .03], 12, 18)), mtx(), K.tailC[0]); add('tail', 1, SPL(), mtx(0, .22, -.24, .033), K.tailC[1]); }
     if (K.tail === 'puff') add('tail', 1, SPL(), mtx(0, .02, -.03, .07), K.tailC[0]);
-    const t = TPL[key] = {}; for (const j in J) t[j] = J[j].map(l => l.length ? merge(l) : null); return t;
+    // 몸 마디를 한 덩어리로 합치고 마디마다 뼈(skin) 번호를 붙임 → 한 명을 한두 번에 그림
+    return TPL[key] = [0, 1].map(k => { const js = JOINT.filter(j => J[j][k].length); if (!js.length) return null; const gs = js.map(j => merge(J[j][k])), g = merge(gs.map(q => [q, new T.Matrix4(), null])), n = g.attributes.position.count, si = new Uint8Array(n * 4), sw = new Uint8Array(n * 4); let o = 0; js.forEach((j, i) => { for (const e = o + gs[i].attributes.position.count; o < e; o++) { si[o * 4] = JOINT.indexOf(j); sw[o * 4] = 255; } gs[i].dispose(); }); g.setAttribute('skinIndex', new T.BufferAttribute(si, 4)); g.setAttribute('skinWeight', new T.BufferAttribute(sw, 4, true)); g.boundingSphere = new T.Sphere(new T.Vector3(0, .55, 0), .95); return g; });
   }
   const brim = D3.brim = () => G('c_brim', () => { const s = new T.Shape(); s.moveTo(-1, 0); s.bezierCurveTo(-1, .95, -.55, 1.25, 0, 1.25); s.bezierCurveTo(.55, 1.25, 1, .95, 1, 0); s.bezierCurveTo(.6, .28, -.6, .28, -1, 0); const g = new T.ExtrudeGeometry(s, { depth: .012, bevelEnabled: true, bevelThickness: .012, bevelSize: .02, bevelSegments: 3, curveSegments: 18 }); g.rotateX(PI / 2); g.translate(0, .012, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i); p.setY(i, p.getY(i) - x * x * .055 + .02); } g.computeVertexNormals(); return g; });
   // 등지느러미 · 꼬리지느러미: 납작한 관을 휘어 둥글게
@@ -179,10 +189,12 @@
 
   // ---------- 만들기 ----------
   //   D3.char('bukang' | {...KIND 값 덮어쓰기, kind}, { chest, back, hat, jersey … })
-  D3.char = (kind, over = {}) => {
-    const K = { ...(typeof kind === 'string' ? KIND[kind] || KIND.kid : kind), ...over }, key = JSON.stringify(K), t = template(K, key), g = new T.Group(), roll = new T.Group(), J = {}; g.add(roll); g.K = K; g.J = J;
-    const mk = (n, x, y, z, par) => { const j = J[n] = new T.Group(); j.position.set(x, y, z); (t[n] || []).forEach((q, i) => { if (!q) return; const m = new T.Mesh(q, bodyMat(i)); m.castShadow = m.receiveShadow = true; j.add(m); }); par.add(j); return j; };
+  //   lo: 멀리 여러 명 있을 때 쓰는 가벼운 모양
+  D3.char = (kind, over = {}, { lo = 0 } = {}) => {
+    const K = { ...(typeof kind === 'string' ? KIND[kind] || KIND.kid : kind), ...over }, key = JSON.stringify(K) + lo; LO = lo; const t = template(K, key); LO = 0; const g = new T.Group(), roll = new T.Group(), J = {}; g.add(roll); g.K = K; g.J = J;
+    const mk = (n, x, y, z, par) => { const j = J[n] = new T.Group(); j.position.set(x, y, z); par.add(j); return j; };
     const body = mk('body', 0, 0, 0, roll), torso = J.torso = body; mk('head', 0, Y.neck, 0, body); mk('armL', .19, Y.sh, 0, body); mk('armR', -.19, Y.sh, 0, body); mk('legL', .098, Y.hip, 0, roll); mk('legR', -.098, Y.hip, 0, roll); mk('tail', 0, .19, -.17, body);
+    const sk = new T.Skeleton(JOINT.map(j => J[j]), JOINT.map(() => new T.Matrix4())); t.forEach((q, i) => { if (!q) return; const m = new T.SkinnedMesh(q, bodyMat(i)); m.castShadow = m.receiveShadow = true; m.boundingSphere = q.boundingSphere; m.bind(sk, new T.Matrix4()); g.add(m); });
     const h = K.head || 1, HY = Y.head - Y.neck;
     // 얼굴 · 로고 · 글자
     const eyes = new T.Mesh(patch(.98, .62, .13), decal(`e_${K.kind}_open`, eyesTex(K, 'open'))); eyes.position.set(0, HY, 0); eyes.scale.set(.3 * h * 1.012, .268 * h * 1.012, .275 * h * 1.012); eyes.renderOrder = 3; J.head.add(eyes);

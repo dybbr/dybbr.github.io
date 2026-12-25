@@ -42,8 +42,14 @@
   D3.many = (geo, mat, max = 160, sh = true, tint) => {
     const o = new T.InstancedMesh(geo, mat, max), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), v = new T.Vector3(), c = new T.Color(); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = !!sh; if (tint) for (let i = 0; i < max; i++) o.setColorAt(i, c.set('#ffffff')); let n = 0;
     o.begin = () => { n = 0; }; o.put = (x, y, z, r, rx = 0, ry = 0, rz = 0, col) => { if (n >= max) return; if (r.length) s.set(r[0], r[1], r[2]); else s.setScalar(r); m.compose(v.set(x, -y, z), q.setFromEuler(e.set(rx, ry, rz)), s); o.setMatrixAt(n, m); if (tint) o.setColorAt(n, c.set(col || '#ffffff')); n++; };
+    o.putM = M => { if (n < max) o.setMatrixAt(n++, M); };
     o.end = () => { o.count = n; o.instanceMatrix.needsUpdate = true; if (tint) o.instanceColor.needsUpdate = true; }; return o;
   };
+  // 바닥을 높은 데서 내려다보는 장면(hcam)에서 물건이 위아래로 늘어나 보이지 않게 세우기
+  //   th = 그 자리를 내려다보는 각도, up = 보이고 싶은 각도(0 = 앞에서 본 것처럼, th = 진짜 그대로). s = 크기(수 또는 [x,y,z])
+  const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler();
+  D3.standM = (out, x, y, z, th, up, yaw = 0, s = 1, rx = 0, rz = 0) => { out.makeTranslation(x, y, z).multiply(M1.makeRotationX(-th)).multiply(M1.makeScale(1, Math.cos(th), 1)).multiply(M1.makeRotationX(up)).multiply(M2.makeRotationFromEuler(E1.set(rx, yaw, rz, 'YXZ'))); return out.multiply(s.length ? M1.makeScale(s[0], s[1], s[2]) : M1.makeScale(s, s, s)); };
+  D3.stand = (o, ...a) => { o.matrixAutoUpdate = false; D3.standM(o.matrix, ...a); o.matrixWorldNeedsUpdate = true; return o; };
   D3.balls = (name, max) => D3.many(D3.geo('ballLo', () => new T.SphereGeometry(1, 28, 20)), D3.ballMat(name), max);
   // 네모 칸을 이어 붙인 조각 (펜토미노 · 테트로미노). cells=[{x,y}] , u=한 칸 크기. 바닥 z=0, 칸마다 볼록한 윗면
   D3.poly = (cells, u = 40, { d = 9, r = .16, gap = .035, cush = 5, bev = 1.6 } = {}) => {

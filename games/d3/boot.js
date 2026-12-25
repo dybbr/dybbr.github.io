@@ -1,11 +1,11 @@
 // [D53-01] 게임 3D 화면 켜기 (games/d3/boot.js)
 //   게임은 예전 그대로(2D) 먼저 뜨고, 3D 묶음(three.js + d3 + 게임별 view3d.js)을 뒤에서 받아 준비되면 갈아 끼움
 //   판정 · 점수 · 저장 · 순위는 게임 쪽 코드 그대로. 3D 는 「보이는 것」만 맡음 → 3D 를 끄면 언제든 예전 화면
-//   쓰는 법: <script src="../d3/boot.js?v=1" data-view="view3d.js?v=1"></script>  (게임 스크립트 뒤)
+//   쓰는 법: <script src="../d3/boot.js?v=2" data-view="view3d.js?v=1"></script>  (게임 스크립트 뒤)
 //   주소: ?3d=0 끄기 · ?3d=1 켜기 · ?3dq=0|1|2 화질 고정(자동 조절 안 함)
 (function () {
   'use strict';
-  const V = '1', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
+  const V = '2', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const B = window.D3BOOT = { DIR, V, on: false, ready: null };
