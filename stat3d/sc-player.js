@@ -75,15 +75,15 @@
     function spray(who) {
         return {
             icon: '🎯', name: who.name, place: 'field', ok: who.ok,
-            async build({ s, g, v, ctx, kit, H, S }) {
+            async build({ s, g, v, ctx, kit, H, look, S }) {
                 S.mode = S.mode || 'fly'; S.f = S.f || who.first || 'all'; const G1 = new T.Group(), G2 = new T.Group(); g.add(G1, G2); let list, R, K, sh, rb, mk, bl, t0, den = 1, sel = -1, dur, replay = null, intro = true;
                 const ok = b => S.f === 'all' ? true : S.f === 'hit' ? b.hit : S.f === 'o' ? !b.hit : b.cat === S.f;
                 const make = () => {
                     [G1, G2].forEach(q => { while (q.children.length) { const c = q.children[0]; q.remove(c); S3E.dispose(c); } }); s.labels.slice().forEach(l => s.unlabel(l)); s.picks = []; sel = -1; list = who.list(ctx); const n = list.length; den = clamp(Math.sqrt(70 / Math.max(1, n)), 0.5, 1); const gap = Math.min(0.16, 3.2 / Math.max(1, n));
                     const ord = list.map((b, i) => i); t0 = s.t; dur = 0; const F = list.map(b => P.flight(b)); list.fl = F;
-                    R = list.map((b, i) => { const T0 = i * gap; dur = Math.max(dur, T0 + F[i].T / 1.5); return { pts: F[i].pts, time: F[i].time, col: C[b.cat], w: (b.hit ? 6 : 3.6) * den, k: (b.hit ? 1.25 : 0.62) * den, t0: T0, T: F[i].T / 1.5 }; }); void ord;
+                    R = list.map((b, i) => { const T0 = i * gap; dur = Math.max(dur, T0 + F[i].T / 1.5); return { pts: F[i].pts, time: F[i].time, col: C[b.cat], w: (b.hit ? 6 : 3.6) * den, k: (b.hit ? 1.25 : 0.62) * den * (look === 'day' ? 0.62 : 1), t0: T0, T: F[i].T / 1.5 }; }); void ord;
                     K = list.map((b, i) => ({ p: F[i].land.clone().setY(b.cat === 'hr' && b.k === 'HR' ? F[i].land.y : 0.02), col: C[b.cat], n: b.hit ? D.HIT[b.k] : 0, t0: i * gap + F[i].tl / 1.5, s: b.hit ? 3.1 + D.HIT[b.k] * 0.45 : 1.9 }));
-                    if (n) { sh = P.ribbons(R.map(r => Object.assign({}, r, { col: '#000000', w: 5, k: 1 })), { add: false, flat: true, soft: 0.6, order: 3 }); sh.m.uniforms.op.value = 0.3; rb = P.ribbons(R); mk = P.marks(K); bl = P.balls(kit, n, 0.42); bl.castShadow = false; G1.add(sh.mesh, rb.mesh, mk.mesh, bl); [sh, rb].forEach(q => q.res(s.W, s.H)); s.picks = list.map((b, i) => ({ p: K[i].p, r: 26, d: i, off: () => S.mode !== 'fly' || !ok(b) })); }
+                    if (n) { sh = P.ribbons(R.map(r => Object.assign({}, r, { col: '#000000', w: 5, k: 1 })), { add: false, flat: true, soft: 0.6, order: 3 }); sh.m.uniforms.op.value = 0.3; rb = P.ribbons(R, { add: look !== 'day' }); mk = P.marks(K); bl = P.balls(kit, n, 0.42); bl.castShadow = false; G1.add(sh.mesh, rb.mesh, mk.mesh, bl); [sh, rb].forEach(q => q.res(s.W, s.H)); s.picks = list.map((b, i) => ({ p: K[i].p, r: 26, d: i, off: () => S.mode !== 'fly' || !ok(b) })); }
                     // 방향별
                     const by = {}; list.forEach(b => { const e = by[b.d] = by[b.d] || { h: 0, o: 0, L: [] }; e[b.hit ? 'h' : 'o']++; e.L.push(b); }); const mx = Math.max(1, ...Object.values(by).map(e => e.h + e.o)), u = Math.min(2.6, 22 / mx); list.by = by;
                     for (const d in ZONE) { const e = by[d]; if (!e) continue; const c = mid(d), grp = new T.Group(); if (d === '투' || d === '포') { grp.position.set(c.x, 0.05, c.z); } else grp.position.y = 0.05; grp.d = d; const z = d === '투' ? [0, 0, 4.2] : d === '포' ? [0, 0, 3.4] : ZONE[d];

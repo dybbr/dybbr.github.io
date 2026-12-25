@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.245.0 · 게임 6가지 진짜 3D 화면";
+        const APP_VERSION = "v2.246.0 · 선수 기록 3D로 보기";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -140,23 +140,24 @@
     <link rel="stylesheet" href="bk-img.css?v=2.233.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
     <link rel="stylesheet" href="scorebook.css?v=2.170.4">
-    <script src="scorebook.js?v=2.237.0" defer></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.185.0">
-    <script src="player-stats.js?v=2.237.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
+    <script src="scorebook.js?v=2.246.0" defer></script>
+    <link rel="stylesheet" href="player-stats.css?v=2.246.0">
+    <script src="player-stats.js?v=2.246.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.159.0">
     <script src="attend.js?v=2.227.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.236.3">
     <script src="meal.js?v=2.236.3" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
     <link rel="stylesheet" href="today.css?v=2.227.0">
     <script src="today.js?v=2.236.3" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
-    <link rel="stylesheet" href="growth.css?v=2.228.0">
-    <script src="growth.js?v=2.240.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
+    <link rel="stylesheet" href="growth.css?v=2.246.0">
+    <script src="growth.js?v=2.246.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
-    <script src="roll.js?v=2.229.0" defer></script>   <!-- 📋 v2.229.0: 출석부 · 출석률 (서버 v2.71.0) -->
+    <script src="roll.js?v=2.246.0" defer></script>   <!-- 📋 v2.229.0: 출석부 · 출석률 (서버 v2.71.0) -->
     <link rel="stylesheet" href="hw.css?v=2.230.0">
     <script src="hw.js?v=2.236.5" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
     <link rel="stylesheet" href="jersey-no.css?v=2.239.1">
     <script src="jersey-no.js?v=2.239.1" defer></script>   <!-- 🔢 v2.238.0: 배번 관리 (서버 v2.78.0) · v2.239.0: openFor -->
+    <script defer src="stat3d/stat3d.js?v=2.246.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
     <link rel="stylesheet" href="fam-admin.css?v=2.239.0">
     <script src="fam-admin.js?v=2.241.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
     <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
@@ -164,13 +165,13 @@
     <link rel="stylesheet" href="season-ex.css?v=2.242.0">
     <script src="season-ex.js?v=2.242.0" defer></script>   <!-- ✋ v2.242.0 (D45-02): 새 학년도 넘기기 예외 아이 빼기 (서버 v2.82.0) -->
     <link rel="stylesheet" href="admin-board.css?v=2.239.0">
-    <script src="admin-board.js?v=2.241.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
+    <script src="admin-board.js?v=2.246.0" defer></script>   <!-- 🗂 v2.239.0 (D41-01 하코 A안): 관리 탭 메뉴판 -->
     <link rel="stylesheet" href="poll.css?v=2.231.0">
     <script src="poll.js?v=2.236.5" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
     <script src="fee.js?v=2.236.5" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
     <link rel="stylesheet" href="tour.css?v=2.234.0">
-    <script src="tour.js?v=2.234.0" defer></script>   <!-- 🦉 v2.234.0: 부캉이 둘러보기 (처음 기기에서 한 번 · 내 정보 메뉴에서 다시 보기) -->
+    <script src="tour.js?v=2.246.0" defer></script>   <!-- 🦉 v2.234.0: 부캉이 둘러보기 (처음 기기에서 한 번 · 내 정보 메뉴에서 다시 보기) -->
 
     <style>
         :root {
@@ -3492,6 +3493,7 @@
     .d23-btns { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
     .d23-btns button { flex: 1; min-width: 92px; min-height: 44px; border: 0; border-radius: 12px; padding: 10px 6px; font: inherit; font-weight: 800; font-size: 14px; background: #eef2f8; color: #0f2147; cursor: pointer; }
     .d23-btns button.pri { background: #0f2147; color: #fff; }
+    .d23-btns button.d23-3d { background: linear-gradient(120deg, #0d1c45, #21459a 55%, #6a35c8); color: #fff; }
     .d23-rows { margin-top: 10px; }
     .d23-row { display: flex; gap: 10px; align-items: center; width: 100%; padding: 10px 0; border: 0; border-top: 1px solid #eef1f5; background: none; font: inherit; font-size: 15px; color: inherit; text-align: left; cursor: pointer; }
     .d23-row em { font-style: normal; color: #64748b; white-space: nowrap; font-weight: 700; }
@@ -5857,7 +5859,7 @@
                     <div class="d23-l">${escapeHtml([p.grade && /^\d$/.test(String(p.grade)) ? p.grade + '학년' : p.grade, p.pos && p.pos !== '-' ? p.pos : '', p.bt && p.bt !== '-' ? p.bt : ''].filter(Boolean).join(' · '))}</div>
                     ${big && nx ? `<div class="d23-l" style="color:#c8102e;font-weight:700">다음 경기 ${escapeHtml(fmtMD(nx.date))} ${escapeHtml(ddayLabel(nx.date))}</div>` : ''}
                 </div></div>
-                <div class="d23-btns"><button type="button" class="pri" data-go="song">🎵 내 노래</button><button type="button" data-go="rec">📈 성장 기록</button><button type="button" data-go="game">🎮 게임</button></div>
+                <div class="d23-btns"><button type="button" class="pri" data-go="song">🎵 내 노래</button><button type="button" data-go="rec">📈 성장 기록</button><button type="button" data-go="game">🎮 게임</button><button type="button" class="d23-3d" data-s3d="player" data-no="${escapeHtml(p.no || '')}" data-name="${escapeHtml(p.name)}">🧊 3D로 보기</button></div>
             </div>`;
         }).join('');
         el.onclick = e => {
@@ -12584,6 +12586,7 @@
             (window.ADM && ADM.isOpen() ? 1 : 0) +   // 🗂 v2.239.0: 관리 메뉴 전체 화면
             (window.VT && VT.admOpen() ? 1 : 0) +   // 🗳 v2.231.0: 투표 만들기 · 자세히 (운영진)
             (window.FEE ? (FEE.admOpen() ? 1 : 0) + (FEE.mineOpen() ? 1 : 0) : 0) +   // 💰 v2.232.0: 회비 · 장부 / 우리 집 회비
+            (window.S3D ? S3D.layers() : 0) + (window.PS && PS.layers ? PS.layers() : 0) +   // 🧊 v2.246.0: 3D 화면 · 선수 기록 · 순위 보드
             (window.TOUR && TOUR.isOpen() ? 1 : 0);   // 🦉 v2.234.0: 부캉이 둘러보기
     }
     function backGuardTopUp(epoch) {   // 화면을 누르고 뗀 직후에만 부름 (그사이 뒤로가기가 있었으면 안 넣음)
@@ -12596,12 +12599,14 @@
     }
     function closeTopLayer() {
         if (window.TOUR && TOUR.isOpen()) { TOUR.close(); return true; }   // 🦉 v2.234.0: 둘러보기 (맨 위)
+        if (window.S3D && S3D.isOpen()) { S3D.back(); return true; }   // 🧊 v2.246.0: 3D 화면 (저장 창 → 고른 것 → 앞 화면 → 닫기)
         if (document.getElementById('appPick')) { appPickClose(); return true; }   // v2.52.0: 고르기 메뉴부터
         if (bkAskResolve) { bkAskClose(false); return true; }   // 부캉이 확인 창 → 취소
         const ag = document.getElementById('apkGuide'); if (ag && !ag.hidden) { apkGuideClose(); return true; }   // v2.58.0: APK 설치 안내 창
         const cf = document.querySelector('.cf-layer:not(.out)'); if (cf) { cf.click(); return true; }   // 승리 축하 화면
         if (window.RL && RL.isOpen()) { RL.closeSheet(); return true; }   // 📋 v2.229.0: 출석 부르기 (일정 상세 위)
         if (window.GROW && GROW.isOpen()) { GROW.close(); return true; }   // 📈 v2.228.0: 성장 리포트 (창은 그 위에 안 뜸)
+        if (window.PS && PS.closeTop && PS.closeTop()) return true;   // 📊 v2.246.0: 선수 기록 · 순위 보드도 뒤로 가기로 닫힘
         if (window.RL && RL.statsOpen()) { RL.closeStats(); return true; }   // 📋 v2.229.0: 출석 현황
         if (window.HW && HW.admOpen()) { HW.closeAdm(); return true; }   // 🏠 v2.230.0: 집 숙제 (운영진)
         if (window.JN && JN.isOpen()) { JN.closeTop(); return true; }   // 🔢 v2.238.0: 배번 관리 (바꾸기 창 → 화면)

@@ -244,7 +244,7 @@
                 <p class="rl-tip">출석률 = (출석 + 지각) ÷ (출석 + 지각 + 결석). 📝 공결(미리 알린 결석)은 빼고 셈. 출석을 부른 일정만 세요.</p>`;
         }
         el.innerHTML = `<div class="rl-top"><button type="button" data-rs="x" aria-label="닫기">✕</button><b>🙋 출석 현황</b><small>운영진만 보여요</small></div>
-            <div class="rl-list"><div class="rl-chips">${years.map(y => `<button type="button" data-rs="y:${y}" class="${SS.y === y ? 'on' : ''}">${y}년</button>`).join('')}</div>${body}</div>`;
+            <div class="rl-list">${window.S3D ? S3D.go('staff', { tab: 'att' }, '🧊 3D로 비교하기', 'w', '선수마다 출석률만큼 높은 기둥') : ''}<div class="rl-chips">${years.map(y => `<button type="button" data-rs="y:${y}" class="${SS.y === y ? 'on' : ''}">${y}년</button>`).join('')}</div>${body}</div>`;
     }
     function histHtml(h, mon) {
         if (!h) return '<div class="rl-hist"><small>불러오는 중…</small></div>';

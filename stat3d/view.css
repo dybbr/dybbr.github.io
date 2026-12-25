@@ -13,7 +13,7 @@
 .s3-ib { width: 42px; height: 42px; border-radius: 13px; background: rgba(255, 255, 255, .11) !important; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); display: grid; place-items: center; font-size: 19px !important; flex: none; }
 .s3-ib:active { background: rgba(255, 255, 255, .24) !important; }
 .s3-ib[disabled] { opacity: .4; }
-.s3-ti { flex: 1; min-width: 0; padding: 0 3px; }
+.s3-ti { flex: 1; min-width: 0; padding: 0 3px; text-shadow: 0 1px 7px rgba(3,6,14,.75); }
 .s3-ti b { display: block; font-size: 1.14em; font-weight: 800; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s3-ti small { display: block; font-size: .78em; color: #b4c0da; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -105,7 +105,7 @@
 .s3-dlg .bar { width: min(260px, 66vw); height: 8px; border-radius: 9px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .s3-dlg .bar i { display: block; height: 100%; width: 0; background: #ffd23f; }
 .s3-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-body.s3-open .ui-zoom-ctrl, body.s3-open .bka-fab, body.s3-open .bka-bub, body.s3-open .bk-upd { visibility: hidden; }
+body.s3-open .ui-zoom-ctrl, body.s3-open .bka-fab, body.s3-open .bka-bub, body.s3-open .bk-upd, body.s3-open .gt-tip { visibility: hidden; }
 
 /* 가로 화면 · PC: 설명판을 오른쪽에 */
 @media (min-width: 820px) and (orientation: landscape), (max-height: 520px) and (orientation: landscape) {
@@ -116,12 +116,3 @@ body.s3-open .ui-zoom-ctrl, body.s3-open .bka-fab, body.s3-open .bka-bub, body.s
     .s3-tabs { right: min(420px, 45vw); }
 }
 @media (prefers-reduced-motion: reduce) { .s3-load .ball { animation: none; } .s3-hud, .s3-fade { transition: none; } }
-
-/* 앱 화면에 붙는 「3D로 보기」 단추 */
-.s3-go { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 46px; padding: 0 16px; border: 0; border-radius: 13px; font: inherit; font-weight: 800; font-size: 14px; color: #fff; cursor: pointer; background: linear-gradient(120deg, #0d1c45, #21459a 55%, #7a2bd0); box-shadow: 0 4px 14px rgba(24, 52, 130, .32), inset 0 1px 0 rgba(255, 255, 255, .25); position: relative; overflow: hidden; white-space: nowrap; }
-.s3-go::after { content: ""; position: absolute; top: -40%; bottom: -40%; width: 34px; left: -60px; background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .42), transparent); transform: rotate(18deg); animation: s3shine 4.5s ease-in-out infinite; }
-.s3-go.w { width: 100%; }
-.s3-go.sm { min-height: 38px; padding: 0 12px; font-size: 13px; border-radius: 11px; }
-.s3-go:active { filter: brightness(1.15); }
-@keyframes s3shine { 0%, 70% { left: -60px; } 100% { left: 110%; } }
-@media (prefers-reduced-motion: reduce) { .s3-go::after { display: none; } }

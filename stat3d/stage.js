@@ -10,7 +10,7 @@
     const LOOKS = {   // 구장 분위기마다 밝기 · 번짐 · 색 보정 (기록 표시가 돋보이게 원래보다 어둡게)
         night: { crowd: 0.42, key: 0.62, hemi: 0.5, fill: 0.55, env: 0.42, bloom: 0.62, vig: 0.62, sat: 1.1, con: 0.6, tint: [0.98, 1.0, 1.05], th: 1.0, out: 0x0b0f16 },
         dusk: { crowd: 0.55, key: 0.8, hemi: 0.62, fill: 0.7, env: 0.5, bloom: 0.6, vig: 0.55, sat: 1.08, con: 0.45, tint: [1.04, 0.99, 0.98], th: 1.05, out: 0x1b1720 },
-        day: { crowd: 0.8, key: 0.72, hemi: 0.6, fill: 0.7, env: 0.6, bloom: 0.42, vig: 0.4, sat: 1.05, con: 0.35, tint: [1, 1, 1], th: 1.5, out: 0x6b7480 },
+        day: { crowd: 0.66, key: 0.5, hemi: 0.4, fill: 0.5, env: 0.42, bloom: 0.34, vig: 0.46, sat: 1.2, con: 0.5, tint: [1.01, 1, 0.99], th: 1.6, out: 0x4d5663, fog: 2.4 },
     };
 
     class Stage {
@@ -42,7 +42,7 @@
             if (this.field && this.look === look) { this.field.root.visible = true; this.scene.environment = this.fEnv; this.scene.fog = this.fFog; this.light(look); return this.field; }
             if (this.field) { dispose(this.field.root, true); this.fEnv.dispose(); }
             const f = this.field = HR3F.build(this.scene, this.r, { F: Object.assign({}, FIELD), look, team: { name: '대연초 야구부', short: '대연초', en: 'DAEYEON' }, park: 'normal', shadowSize: this.level > 1 ? 2048 : 1024, base: this.o.hr });
-            this.look = look; this.fEnv = this.scene.environment; this.fFog = this.scene.fog; this.base = { key: f.key.intensity, hemi: f.hemi.intensity, fill: f.fill.intensity, env: this.scene.environmentIntensity, exp: this.r.toneMappingExposure };
+            this.look = look; this.fEnv = this.scene.environment; this.fFog = this.scene.fog; { const k = LOOKS[look].fog, q = this.fFog; if (k && q) { if (q.near != null) { q.near *= k; q.far *= k; } else q.density /= k; } } this.base = { key: f.key.intensity, hemi: f.hemi.intensity, fill: f.fill.intensity, env: this.scene.environmentIntensity, exp: this.r.toneMappingExposure };
             // 관중석은 어둡게(기록이 먼저 보이게), 조명탑 눈부심은 줄임. 관중석 사진은 나중에 붙으면서 색을 다시 정하므로 set 을 감쌈
             const seen = new Set(); this.lamps = []; f.root.traverse(o => {
                 if (o.isSprite) { o.material.color.multiplyScalar(0.5); this.lamps.push(o); }

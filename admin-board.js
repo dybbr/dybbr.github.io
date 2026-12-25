@@ -42,6 +42,7 @@
             ['🙋', '출석 현황', () => shown('btnRollStats'), () => '출석률 · 선수별', () => press('btnRollStats')],
             ['🏠', '집 숙제', () => shown('btnHomework'), () => '숙제 내기 · 확인', () => press('btnHomework')],
             ['⚾', '선수 기록', () => shown('btnPlayerStats'), () => '타율 · 투수 순위', () => press('btnPlayerStats')],
+            ['🧊', '3D 기록실', () => shown('btnPlayerStats') && !!window.S3D, () => '돌려 보는 기록 비교', () => S3D.staff('sky'), true],   // 🧊 v2.246.0 (D54)
         ]],
         ['🎛 화면 · 기능 설정', [
             ['👕', '유니폼 접수', () => shown('btnToggleUniform'), () => onOff(stOf('btnToggleUniform')), () => press('btnToggleUniform')],

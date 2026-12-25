@@ -30,13 +30,14 @@
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
     <script src="cheer-songs.js?v=2.237.0"></script>
     <script src="song-stat.js?v=2.194.0"></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.185.0">
-    <link rel="stylesheet" href="growth.css?v=2.228.0">
-    <script src="player-stats.js?v=2.237.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
-    <script src="growth.js?v=2.240.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
+    <link rel="stylesheet" href="player-stats.css?v=2.246.0">
+    <link rel="stylesheet" href="growth.css?v=2.246.0">
+    <script src="player-stats.js?v=2.246.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
+    <script src="growth.js?v=2.246.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
-    <script src="roll.js?v=2.229.0"></script>   <!-- 📋 v2.229.0: 성장 리포트 안 출석 칸 -->
+    <script src="roll.js?v=2.246.0"></script>   <!-- 📋 v2.229.0: 성장 리포트 안 출석 칸 -->
     <script src="hw.js?v=2.230.0"></script>   <!-- 🏠 v2.230.0: 성장 리포트 안 집 숙제 칸 -->
+    <script src="stat3d/stat3d.js?v=2.246.0"></script>   <!-- 🧊 v2.246.0: 3D로 보기 (엔진은 단추를 누를 때 받음) -->
 
     <!-- 브라우저 캐시 원천 방지 메타태그 -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -1584,9 +1585,11 @@
                     </div>
                 </div>
                 <button type="button" id="grBtn" class="gr-open" hidden>📈 성장 리포트 보기 <small>그래프 · 기록 이정표 · 시즌 카드</small></button>
+                <div id="s3Box"></div>
                 <div id="psBox"></div>
             </div>
         `;
+        try { if (window.S3D) S3D.mount(document.getElementById('s3Box'), p); } catch (e) {}   // 🧊 v2.246.0: 3D로 보기 (시즌 기록 카드를 보는 사람과 같은 범위)
         try { if (window.PS) PS.mountCard(document.getElementById('psBox'), p); } catch (e) {}
         try {   // 📈 v2.228.0: 우리 아이(보호자) · 운영진만 성장 리포트 버튼
             const gb = document.getElementById('grBtn');

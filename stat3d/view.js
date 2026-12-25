@@ -33,7 +33,7 @@
             on(el, 'click', e => this.click(e)); on(window, 'resize', () => this.size()); on(document, 'visibilitychange', () => { this.s.lt = 0; });
             if (window.ResizeObserver) { this.ro = new ResizeObserver(() => { if (!this.sizing) this.size(true); }); this.ro.observe(this.q('.s3-hud')); }
         }
-        async start() { this.tabs(); this.size(); await this.show(this.o.tab && this.list().includes(this.o.tab) ? this.o.tab : this.list()[0]); if (!this.dead && !this.o.still) this.s.start(); }
+        async start() { this.tabs(); this.size(); await this.show(this.o.tab && this.list().includes(this.o.tab) ? this.o.tab : this.list()[0], this.o.S); if (!this.dead && !this.o.still) this.s.start(); }
         list() { return this.o.tabs.filter(id => SC[id] && (!SC[id].ok || SC[id].ok(this.ctx))); }
         tabs() { const L = this.list(), b = this.q('.s3-tabs'); b.hidden = L.length < 2; b.innerHTML = L.map(id => `<button type="button" role="tab" data-tab="${id}" aria-selected="${id === this.id}"${id === this.id ? ' class="on"' : ''}>${SC[id].icon} ${esc(SC[id].name)}</button>`).join(''); const on = b.querySelector('.on'); if (on && on.scrollIntoView) { const r = on.offsetLeft - (b.clientWidth - on.offsetWidth) / 2; b.scrollTo({ left: Math.max(0, r), behavior: this.reduced ? 'auto' : 'smooth' }); } }
         // 화면 크기 · 설명판이 가리는 만큼 가운데 옮기기
@@ -107,8 +107,8 @@
         async film() {
             if (!this.inst || this.saving) return; this.dlg('<b>🎬 영상을 만드는 중…</b><small>화면을 켜 둔 채로 잠깐 기다려 주세요</small><div class="bar"><i></i></div><div class="row"><button type="button" data-s3="dlgx">그만두기</button></div>'); this.stopFilm = false; await new Promise(r => setTimeout(r, 60));
             try { await this.o.need('film'); const W = 720, H0 = 1280, c = canvas(W, H0), x = c.getContext('2d', { alpha: false }), s = this.s, I = this.inst, sec = I.filmSec || 8, fps = 30, N = Math.round(sec * fps), bar = this.q('.s3-dlg .bar i'); let out;
-                await this.stagedSave(W, H0, async foot => { const o0 = Object.assign({}, s.ob), tc = s.touched; s.fly = null; if (I.filmStart) I.filmStart(); s.touched = true;
-                    out = await S3F.record(c, { fps, frames: N, bitrate: 9e6, stop: () => this.stopFilm || this.dead, draw: i => { const t = i / fps; if (I.film) I.film(t, sec); else s.ob.th = o0.th + smooth(i / N) * Math.PI * 2; s.place(); s._dt = 1 / fps; s.step(1 / fps); s.draw(i === 0); this.frame(x, W, H0, { foot }); if (bar) bar.style.width = (i / N * 100).toFixed(1) + '%'; } }); if (I.filmEnd) I.filmEnd(); Object.assign(s.ob, o0); s.touched = tc; });
+                await this.stagedSave(W, H0, async foot => { const o0 = Object.assign({}, s.ob), tc = s.touched; s.fly = null; if (I.filmStart) I.filmStart(); s.touched = true; let pi = -1;
+                    out = await S3F.record(c, { fps, frames: N, bitrate: 9e6, stop: () => this.stopFilm || this.dead, draw: i => { const t = i / fps; if (I.film) I.film(t, sec); else s.ob.th = o0.th + smooth(i / N) * Math.PI * 2; s.place(); for (s._dt = 1 / fps; pi < i; pi++) s.step(1 / fps); s.draw(i === 0); this.frame(x, W, H0, { foot }); if (bar) bar.style.width = (i / N * 100).toFixed(1) + '%'; } }); if (I.filmEnd) I.filmEnd(); Object.assign(s.ob, o0); s.touched = tc; });
                 if (this.stopFilm || !out) { this.dlg(null); return; } this.out(out.blob, out.ext); }
             catch (e) { console.warn(e); this.dlg('<b>이 기기에서는 영상을 만들 수 없어요</b><small>이미지 저장(📷)은 쓸 수 있어요.</small><div class="row"><button type="button" data-s3="dlgx">닫기</button></div>'); }
         }

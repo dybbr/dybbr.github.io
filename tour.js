@@ -52,6 +52,7 @@
         clearTimeout(kickT);
         kickT = setTimeout(() => {
             if (!fresh || seen() || ov) return;
+            if (window.S3D && S3D.isOpen()) { kickUntil = 0; kick(); return; }   // 🧊 v2.246.0: 3D 화면을 보는 중이면 닫을 때까지 기다림
             if (ready()) { start(); return; }
             if (Date.now() < kickUntil) kick(); else { fresh = false; blocked = false; again(); }   // 못 띄웠으면 다른 알림을 막지 않음
         }, 900);

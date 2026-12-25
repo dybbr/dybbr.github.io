@@ -315,8 +315,8 @@
     function rankHtml() {
         const st = rk.st, open = rk.open ? st.players.find(q => q.no + '|' + q.name === rk.open) : null;
         return `<div class="ps-top"><button type="button" data-ps-x="1" aria-label="닫기">✕</button><b>📊 선수 기록</b><small>${st.nGames}경기 · 운영진만 보여요</small></div>
-            <div class="ps-body"><div class="ps-seg"><button type="button" class="${rk.tab === 'bat' ? 'on' : ''}" data-ps-tab="bat">🏏 타자</button><button type="button" class="${rk.tab === 'pit' ? 'on' : ''}" data-ps-tab="pit">⚾ 투수</button></div>${rk.tab === 'pit' ? pitHtml() : batHtml()}
-            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><span style="display:flex;gap:6px">${window.GROW ? '<button type="button" data-ps-gr="1">📈 성장</button>' : ''}<button type="button" data-ps-c="1">닫기</button></span></div>${cardHtml(open, st.nGames, rk.recs)}</div></div>` : ''}</div>`;
+            <div class="ps-body">${window.S3D ? S3D.go('staff', { tab: 'sky' }, '🧊 3D로 비교하기', 'w', '전체 비교 · 별자리 · 시상대 · 팀 타구') : ''}<div class="ps-seg"><button type="button" class="${rk.tab === 'bat' ? 'on' : ''}" data-ps-tab="bat">🏏 타자</button><button type="button" class="${rk.tab === 'pit' ? 'on' : ''}" data-ps-tab="pit">⚾ 투수</button></div>${rk.tab === 'pit' ? pitHtml() : batHtml()}
+            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('player', open, '🧊 3D', '=') : ''}${window.GROW ? '<button type="button" data-ps-gr="1">📈 성장</button>' : ''}<button type="button" data-ps-c="1">닫기</button></span></div>${cardHtml(open, st.nGames, rk.recs)}</div></div>` : ''}</div>`;
     }
     function drawRank() { const el = document.getElementById('psRank'); if (el && rk.st) el.innerHTML = rankHtml(); }
     function openRank() {
@@ -403,7 +403,7 @@
         const card = x => { const q = x.top[0], im = ph(q);
             return `<button type="button" class="rkb-c" data-rk-cat="${x.l[0]}"><span class="rkb-ph">${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${esc(String(q.name).slice(0, 1))}</i></span><span class="rkb-t">${x.l[2]} ${x.l[1]}</span><b>${esc(q.name)}${x.top.length > 1 ? ` <small>외 ${x.top.length - 1}</small>` : ''}</b><em>${fmt(bv(q, x.l[0]), x.c[2])}</em></button>`; };
         box.hidden = false;
-        box.innerHTML = `<div class="rkb-h"><b>🏅 이번 시즌 1위</b><small>${st.nGames}경기</small><button type="button" data-rk-cat="${leads[0].l[0]}">순위 보드 ›</button></div>
+        box.innerHTML = `<div class="rkb-h"><b>🏅 이번 시즌 1위</b><small>${st.nGames}경기</small>${window.S3D ? S3D.go('team', { tab: leads[0].l[0] }, '🧊 3D 시상대', '=rkb-3d') : ''}<button type="button" data-rk-cat="${leads[0].l[0]}">순위 보드 ›</button></div>
             <div class="rkb-s">${leads.map(card).join('')}</div>
             ${ch ? `<div class="rkb-bk"><span aria-hidden="true">🦉</span><span>부캉이: <b>${ch.l[1]}</b>이 바뀌었캉! ${esc(ch.top[0].name)} 선수 · ${ch.c[1]} ${fmt(bv(ch.top[0], ch.l[0]), ch.c[2])} ${ch.l[2]}</span></div>` : ''}`;
         if (!box.dataset.rk) { box.dataset.rk = '1'; box.addEventListener('click', e => { const t = e.target.closest('[data-rk-cat]'); if (t) openBoard(t.dataset.rkCat); }); }
@@ -425,7 +425,7 @@
         const mx = Math.max(...R.L.map(q => q._v || 0), 0) || 1;
         const rows = R.L.map(q => { const p = rosterFind(q) || {}; const path = p.grade ? `${p.grade}/${p.no || p.name}` : '';
             return `<div class="ps-lr ${q._rk === 1 ? 't1' : ''}" ${path ? `data-rk-go="${esc(path)}"` : ''}><span class="rn">${medal(q._rk)}</span><div class="nm"><b>${esc(q.no)} ${esc(q.name)}</b><small>${p.grade && /^\d+$/.test(p.grade) ? p.grade + '학년' : ''}${p.pos && p.pos !== '-' ? ' · ' + esc(p.pos) : ''}</small><div class="bar"><i style="width:${Math.max(4, (q._v || 0) / mx * 100).toFixed(0)}%"></i></div></div><b class="v">${fmt(bv(q, bd.cat), c[2])}</b></div>`; }).join('');
-        el.innerHTML = `<div class="ps-popin rkb-in"><div class="ps-poph"><b>🏅 순위 보드</b><button type="button" data-rk-x="1">닫기</button></div>
+        el.innerHTML = `<div class="ps-popin rkb-in"><div class="ps-poph"><b>🏅 순위 보드</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('team', { tab: bd.cat }, '🧊 3D 시상대', '=') : ''}<button type="button" data-rk-x="1">닫기</button></span></div>
             <div class="ps-lds rkb-lds">${P.cats.map(k => { const x = LEAD.find(y => y[0] === k); return `<button type="button" class="ps-ld ${k === bd.cat ? 'on' : ''}" data-rk-c2="${k}"><i>${x[2]}</i><span>${x[1]}</span></button>`; }).join('')}</div>
             <div class="ps-lb"><div class="ps-lbh">${l[2]} ${c[1]} 순위 <small>TOP ${P.top}${c[2] >= 1 ? ' · 규정 타석(' + st.nGames * 2 + '타석) 넘은 선수' : ''}</small></div>${rows || '<p class="ps-empty" style="padding:0 12px 12px">아직 순위가 없어요.</p>'}</div>
             <p class="ps-note">대표님이 보낸 ${st.nGames}경기 기록으로 계산해요. 같은 기록이면 같은 등수예요. 이름을 누르면 선수 화면으로 가요.</p></div>`;
@@ -452,5 +452,15 @@
                 Promise.resolve(save(d)).then(r => { admDraft = null; setPub(r || d); }).catch(() => { t.disabled = false; }); } });
     }
 
-    window.PS = { load, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard, _k: { COLS, PCOLS, LEAD, GRPS, catRank, pub, bv, ranked, fmt, role, pitRows } };   // _k = 3D 화면(stat3d/)이 같이 쓰는 계산식 · 부문 목록
+    // ⬅️ v2.246.0: 뒤로 가기 (index.html closeTopLayer) — 순위 보드 → 선수 카드 → 선수 기록 화면 순서로 하나씩
+    const rkEl = () => [document.getElementById('rkBoard'), document.getElementById('psRank')];
+    function layers() { const [b, r] = rkEl(); return (b ? 1 : 0) + (r ? 1 + (rk.open ? 1 : 0) : 0); }
+    function closeTop() {
+        const [b, r] = rkEl();
+        if (b) { b.remove(); return true; }
+        if (!r) return false;
+        if (rk.open) { rk.open = null; drawRank(); return true; }
+        r.remove(); document.body.classList.remove('ps-open'); return true;
+    }
+    window.PS = { load, layers, closeTop, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard, _k: { COLS, PCOLS, LEAD, GRPS, catRank, pub, bv, ranked, fmt, role, pitRows } };   // _k = 3D 화면(stat3d/)이 같이 쓰는 계산식 · 부문 목록
 })();
