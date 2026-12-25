@@ -74,7 +74,7 @@
     let showOld = false;
     function barsHtml(p, mineV) {
         const c = p.cnt || [], tot = c.reduce((s, x) => s + x, 0), mx = Math.max(1, ...c);
-        return `<div class="vt-bars">${p.opts.map((o, i) => {
+        return `${window.S3D && tot ? S3D.go('menu', { tab: 'vote', id: p.id }, '🧊 3D로 보기', 'sm') : ''}<div class="vt-bars">${p.opts.map((o, i) => {
             const n = c[i] || 0, me = mineV.indexOf(i) !== -1, top = n && n === mx;
             return `<div class="vt-bar${me ? ' me' : ''}${top ? ' top' : ''}"><span class="vt-bl">${me ? '✓ ' : ''}${esc(o)}</span><span class="vt-bt"><u style="width:${Math.round(100 * n / mx)}%"></u></span><b>${n}<small>${tot ? Math.round(100 * n / (p.multi ? p.n || tot : tot)) + '%' : ''}</small></b></div>`;
         }).join('')}</div>`;

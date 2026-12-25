@@ -226,7 +226,7 @@
     function duesTab() {
         if (ED) return chargeEditor();
         if (CH) { const c = chById(CH); if (c) return chargeDetail(c); CH = ''; }
-        return `${D.sum ? sumHtml(D.sum) : ''}<button type="button" class="rl-go" data-fe-a="cnew">＋ 회비 걷기</button>
+        return `${D.sum ? sumHtml(D.sum) : ''}<button type="button" class="rl-go" data-fe-a="cnew">＋ 회비 걷기</button>${window.S3D && (D.charges || []).length ? S3D.go('menu', { tab: 'fee' }, '🧊 3D로 보기', 'w', '아이마다 동전 하나') : ''}
             ${(D.charges || []).map(chargeCard).join('') || '<p class="rl-empty" style="margin-top:12px">아직 걷는 회비가 없어요.</p>'}
             <p class="rl-tip" style="margin-top:10px">학부모는 🏠 오늘 탭에서 우리 아이 낼 돈 · 기한 · 입금 계좌만 봐요. 다른 집 납부는 안 보여요.</p>`;
     }
