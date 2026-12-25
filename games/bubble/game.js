@@ -266,7 +266,9 @@ const SFX = {
 };
 
 // ---------- 효과 ----------
+const on3 = () => !!(window.D3 && D3.on);   // [D53-02] 3D 화면이면 공 · 부캉이 · 불꽃은 view3d.js 가 그림 (글자 · 조준점 · 손가락만 여기서)
 function burst(x, y, col, n) {
+  if (on3()) { D3.fx.sparks(x, y, Math.min(n + 4, 18), [col, col, '#ffffff'], 24); return; }
   for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(60, 260); G.parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 40, life: rnd(.3, .6), max: .6, size: rnd(1.6, 4), col, g: 320, k: 'dot' }); }
   G.parts.push({ x, y, vx: 0, vy: 0, life: .28, max: .28, size: R * .7, col, g: 0, k: 'ring' });
   for (let i = 0; i < 2; i++) G.parts.push({ x: x + rnd(-12, 12), y: y + rnd(-12, 12), vx: 0, vy: -20, life: rnd(.3, .5), max: .5, size: rnd(5, 9), col: '#ffffff', g: 0, k: 'star' });
@@ -807,6 +809,7 @@ function updShot(dt) {
 
 // ---------- 그리기 ----------
 function ball(c, x, y, k, rot, alpha) {
+  if (on3()) return;
   const sp = SPR.balls[c]; if (!sp) return; const s = D * (k || 1) * 1.02;
   if (alpha != null) ctx.globalAlpha = alpha;
   if (rot) { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.drawImage(sp, -s / 2, -s / 2, s, s); ctx.restore(); } else ctx.drawImage(sp, x - s / 2, y - s / 2, s, s);
@@ -819,13 +822,14 @@ function otext(str, x, y, size, fill, stroke, lw, font, align) {
 }
 function render() {
   const k = SC * DPR; ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (bgCv) ctx.drawImage(bgCv, 0, 0); else { ctx.fillStyle = '#050818'; ctx.fillRect(0, 0, cv.width, cv.height); }
+  if (on3()) ctx.clearRect(0, 0, cv.width, cv.height); else if (bgCv) ctx.drawImage(bgCv, 0, 0); else { ctx.fillStyle = '#050818'; ctx.fillRect(0, 0, cv.width, cv.height); }
   const sh = G.shake > 0 ? G.shake * 9 : 0;
   ctx.setTransform(k, 0, 0, k, (sh ? rnd(-sh, sh) : 0) * k, (sh ? rnd(-sh, sh) : 0) * k);
   drawFrame(); drawGrid(); drawGuide(); drawLauncher(); drawShot(); drawTut(); drawFx(); drawCalls();
   if (G.flash > 0) { ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgba(255,255,255,${G.flash * .35})`; ctx.fillRect(0, 0, cv.width, cv.height); }
 }
 function drawFrame() {
+  if (on3()) return;
   const cy = ceilY() + G.shift * (G.mode === 'endless' ? 0 : 1), light = V === 'c';
   // 천장(전광판 받침)
   if (cy > 1) {
@@ -880,7 +884,7 @@ function drawLauncher() {
   const light = V === 'c', dx = Math.sin(G.ang), dy = -Math.cos(G.ang);
   // 팀 캐릭터
   const im = IMG['bk_' + G.bk] || IMG.bk_idle;
-  if (im) { const bh = clamp(H - DEAD_Y - 24, 96, 132), bw = im.width * bh / im.height, bob = G.bk === 'idle' ? Math.sin(G.t * 3) * 2 : G.bk === 'cheer' || G.bk === 'win' ? -Math.abs(Math.sin(G.t * 9)) * 8 : 0; ctx.drawImage(im, W - 8 - bw, H - 6 - bh + bob, bw, bh); }
+  if (im && !on3()) { const bh = clamp(H - DEAD_Y - 24, 96, 132), bw = im.width * bh / im.height, bob = G.bk === 'idle' ? Math.sin(G.t * 3) * 2 : G.bk === 'cheer' || G.bk === 'win' ? -Math.abs(Math.sin(G.t * 9)) * 8 : 0; ctx.drawImage(im, W - 8 - bw, H - 6 - bh + bob, bw, bh); }
   // 던지는 자리
   if (CTRL === 'sling') {
     const px = LX - dx * G.pull * .55, py = LY - dy * G.pull * .55;
@@ -888,7 +892,7 @@ function drawLauncher() {
     ctx.strokeStyle = '#a8723a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(LX - 1, LY + 44); ctx.lineTo(LX - 1, LY + 24); ctx.lineTo(LX - 30, LY - 5); ctx.stroke();
     ctx.strokeStyle = '#e0263c'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(LX - 30, LY - 6); ctx.lineTo(px, py); ctx.lineTo(LX + 30, LY - 6); ctx.stroke();
     drawCur(px, py);
-  } else {
+  } else if (!on3()) {
     ctx.save(); ctx.translate(LX, LY + R + 7); ctx.scale(1, .3);
     const gr = ctx.createRadialGradient(0, 0, 4, 0, 0, 44); gr.addColorStop(0, V === 'b' ? 'rgba(255,225,77,.9)' : 'rgba(54,230,255,.85)'); gr.addColorStop(.6, V === 'b' ? 'rgba(255,46,136,.35)' : 'rgba(255,46,136,.3)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = gr; ctx.beginPath(); ctx.arc(0, 0, 44, 0, TAU); ctx.fill(); ctx.restore();
@@ -898,13 +902,13 @@ function drawLauncher() {
   }
   // 다음 공
   const nx = LX - 86, ny = LY + 16;
-  ctx.fillStyle = light ? 'rgba(255,255,255,.85)' : 'rgba(5,8,24,.6)'; ctx.beginPath(); ctx.arc(nx, ny, 19, 0, TAU); ctx.fill();
-  ctx.lineWidth = 1.5; ctx.strokeStyle = light ? '#1f3fd0' : V === 'b' ? '#ffe14d' : '#36e6ff'; ctx.stroke();
+  if (!on3()) { ctx.fillStyle = light ? 'rgba(255,255,255,.85)' : 'rgba(5,8,24,.6)'; ctx.beginPath(); ctx.arc(nx, ny, 19, 0, TAU); ctx.fill();
+  ctx.lineWidth = 1.5; ctx.strokeStyle = light ? '#1f3fd0' : V === 'b' ? '#ffe14d' : '#36e6ff'; ctx.stroke(); }
   ball(G.next, nx, ny, .72);
   otext(T.next, nx, ny + 29, V === 'b' ? 7 : 10, light ? '#fff' : '#cfe0ff', light ? '#0b2a7a' : '#050818', 3, V === 'b' ? FPX : FNUM);
 }
 function drawCur(x, y) {
-  if (G.cur < 0 || G.shot) return;
+  if (G.cur < 0 || G.shot || on3()) return;
   const sc = .6 + .4 * G.reload;
   if (G.fire) { ctx.globalCompositeOperation = 'lighter'; const s = D * (2.6 + Math.sin(G.t * 18) * .25); const gr = ctx.createRadialGradient(x, y, 2, x, y, s / 2); gr.addColorStop(0, 'rgba(255,220,120,.95)'); gr.addColorStop(.4, 'rgba(255,110,30,.55)'); gr.addColorStop(1, 'rgba(255,60,0,0)'); ctx.fillStyle = gr; ctx.fillRect(x - s / 2, y - s / 2, s, s); ctx.globalCompositeOperation = 'source-over'; if (Math.random() < .6) G.parts.push({ x: x + rnd(-10, 10), y: y + rnd(-4, 8), vx: rnd(-20, 20), vy: rnd(-110, -50), life: .4, max: .4, size: rnd(3, 7), col: Math.random() < .5 ? '#ffb01a' : '#ff4b2e', g: 0, k: 'dot' }); }
   else if (SPR.glow[G.cur]) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = V === 'c' ? .35 : .6; const s = D * 2.2; ctx.drawImage(SPR.glow[G.cur], x - s / 2, y - s / 2, s, s); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
@@ -912,7 +916,7 @@ function drawCur(x, y) {
 }
 function drawShot() {
   const s = G.shot;
-  if (s) {
+  if (s && !on3()) {
     ctx.globalCompositeOperation = 'lighter';
     s.trail.forEach(([x, y], i) => { const a = (i + 1) / s.trail.length, g = SPR.glow[s.c], sz = D * (s.fire ? 2.6 : 1.5) * a; if (g) { ctx.globalAlpha = a * (V === 'c' ? .4 : .55); ctx.drawImage(g, x - sz / 2, y - sz / 2, sz, sz); } });
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
@@ -989,6 +993,6 @@ function bestMove(col) { // 시험용: 그 색 공으로 가장 많이 터지는
   return { ang: best, score: bn };
 }
 const bestAng = () => bestMove(G.cur).ang;
-window.__bubble = { ringK: () => ringK(), bestAng, bestMove, G, update, INNINGS, start, shoot, swap, callout, burst, hud, fit, land, mk, rowAt, cellX, cellY, setBk, showEnd, T };
+window.__bubble = { v3: { get SC() { return SC; }, get H() { return H; }, get LX() { return LX; }, get LY() { return LY; }, W, R, D, DEAD_Y, BALLS, CTRL: () => CTRL, eachBall, ceilY, render: () => render() }, ringK: () => ringK(), bestAng, bestMove, G, update, INNINGS, start, shoot, swap, callout, burst, hud, fit, land, mk, rowAt, cellX, cellY, setBk, showEnd, T };
 boot();
 })();

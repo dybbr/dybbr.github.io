@@ -85,7 +85,7 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
 </head>
 <body>
 <div id="app"></div>
-<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gtHide" class="gthide" hidden></div></footer>
+<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gt3d" class="gthide" hidden></div><div id="gtHide" class="gthide" hidden></div></footer>
 <script>
 // [D17-01] 게임 목록을 켜 둔 채 오래(30분 넘게) 다른 데 있다 돌아오면 한 번 새로 고침 → 새 게임 · 바뀐 목록이 바로 보이게 (목록 화면이라 하던 게임은 없음)
 (function () {
@@ -95,6 +95,20 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
     if (hiddenAt && Date.now() - hiddenAt > LONG) location.reload();
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });   // 뒤로 가기로 돌아올 때 옛 화면 그대로 꺼내지 않게
+})();
+</script>
+<script>
+// [D53-02] 게임 화면 3D ↔ 2D (../d3/boot.js 와 같은 저장: dy3d = 'off' 직접 끔 · dy3d.slow = 느린 폰이라 저절로 꺼진 날짜, 30일 뒤 다시 시도). 점수 · 기록은 어느 쪽이든 같음
+(function () {
+  const el = document.getElementById('gt3d'); let ls = null; try { ls = localStorage; ls.getItem('dy3d'); } catch (e) { return; }
+  try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
+  const draw = () => {
+    const off = ls.getItem('dy3d') === 'off', slow = !off && Date.now() - (+ls.getItem('dy3d.slow') || 0) < 30 * 864e5;
+    el.innerHTML = (off ? '게임 화면을 2D 로 해 두었어요 · ' : slow ? '이 폰에서는 느려서 2D 로 바꿔 두었어요 · ' : '게임 화면이 느리거나 폰이 뜨거워지나요? ') + '<button type="button">' + (off || slow ? '🧊 3D 로 보기' : '2D 로 바꾸기') + '</button>';
+    el.querySelector('button').onclick = () => { try { if (off || slow) { ls.removeItem('dy3d'); ls.removeItem('dy3d.slow'); ls.removeItem('dy3d.q'); } else ls.setItem('dy3d', 'off'); } catch (e) {} draw(); };
+    el.hidden = false;
+  };
+  draw();
 })();
 </script>
 <script>
