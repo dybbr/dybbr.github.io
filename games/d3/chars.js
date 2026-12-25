@@ -209,6 +209,16 @@
     g.play = (n, o) => { if (o) opt = o; else if (n !== cur) opt = {}; if (n === cur) return g; cur = n; if (!g.lockFace) { const f = FACE[n] || ['open', 'smile']; g.face(f[0], f[1]); } return g; };
     Object.defineProperty(g, 'now', { get: () => cur });
     g.hold = (ob, hand = 'R') => { const j = J['arm' + hand], s = new T.Group(); s.position.set(0, -.215, .02); s.add(ob); j.add(s); return s; };   // 손에 쥐기 (단위: 키 1)
+    // 휘는 팔: g.flex() 하면 팔꿈치가 굽는 팔로 바뀜. g.reach = { R: [손 x,y,z, 팔꿈치 x,y,z], L: … } (몸 자리, 키 = 1). 손이 얼굴 · 모자에 닿는 자세에
+    g.flex = () => {
+      if (g.fx) return g; J.armL.scale.setScalar(.001); J.armR.scale.setScalar(.001); const cl = D3.mat('ch_sl' + K.sleeve, { color: K.sleeve, roughness: .72, side: T.DoubleSide }), sk2 = D3.mat('ch_lm' + K.limb, { color: K.limb, roughness: .36, clearcoat: .55, clearcoatRoughness: .25 }, true), N = 16, M = 14;
+      const tube = m => { const q = new T.BufferGeometry(), n = (N + 1) * (M + 1), ix = []; q.setAttribute('position', new T.BufferAttribute(new Float32Array(n * 3), 3)); q.setAttribute('normal', new T.BufferAttribute(new Float32Array(n * 3), 3)); for (let i = 0; i < N; i++) for (let j = 0; j < M; j++) { const a = i * (M + 1) + j, b = a + M + 1; ix.push(a, a + 1, b, b, a + 1, b + 1); } q.setIndex(ix); const o = new T.Mesh(q, m); o.frustumCulled = false; o.castShadow = o.receiveShadow = true; body.add(o); return o; };
+      const v = () => new T.Vector3(), A = v(), E = v(), H = v(), P = v(), D = v(), U = v(), W = v(), X = v();
+      const draw = (o, t0, t1, rad) => { const p = o.geometry.attributes.position, nn = o.geometry.attributes.normal; let i = 0; W.set(0, 0, 1); for (let a = 0; a <= N; a++) { const k = a / N, t = t0 + (t1 - t0) * k, u = 1 - t; P.set(0, 0, 0).addScaledVector(A, u * u).addScaledVector(E, 2 * u * t).addScaledVector(H, t * t); D.set(0, 0, 0).addScaledVector(A, -2 * u).addScaledVector(E, 2 * u - 2 * t).addScaledVector(H, 2 * t).normalize(); U.crossVectors(W, D).normalize(); W.crossVectors(D, U).normalize(); const r = rad(k); for (let j = 0; j <= M; j++, i++) { const an = j / M * PI * 2, c = Math.cos(an), s = Math.sin(an); X.set(0, 0, 0).addScaledVector(U, c).addScaledVector(W, s); p.setXYZ(i, P.x + X.x * r, P.y + X.y * r, P.z + X.z * r); nn.setXYZ(i, X.x, X.y, X.z); } } p.needsUpdate = nn.needsUpdate = true; };
+      g.fx = { R: null, L: null }; for (const [h, s] of [['R', -1], ['L', 1]]) { const f = g.fx[h] = { limb: tube(sk2), slv: tube(cl), c: null }, hand = f.hand = new T.Group(), sh = D3.mesh(SPL(), cl, s * .178, Y.sh, 0); sh.scale.set(.078, .078, .075); body.add(sh); const m1 = D3.mesh(SPL(), sk2), m2 = D3.mesh(SPL(), sk2, -s * .04, .03, .03); m1.scale.set(.062, .075, .056); m2.scale.set(.026, .036, .028); hand.add(m1, m2); body.add(hand);
+        f.go = (q, dt) => { if (!f.c) f.c = q.slice(); for (let i = 0; i < 6; i++) f.c[i] = dt ? D3.damp(f.c[i], q[i], 22, dt) : q[i]; const c = f.c; A.set(s * .178, Y.sh, 0); H.set(c[0], c[1], c[2]); E.set(c[3], c[4], c[5]); draw(f.limb, .1, 1, k => .052 + .006 * k); draw(f.slv, 0, .4, k => .074 + .014 * k); hand.position.copy(H); D.copy(H).sub(E).normalize(); hand.quaternion.setFromUnitVectors(U.set(0, 1, 0), D); }; }
+      return g;
+    };
     g.snap = () => { st = null; g.tick(0); return g; };
     g.tick = dt => {
       tm += dt * (opt.rate || 1); const p = (POSE[cur] || POSE.idle)(tm, opt), q = { b: p.b || Z, h: p.h || Z, aL: p.aL || ZA, aR: p.aR || ZA, lL: p.lL || ZL, lR: p.lR || ZL, up: p.up || 0, sq: p.sq || 0, roll: p.roll || 0, tl: p.tl || 0 };
@@ -216,6 +226,7 @@
       for (const k in q) { if (Array.isArray(q[k])) for (let i = 0; i < q[k].length; i++) o[k][i] = f(o[k][i], q[k][i]); else o[k] = f(o[k], q[k]); } st = o;
       body.rotation.set(o.b[0], o.b[1], o.b[2]); J.head.rotation.set(o.h[0] + (g.look ? g.look[0] : 0), o.h[1] + (g.look ? g.look[1] : 0), o.h[2]);
       J.armL.rotation.set(o.aL[0], 0, o.aL[1]); J.armR.rotation.set(o.aR[0], 0, -o.aR[1]); J.legL.rotation.set(o.lL[0], 0, o.lL[1]); J.legR.rotation.set(o.lR[0], 0, -o.lR[1]); J.tail.rotation.y = o.tl + (K.tail === 'puff' || K.tail === 'curl' ? 0 : -.75);
+      if (g.fx) for (const h of ['R', 'L']) { const r = (g.reach || {})[h], s = h === 'R' ? -1 : 1; g.fx[h].go(r || [s * .335, .235 + S(tm * 2 + s) * .008, .05, s * .315, .37, .01], z ? 0 : dt); }
       roll.position.y = o.up; roll.rotation.x = o.roll; body.scale.set(1 - o.sq * .6, 1 + o.sq, 1 - o.sq * .6);
       blink -= dt; if (g.eye === 'open' || (!face && cur === 'idle')) { if (blink < 0) { eyes.material = decal(`e_${K.kind}_sleep`, eyesTex(K, 'sleep')); if (blink < -.12) { eyes.material = decal(`e_${K.kind}_open`, eyesTex(K, 'open')); blink = 2 + Math.random() * 4; } } }
     };

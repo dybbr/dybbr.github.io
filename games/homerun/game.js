@@ -22,6 +22,9 @@ const store = {
   get(k, d) { try { const v = localStorage.getItem(SP + k); return v === null ? d : JSON.parse(v); } catch { return d; } },
   set(k, v) { try { localStorage.setItem(SP + k, JSON.stringify(v)); } catch {} },
 };
+const on3 = () => !!(window.D3 && D3.on);   // [D53] 3D 화면이 켜져 있으면 구장 · 선수 · 공은 view3d.js 가 그리고, 여기서는 글자 · 고리 · 불꽃만
+let redo = false; for (const k of ['d3on', 'd3off']) addEventListener(k, () => { redo = true; });
+let B3 = null;                                // 이번 장면에서 2D 가 공을 그리려던 화면 자리 → 3D 공이 그대로 씀
 const RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 // ---------- 팀 색 → CSS ----------
@@ -471,6 +474,7 @@ function ballPosA(u) { // u: 0(손 떠남)~1(존 도착), 원근감 있게
   return { x, y, r: lerp(V.rFar, V.rNear, tt), tt, gy: lerp(V.mound.y, V.plate.y + V.rNear, tt) };
 }
 function drawSprite(k, x, y, h, flip, alpha = 1) {
+  if (on3()) return;
   const im = IMG[k], m = SPR[k]; if (!im) return;
   const s = h / m.body; g.save(); g.globalAlpha = alpha; g.translate(x, y); if (flip) g.scale(-1, 1);
   g.drawImage(im, -m.ax * s, -m.ay * s, im.width * s, im.height * s); g.restore();
@@ -507,6 +511,7 @@ function batPose(t) { // [앞 그림, 뒤 그림, 섞는 비율] — 숫자 = �
   return k <= 0 ? [SWF.end, null, 0] : k >= 1 ? [SWF.idle, null, 0] : [SWF.end, SWF.idle, smooth(k)];
 }
 function drawPoseItem(it, x, y, h, alpha) {
+  if (on3()) return;
   if (typeof it === 'string') return drawSprite(it, x, y, h, false, alpha);
   const im = IMG.swing; if (!im) return; const m = swTile(it), s = h / SW_BODY;
   g.save(); g.globalAlpha = alpha; g.drawImage(im, m[1], m[2], m[3], m[4], x + m[5] * s, y + m[6] * s, m[3] * s, m[4] * s); g.restore();
@@ -526,6 +531,7 @@ function pitTile(t) { // 지금 보여 줄 투수 그림 번호
   return 0;
 }
 function drawPitcher(t, x, y, h, flip) {
+  if (on3()) return;
   const P = PITCHERS[S.pt || 'rOver'], v = PV[P.pv], im = IMG['pv_' + P.pv]; if (!im) return;
   const m = v.M[pitTile(t)], s = h / PV_BODY, w = m[3] * s, hh = m[4] * s;
   g.save(); g.translate(x, y); if (flip) g.scale(-1, 1);
@@ -533,8 +539,8 @@ function drawPitcher(t, x, y, h, flip) {
 }
 function drawA(t) {
   // 투수
-  g.save(); const mg = g.createRadialGradient(V.mound.x, V.mound.y, 0, V.mound.x, V.mound.y, V.pitH * .9); mg.addColorStop(0, '#7a4a2ccc'); mg.addColorStop(.6, '#5a341f88'); mg.addColorStop(1, '#5a341f00');
-  g.fillStyle = mg; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .9, V.pitH * .14, 0, 0, 7); g.fill(); g.fillStyle = '#0007'; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .3, V.pitH * .05, 0, 0, 7); g.fill(); g.restore();
+  if (!on3()) { g.save(); const mg = g.createRadialGradient(V.mound.x, V.mound.y, 0, V.mound.x, V.mound.y, V.pitH * .9); mg.addColorStop(0, '#7a4a2ccc'); mg.addColorStop(.6, '#5a341f88'); mg.addColorStop(1, '#5a341f00');
+  g.fillStyle = mg; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .9, V.pitH * .14, 0, 0, 7); g.fill(); g.fillStyle = '#0007'; g.beginPath(); g.ellipse(V.mound.x, V.mound.y, V.pitH * .3, V.pitH * .05, 0, 0, 7); g.fill(); g.restore(); }
   drawPitcher(t, V.mound.x, V.mound.y, V.pitH, PITCHERS[S.pt || 'rOver'].lefty);
   if (opt.zone !== false && !(S.phase === 'hit' && S.hit?.cine && !S.hit.landed)) drawZone(t); // 홈런 카메라 중엔 존 숨김
   // 날아오는 공 (그림자 → 공)
@@ -558,11 +564,11 @@ function drawA(t) {
     const u = (t - b.rel) / b.T;
     if (u < 1.08) { // 1.08 을 넘으면 공이 카메라(포수) 뒤로 지나감
       const p = ballPosA(u);
-      g.save(); g.globalAlpha = .35 * p.tt; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, p.gy, p.r * 1.1, p.r * .3, 0, 0, 7); g.fill(); g.restore();
+      if (!on3()) { g.save(); g.globalAlpha = .35 * p.tt; g.fillStyle = '#000'; g.beginPath(); g.ellipse(p.x, p.gy, p.r * 1.1, p.r * .3, 0, 0, 7); g.fill(); g.restore(); }
       if (TRACE) drawTrace(u);
       drawRingA(t, u, p);
       drawBatter(t, V.batFoot.x, V.batFoot.y, V.batH);
-      drawBall(p.x, p.y, p.r, (t - b.rel) / 40 * (PITCH[b.k].spin ?? 1), b.gold ? '#ffc400' : null); if (b.gold) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
+      drawBall(p.x, p.y, p.r, (t - b.rel) / 40 * (PITCH[b.k].spin ?? 1), b.gold ? '#ffc400' : null); if (b.gold && !on3()) { g.save(); g.globalCompositeOperation = 'lighter'; g.globalAlpha = .45; g.fillStyle = '#ffc400'; g.beginPath(); g.arc(p.x, p.y, p.r, 0, 7); g.fill(); g.restore(); }
       return;
     }
   }
@@ -603,6 +609,7 @@ function drawRingA(t, u, p) {
   g.beginPath(); g.arc(end.x, end.y, R0 * (1 + 2.4 * k), 0, 7); g.stroke(); g.restore();
 }
 function drawBall(x, y, r, rot, glow) {
+  if (on3()) { const m = g.getTransform(); B3 = { x: (m.a * x + m.c * y + m.e) / DPR, y: (m.b * x + m.d * y + m.f) / DPR, r: r * Math.hypot(m.a, m.b) / DPR, r0: r, rot, glow }; return; }
   g.save(); g.translate(x, y); g.rotate(rot);
   if (glow) { g.shadowColor = glow; g.shadowBlur = r * 3; }
   g.drawImage(BALL, -r, -r, r * 2, r * 2); g.restore();
@@ -655,7 +662,7 @@ function hitLand(h) { // 공이 떨어질 자리 (A 화면 기준) — 처음 �
 }
 function cineNew(h) {
   if (MODE !== 'a' || S.tut || RM || HC === 'off' || VS || DU) return null;
-  if (HC_CUTS[HC].some(([k]) => k !== 'game' && !IMG[`hc_${k}_${HSET}`])) return null; // 그림이 아직 없으면 예전 화면으로
+  if (!on3() && HC_CUTS[HC].some(([k]) => k !== 'game' && !IMG[`hc_${k}_${HSET}`])) return null; // 그림이 아직 없으면 예전 화면으로
   let len = 0;
   const cuts = HC_CUTS[HC].map(([k, d, label]) => { const c = { k, s: len, d, label }; len += d; return c; });
   hint(''); // 아래 안내 글은 잠시 숨김 (자막·레터박스와 겹치지 않게)
@@ -687,8 +694,9 @@ function drawCine(t, c, sx, sy) {
     g.save(); g.translate(W / 2 + cam.x + sx, H / 2 + cam.y + sy); g.scale(cam.z, cam.z); g.translate(-W / 2, -H / 2);
     drawBg(); drawA(tw); drawFireworks(t); drawFX(t, true); g.restore(); return;
   }
-  g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H);
-  drawClip(cut.k, c.set, k, c.flip && (cut.k === 'fly' || cut.k === 'land'), 1.04 + .05 * k, sx, sy);
+  c.v3 = { k: cut.k, u: k, ce };
+  if (!on3()) { g.fillStyle = '#05070d'; g.fillRect(0, 0, W, H); }
+  if (!on3()) drawClip(cut.k, c.set, k, c.flip && (cut.k === 'fly' || cut.k === 'land'), 1.04 + .05 * k, sx, sy);
   const vg = g.createRadialGradient(W / 2, H / 2, V.md * .35, W / 2, H / 2, Math.max(W, H) * .78); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#0008'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   if (cut.k === 'fly' || cut.k === 'land') { // 비거리 숫자
     const m = cut.k === 'fly' ? Math.round(h.dist * lerp(.15, .97, k)) : Math.round(h.dist), x = PORT ? W / 2 : W * .84, y = H * (PORT ? .8 : .7), sz = V.md * (cut.k === 'land' ? .1 : .085);
@@ -895,7 +903,7 @@ function drawB(t) {
 
 // ---------- 그리기 공통 ----------
 function drawBg() {
-  const f = V.f; g.drawImage(V.im, f.ox, f.oy, f.iw, f.ih);
+  const f = V.f; if (!on3()) g.drawImage(V.im, f.ox, f.oy, f.iw, f.ih);
   const vg = g.createRadialGradient(W / 2, H * .55, V.md * .3, W / 2, H * .55, Math.max(W, H) * .8); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000a'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
   if (S.fever) { g.save(); g.globalAlpha = .12 + .08 * Math.sin(now() / 120); g.fillStyle = COL.ye; g.globalCompositeOperation = 'overlay'; g.fillRect(0, 0, W, H); g.restore(); }
 }
@@ -937,13 +945,14 @@ function drawText(f, e, u) {
 function frame() {
   requestAnimationFrame(frame);
   if (!V) return;
-  const t = now(); DT = clamp((t - lastFrame) / 16.67, 0, 3); lastFrame = t;
-  if (S.paused) return; // 일시정지: 마지막 그림 그대로
-  if (S.on && !S.ended) { if (MODE === 'b') stepRhythm(); else stepPitch(t); }
-  g.setTransform(DPR, 0, 0, DPR, 0, 0);
+  const t = S.paused ? S.pauseAt : now(); DT = clamp((t - lastFrame) / 16.67, 0, 3); lastFrame = t;
+  if (S.paused && !redo) return; // 일시정지: 마지막 그림 그대로 (3D 가 켜지거나 꺼지면 한 번만 다시 그림)
+  redo = false;
+  if (S.on && !S.ended && !S.paused) { if (MODE === 'b') stepRhythm(); else stepPitch(t); }
+  g.setTransform(DPR, 0, 0, DPR, 0, 0); B3 = null; if (on3()) g.clearRect(0, 0, W, H);
   { const k = 1 - Math.pow(.94, DT); cam.z = lerp(cam.z, cam.tz, k); cam.x = lerp(cam.x, cam.tx, k); cam.y = lerp(cam.y, cam.ty, k); }
   const sx = shake ? rnd(-shake, shake) : 0, sy = shake ? rnd(-shake, shake) : 0; shake *= Math.pow(.86, DT); if (shake < .4) shake = 0;
-  const cine = MODE === 'a' && S.on && S.phase === 'hit' && S.hit && S.hit.cine && !S.hit.landed && t >= S.hit.impact ? S.hit.cine : null; // [D7-08] 홈런 카메라
+  cam.sx = sx; cam.sy = sy; const cine = MODE === 'a' && S.on && S.phase === 'hit' && S.hit && S.hit.cine && !S.hit.landed && t >= S.hit.impact ? S.hit.cine : null; // [D7-08] 홈런 카메라
   if (cine) drawCine(t, cine, sx, sy); else {
   g.save(); g.translate(W / 2 + cam.x + sx, H / 2 + cam.y + sy); g.scale(cam.z, cam.z); g.translate(-W / 2, -H / 2);
   drawBg();
@@ -998,12 +1007,11 @@ function drawSpray(c) { // 타구 지도: 홈 아래 가운데, 펜스(122m)는 
 }
 function pause(on) {
   if (DU) return; // 대결은 멈출 수 없음
-  if (!S.on || S.ended) return; S.paused = on; $('pause').classList.toggle('on', on);
+  if (!S.on || S.ended) return; if (on) S.pauseAt = now(); S.paused = on; $('pause').classList.toggle('on', on);
   if (MODE === 'b' && ac) on ? ac.suspend() : ac.resume();
   if (bgmEl) on ? bgmEl.pause() : bgmEl.play().catch(() => {});
   if (!on) { const d = now() - S.pauseAt; for (const f of FX) f.t0 += d; for (const f of fireworks) f.t0 += d; for (const f of RB.flights) f.t0 += d; if (S.swing) S.swing.t += d; if (S.rec) S.rec.t += d;
     if (MODE !== 'b') { S.phaseT += d; if (S.ball) { S.ball.rel += d; S.ball.arrive += d; } if (S.hit) { S.hit.t0 += d; S.hit.impact += d; } if (S.charge) S.charge = null; } }
-  if (on) S.pauseAt = now();
   keepAwake(!on);
 }
 
@@ -1403,6 +1411,7 @@ async function realStart() {
 $('credit').textContent = String(credit).padStart(2, '0');
 titleInit();
 ready.then(() => { resize(); requestAnimationFrame(frame); if (AUTO && QS.has('go')) start(); });
+window.HR3 = { S, batPose, PV_WIND, PITCHERS, get V() { return V; }, get cam() { return cam; }, get W() { return W; }, get H() { return H; }, get B() { return B3; }, now: () => S.paused ? S.pauseAt : now(), get cine() { return S.on && S.phase === 'hit' && S.hit && S.hit.cine && !S.hit.landed && HR3.now() >= S.hit.impact ? S.hit.cine.v3 : null; } }; window.D3WAIT = ready; if (MODE !== 'a') window.D3NO = 1;
 // 확인용 훅 (캡처)
 window.HR = { S, PITCH, PITCHERS, DZ, get V() { return V; }, start, practice, tutDone: () => tutDone(), MODE, end: () => endGame(), at: ms => { FROZEN = ms; }, tap: (t, pos) => swing(t ?? now(), pos), target: t => tapTarget(t), ringR: () => ringR(), TZ, DAY, get VS() { return VS; }, get DU() { return DU; }, duThrow: (k, x, y) => { if (!DU) return; if (k) { DU.sel.k = k; DU.sel.cell = [x | 0, y | 0]; } duThrow(k ? undefined : true); }, freeze: on => { FROZEN = on ? performance.now() : null; if (on) { flash = 0; shake = 0; } } };
 })();

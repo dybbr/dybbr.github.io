@@ -515,10 +515,12 @@ function draw(dt) {
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.fillStyle = '#05080f'; g.fillRect(0, 0, W, H); if (!V) return;
   const kz = Math.min(1, dt * .006); cam.z += (cam.tz - cam.z) * kz; cam.x += (cam.tx - cam.x) * kz; cam.y += (cam.ty - cam.y) * kz; cam.shake *= Math.pow(.86, dt / 16);
   const z = cam.z * (RM ? 1 : 1 + Math.sin(T / 3800) * .004), sx = RM ? 0 : rnd(-1, 1) * cam.shake, sy = RM ? 0 : rnd(-1, 1) * cam.shake;
+  const d3 = !!(window.D3 && D3.on);   // [D53] 3D 화면이 켜져 있으면 구장 · 선수 · 공은 view3d.js 가 그리고, 여기서는 반짝이만
+  if (d3) { cam.sx = sx; cam.sy = sy; g.clearRect(0, 0, W, H); }
   g.save(); g.translate(W / 2 + sx, VH * .6 + sy); g.scale(z, z); g.translate(-W / 2 + cam.x, -VH * .6 + cam.y);
-  g.drawImage(V.im, V.ox, V.oy, V.iw, V.ih);
-  if (V.oy + V.ih < H) { g.fillStyle = '#0b0705'; g.fillRect(0, V.oy + V.ih - 1, W, H - V.oy - V.ih + 2); }
-  drawMotes(dt); drawPitcher(); drawBatter(); drawPitchBall(); drawHit(); drawParts(dt);
+  if (!d3) g.drawImage(V.im, V.ox, V.oy, V.iw, V.ih);
+  if (!d3 && V.oy + V.ih < H) { g.fillStyle = '#0b0705'; g.fillRect(0, V.oy + V.ih - 1, W, H - V.oy - V.ih + 2); }
+  drawMotes(dt); if (!d3) { drawPitcher(); drawBatter(); drawPitchBall(); drawHit(); } drawParts(dt);
   g.restore();
   // 화면 가장자리 어둡게 (사진과 글자가 잘 섞이게)
   const vg = g.createLinearGradient(0, 0, 0, VH * .34); vg.addColorStop(0, 'rgba(5,8,15,.62)'); vg.addColorStop(1, 'rgba(5,8,15,0)'); g.fillStyle = vg; g.fillRect(0, 0, W, VH * .34);
@@ -539,7 +541,7 @@ function frame(now) {
 }
 
 // ---------- 시작 ----------
-resize();
+resize(); window.D3WAIT = ready; for (const k of ['d3on', 'd3off']) addEventListener(k, () => { if (S.paused) draw(0); });
 if (window.DYRank) DYRank.setup({ game: 'quiz', modes: { [MODE]: CFG.modeKo || '3이닝' }, unit: '점' });
 ready.then(() => {
   resize(); $('load').classList.add('off'); setTimeout(() => $('load').remove(), 500); showTitle(); requestAnimationFrame(frame);
@@ -553,6 +555,7 @@ ready.then(() => {
   }  if (netShown() && !DEMO) { const c = window.DYNet.roomFromUrl(); if (c) setTimeout(() => netOpen(c), 300); }   // [D36-01] QR(?room=1234)로 들어옴
 });
 // 자동 플레이 · 점검용
+window.__q3 = { S, cam, WIND, ballU, ballPos, batPose, get V() { return V; }, get T() { return T; }, get W() { return W; }, get VH() { return VH; } };
 window.__q = { S, get NB() { return NB; }, netOpen, start: startGame, pause, resume, state: () => ({ phase: S.phase, inn: S.inn, outs: S.outs, score: S.score, runs: S.runs, nQ: S.nQ, nOK: S.nOK, paused: S.paused, q: S.q && { text: S.q.text, ans: S.q.ans, cat: S.q.cat, choices: S.q.choices }, lock: S.lock }),
   solve(ok = true) { const q = S.q; if (!q || S.lock) return false; const v = ok ? q.ans : q.choices.find(c => c !== q.ans); answer(v, [...$('ans').children].find(b => b.dataset.v === v)); return true; } };
 })();
