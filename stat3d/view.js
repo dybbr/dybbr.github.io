@@ -27,7 +27,7 @@
         constructor(el, o) {
             this.el = el; this.o = o; this.ctx = o.ctx; this.kit = o.kit; this.look = LOOK.some(l => l[0] === ls('daeyeon_s3_look')) ? ls('daeyeon_s3_look') : 'night'; if (o.look) this.look = o.look; this.q = s => el.querySelector(s); this.no = 0;
             this.reduced = !!(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches);
-            this.s = new S3E.Stage(this.q('.s3-cv'), { hr: this.kit.hr, reduced: this.reduced, level: o.level, keep: o.keep, onLost: () => this.fail('3D 화면이 멈췄어요', '휴대폰 메모리가 모자라면 생길 수 있어요. 닫았다가 다시 열어 주세요.') });
+            this.s = new S3E.Stage(this.q('.s3-cv'), { hr: this.kit.hr, reduced: this.reduced, level: o.level, keep: o.keep, onLost: () => this.dead || this.fail('3D 화면이 멈췄어요', '휴대폰 메모리가 모자라면 생길 수 있어요. 닫았다가 다시 열어 주세요.') });
             this.s.onTap = d => { this.hint(); if (this.inst && this.inst.pick) { this.inst.pick(d); this.hud(); } }; this.s.onStep = (dt, t) => { if (this.inst && this.inst.step) this.inst.step(dt, t); };
             this.evs = []; const on = (t, n, f, c) => { t.addEventListener(n, f, c); this.evs.push(() => t.removeEventListener(n, f, c)); };
             on(el, 'click', e => this.click(e)); on(window, 'resize', () => this.size()); on(document, 'visibilitychange', () => { this.s.lt = 0; });

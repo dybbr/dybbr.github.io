@@ -58,7 +58,7 @@
 
     // ---------- 자료 모으기 ----------
     const hist = () => typeof closeTopLayer !== 'function';   // player.html 은 브라우저 뒤로 가기로 닫음 (index.html 은 closeTopLayer 가 맡음)
-    const recsOf = () => window.PS ? PS.load().catch(e => { if (/로그인|권한|인증/.test(e && e.message)) throw e; return []; }).then(r => Array.isArray(r) ? r : []) : Promise.resolve([]);
+    const recsOf = () => window.PS ? PS.load().then(r => Array.isArray(r) ? r : []) : Promise.reject(new Error('player-stats.js 없음'));   // 못 받으면 0으로 보이지 않게 안내 창으로
     const staff = () => !!(window.PS && PS.isStaff());
     const mine = p => { try { return !!(window.GROW && GROW.canSee && GROW.canSee(p)); } catch (e) { return false; } };
     function snap() { try { const s = JSON.parse(localStorage.getItem('daeyeon_snap') || 'null'); return s && s.data ? s.data : {}; } catch (e) { return {}; } }
