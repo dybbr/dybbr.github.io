@@ -150,8 +150,9 @@ function pat(x, key, cells) {
   if (!c) { const s = Math.max(32, Math.round(cells * L.tex)); c = document.createElement('canvas'); c.width = c.height = s; c.getContext('2d').drawImage(img, 0, 0, s, s); PATS.set(id, c); }
   return x.createPattern(c, 'repeat');
 }
-function strip(row, par) {
-  const key = [row.type, row.label || '', row.dir || 0, par, row.v || 0].join('|');
+const on3 = () => !!(window.D3 && D3.on);   // [D53-03] 3D 화면이면 바닥 · 사람 · 공은 view3d.js 가 그림 (점수 글자 · 터치 표시만 여기서)
+function strip(row, par, bare) {          // bare = 베이스 · 홈 그림 빼고 (3D 는 진짜 물건을 놓음)
+  const key = [row.type, row.label || '', row.dir || 0, par, row.v || 0, bare ? 1 : 0].join('|');
   let c = STRIPS.get(key); if (c) return c;
   const t = L.tex, n = L.cols + 2 * L.M, w = n * t, x0 = L.M * t, fw = L.cols * t, mid = x0 + fw / 2;
   c = document.createElement('canvas'); c.width = w; c.height = t; const x = c.getContext('2d');
@@ -188,7 +189,7 @@ function strip(row, par) {
   if (ty === 'base' || ty === 'start') {
     if (ty === 'base' || row.label !== 'START') {
       const p = pat(x, 'dirt', 3); x.save(); x.beginPath(); x.ellipse(mid, t * 0.52, t * 1.25, t * 0.46, 0, 0, 6.3); x.fillStyle = p || '#b06a3a'; x.fill(); x.restore();
-      if (IMG.base) { const bw = t * 0.86, bh = bw * IMG.base.height / IMG.base.width; x.drawImage(IMG.base, mid - bw / 2, t * 0.5 - bh / 2, bw, bh); }
+      if (IMG.base && !bare) { const bw = t * 0.86, bh = bw * IMG.base.height / IMG.base.width; x.drawImage(IMG.base, mid - bw / 2, t * 0.5 - bh / 2, bw, bh); }
       text(row.label, mid - t * 2.3, 0.5); text(row.label, mid + t * 2.3, 0.5);
     } else {
       x.strokeStyle = chalk(0.7); x.lineWidth = t * 0.05; x.beginPath(); x.ellipse(mid, t * 0.5, t * 0.62, t * 0.36, 0, 0, 6.3); x.stroke();
@@ -198,7 +199,7 @@ function strip(row, par) {
   if (ty === 'home') {
     x.strokeStyle = chalk(0.85); x.lineWidth = t * 0.055;
     x.strokeRect(mid - t * 1.75, t * 0.12, t * 1.0, t * 0.76); x.strokeRect(mid + t * 0.75, t * 0.12, t * 1.0, t * 0.76);
-    if (IMG.plate) { const bw = t * 0.92, bh = bw * IMG.plate.height / IMG.plate.width; x.drawImage(IMG.plate, mid - bw / 2, t * 0.52 - bh / 2, bw, bh); }
+    if (IMG.plate && !bare) { const bw = t * 0.92, bh = bw * IMG.plate.height / IMG.plate.width; x.drawImage(IMG.plate, mid - bw / 2, t * 0.52 - bh / 2, bw, bh); }
     text('HOME', mid - t * 3.1, 0.42, 0.9); text('HOME', mid + t * 3.1, 0.42, 0.9);
   }
   // 위쪽 그늘(줄이 살짝 파인 느낌) + 경기장 밖 어둡게 + 옆줄
@@ -383,10 +384,10 @@ function setPause(on) {
 }
 
 /* ---------- 효과 ---------- */
-function dust(wx, wy, n) { for (let i = 0; i < n; i++) G.parts.push({ wx, wy, ox: 0, oy: 0, vx: (Math.random() - 0.5) * 1.6, vy: -0.3 - Math.random() * 0.6, life: 0, max: 0.35, size: 0.1 + Math.random() * 0.08, col: 'rgba(230,200,160,', kind: 'dust' }); }
-function spark(wx, wy, col, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 1.5 + Math.random() * 2.5; G.parts.push({ wx, wy, ox: 0, oy: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 0, max: 0.5 + Math.random() * 0.2, size: 0.07 + Math.random() * 0.06, col, kind: 'spark' }); } }
+function dust(wx, wy, n) { if (on3()) { const q = P(wx, wy); D3.fx.dust(q.x, q.y, n * 2, '#d9b48c'); } for (let i = 0; i < n; i++) G.parts.push({ wx, wy, ox: 0, oy: 0, vx: (Math.random() - 0.5) * 1.6, vy: -0.3 - Math.random() * 0.6, life: 0, max: 0.35, size: 0.1 + Math.random() * 0.08, col: 'rgba(230,200,160,', kind: 'dust' }); }
+function spark(wx, wy, col, n) { if (on3()) { const q = P(wx, wy); D3.fx.sparks(q.x, q.y, n + 6, [col, '#ffffff']); } for (let i = 0; i < n; i++) { const a = Math.random() * 6.28, v = 1.5 + Math.random() * 2.5; G.parts.push({ wx, wy, ox: 0, oy: 0, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 1, life: 0, max: 0.5 + Math.random() * 0.2, size: 0.07 + Math.random() * 0.06, col, kind: 'spark' }); } }
 function pop(wx, wy, text, col) { G.pops.push({ wx, wy, text, col, life: 0 }); }
-function confetti() { const cs = ['#36e6ff', '#ff2e88', '#ffd23f', '#7dffb0', '#ffffff']; for (let i = 0; i < 90; i++) G.conf.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 260, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10, c: cs[i % cs.length], s: 5 + Math.random() * 6 }); }
+function confetti() { if (on3()) { D3.fx.confetti(110); return; } const cs = ['#36e6ff', '#ff2e88', '#ffd23f', '#7dffb0', '#ffffff']; for (let i = 0; i < 90; i++) G.conf.push({ x: Math.random() * W, y: -20 - Math.random() * H * 0.4, vx: (Math.random() - 0.5) * 120, vy: 180 + Math.random() * 260, r: Math.random() * 6.28, vr: (Math.random() - 0.5) * 10, c: cs[i % cs.length], s: 5 + Math.random() * 6 }); }
 
 /* ---------- 한 프레임 계산 ---------- */
 function update(dt) {
@@ -522,9 +523,13 @@ function drawWorld() {
   list.push({ wy: py - 0.01, f() { drawPlayer(px, py, e); } });
   list.sort((a, b) => b.wy - a.wy);
   for (const s of list) s.f();
+  drawParts(); drawPops();
+}
+function drawParts() {
   // 먼지·반짝이
   for (const a of G.parts) { const q = P(a.wx, a.wy), k = 1 - a.life / a.max, x = q.x + a.ox * q.s, y = q.y + a.oy * q.s, s = a.size * q.s * (a.kind === 'dust' ? 1 + a.life * 3 : k); g.fillStyle = a.kind === 'dust' ? a.col + (0.5 * k) + ')' : a.col; g.globalAlpha = a.kind === 'dust' ? 1 : k; g.beginPath(); g.arc(x, y, s, 0, 6.3); g.fill(); g.globalAlpha = 1; }
-  // 점수 글자
+}
+function drawPops() {   // 점수 글자
   for (const a of G.pops) { const q = P(a.wx, a.wy + a.life * 0.9), k = a.life < 0.6 ? 1 : 1 - (a.life - 0.6) / 0.3, fs = Math.max(15, Math.round(q.s * 0.36)); g.globalAlpha = k; g.font = `900 ${fs}px "BRGame","Noto Sans KR",sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineWidth = 4; g.strokeStyle = 'rgba(5,8,30,.85)'; g.strokeText(a.text, clamp(q.x, 50, W - 50), q.y); g.fillStyle = a.col; g.fillText(a.text, clamp(q.x, 50, W - 50), q.y); g.globalAlpha = 1; }
 }
 function drawPlayer(px, py, e) {
@@ -552,6 +557,7 @@ function drawPlayer(px, py, e) {
   bb(im, 0, 0, im.width, im.height, px, py, hC, o);
 }
 function drawOverlay() {
+  if (on3()) { drawFront(); return; }
   // 조명·가장자리 어둡게
   if (L.persp) {
     const yFar = P(0, cam.y + L.far + 1).y, fh = (H - yFar) * 0.22, fog = g.createLinearGradient(0, yFar - 6, 0, yFar + fh);
@@ -568,7 +574,10 @@ function drawOverlay() {
   g.save(); g.globalCompositeOperation = 'lighter';
   for (const sx of [0.08, 0.92]) { const gr = g.createRadialGradient(W * sx, L.top - 30, 0, W * sx, L.top - 30, Math.max(W, H) * 0.7); gr.addColorStop(0, 'rgba(170,215,255,.20)'); gr.addColorStop(0.5, 'rgba(120,170,255,.05)'); gr.addColorStop(1, 'rgba(120,170,255,0)'); g.fillStyle = gr; g.fillRect(0, 0, W, H); }
   g.restore();
-  for (const c of G.conf) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); g.restore(); }
+  drawFront();
+}
+function drawFront() {
+  if (!on3()) for (const c of G.conf) { g.save(); g.translate(c.x, c.y); g.rotate(c.r); g.fillStyle = c.c; g.fillRect(-c.s / 2, -c.s / 4, c.s, c.s / 2); g.restore(); }
   drawTouch();
   if (G.flash > 0) { g.fillStyle = G.state === 'clear' ? `rgba(255,255,255,${G.flash * 0.5})` : `rgba(255,40,70,${G.flash * 0.45})`; g.fillRect(0, 0, W, H); }
   if (G.fade > 0) { g.fillStyle = `rgba(4,7,26,${G.fade})`; g.fillRect(0, 0, W, H); }
@@ -576,6 +585,7 @@ function drawOverlay() {
 function draw() {
   g.setTransform(DPR, 0, 0, DPR, 0, 0); g.imageSmoothingQuality = 'high';
   if (!G) { g.clearRect(0, 0, W, H); return; }
+  if (on3()) { g.clearRect(0, 0, W, H); drawPops(); drawOverlay(); return; }
   g.fillStyle = '#04071a'; g.fillRect(0, 0, W, H);
   g.save(); if (G.shake > 0) { const m = G.shake * 16; g.translate((Math.random() - 0.5) * m, (Math.random() - 0.5) * m); }
   if (L.persp) drawBackdrop();
@@ -810,7 +820,8 @@ function initTitle() {
   syncSnd();
 }
 initTitle(); layout();
-window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove };
+window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove, start: s => { newGame(); if (s) { G.seed = s; buildCourse(); } }, update, draw, v3: { cam, rowAt, strip, obsX, fastState, P, ease, get W() { return W; }, get H() { return H; } } };
+window.D3NO = VIEW !== 'c';
 $('#bStart').classList.add('wait'); $('#bStart span').textContent = '불러오는 중…';
 loadAll().then(() => {
   READY = true; $('#bStart').classList.remove('wait'); $('#bStart span').textContent = '▶ 게임 시작';

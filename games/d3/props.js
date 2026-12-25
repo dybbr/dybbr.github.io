@@ -42,8 +42,24 @@
   D3.many = (geo, mat, max = 160, sh = true, tint) => {
     const o = new T.InstancedMesh(geo, mat, max), m = new T.Matrix4(), q = new T.Quaternion(), e = new T.Euler(), s = new T.Vector3(), v = new T.Vector3(), c = new T.Color(); o.count = 0; o.frustumCulled = false; o.castShadow = o.receiveShadow = !!sh; if (tint) for (let i = 0; i < max; i++) o.setColorAt(i, c.set('#ffffff')); let n = 0;
     o.begin = () => { n = 0; }; o.put = (x, y, z, r, rx = 0, ry = 0, rz = 0, col) => { if (n >= max) return; if (r.length) s.set(r[0], r[1], r[2]); else s.setScalar(r); m.compose(v.set(x, -y, z), q.setFromEuler(e.set(rx, ry, rz)), s); o.setMatrixAt(n, m); if (tint) o.setColorAt(n, c.set(col || '#ffffff')); n++; };
+    o.putM = M => { if (n < max) o.setMatrixAt(n++, M); };
     o.end = () => { o.count = n; o.instanceMatrix.needsUpdate = true; if (tint) o.instanceColor.needsUpdate = true; }; return o;
   };
+  // 바닥을 높은 데서 내려다보는 장면(hcam)에서 물건이 위아래로 늘어나 보이지 않게 세우기
+  //   th = 그 자리를 내려다보는 각도, up = 보이고 싶은 각도(0 = 앞에서 본 것처럼, th = 진짜 그대로). s = 크기(수 또는 [x,y,z])
+  // 비스듬히 내려다보는 바닥(D3.slope): th = 내려다보는 각도, (ox, oy) = 기준 자리(무대 px). 안쪽 좌표는 x 오른쪽 · y 바닥 위 · z 앞, 단위 px
+  //   g.at(sx, sy, y) → 화면 자리 (sx, sy) 에 보이는 바닥(높이 y) 점 { x, z, k }. k 를 크기에 곱하면 화면에서 딱 그 px 크기
+  const SM = new T.Matrix4(), SE = new T.Euler();
+  D3.slope = (th, ox, oy) => {
+    const g = new T.Group(), E = new T.Vector3(), P = new T.Vector3(), N = new T.Vector3(), O = new T.Vector3(); g.set = (a, x, y) => { th = a; g.rotation.x = a; g.position.set(x, -y, 0); }; g.set(th, ox, oy);
+    g.at = (sx, sy, y = 0) => { const L = D3.L, bx = D3.eyeBase.x == null ? L.cx : D3.eyeBase.x, by = D3.eyeBase.y == null ? L.cy : D3.eyeBase.y; E.set(bx, -by, D3.EYE); P.set(sx, -sy, 0).sub(E); N.set(0, Math.cos(th), Math.sin(th)); O.copy(g.position).addScaledVector(N, y); const t = (N.dot(O) - N.dot(E)) / N.dot(P); P.multiplyScalar(t).add(E); const k = (D3.EYE - P.z) / D3.EYE, w = P.clone(); P.sub(g.position); const c = Math.cos(th), s = Math.sin(th); return { x: P.x, z: -P.y * s + P.z * c, k, w }; };
+    // 세우기: 바닥 높이 y, 발이 화면 (sx, sy), 키 h px. up = 보이고 싶은 각도(0 = 앞모습), 숨은 바닥 기울기만큼 눕혀서 화면에선 똑바로
+    g.stand = (o, sx, sy, h, yaw = 0, { y = 0, up = .5, rx = 0, rz = 0, sx: wx = 1, sy: wy = 1 } = {}) => { const q = g.at(sx, sy, y), s = h * q.k; o.matrixAutoUpdate = false; o.matrix.makeTranslation(q.x, y, q.z).multiply(SM.makeRotationX(up - th)).multiply(SM.makeRotationFromEuler(SE.set(rx, yaw, rz, 'YXZ'))).multiply(SM.makeScale(s * wx, s * wy, s * wx)); o.matrixWorldNeedsUpdate = true; return q; };
+    return g;
+  };
+  const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler();
+  D3.standM = (out, x, y, z, th, up, yaw = 0, s = 1, rx = 0, rz = 0) => { out.makeTranslation(x, y, z).multiply(M1.makeRotationX(-th)).multiply(M1.makeScale(1, Math.cos(th), 1)).multiply(M1.makeRotationX(up)).multiply(M2.makeRotationFromEuler(E1.set(rx, yaw, rz, 'YXZ'))); return out.multiply(s.length ? M1.makeScale(s[0], s[1], s[2]) : M1.makeScale(s, s, s)); };
+  D3.stand = (o, ...a) => { o.matrixAutoUpdate = false; D3.standM(o.matrix, ...a); o.matrixWorldNeedsUpdate = true; return o; };
   D3.balls = (name, max) => D3.many(D3.geo('ballLo', () => new T.SphereGeometry(1, 28, 20)), D3.ballMat(name), max);
   // 네모 칸을 이어 붙인 조각 (펜토미노 · 테트로미노). cells=[{x,y}] , u=한 칸 크기. 바닥 z=0, 칸마다 볼록한 윗면
   D3.poly = (cells, u = 40, { d = 9, r = .16, gap = .035, cush = 5, bev = 1.6 } = {}) => {
@@ -59,9 +75,20 @@
   };
   // 3D 물건 묶음을 그림 한 장으로 (창 안 설명 그림). bg = 바탕색
   D3.snap = (ob, { w = 640, h = 360, fov = 30, pos = [0, -120, 700], at = [0, 0, 0], bg = '#dfe8f7', r = 300, type = 'image/png' } = {}) => {
-    const s = new T.Scene(), c = new T.PerspectiveCamera(fov, w / h, 10, 5000), k = new T.DirectionalLight(0xfff3dc, 2.4), R = D3.R; s.background = bg.isTexture ? bg : new T.Color(bg); s.environment = D3.scene.environment; s.environmentIntensity = D3.scene.environmentIntensity; k.castShadow = R.shadowMap.enabled; k.position.set(at[0] - 260, at[1] + 420, 600); k.target.position.set(...at); Object.assign(k.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 50, far: 2000 }); k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = 1; k.shadow.radius = 3;
-    s.add(ob, k, k.target, new T.HemisphereLight(0xcfe0ff, 0x6a5a48, 1.0)); c.position.set(...pos); c.lookAt(...at); R.setPixelRatio(1); R.setSize(w, h, false); R.render(s, c); let u = ''; try { u = D3.cv.toDataURL(type, .9); } catch (e) {} s.remove(ob); k.shadow.map && k.shadow.map.dispose(); D3.fit(); D3.R.render(D3.scene, D3.cam); return u;
+    const s = new T.Scene(), c = new T.PerspectiveCamera(fov, w / h, 10, 5000), k = new T.DirectionalLight(0xfff3dc, 2.4), R = D3.R; s.background = !bg ? null : bg.isTexture ? bg : new T.Color(bg); s.environment = D3.scene.environment; s.environmentIntensity = D3.scene.environmentIntensity; k.castShadow = R.shadowMap.enabled; k.position.set(at[0] - 260, at[1] + 420, 600); k.target.position.set(...at); Object.assign(k.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 50, far: 2000 }); k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = 1; k.shadow.radius = 3;
+    s.add(ob, k, k.target, new T.HemisphereLight(0xcfe0ff, 0x6a5a48, 1.0)); c.position.set(...pos); c.lookAt(...at); R.setPixelRatio(1); R.setSize(w, h, false); let u = '';
+    try {
+      if (bg) { R.render(s, c); u = D3.cv.toDataURL(type, .9); }
+      else {   // 뒤가 비치는 사진: 검은 바탕 · 흰 바탕으로 두 번 찍어 투명한 정도를 계산
+        const P = ['#000000', '#ffffff'].map(b => { s.background = new T.Color(b); R.render(s, c); return D3.canvas(w, h, g => g.drawImage(D3.cv, 0, 0, w, h)).getContext('2d'); }), A = P[0].getImageData(0, 0, w, h), B = P[1].getImageData(0, 0, w, h).data, d = A.data;
+        for (let i = 0; i < d.length; i += 4) { const al = 255 - Math.max(0, B[i + 1] - d[i + 1]); if (al > 0) for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, d[i + j] * 255 / al); d[i + 3] = al; }
+        P[0].putImageData(A, 0, 0); u = P[0].canvas.toDataURL('image/png');
+      }
+    } catch (e) {}
+    s.remove(ob); k.shadow.map && k.shadow.map.dispose(); D3.fit(); D3.R.render(D3.scene, D3.cam); return u;
   };
+  // 창(카드 · 결과) 안의 2D 그림도 3D 로 찍은 사진으로: D3.photos([[선택자, () => 물건, 옵션]]) — 한가할 때 한 장씩
+  D3.photos = list => { const go = () => { const l = list.shift(); if (!l) return; if (!D3.on) return; const [sel, mk, o = {}] = l, g = mk(), u = D3.snap(g, { w: 160, h: 200, bg: null, fov: 20, pos: [0, 60, 330], at: [0, 47, 0], ...o }); if (u) { const st = document.createElement('style'); st.textContent = `html.d3 ${sel} { background:url(${u}) center bottom/contain no-repeat !important; }`; document.head.append(st); } setTimeout(go, 160); }; setTimeout(go, 900); };
   // 3D 숫자 · 물건이 톡 튀는 도우미
   D3.pulse = (o, to = 1.2, dur = .28) => { const s = o.scale.x; D3.tween(dur, k => o.scale.setScalar(s * (1 + (to - 1) * Math.sin(k * Math.PI))), () => o.scale.setScalar(s)); };
   // 판 게임의 뒤판: 두꺼운 네온 테 + 어두운 유리

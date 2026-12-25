@@ -98,6 +98,14 @@ async function boot() {
   const heroNew = o => new Runner(Object.assign({ who: 'bk', name: C.team.mascot, human: true }, o));
   const rivalNew = (i, o) => new Runner(Object.assign({ who: C.rivals[i].id, name: C.rivals[i].name, color: C.rivals[i].color }, o));
 
+  // [D53-05] 3D 화면: 구장 · 선수 · 공은 view3d.js 가 그림. 여기서는 무엇을 그릴지(V3)만 적어 두고 글자만 얹음
+  const on3 = () => !!(window.D3 && window.D3.on);
+  let V3 = [];
+  // 3D 카메라 자리: 앞줄 캐릭터 크기(ch) · 자리(anchor)를 2D 와 같게. 1 = 캐릭터 키, 앞줄 z=0, ly 1 = 13칸 깊이
+  function geo3(vw, vh, o) {
+    const front = o.ents.reduce((m, e) => Math.max(m, e.ly), 0), gy = vh * o.gf, y0 = gy + front * (vh - gy), py = vh * 0.03, f = 12 * o.ch, h = (y0 - py) / o.ch, px = vw * o.anchor, z = ly => (ly - front) * 13, k = ly => 12 / (12 - z(ly));
+    return { f, px, py, h, z, k, front, P: (x, ly, y = 0) => [px + (x - o.cam) * 0.8 * o.ch * k(ly), py + (h - y) * o.ch * k(ly)] };
+  }
   function drawRunner(r, sx, sy, sc, mark, tag, ring) {
     g.fillStyle = 'rgba(20,10,0,.28)'; g.beginPath(); g.ellipse(sx, sy + 2 * sc, 150 * sc, 34 * sc, 0, 0, 7); g.fill();
     if (ring) { g.strokeStyle = ring; g.lineWidth = Math.max(2.5, 16 * sc); g.beginPath(); g.ellipse(sx, sy + 2 * sc, 150 * sc, 34 * sc, 0, 0, 7); g.stroke(); }   // [D32-03] 친구 자리 색
@@ -110,6 +118,9 @@ async function boot() {
       const fr = r.pose === 'run' && r.v > 0.3 ? Math.floor(r.phase) % 6 : 1;
       spr('rv', r.who + fr, sx, sy + (r.v > 0.3 ? 0 : bob), sc);
     }
+    runnerTag(sx, sy, sc, mark, tag);
+  }
+  function runnerTag(sx, sy, sc, mark, tag) {
     if (mark) {
       const my = sy - 455 * sc - 6 * U + Math.sin(clock * 6) * 3 * U;
       g.fillStyle = C.colors.gold; g.strokeStyle = C.colors.ink; g.lineWidth = 2.5 * U; g.lineJoin = 'round';
@@ -162,6 +173,7 @@ async function boot() {
     if (parts.length > 160) parts.splice(0, parts.length - 160);
   }
   function confetti(n, x0, y0, w, h) {
+    if (on3() && !(V === 'c' && S && S.duo)) { window.D3.fx.confetti(Math.round(n * 1.4)); return; }
     const cols = [C.colors.team, C.colors.gold, '#fff', '#36c5ff', '#7be07b'];
     for (let i = 0; i < n; i++) conf.push({ x: x0 + Math.random() * w, y: y0 - Math.random() * h * 0.3, vx: rnd(-60, 60), vy: rnd(60, 260), r: rnd(4, 9) * U, c: cols[i % cols.length], a: Math.random() * 7, life: 0, max: rnd(1.4, 2.6), yMax: y0 + h });
   }
@@ -170,6 +182,14 @@ async function boot() {
   // o: { gf 땅이 시작되는 높이 비율, ch 캐릭터 키(px), anchor, cam, lines[], band[위,아래], start, finish, marks, bases[], zone, ents[], ball, fielder, speed }
   function drawView(vw, vh, o) {
     VRW = vw;
+    if (on3()) {
+      const q = geo3(vw, vh, o), m = g.getTransform(), rot = m.a < 0; V3.push({ o, q, vw, vh, rot, x0: rot ? m.e / DPR - vw : m.e / DPR, y0: rot ? m.f / DPR - vh : m.f / DPR });
+      const sc = o.ch / 400;
+      if (o.bases) for (const b of o.bases) if (b.name) { const [x, y] = q.P(b.x, b.ly); if (x > -200 && x < vw + 200) txt(b.name, x, y + o.ch * 0.25, o.ch * 0.16, FK, '#fff', '#0b2240', 4 * U); }
+      if (o.zone) { const [a, y] = q.P(o.zone.pf, o.zone.ly), [b] = q.P(o.zone.pt, o.zone.ly); if (b - a > 30) txt('슬라이딩!', (a + b) / 2, y + o.ch * 0.2, Math.min(o.ch * 0.15, (b - a) * 0.2), FK, '#fff', '#0b7a3a', 4 * U); }
+      for (const e of o.ents) { const [x, y] = q.P(e.r.x, e.ly); if ((e.mark || e.tag) && x > -o.ch * 1.5 && x < vw + o.ch * 1.5) runnerTag(x, y, sc * q.k(e.ly), e.mark, e.tag); }
+      speedLines(vw, vh, o.speed); return { X: (x, ly) => q.P(x, ly == null ? q.front : ly)[0], Y: ly => q.P(0, ly)[1], ppm: o.ch / 1.25 };
+    }
     const gy = Math.round(vh * o.gf), GH = vh - gy, ch = o.ch, ppm = ch / 1.25, ax = vw * o.anchor;
     const X = x => (x - o.cam) * ppm + ax, Y = ly => gy + ly * GH, sc = ch / 400;
     // 관중석 + 담장
@@ -225,10 +245,13 @@ async function boot() {
     }
     // 공 (A 방식)
     if (o.ball) { const b = o.ball, bx = X(b.x), by = Y(b.ly) - b.h * ch; for (let i = 1; i <= 4; i++) { g.fillStyle = `rgba(255,255,255,${0.16 * (5 - i) / 4})`; g.beginPath(); g.arc(bx - i * ch * 0.14, by + i * ch * 0.004, ch * 0.07 * (1 - i * 0.12), 0, 7); g.fill(); } spr('pr', 'ball', bx, by + ch * 0.085, sc * 0.5); }
-    // 빠를 때 속도선
-    const f = clamp((o.speed - 0.5) / 0.4, 0, 1);
-    if (f > 0) { g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const ln = (60 + hash(i) * 120) * U, y = hash(i + 40) * vh * 0.92 + vh * 0.04, x = vw + ln - ((clock * (900 + hash(i + 9) * 700) * U + hash(i + 3) * vw * 2) % (vw + ln * 2)); g.globalAlpha = f * (0.25 + hash(i + 7) * 0.35); g.lineWidth = (2 + hash(i + 5) * 3) * U; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ln, y); g.stroke(); } g.globalAlpha = 1; }
+    speedLines(vw, vh, o.speed);
     return { X, Y, gy, GH, ppm };
+  }
+  // 빠를 때 속도선
+  function speedLines(vw, vh, speed) {
+    const f = clamp((speed - 0.5) / 0.4, 0, 1);
+    if (f > 0) { g.strokeStyle = '#fff'; g.lineCap = 'round'; for (let i = 0; i < 12; i++) { const ln = (60 + hash(i) * 120) * U, y = hash(i + 40) * vh * 0.92 + vh * 0.04, x = vw + ln - ((clock * (900 + hash(i + 9) * 700) * U + hash(i + 3) * vw * 2) % (vw + ln * 2)); g.globalAlpha = f * (0.25 + hash(i + 7) * 0.35); g.lineWidth = (2 + hash(i + 5) * 3) * U; g.beginPath(); g.moveTo(x, y); g.lineTo(x + ln, y); g.stroke(); } g.globalAlpha = 1; }
   }
 
   // 속도 막대 (연타 속도)
@@ -685,7 +708,7 @@ async function boot() {
       });
       // 화면 밖에 있는 친구: 그 줄 가장자리에 「이름 · 몇 m 앞/뒤」
       if (S.st === 'run') S.lane.forEach((s, i) => {
-        if (s.me || s.left) return; const sx = vv.X(s.r.x), gap = Math.round(Math.abs(Math.min(s.r.x, d) - Math.min(h.x, d)));
+        if (s.me || s.left) return; const sx = vv.X(s.r.x, LB[i]), gap = Math.round(Math.abs(Math.min(s.r.x, d) - Math.min(h.x, d)));
         if ((sx > -ch * 0.25 && sx < vw + ch * 0.25) || gap < 1) return;
         const left = sx < 0, fs = 11.5 * U, label = (s.cpu ? '컴퓨터' : s.name) + ' ' + gap + 'm', y = vv.Y(LB[i]) - ch * 0.3 * DB[i];
         g.font = `900 ${fs}px ${FB}`; const tw = g.measureText(label).width + fs * 2.1, x0 = left ? 5 * U : vw - 5 * U - tw;
@@ -925,7 +948,7 @@ async function boot() {
   let lastT = performance.now();
   function frame(now) {
     const dt = Math.min(NET ? 0.25 : 0.05, (now - lastT) / 1000); lastT = now;   // 친구랑 달리기는 실제 시간 그대로 (느린 폰이 느린 화면으로 이득 보지 않게)
-    g.setTransform(DPR, 0, 0, DPR, 0, 0);
+    g.setTransform(DPR, 0, 0, DPR, 0, 0); V3 = []; if (on3()) g.clearRect(0, 0, W, H);
     if (playing && S) {
       if (!paused) {
         clock += dt; const ts = tutTick(dt); mode.update(dt * ts);
@@ -951,7 +974,8 @@ async function boot() {
   document.title = `${C.title.ko} · ${C.title.en}`;
   soundLabel(); setVariant(V); demoInit(); show('title'); layout();
   $('loading').remove();
-  requestAnimationFrame(frame);
+  window.__steal3 = { get views() { return V3; }, get parts() { return parts; }, get playing() { return playing; }, get paused() { return paused; }, get S() { return S; }, get V() { return V; }, get W() { return W; }, get H() { return H; }, get clock() { return clock; }, C };   // [D53-05] view3d.js 가 읽는 곳
+  requestAnimationFrame(frame); window.steal3 && window.steal3();
   if (netShown()) { const c = window.DYNet.roomFromUrl(); if (c) { if (V !== 'b') setVariant('b'); setTimeout(() => netOpen(c), 300); } }   // [D32-03] QR(?room=1234)로 들어옴
 
   if (QS.has('debug')) {

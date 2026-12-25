@@ -26,8 +26,8 @@
   D3.FREEZE = QS.has('3dfreeze');       // 시험: 저절로 안 그림 → D3.step(초) 로 한 장씩
 
   // ---------- 켜기 ----------
-  const EYE = 1150;                     // 눈까지 거리(무대 px). 클수록 원근이 약함
-  D3.EYE = EYE;
+  let EYE = 1150;                       // 눈까지 거리(무대 px). 클수록 원근이 약함
+  D3.EYE = EYE; D3.setEye = v => { EYE = D3.EYE = v; };     // 위에서 비스듬히 내려다보는 판은 4000 쯤으로 (먼 줄도 크기가 비슷하게)
   D3.view = def => { D3.views.push(def); };
   D3.start = async () => {
     const cv = D3.cv = document.createElement('canvas'); cv.id = 'd3cv'; cv.setAttribute('aria-hidden', 'true');
@@ -76,7 +76,7 @@
   D3.eyeBase = { x: null, y: null };     // 눈 자리(무대 좌표). null = 화면 가운데
   function aim() {
     const c = D3.pcam, bx = D3.eyeBase.x == null ? L.cx : D3.eyeBase.x, by = D3.eyeBase.y == null ? L.cy : D3.eyeBase.y;
-    const ex = bx + D3.ex, ey = -(by + D3.ey), n = 60, f = 9000, k = n / EYE;
+    const ex = bx + D3.ex, ey = -(by + D3.ey), n = 60, f = EYE + 7850, k = n / EYE;
     c.position.set(ex, ey, EYE); c.quaternion.identity(); c.near = n; c.far = f;
     c.projectionMatrix.makePerspective((L.x0 - ex) * k, (L.x1 - ex) * k, (-L.y0 - ey) * k, (-L.y1 - ey) * k, n, f, c.coordinateSystem, c.reversedDepth);
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
@@ -109,6 +109,16 @@
     hemi = D3.hemi = new T.HemisphereLight(0xbfd4ff, 0x3b2a1c, .9); rim = D3.rim = new T.DirectionalLight(0x7fc8ff, 1.0); rim.castShadow = false;
     D3.scene.add(key, key.target, hemi, rim, rim.target);
   }
+  // 지평선 카메라: 2D 게임의 「멀수록 작아지는 바닥」과 꼭 같은 카메라 (앞을 수평으로 봄, 지평선 자리 px,py · 초점거리 f 는 css px)
+  //   cam.look3(x, y, z, f, px, py) 눈 자리(장면 단위) · cam.fxPlane(깊이) → 화면 px 로 부르는 D3.fx 를 그 깊이에 띄움
+  D3.hcam = (near = .1, far = 400) => {
+    const c = new T.PerspectiveCamera(50, 1, near, far), G = new T.Group(); D3.root.add(G); D3.cam = c; let dep = 4;
+    c.look3 = (x, y, z, f, px = L.w / 2, py = L.h / 2, yaw = 0, roll = 0) => {
+      const k = near / f; c.position.set(x, y, z); c.rotation.set(0, yaw, roll); c.projectionMatrix.makePerspective(-px * k, (L.w - px) * k, py * k, -(L.h - py) * k, near, far, c.coordinateSystem, c.reversedDepth); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
+      const q = dep / f; G.scale.setScalar(q); G.rotation.copy(c.rotation); G.position.set(-px * q, py * q, -dep).applyQuaternion(c.quaternion).add(c.position);
+    };
+    c.fxPlane = d => { dep = d; D3.fx.to(G); return c; }; return c;
+  };
   D3.sun = { x: -.45, y: 1.0, z: 1.25, r: 430 };                     // 빛 방향(무대 기준) · 그림자 범위
   function aimLight() {
     if (D3.freeLight) return; const S = D3.sun, cx = L.cx, cy = -L.cy, k = 1100 / Math.hypot(S.x, S.y, S.z);
@@ -171,7 +181,7 @@
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
     for (const v of D3.views) v.frame && v.frame(dt, D3.t);
     for (let i = 0; i < mirrors.length; i++) { if (mirrors[i].dead) mirrors.splice(i--, 1); else mirrors[i].tick(dt); } tweens(dt); FX.tick(dt);
-    D3.R.render(D3.scene, D3.cam);
+    if (D3.draw) D3.draw(D3.R); else D3.R.render(D3.scene, D3.cam);      // D3.draw = 화면을 나눠 그리는 게임(둘이서 대결)이 직접 그리기
   };
   // 느리면 화질을 한 칸씩 내리고, 가장 낮은 화질에서도 버거우면 2D 로
   function gauge(dt) {
@@ -309,12 +319,13 @@
     function mk() {
       if (conf) return; conf = new T.InstancedMesh(new T.PlaneGeometry(1, .55), new T.MeshStandardMaterial({ side: T.DoubleSide, roughness: .35, metalness: .25 }), N); dots = new T.InstancedMesh(new T.IcosahedronGeometry(1, 1), new T.MeshBasicMaterial({ toneMapped: false, transparent: true }), N);
       bits = new T.InstancedMesh(new T.BoxGeometry(1, .72, .86), new T.MeshStandardMaterial({ roughness: .4 }), N); bits.castShadow = true;
-      for (const x of [conf, dots, bits]) { x.count = 0; x.frustumCulled = false; for (let i = 0; i < N; i++) x.setColorAt(i, COL[0]); D3.root.add(x); }
+      for (const x of [conf, dots, bits]) { x.count = 0; x.frustumCulled = false; for (let i = 0; i < N; i++) x.setColorAt(i, COL[0]); (par || D3.root).add(x); }
     }
+    let par = null;
     const add = p => { mk(); if (P.length > N * 1.6) P.shift(); P.push(Object.assign({ t: 0, life: 1, g: 0, drag: .97, rx: Math.random() * 6, ry: Math.random() * 6, rz: 0, vr: 6, k: 0, s: 4, c: COL[0], vz: 0, z: 30 }, p)); D3.wake(1); };
     const col = c => c instanceof T.Color ? c : new T.Color(c);
     return {
-      COL, add,
+      COL, add, to(g) { par = g; if (conf) g.add(conf, dots, bits); },      // 다른 묶음(다른 단위 장면)에 띄우기
       sparks(x, y, n = 18, cols, z = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
       confetti(n = 90) { for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
       dust(x, y, n = 8, c = '#d6a068', z = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; add({ x, y, z, vx: Math.cos(a) * (40 + Math.random() * 90), vy: -20 - Math.random() * 60, vz: Math.sin(a) * 90, g: 90, drag: .92, life: .4 + Math.random() * .35, s: 3 + Math.random() * 5, k: 1, a: .5, c: col(c) }); } },

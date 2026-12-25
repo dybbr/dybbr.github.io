@@ -14,6 +14,7 @@
   const BASE = `
     html.d3 #pzStage { background:none; } html.d3 .pz-bg { display:none; }
     html.d3 .pz-title { background:none; } html.d3ti #game, html.d3ti #pzStage > .pz-top { visibility:hidden; }
+    html.d3 #pzStage { transition:box-shadow .2s; } html.d3 #pzStage:has(.pz-ov.on) { box-shadow:0 0 0 100vmax #02040fcc; }
     html.d3 .pz-title .key { background-image:none !important; } html.d3 .pz-title .key::after { display:none; }
     html.d3 .pz-top { background:linear-gradient(180deg,#05081ecc,#05081e55 70%,#05081e00); }`;
   let V = null, bd = null, cur = null, G = null, TG = null, tiOn = false;
