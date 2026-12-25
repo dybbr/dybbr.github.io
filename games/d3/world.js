@@ -83,6 +83,24 @@
     return g;
   };
 
+  // ---------- 2D 그림 자리에 꼭 맞춘 구장 ----------
+  //   D3.park({ home, b1, b2, b3 }) : 화면(무대 px)의 홈 · 1 · 2 · 3루 자리에 3D 구장을 맞춤 → 말 · 글자 · 누르는 자리는 2D 그대로
+  //   멀리 갈수록 작아지는 그림이면 진짜 원근 카메라를 거꾸로 풀고(persp), 위에서 본 네모 그림이면 비스듬히 내려다본 바닥(th)
+  //   .use(true/false) 카메라 켜기 · .stand(물건, x, y, 키px, 도는 각, {y 높이px, up}) · .at(x, y, 높이px)
+  D3.park = ({ home, b1, b2, b3, mood = 'night', th = .95, eye = 5200, st: so = {} } = {}) => {
+    const w = b1[0] - b3[0], m = (b1[1] + b3[1]) / 2, r = (home[1] - m) / (m - b2[1]), persp = r > 1.06, P = { persp }; let u, py = null;
+    if (persp) { const z = 2 * H / (r - 1), A = (home[1] - m) * z * (z + H) / H; eye = w * (z + H) / (2 * H); u = eye / z; py = home[1] - A / z; th = 0; }
+    const g = P.g = D3.slope(th, home[0], home[1]), st = P.st = D3.stadium({ mood, arc: 2.35, q: Math.max(0, D3.Q - 1), ...so }); g.add(st); if (!persp) st.crowd[1].visible = false; let key = '';
+    P.eye = eye; P.use = on => { D3.setEye(on ? eye : 1150); if (persp) { if (P.sw == null) P.sw = [D3.sway, D3.tiltAmt]; D3.sway = P.sw[0] * (on ? .12 : 1); D3.tiltAmt = P.sw[1] * (on ? .12 : 1); } D3.eyeBase.x = on && persp ? home[0] : null; D3.eyeBase.y = on && persp ? py : null; if (on) P.fit(); };
+    P.fit = () => { const L = D3.L, k = [L.cx, L.cy].join(); if (k === key) return; key = k; const h = g.at(home[0], home[1]); if (persp) st.scale.setScalar(u); else { const a = g.at(b1[0], m), b = g.at(b2[0], b2[1]); st.scale.set((a.x - h.x) / H, (a.x - h.x) / H, (h.z - b.z) / (2 * H)); } st.position.set(h.x, 0, h.z); };
+    P.at = (x, y, up = 0) => g.at(x, y, up);
+    P.stand = (o, x, y, h, yaw = 0, q = {}) => {
+      if (!persp) return g.stand(o, x, y, h, yaw, q);
+      const a = g.at(x, y, q.y || 0), t = Math.atan2(home[1] - py - (q.y || 0), eye - a.z); D3.stand(o, a.x, q.y || 0, a.z, t, q.up == null ? .3 : q.up, yaw, h * a.k, q.rx || 0, q.rz || 0); return a;
+    };
+    P.yaw = (dx, dy) => Math.atan2(dx, dy / (persp ? .7 : Math.sin(th))); return P;
+  };
+
   // ---------- 옆으로 달리는 구장 ----------
   //   1 = 캐릭터 키. 달리는 줄이 z=0, 뒤로 풀밭 · 흙 · 담장 · 관중석 · 조명탑. .scroll(x) 로 끝없이 이어짐 (P 마다 되풀이)
   //   o: { grass: 뒤쪽 풀이 시작되는 자리, wall: 담장 자리, wallH, track: 담장 앞 흙길 폭, front: 앞쪽 풀이 시작되는 자리(없으면 흙), line: 흰 줄 자리(여러 개면 배열), decks: 관중석 층 수, only: 바닥 없이 담장 · 관중석만 }

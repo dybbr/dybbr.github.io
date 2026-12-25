@@ -75,9 +75,20 @@
   };
   // 3D 물건 묶음을 그림 한 장으로 (창 안 설명 그림). bg = 바탕색
   D3.snap = (ob, { w = 640, h = 360, fov = 30, pos = [0, -120, 700], at = [0, 0, 0], bg = '#dfe8f7', r = 300, type = 'image/png' } = {}) => {
-    const s = new T.Scene(), c = new T.PerspectiveCamera(fov, w / h, 10, 5000), k = new T.DirectionalLight(0xfff3dc, 2.4), R = D3.R; s.background = bg.isTexture ? bg : new T.Color(bg); s.environment = D3.scene.environment; s.environmentIntensity = D3.scene.environmentIntensity; k.castShadow = R.shadowMap.enabled; k.position.set(at[0] - 260, at[1] + 420, 600); k.target.position.set(...at); Object.assign(k.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 50, far: 2000 }); k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = 1; k.shadow.radius = 3;
-    s.add(ob, k, k.target, new T.HemisphereLight(0xcfe0ff, 0x6a5a48, 1.0)); c.position.set(...pos); c.lookAt(...at); R.setPixelRatio(1); R.setSize(w, h, false); R.render(s, c); let u = ''; try { u = D3.cv.toDataURL(type, .9); } catch (e) {} s.remove(ob); k.shadow.map && k.shadow.map.dispose(); D3.fit(); D3.R.render(D3.scene, D3.cam); return u;
+    const s = new T.Scene(), c = new T.PerspectiveCamera(fov, w / h, 10, 5000), k = new T.DirectionalLight(0xfff3dc, 2.4), R = D3.R; s.background = !bg ? null : bg.isTexture ? bg : new T.Color(bg); s.environment = D3.scene.environment; s.environmentIntensity = D3.scene.environmentIntensity; k.castShadow = R.shadowMap.enabled; k.position.set(at[0] - 260, at[1] + 420, 600); k.target.position.set(...at); Object.assign(k.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 50, far: 2000 }); k.shadow.mapSize.set(1024, 1024); k.shadow.normalBias = 1; k.shadow.radius = 3;
+    s.add(ob, k, k.target, new T.HemisphereLight(0xcfe0ff, 0x6a5a48, 1.0)); c.position.set(...pos); c.lookAt(...at); R.setPixelRatio(1); R.setSize(w, h, false); let u = '';
+    try {
+      if (bg) { R.render(s, c); u = D3.cv.toDataURL(type, .9); }
+      else {   // 뒤가 비치는 사진: 검은 바탕 · 흰 바탕으로 두 번 찍어 투명한 정도를 계산
+        const P = ['#000000', '#ffffff'].map(b => { s.background = new T.Color(b); R.render(s, c); return D3.canvas(w, h, g => g.drawImage(D3.cv, 0, 0, w, h)).getContext('2d'); }), A = P[0].getImageData(0, 0, w, h), B = P[1].getImageData(0, 0, w, h).data, d = A.data;
+        for (let i = 0; i < d.length; i += 4) { const al = 255 - Math.max(0, B[i + 1] - d[i + 1]); if (al > 0) for (let j = 0; j < 3; j++) d[i + j] = Math.min(255, d[i + j] * 255 / al); d[i + 3] = al; }
+        P[0].putImageData(A, 0, 0); u = P[0].canvas.toDataURL('image/png');
+      }
+    } catch (e) {}
+    s.remove(ob); k.shadow.map && k.shadow.map.dispose(); D3.fit(); D3.R.render(D3.scene, D3.cam); return u;
   };
+  // 창(카드 · 결과) 안의 2D 그림도 3D 로 찍은 사진으로: D3.photos([[선택자, () => 물건, 옵션]]) — 한가할 때 한 장씩
+  D3.photos = list => { const go = () => { const l = list.shift(); if (!l) return; if (!D3.on) return; const [sel, mk, o = {}] = l, g = mk(), u = D3.snap(g, { w: 160, h: 200, bg: null, fov: 20, pos: [0, 60, 330], at: [0, 47, 0], ...o }); if (u) { const st = document.createElement('style'); st.textContent = `html.d3 ${sel} { background:url(${u}) center bottom/contain no-repeat !important; }`; document.head.append(st); } setTimeout(go, 160); }; setTimeout(go, 900); };
   // 3D 숫자 · 물건이 톡 튀는 도우미
   D3.pulse = (o, to = 1.2, dur = .28) => { const s = o.scale.x; D3.tween(dur, k => o.scale.setScalar(s * (1 + (to - 1) * Math.sin(k * Math.PI))), () => o.scale.setScalar(s)); };
   // 판 게임의 뒤판: 두꺼운 네온 테 + 어두운 유리
