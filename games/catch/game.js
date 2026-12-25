@@ -531,10 +531,11 @@ function netResult() {
 function netQuit() { const s = G.net && G.net.ses; $('#netAsk').hidden = true; if (s) s.leave(); else toTitle(); }
 
 /* ---------- 반짝이·먼지 ---------- */
-function puff(x, y, color, n, spread) { for (let i = 0; i < n; i++) { const side = Math.random() < 0.5 ? -1 : 1; G.fx.push({ x: x + side * spread * (0.7 + Math.random() * 0.5), y: y + (Math.random() - 0.3) * spread * 0.3, vx: side * (40 + Math.random() * 110), vy: -70 - Math.random() * 90, g: 480, t0: G.t, life: 0.35 + Math.random() * 0.2, size: Math.max(2, spread * (0.05 + Math.random() * 0.06)), color, kind: 'dot', a: 0.75 }); } }
-function stars(x, y, color, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 140 + Math.random() * 200; G.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 380, t0: G.t, life: 0.5 + Math.random() * 0.25, size: 5 + Math.random() * 6, color, kind: 'star', rot: Math.random() * 6 }); } G.fx.push({ x, y, vx: 0, vy: 0, g: 0, t0: G.t, life: 0.3, size: 30, color, kind: 'ring' }); }
+function puff(x, y, color, n, spread) { if (on3()) { D3.fx.dust(x, y, n, color, 40); return; } for (let i = 0; i < n; i++) { const side = Math.random() < 0.5 ? -1 : 1; G.fx.push({ x: x + side * spread * (0.7 + Math.random() * 0.5), y: y + (Math.random() - 0.3) * spread * 0.3, vx: side * (40 + Math.random() * 110), vy: -70 - Math.random() * 90, g: 480, t0: G.t, life: 0.35 + Math.random() * 0.2, size: Math.max(2, spread * (0.05 + Math.random() * 0.06)), color, kind: 'dot', a: 0.75 }); } }
+function stars(x, y, color, n) { if (on3()) { D3.fx.sparks(x, y, n + 8, [color, '#ffffff'], 90); return; } for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, v = 140 + Math.random() * 200; G.fx.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 60, g: 380, t0: G.t, life: 0.5 + Math.random() * 0.25, size: 5 + Math.random() * 6, color, kind: 'star', rot: Math.random() * 6 }); } G.fx.push({ x, y, vx: 0, vy: 0, g: 0, t0: G.t, life: 0.3, size: 30, color, kind: 'ring' }); }
 
 /* ---------- 그리기 ---------- */
+const on3 = () => !!(window.D3 && D3.on) && VIEW !== 'b';   // [D53-06] 3D 화면이면 구멍 · 공 · 글러브는 view3d.js 가 그림 (글자만 여기서)
 function drawBg() {
   if (L.bg && L.bgImg) ctx.drawImage(L.bgImg, L.bg.x, L.bg.y, L.bg.w, L.bg.h); else { ctx.fillStyle = '#123'; ctx.fillRect(0, 0, W, H); }
 }
@@ -570,6 +571,10 @@ function drawHole(h, i) {
   ctx.drawImage(sp, h.x - w * sx / 2 + ox, top + hh * (1 - sy), w * sx, hh * sy);
   ctx.restore();
   if (e.type === 'iron' && e.st === 'live' && p > 0.6) { for (let k = 0; k < 3; k++) { ctx.fillStyle = k < e.hp ? '#9fd8ff' : 'rgba(255,255,255,.25)'; ctx.beginPath(); ctx.arc(h.x + (k - 1) * d * 0.2, top - d * 0.14, d * 0.065, 0, 6.283); ctx.fill(); } }
+}
+function ironDots(h, i) {   // 쇠공 남은 번 수
+  const e = G.ents.find(e => e.h === i && e.st === 'live' && e.type === 'iron'); if (!e || entP(e) < 0.6) return; const d = CFG.holeMeta[h.kind].rx * h.s * 1.84;
+  for (let k = 0; k < 3; k++) { ctx.fillStyle = k < e.hp ? '#9fd8ff' : 'rgba(255,255,255,.35)'; ctx.beginPath(); ctx.arc(h.x + (k - 1) * d * 0.24, h.y - d * 1.0, d * 0.075, 0, 6.283); ctx.fill(); }
 }
 function drawGlove(g) {
   const dt = G.t - g.t0, set = VIEW === 'b' ? 'mitt' : 'glove';
@@ -694,8 +699,8 @@ function draw() {
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.save();
   if (G.shake > 0 && !G.frozen) ctx.translate((Math.random() - 0.5) * 14 * G.shake / 0.3, (Math.random() - 0.5) * 14 * G.shake / 0.3);
-  drawBg();
-  if (VIEW === 'b') drawB();
+  if (on3()) { ctx.clearRect(-20, -20, W + 40, H + 40); L.holes.forEach(ironDots); if (G.tut) tutDraw(); }
+  else if (drawBg(), VIEW === 'b') drawB();
   else {
     if (VIEW === 'c') drawCabinet();
     if (VIEW === 'a' && G.fever > 0) { const a = 0.16 + 0.08 * Math.sin(G.t * 12); const g = ctx.createRadialGradient(W / 2, H * 0.55, H * 0.1, W / 2, H * 0.55, H * 0.8); g.addColorStop(0, 'rgba(255,200,60,0)'); g.addColorStop(1, 'rgba(255,90,0,' + (a + 0.25) + ')'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H); }
@@ -704,7 +709,8 @@ function draw() {
     G.gloves.forEach(drawGlove);
     if (M.on && G.on && !G.over && !G.paused && IMG.glove0 && !G.gloves.some(g => G.t - g.t0 < 0.45)) { const hi = holeAt(M.x, M.y), s = (hi >= 0 ? L.holes[hi].s : L.holes[4].s) * 0.5, im = IMG.glove0; ctx.save(); ctx.globalAlpha = 0.92; ctx.translate(M.x, M.y); ctx.rotate(-0.12); ctx.drawImage(im, -s / 2, -s * im.height / im.width / 2, s, s * im.height / im.width); ctx.restore(); }
   }
-  drawFx(); drawPops();
+  if (!on3()) drawFx();
+  drawPops();
   if (VIEW === 'c' && G.on && G.rest > 0) { ctx.fillStyle = 'rgba(4,2,16,.45)'; rrect(L.panel.x, L.panel.y, L.panel.w, L.panel.h, 18); ctx.fill(); }
   ctx.restore();
   if (G.flash > 0) { ctx.globalAlpha = clamp(G.flash / 0.3, 0, 1) * 0.3; ctx.fillStyle = G.flashC; ctx.fillRect(0, 0, W, H); ctx.globalAlpha = 1; }
@@ -1077,5 +1083,5 @@ loadAll().then(() => {
 });
 // 다른 모드 배경은 뒤에서 미리 받아 둠
 addEventListener('load', () => setTimeout(() => MODES.filter(v => v !== VIEW).forEach(v => loadBg(v)), 600));
-window.__catch = { G, L, sim, netOpen, netSched, start: how => start(how || 'skip'), tut: () => start('tut'), tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
+window.__catch = { G, L, CFG, M, entP, holeAt, get W() { return W; }, get H() { return H; }, get ready() { return !!L.holes.length; }, sim, netOpen, netSched, start: how => start(how || 'skip'), tut: () => start('tut'), tapHole, grade, setView, showRank, showHelp, get VIEW() { return VIEW; } };
 })();

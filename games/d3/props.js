@@ -47,6 +47,13 @@
   };
   // 바닥을 높은 데서 내려다보는 장면(hcam)에서 물건이 위아래로 늘어나 보이지 않게 세우기
   //   th = 그 자리를 내려다보는 각도, up = 보이고 싶은 각도(0 = 앞에서 본 것처럼, th = 진짜 그대로). s = 크기(수 또는 [x,y,z])
+  // 비스듬히 내려다보는 바닥(D3.slope): th = 내려다보는 각도, (ox, oy) = 기준 자리(무대 px). 안쪽 좌표는 x 오른쪽 · y 바닥 위 · z 앞, 단위 px
+  //   g.at(sx, sy, y) → 화면 자리 (sx, sy) 에 보이는 바닥(높이 y) 점 { x, z, k }. k 를 크기에 곱하면 화면에서 딱 그 px 크기
+  D3.slope = (th, ox, oy) => {
+    const g = new T.Group(), E = new T.Vector3(), P = new T.Vector3(), N = new T.Vector3(), O = new T.Vector3(); g.set = (a, x, y) => { th = a; g.rotation.x = a; g.position.set(x, -y, 0); }; g.set(th, ox, oy);
+    g.at = (sx, sy, y = 0) => { const L = D3.L, bx = D3.eyeBase.x == null ? L.cx : D3.eyeBase.x, by = D3.eyeBase.y == null ? L.cy : D3.eyeBase.y; E.set(bx, -by, D3.EYE); P.set(sx, -sy, 0).sub(E); N.set(0, Math.cos(th), Math.sin(th)); O.copy(g.position).addScaledVector(N, y); const t = (N.dot(O) - N.dot(E)) / N.dot(P); P.multiplyScalar(t).add(E); const k = (D3.EYE - P.z) / D3.EYE, w = P.clone(); P.sub(g.position); const c = Math.cos(th), s = Math.sin(th); return { x: P.x, z: -P.y * s + P.z * c, k, w }; };
+    return g;
+  };
   const M1 = new T.Matrix4(), M2 = new T.Matrix4(), E1 = new T.Euler();
   D3.standM = (out, x, y, z, th, up, yaw = 0, s = 1, rx = 0, rz = 0) => { out.makeTranslation(x, y, z).multiply(M1.makeRotationX(-th)).multiply(M1.makeScale(1, Math.cos(th), 1)).multiply(M1.makeRotationX(up)).multiply(M2.makeRotationFromEuler(E1.set(rx, yaw, rz, 'YXZ'))); return out.multiply(s.length ? M1.makeScale(s[0], s[1], s[2]) : M1.makeScale(s, s, s)); };
   D3.stand = (o, ...a) => { o.matrixAutoUpdate = false; D3.standM(o.matrix, ...a); o.matrixWorldNeedsUpdate = true; return o; };

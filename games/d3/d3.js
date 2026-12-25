@@ -26,8 +26,8 @@
   D3.FREEZE = QS.has('3dfreeze');       // 시험: 저절로 안 그림 → D3.step(초) 로 한 장씩
 
   // ---------- 켜기 ----------
-  const EYE = 1150;                     // 눈까지 거리(무대 px). 클수록 원근이 약함
-  D3.EYE = EYE;
+  let EYE = 1150;                       // 눈까지 거리(무대 px). 클수록 원근이 약함
+  D3.EYE = EYE; D3.setEye = v => { EYE = D3.EYE = v; };     // 위에서 비스듬히 내려다보는 판은 4000 쯤으로 (먼 줄도 크기가 비슷하게)
   D3.view = def => { D3.views.push(def); };
   D3.start = async () => {
     const cv = D3.cv = document.createElement('canvas'); cv.id = 'd3cv'; cv.setAttribute('aria-hidden', 'true');
@@ -76,7 +76,7 @@
   D3.eyeBase = { x: null, y: null };     // 눈 자리(무대 좌표). null = 화면 가운데
   function aim() {
     const c = D3.pcam, bx = D3.eyeBase.x == null ? L.cx : D3.eyeBase.x, by = D3.eyeBase.y == null ? L.cy : D3.eyeBase.y;
-    const ex = bx + D3.ex, ey = -(by + D3.ey), n = 60, f = 9000, k = n / EYE;
+    const ex = bx + D3.ex, ey = -(by + D3.ey), n = 60, f = EYE + 7850, k = n / EYE;
     c.position.set(ex, ey, EYE); c.quaternion.identity(); c.near = n; c.far = f;
     c.projectionMatrix.makePerspective((L.x0 - ex) * k, (L.x1 - ex) * k, (-L.y0 - ey) * k, (-L.y1 - ey) * k, n, f, c.coordinateSystem, c.reversedDepth);
     c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
