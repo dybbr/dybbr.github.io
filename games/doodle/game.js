@@ -26,7 +26,7 @@
     const W = 336, H = h, dpr = Math.min(3, (devicePixelRatio || 1) * (PZ.scale || 1));
     cv.width = W * dpr; cv.height = H * dpr;
     const U = Math.min(W, H) * .86 / 100, OX = (W - 100 * U) / 2, OY = (H - 100 * U) / 2;
-    const P = { el, strokes: [], live: [], color: '#15204f', size: 6, on: false, ink: 0 };
+    const P = { el, strokes: [], live: [], color: '#15204f', size: 6, on: false, ink: 0, rev: 0 };   // rev = 그림이 바뀐 횟수 (3D 화면이 봄)
     const toPx = ([x, y]) => [OX + x * U, OY + y * U];
     function line(pts, col, w) {
       if (!pts.length) return; ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -35,7 +35,7 @@
       for (let i = 1; i < pts.length - 1; i++) { const mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2; ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my); }
       const l = pts[pts.length - 1]; ctx.lineTo(l[0], l[1]); ctx.stroke();
     }
-    P.render = () => { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); for (const s of P.strokes) line(s.p, s.c, s.w); for (const s of P.live) line(s.p, s.c, s.w); };
+    P.render = () => { P.rev++; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H); for (const s of P.strokes) line(s.p, s.c, s.w); for (const s of P.live) line(s.p, s.c, s.w); };
     P.clear = () => { P.strokes = []; P.live = []; P.ink = 0; P.render(); };
     P.undo = () => { P.strokes.pop(); P.render(); };
     let cur = null;
@@ -251,5 +251,5 @@
     PZ.hideTitle(); PZ.set('tut', 1); solo('solo', 12); stop(); S.q = 3; S.sc = 248; chip('cSc', 248); chip('cQ', `4/${N}`); S.key = 'trophy'; $('#cQn').innerHTML = '<b>4번째 그림</b>보통';
     $('#cCho').innerHTML = choices(PZ.mkRnd(3), 'trophy').map(k => `<button class="pz-btn" data-k="${k}">${DR[k].ko}</button>`).join(''); P.partial(P.prep('trophy', PZ.mkRnd(2), .8).map(s => ({ ...s, c: '#15204f' })), .56); setT(.6); $('#cPts').innerHTML = '64<small>지금 맞히면</small>'; $('#cOwl').className = 'owl draw'; $('#cHint').textContent = '알겠으면 바로 톡!';
   } else { home(); if (room) setTimeout(() => netOpen(room), 300); }
-  window.__dd = { get S() { return S; }, DR, solo, family, home };
+  window.__dd = { get S() { return S; }, get P() { return P; }, DR, solo, family, home };
 })();

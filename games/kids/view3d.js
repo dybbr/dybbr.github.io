@@ -42,7 +42,7 @@
     peek(g) { const c = bukang('bukang', 1), q = thing('cap'); c.scale.setScalar(74); c.play('wave'); g.add(c); q.scale.setScalar(29); q.position.set(0, -20, 40); g.add(q); c.tk = (t, dt) => { c.tick(dt); c.position.set(0, -44 + Math.max(0, Math.sin(t * 1.3)) * 15, 0); }; },
     homerun(g) { const c = bukang('bukang', 1), b = thing('ball'); c.hold(D3.bat(.8), 'R'); c.scale.setScalar(76); c.position.set(-20, -44, 0); c.rotation.y = .5; b.scale.setScalar(12); g.add(c, b); c.tk = (t, dt) => { const p = t % 2.4; c.play('swing', { p: D3.clamp((p - .7) * 2.6, 0, 1) }); c.tick(dt); const k = p < .9 ? 0 : Math.min(1, (p - .9) * 1.6); b.position.set(p < .9 ? 74 - p * 50 : 29 + k * 34, p < .9 ? -6 : -6 + k * 40, 24 + k * 20); b.visible = k < 1; b.b.rotation.x -= dt * 9; }; },
     shadow(g) { const a = thing('mitt'), b = dark('mitt'); a.scale.setScalar(33); b.scale.setScalar(33); a.position.set(-24, -2, 26); b.position.set(30, 6, 4); g.add(a, b); a.tk = t => { a.position.x = -24 + (Math.sin(t * 1.2) + 1) * 6; sway(a, t); }; },
-    cards(g) { const a = card(46, 62, null), b = card(46, 62, 'mitt'); a.position.set(-29, 0, 14); a.rotation.z = .1; b.position.set(27, 0, 14); b.tk = t => { b.rotation.set(0, PI + Math.sin(t * 1.1) * .5, 0); }; g.add(a, b); },
+    cards(g) { const a = card(46, 62, null), b = card(46, 62, 'mitt'); a.position.set(-29, 0, 14); a.rotation.z = .1; b.position.set(27, 0, 14); b.b.visible = false; b.tk = t => { b.rotation.set(0, PI + Math.sin(t * 1.1) * .5, 0); }; g.add(a, b); },
     howmany(g) { [[-48, -18], [-26, 16], [-4, -18]].forEach(([x, y], i) => { const b = thing('red'); b.scale.setScalar(20); b.position.set(x, y, 20); g.add(b); b.tk = t => sway(b, t, i); }); },
     jigsaw(g) { const C = ['#ff5a7a', '#ffc81f', '#35b9f2', '#2fbf5a']; for (let i = 0; i < 4; i++) { const x = i % 2, y = i >> 1, m = D3.mesh(D3.extrude(piece(x, y, 2, 2, 40, 40), 10, 2), D3.plastic(C[i])); m.position.set(-40 + x * 40, 40 - y * 40, 12); g.add(m); if (i === 3) m.tk = t => { const k = (Math.sin(t * 1.4) + 1) / 2; m.position.set(k * 14, -k * 6, 12 + k * 26); m.rotation.z = -k * .16; }; } },
     pattern(g) { ['red', 'blue', 'red'].forEach((k, i) => { const b = thing(k); b.scale.setScalar(18); b.position.set(-52 + i * 37, 0, 18); g.add(b); b.tk = t => { b.position.y = Math.max(0, Math.sin(t * 3 - i * 1.1)) * 8; sway(b, t, i); }; }); },
@@ -105,14 +105,15 @@
   // ---------- 🃏 짝꿍 카드 ----------
   function card(w, h, k) {
     const g = new T.Group(), r = Math.min(16, w * .16), s = Math.min(w, h), blue = D3.plastic('#2f63e0'), f = D3.rrect(w, h, r); f.holes.push(D3.rrect(w - 9, h - 9, r - 3)); g.add(D3.mesh(D3.extrude(D3.rrect(w - 3, h - 3, r), 6, 1.4), blue));
-    const rim = D3.extrude(f, 9, 1.6); g.add(D3.mesh(rim, white())); const b = new T.Group(); b.add(D3.ball('white', s * .23)); b.scale.z = .5; b.position.z = 5; g.add(b);
+    const rim = D3.extrude(f, 9, 1.6); g.add(D3.mesh(rim, white())); const b = new T.Group(); b.add(D3.ball('white', s * .23)); b.scale.z = .5; b.position.z = 5; g.b = b; g.add(b);
     for (const [x, y] of [[-1, 1], [1, 1], [-1, -1], [1, -1]]) { const q = D3.star(s * .075, '#ffd23f'); q.position.set(x * (w / 2 - s * .17), y * (h / 2 - s * .17), 4); g.add(q); }
     const fc = D3.mesh(D3.extrude(D3.rrect(w - 9, h - 9, r - 3), 2, .5), white(), 0, 0, -3.4); g.add(fc); g.rim = D3.mesh(rim, D3.plastic('#ffd23f'), 0, 0, -1); g.add(g.rim);
     if (k) { const t = g.t = new T.Group(), o = thing(k); t.add(o); t.scale.setScalar(s * .36); t.position.z = -s * .2; t.rotation.y = PI; g.add(t); g.o = o; } return g;
   }
   function cards() {
     D3.mirror('.g-cards .cd', { reuse: 0, key: e => e.offsetWidth + '_' + e.offsetHeight + '_' + kindOf(e.querySelector('.f').style.backgroundImage), make: (k, e) => { const g = new T.Group(), w = e.offsetWidth, h = e.offsetHeight; g.c = card(w, h, k.split('_')[2]); g.h = D3.halo(Math.max(w, h) * .85, '#3fe07a', .8); g.h.position.z = -30; g.add(g.c, g.h); return g; }, place(o, r, e, dt) {
-      const m = new DOMMatrix(css(e.firstElementChild).transform), a = Math.atan2(-m.m13, m.m11), up = Math.abs(Math.sin(a)), f = new DOMMatrix(css(e).transform); o.position.set(e.offsetLeft + e.offsetWidth / 2, -(e.offsetTop + e.offsetHeight / 2) - f.f, up * 46); o.scale.setScalar(Math.hypot(f.a, f.b)); o.c.rotation.y = Math.abs(a) < .001 ? 0 : a; const ok = cls(e, 'ok'); o.h.visible = ok; if (o.c.t) o.c.t.visible = Math.abs(a) > .6;
+      const m = new DOMMatrix(css(e.firstElementChild).transform), a = Math.atan2(-m.m13, m.m11), up = Math.abs(Math.sin(a)), f = new DOMMatrix(css(e).transform); o.position.set(e.offsetLeft + e.offsetWidth / 2, -(e.offsetTop + e.offsetHeight / 2) - f.f, up * 46); o.scale.setScalar(Math.hypot(f.a, f.b)); o.c.rotation.y = Math.abs(a) < .001 ? 0 : a; const ok = cls(e, 'ok'); o.h.visible = ok; if (o.c.t) o.c.t.visible = Math.abs(a) > .6; o.c.b.visible = Math.abs(a) < 1.6;   // 뒷면 공이 앞면으로 비쳐 나오지 않게
+     
       o.c.rim.material = ok ? D3.glow('#2fd86c', .9) : D3.plastic('#ffd23f'); if (o.c.o) sway(o.c.o, now(), r.cx); if (up > .01) D3.wake(.2);
     } });
   }
