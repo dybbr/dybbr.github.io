@@ -8,8 +8,8 @@
 | `boot.js` | 켜기 스크립트. 게임 `index.html` 맨 끝에 `<script src="../d3/boot.js?v=2" data-view="view3d.js?v=1"></script>` |
 | `d3.js` | 카메라(z=0 이 게임 좌표와 꼭 맞음) · 빛 · 재질 · 야구공 · DOM 거울 · 효과 · 화질 자동 조절 |
 | `chars.js` | 3D 부캉이와 동물 친구들 · 아이, 움직임 17가지 |
-| `world.js` | 3D 야구장(관중석 · 전광판 · 조명탑), 흐린 배경 |
-| `props.js` | 야구 물건 25종, 판 받침, 이어 붙인 조각(`D3.poly`), 여러 개 한 번에 그리기(`D3.many`), 창 그림(`D3.snap`) |
+| `world.js` | 3D 야구장(관중석 · 전광판 · 조명탑), 흐린 배경, 옆으로 달리는 구장(`D3.strand`), 2D 그림의 베이스 자리에 꼭 맞춘 구장(`D3.park`) |
+| `props.js` | 야구 물건 25종, 판 받침, 비스듬히 내려다본 바닥(`D3.slope`), 세우기(`D3.stand`), 투명 사진(`D3.photos`), 이어 붙인 조각(`D3.poly`), 여러 개 한 번에 그리기(`D3.many`), 창 그림(`D3.snap`) |
 | `pz3.js` | pzkit 게임용 (첫 화면 · 배경 · 효과) |
 | `dev/view.html` | 확인용 화면 `?w=chars|poses|world|back|props` |
 | `../<게임>/view3d.js` | 게임마다 다른 3D 화면 |
