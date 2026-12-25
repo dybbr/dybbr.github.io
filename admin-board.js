@@ -43,6 +43,7 @@
             ['🏠', '집 숙제', () => shown('btnHomework'), () => '숙제 내기 · 확인', () => press('btnHomework')],
             ['⚾', '선수 기록', () => shown('btnPlayerStats'), () => '타율 · 투수 순위', () => press('btnPlayerStats')],
             ['🧊', '3D 기록실', () => shown('btnPlayerStats') && !!window.S3D, () => '돌려 보는 기록 비교', () => S3D.staff('sky'), true],   // 🧊 v2.246.0 (D54)
+            ['🏟️', '3D 메뉴 구장', () => !!window.S3D, () => '구장을 돌며 메뉴 고르기', () => S3D.menu('park'), true],   // 🧊 v2.249.0 (D55)
         ]],
         ['🎛 화면 · 기능 설정', [
             ['👕', '유니폼 접수', () => shown('btnToggleUniform'), () => onOff(stOf('btnToggleUniform')), () => press('btnToggleUniform')],
