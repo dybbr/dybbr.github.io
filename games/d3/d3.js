@@ -113,8 +113,8 @@
   //   cam.look3(x, y, z, f, px, py) 눈 자리(장면 단위) · cam.fxPlane(깊이) → 화면 px 로 부르는 D3.fx 를 그 깊이에 띄움
   D3.hcam = (near = .1, far = 400) => {
     const c = new T.PerspectiveCamera(50, 1, near, far), G = new T.Group(); D3.root.add(G); D3.cam = c; let dep = 4;
-    c.look3 = (x, y, z, f, px = L.w / 2, py = L.h / 2, yaw = 0) => {
-      const k = near / f; c.position.set(x, y, z); c.rotation.set(0, yaw, 0); c.projectionMatrix.makePerspective(-px * k, (L.w - px) * k, py * k, -(L.h - py) * k, near, far, c.coordinateSystem, c.reversedDepth); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
+    c.look3 = (x, y, z, f, px = L.w / 2, py = L.h / 2, yaw = 0, roll = 0) => {
+      const k = near / f; c.position.set(x, y, z); c.rotation.set(0, yaw, roll); c.projectionMatrix.makePerspective(-px * k, (L.w - px) * k, py * k, -(L.h - py) * k, near, far, c.coordinateSystem, c.reversedDepth); c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); c.updateMatrixWorld();
       const q = dep / f; G.scale.setScalar(q); G.rotation.copy(c.rotation); G.position.set(-px * q, py * q, -dep).applyQuaternion(c.quaternion).add(c.position);
     };
     c.fxPlane = d => { dep = d; D3.fx.to(G); return c; }; return c;
@@ -181,7 +181,7 @@
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
     for (const v of D3.views) v.frame && v.frame(dt, D3.t);
     for (let i = 0; i < mirrors.length; i++) { if (mirrors[i].dead) mirrors.splice(i--, 1); else mirrors[i].tick(dt); } tweens(dt); FX.tick(dt);
-    D3.R.render(D3.scene, D3.cam);
+    if (D3.draw) D3.draw(D3.R); else D3.R.render(D3.scene, D3.cam);      // D3.draw = 화면을 나눠 그리는 게임(둘이서 대결)이 직접 그리기
   };
   // 느리면 화질을 한 칸씩 내리고, 가장 낮은 화질에서도 버거우면 2D 로
   function gauge(dt) {
