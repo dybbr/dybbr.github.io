@@ -48,6 +48,8 @@
                 if (o.isSprite) { o.material.color.multiplyScalar(0.5); this.lamps.push(o); }
                 const m = o.isMesh && o.material; if (m && m.emissiveMap && m.emissiveMap === m.map && !seen.has(m)) { seen.add(m); for (const c of [m.color, m.emissive]) { const set = c.set.bind(c), k = LOOKS[look].crowd; c.set = v => set(v).multiplyScalar(k); c.multiplyScalar(k); } }
             });
+            // 홈 뒤 그물 · 기둥: 카메라가 그물 밖으로 나가면 앞을 가리므로 그때만 숨김
+            this.net = f.root.children.filter(o => { const p = o.geometry && o.geometry.parameters, q = o.children[0] && o.children[0].geometry && o.children[0].geometry.parameters; return p && (p.radiusTop === 17 || p.height === 10.6) || q && q.radius === 17 && q.tube === 0.06; });
             this.apron(LOOKS[look].out); this.light(look); return f;
         }
         // 담장 밖 바닥(잔디색)이 관중석 틈으로 보이지 않게 어두운 바닥을 덮음
@@ -96,6 +98,7 @@
             const c = this.cam, s = Math.sin(o.ph); c.fov = 2 * Math.atan(tn * this.H / fh) / D2R; c.aspect = this.W / this.H; c.near = clamp(r * 0.02, 0.05, 1.5); c.far = this.inHall ? 700 : 2200;
             c.position.set(o.x + r * s * Math.sin(o.th), o.y + r * Math.cos(o.ph), o.z + r * s * Math.cos(o.th)); if (c.position.y < 0.25 && !this.under) c.position.y = 0.25;
             c.lookAt(o.x, o.y, o.z); if (this.roll) c.rotateZ(this.roll);
+            if (this.net) { const on = Math.hypot(c.position.x, c.position.z) < 15.5 || c.position.z < 0; for (const n of this.net) n.visible = on; }
             if (this.lamps) for (const l of this.lamps) l.visible = l.getWorldPosition(this._l || (this._l = V(0, 0, 0))).distanceTo(c.position) > 75;
             const ox = (i.r - i.l) / 2, oy = (i.b - i.t) / 2; if (ox || oy) c.setViewOffset(this.W, this.H, ox, oy, this.W, this.H); else c.clearViewOffset(); c.updateProjectionMatrix(); c.updateMatrixWorld();
             this.lk = 2 * Math.tan(c.fov * D2R / 2) / this.H;   // 글자표 1px 의 크기
@@ -140,9 +143,9 @@
             const L = this.labels, k = this.lk, q = {}, used = []; const sorted = L.slice().sort((a, b) => b.o.pri - a.o.pri);
             for (const l of sorted) {
                 let on = l.show && (!l.o.when || l.o.when()); if (on) { this.to2d(l.pos, q); on = q.on; if (on && l.o.max) on = this.cam.position.distanceTo(l.pos) < l.o.max; if (on && l.o.back) { const c = this.cam.position; on = (c.x - l.pos.x) * l.o.back.x + (c.y - l.pos.y) * l.o.back.y + (c.z - l.pos.z) * l.o.back.z > 0; } }
-                if (on) { const x = q.x - l.w * l.o.ax, y = q.y - l.o.dy - l.h * (1 - l.o.ay), B = [x + 3, y + 3, x + l.w - 3, y + l.h - 3]; if (l.o.tidy) on = !used.some(u => B[0] < u[2] && B[2] > u[0] && B[1] < u[3] && B[3] > u[1]); if (on && B[2] < 0 || B[0] > this.W) on = false; if (on) used.push(B); }
+                if (on) { let x = q.x - l.w * l.o.ax; const y = q.y - l.o.dy - l.h * (1 - l.o.ay); l.sx = 0; if (l.o.keep && q.x > -20 && q.x < this.W + 20) { l.sx = clamp(x, 6, this.W - l.w - 6) - x; x += l.sx; } const B = [x + 3, y + 3, x + l.w - 3, y + l.h - 3]; if (l.o.tidy) on = !used.some(u => B[0] < u[2] && B[2] > u[0] && B[1] < u[3] && B[3] > u[1]); if (on && B[2] < 0 || B[0] > this.W) on = false; if (on) used.push(B); }
                 l.a = now ? (on ? 1 : 0) : clamp(l.a + (on ? dt * 5 : -dt * 6), 0, 1); l.m.opacity = l.a * (l.op == null ? 1 : l.op); l.s.visible = l.a > 0.01;
-                if (l.s.visible) { l.s.position.copy(l.pos); l.s.scale.set(l.w * k, l.h * k, 1); l.s.center.set(l.o.ax, l.o.ay - l.o.dy / l.h); }
+                if (l.s.visible) { l.s.position.copy(l.pos); l.s.scale.set(l.w * k, l.h * k, 1); l.s.center.set(l.o.ax - (l.sx || 0) / l.w, l.o.ay - l.o.dy / l.h); }
             }
         }
 

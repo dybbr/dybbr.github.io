@@ -71,7 +71,7 @@
 .vt-eor button { height: 40px; border: 1px solid #e4e8f0; background: #fff; border-radius: 9px; color: #8a94a8; font-family: inherit; }
 .vt-dt select { height: 42px; }
 @media (prefers-color-scheme: dark) {
-    .vt-top b, .vt-h b, .vt-dt-t, .vt-bar > b, .vt-li { color: #e5eaf3; }
+    .vt-top b, .vt-h b, .vt-dt-t, .vt-bar > b, .vt-foot b, .vt-li { color: #e5eaf3; }
     .vt-card, .vt-li, .vt-empty { background: #111a2c; border-color: #3b2f63; }
     .vt-card.closed { background: #0f1626; border-color: #26324a; }
     .vt-li { border-color: #26324a; }

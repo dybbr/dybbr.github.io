@@ -46,28 +46,30 @@
 
     // ======================================================================
     // 작은 선수 여러 명 (한 자세 = 한 번에 그림)
-    //   list: [{ x, y, z, yaw, s(크기), pose: stand|hips|cheer|fist, no, col, d }]
+    //   list: [{ x, y, z, yaw, s(크기), pose: stand|hips|cheer|fist, no, col, d, ph(흔들리는 때 — 모두 같으면 한 몸처럼 뜀) }]
     // ======================================================================
-    function team(fig, list) {
+    //   o.dim: 전체 밝기(0~1) — 어두운 객석처럼 뒷모습만 보일 때
+    function team(fig, list, o) {
         const g = new T.Group(), G = 8, c = canvas(1024, 1024), x = c.getContext('2d'), cell = 1024 / G, seen = {}; let n = 0;
         const slot = (no, col) => { const w = lum(col) > 0.5, k = no + (w ? 'w' : 'd'); if (!(+no > 0)) return -1; if (seen[k] != null) return seen[k]; if (n >= G * G) return -1; const i = n++, X = (i % G) * cell, Y = Math.floor(i / G) * cell, s = String(no); x.save(); x.beginPath(); x.rect(X, Y, cell, cell); x.clip(); x.textAlign = 'center'; x.textBaseline = 'middle'; x.font = `400 ${cell * (s.length > 1 ? 0.72 : 0.84)}px ${FONT}`; x.lineJoin = 'round'; x.lineWidth = cell * 0.08; x.strokeStyle = w ? '#ffffff' : '#111'; x.strokeText(s, X + cell / 2, Y + cell * 0.54, cell * 0.9); x.fillStyle = w ? RED : '#fff'; x.fillText(s, X + cell / 2, Y + cell * 0.54, cell * 0.9); x.restore(); return (seen[k] = i); };
-        const U = { tNo: { value: null }, uT: { value: 0 } }, N = fig.num, sets = {}, m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0);
+        const U = { tNo: { value: null }, uT: { value: 0 }, uDim: { value: o && o.dim != null ? o.dim : 1 } }, N = fig.num, sets = {}, m4 = new T.Matrix4(), q = new T.Quaternion(), up = V(0, 1, 0);
         const mat = new T.MeshStandardMaterial({ map: fig.tex, roughness: 0.9, metalness: 0, envMapIntensity: 0.6 });
         mat.onBeforeCompile = sh => {
             Object.assign(sh.uniforms, U);
             sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nattribute vec3 rest, iCol; attribute vec3 iNo; varying vec3 vR, vC, vN3; uniform float uT;')
                 .replace('#include <begin_vertex>', '#include <begin_vertex>\nvR = rest; vC = iCol; vN3 = iNo; { float ph = iNo.z; transformed.x += sin(uT * 1.3 + ph) * 0.012 * position.y; transformed.y += iNo.y > 0.5 ? abs(sin(uT * 4.6 + ph)) * 0.14 : sin(uT * 1.9 + ph) * 0.004 * position.y; }');
-            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR, vC, vN3; uniform sampler2D tNo;')
+            sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vR, vC, vN3; uniform sampler2D tNo; uniform float uDim;')
                 .replace('#include <map_fragment>', '#include <map_fragment>\n' + TINT.replace('JC', 'vC') + `
 if (vN3.x > -0.5) { vec2 u = vR.z < 0.0 ? vec2(-(vR.x - ${N.back.x.toFixed(4)}) / ${N.back.w.toFixed(4)}, (vR.y - ${N.back.y.toFixed(4)}) / ${N.back.h.toFixed(4)}) : vec2((vR.x - ${N.front.x.toFixed(4)}) / ${N.front.w.toFixed(4)}, (vR.y - ${N.front.y.toFixed(4)}) / ${N.front.h.toFixed(4)}); u += 0.5;
-  if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { float ix = mod(vN3.x + 0.5, ${G}.0) - 0.5, iy = floor((vN3.x + 0.5) / ${G}.0); vec4 nn = texture2D(tNo, vec2((ix + u.x) / ${G}.0, 1.0 - (iy + 1.0 - u.y) / ${G}.0)); diffuseColor.rgb = mix(diffuseColor.rgb, nn.rgb, nn.a); } }`);
+  if (u.x > 0.0 && u.x < 1.0 && u.y > 0.0 && u.y < 1.0) { float ix = mod(vN3.x + 0.5, ${G}.0) - 0.5, iy = floor((vN3.x + 0.5) / ${G}.0); vec4 nn = texture2D(tNo, vec2((ix + u.x) / ${G}.0, 1.0 - (iy + 1.0 - u.y) / ${G}.0)); diffuseColor.rgb = mix(diffuseColor.rgb, nn.rgb, nn.a); } }
+diffuseColor.rgb *= uDim;`);
         };
         mat.customProgramCacheKey = () => 's3-fig';
         list.forEach((e, i) => { const k = fig.geo[e.pose] ? e.pose : 'stand'; (sets[k] = sets[k] || []).push(i); });
         const put = [];
         for (const k in sets) {
             const L = sets[k], geo = fig.geo[k].clone(); geo.index = fig.geo[k].index; const im = new T.InstancedMesh(geo, mat, L.length), col = new Float32Array(L.length * 3), no = new Float32Array(L.length * 3), cc = new T.Color();
-            L.forEach((i, j) => { const e = list[i]; cc.set(e.col || RED).toArray(col, j * 3); no[j * 3] = slot(e.no, e.col || RED); no[j * 3 + 1] = k === 'cheer' || k === 'fist' ? (e.hop === false ? 0 : 1) : 0; no[j * 3 + 2] = (i * 2.399) % 6.28; put[i] = [im, j]; });
+            L.forEach((i, j) => { const e = list[i]; cc.set(e.col || RED).toArray(col, j * 3); no[j * 3] = slot(e.no, e.col || RED); no[j * 3 + 1] = k === 'cheer' || k === 'fist' ? (e.hop === false ? 0 : 1) : 0; no[j * 3 + 2] = e.ph == null ? (i * 2.399) % 6.28 : e.ph; put[i] = [im, j]; });
             geo.setAttribute('iCol', new T.InstancedBufferAttribute(col, 3)); geo.setAttribute('iNo', new T.InstancedBufferAttribute(no, 3)); im.castShadow = true; im.receiveShadow = true; im.frustumCulled = false; g.add(im);
         }
         const tex = new T.CanvasTexture(c); tex.colorSpace = T.SRGBColorSpace; tex.anisotropy = 8; U.tNo.value = tex;

@@ -1339,6 +1339,7 @@
                     <div class="pl-hero-btns"><button type="button" class="main" data-pl="playall">${I.play}전체 재생</button><button type="button" data-pl="shuffleall">${I.shuffle}셔플 재생</button></div>
                     <div class="pl-hot" id="plHot" hidden></div>
                 </div>
+                ${window.S3D ? S3D.row(['stage']) : ''}
                 <div class="pl-chips" id="plChips"></div>
                 <div class="pl-lbar" id="plLbar"></div>
                 <div class="pl-th" id="plTh" aria-hidden="true"><span>순위</span><span></span><span>곡</span><span>선수</span><span>장르 · 빠르기</span><span>시간</span><span>듣기</span><span>담기</span></div>
@@ -2195,6 +2196,8 @@
         resume: () => { if (cur) { clearFade(); play(); return true; } return false; },
         next: () => { if (!cur) return false; next(false); return true; },
         prev: () => { if (!cur) return false; prev(); return true; },
+        playSong: id => { const t = byId.get(id), p = t && personOf(t.pid); if (!p) return false; walk = false; setQueue(p.tracks.map(x => x.id), id); load(t, true); return true; },   // 🧊 v2.249.0: 3D 무대 — 이 곡부터 그 선수 곡을 이어서
+        now: () => cur ? { id: cur.id, pid: cur.pid, on: !!(attached && audio && !audio.paused), t: attached && audio ? audio.currentTime || 0 : (pendingSeek || 0), dur: dur() } : null,   // 지금 곡 · 재생 자리(초) — 3D 무대 가사 · 조명이 맞춰 움직임
         duck: on => micDuck(!!on),
         goBat: () => { try { showMainTab('music'); } catch (e) {} setView('bat'); batTop(); },
         goList: () => { try { showMainTab('music'); } catch (e) {} setView('list'); },
