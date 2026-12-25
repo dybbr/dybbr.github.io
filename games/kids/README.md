@@ -35,3 +35,7 @@
 ## 그림
 새로 그리지 않고 다른 게임 그림을 불러 씀: 부캉이(crossing · catch · brick), 너구리 투수(numbase), 색 야구공(bubble), 야구 물건(blocks), 낮 구장(bubble · catch). 대표 그림 `assets/key.webp` · `thumb.webp` 는 이 그림들을 합성.
 글꼴은 `games/pzkit/dev/subset_font.py` (GAMES 에 kids) 로 화면 글자만 담음.
+
+## 3D 화면 (view3d.js) — [D53-24]
+- 규칙 · 누르는 자리 · 목소리 · 단계는 `game.js` 그대로. `view3d.js` 는 2D 조각(DOM)을 따라가는 3D 물건만 놓음
+- 놀이를 새로 넣을 때: `TILE`(놀이터 그림) · `SCREEN`(놀이 화면) 에 하나씩 더하고, 감출 2D 조각을 `css` 에 적음. 안 적으면 2D 그림이 그대로 보임

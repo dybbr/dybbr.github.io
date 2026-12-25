@@ -1459,10 +1459,26 @@ function drawDugoutKeys() {
   }
 }
 
+// [D53] 3D 화면이 켜져 있으면 구장 · 레인 · 노트 · 건반은 view3d.js 가 그리고, 여기서는 판정 불꽃 · 글자 · 라이프만
+const on3 = () => !!(window.D3 && window.D3.on);
+window.BR3 = { cv, noteY, PX, persp, WHITE, FEVER_COMBO, get G() { return G; }, get W() { return W; }, get H() { return H; }, get JY() { return JY; }, get L() { return { KEYS, COLORS, SHAPE, LANE_W, LANE_X, PL, PR, GX, gap, zigzag, SKIN }; } };
+// 3D 건반 위의 글자 (자리는 view3d.js 의 건반과 같음)
+function keyBox(l) {
+  const x = LANE_X[l], w = LANE_W[l], up = zigzag && COLORS[l] === BLUE;
+  if (SKIN === 'dugout') { const cw = zigzag ? w - (up ? 4 : 10) : Math.min(w - 14, 66), ch = up ? 46 : zigzag ? 82 : 88; return { x: x + w / 2, y: up ? JY + 14 : zigzag ? JY + 62 : JY + 30, w: cw, h: ch, up }; }
+  if (SKIN === 'diamond') return { x: x + w / 2, y: JY + 34, w: w - 8, h: 70, up };
+  return { x: x + w / 2, y: zigzag ? (up ? JY + 12 : JY + 54) : JY + 22, w: w - 6 + (up ? 24 : 0), h: zigzag ? (up ? 62 : 84) : 96, up };
+}
+window.BR3.keyBox = keyBox;
+function drawKeyNames() {
+  if (!KB) return; g.textAlign = 'center';
+  for (let l = 0; l < KEYS.length; l++) { const b = keyBox(l); g.font = `900 ${b.up ? 20 : 28}px "Arial Black",sans-serif`; g.fillStyle = SKIN !== 'dugout' && COLORS[l] === WHITE ? '#0a1030' : '#ffffff'; g.fillText(LABELS[l], b.x, b.y + b.h * 0.62 + (G.pressed[l] ? 3 : 0)); }
+}
 function draw(now) {
   const t = performance.now(), fever = G.P.combo >= FEVER_COMBO && !G.deadAt;
   const S = SKINS[SKIN];
-  if (SKIN === 'dugout') drawDugoutBg(t);
+  const d3 = on3(); G.now3 = now; if (d3) g.clearRect(0, 0, W, H);
+  else if (SKIN === 'dugout') drawDugoutBg(t);
   else if (SKIN === 'diamond') drawDiamondBg(t);
   else {
     const bg = g.createLinearGradient(0, 0, 0, H);
@@ -1476,10 +1492,10 @@ function draw(now) {
     fg.addColorStop(0, '#FF2E88'); fg.addColorStop(0.5, '#FFD23F55'); fg.addColorStop(1, '#0000');
     g.fillStyle = fg; g.fillRect(0, 0, W, H); g.globalAlpha = 1;
   }
-  if (S.panel) { g.fillStyle = S.panel; g.fillRect(PL, 0, PR - PL, H); }
-  if (SKIN === 'dugout') { g.fillStyle = '#2F4A3B'; g.fillRect(PL - 3, 0, 3, H); g.fillRect(PR, 0, 3, H); } // 더그아웃 벽 테두리
+  if (S.panel && !d3) { g.fillStyle = S.panel; g.fillRect(PL, 0, PR - PL, H); }
+  if (SKIN === 'dugout' && !d3) { g.fillStyle = '#2F4A3B'; g.fillRect(PL - 3, 0, 3, H); g.fillRect(PR, 0, 3, H); } // 더그아웃 벽 테두리
 
-  for (let l = 0; l < KEYS.length; l++) {
+  if (!d3) for (let l = 0; l < KEYS.length; l++) {
     const x = LANE_X[l], w = LANE_W[l];
     if (keyNotes()) { // [D6-15] 흰 건반 레인은 밝은 회색, 파랑 건반 레인은 파랑으로 확실히
       g.fillStyle = COLORS[l] === BLUE ? 'rgba(47,107,255,.26)' : 'rgba(255,255,255,.07)'; quad(x, x + w, 0, JY); g.fill();
@@ -1500,14 +1516,14 @@ function draw(now) {
     }
   }
   // 왼손 | 오른손 분리대
-  if (gap) {
+  if (gap && !d3) {
     g.fillStyle = S.divider; quad(GX, GX + gap, 0, H); g.fill();
     g.fillStyle = S.divLine; g.globalAlpha = 0.5; quad(GX + 2, GX + 4, 0, H); g.fill(); quad(GX + gap - 4, GX + gap - 2, 0, H); g.fill(); g.globalAlpha = 1;
   }
 
   // 노트 (가속: 곡 처음 배속의 0.5배 → 끝날 때 2배, 노트 시간은 그대로 화면 위치만)
   G.vhs = G.mods.includes('accel') ? opt.hs * (0.5 + 1.5 * Math.min(1, Math.max(0, now / G.endT))) : opt.hs;
-  for (const n of G.P.notes) {
+  if (!d3) for (const n of G.P.notes) {
     const held = G.P.holding[n.lane] === n;
     if (n.result && !held) { // 일찍 떼서 실패한 롱노트: 남은 몸통을 회색으로 흘려보냄
       if (n.broken && n.t + n.len > now) { const ty = noteY(n.t + n.len, now, G.vhs, JY), bw = LANE_W[n.lane] * 0.45; g.fillStyle = 'rgba(130,135,150,.4)'; quad(LANE_X[n.lane] + (LANE_W[n.lane] - bw) / 2, LANE_X[n.lane] + (LANE_W[n.lane] + bw) / 2, Math.max(-40, ty), JY); g.fill(); }
@@ -1558,7 +1574,7 @@ function draw(now) {
   // 판정선
   g.shadowColor = S.judgeGlow; g.shadowBlur = 18;
   const jh = SKIN === 'dugout' ? 5 : SKIN === 'diamond' ? 6 : 4;
-  g.fillStyle = S.judge; g.fillRect(PL, JY - jh / 2, GX - PL, jh); if (gap) g.fillRect(GX + gap, JY - jh / 2, PR - GX - gap, jh);
+  if (!d3) { g.fillStyle = S.judge; g.fillRect(PL, JY - jh / 2, GX - PL, jh); if (gap) g.fillRect(GX + gap, JY - jh / 2, PR - GX - gap, jh); }
   g.shadowBlur = 0;
 
   // 판정 폭발 (틱은 작은 반짝임)
@@ -1577,7 +1593,8 @@ function draw(now) {
   G.lastT = t;
 
   // 큰 네모 키캡 (누르면 내려가고 어두워짐)
-  if (SKIN === 'dugout') drawDugoutKeys();
+  if (d3) drawKeyNames();
+  else if (SKIN === 'dugout') drawDugoutKeys();
   else if (SKIN === 'diamond') drawDiamondKeys();
   else {
   const order = zigzag ? [...KEYS.keys()].sort((a, b) => (COLORS[a] === BLUE) - (COLORS[b] === BLUE)) : KEYS.keys();
