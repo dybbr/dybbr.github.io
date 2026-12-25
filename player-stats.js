@@ -192,10 +192,14 @@
         return { last: x.last, n: x.lastN, est: x.lastEst, next: x.next, wait: x.next > d && x.last < d };
     }
     const ipT = o => Math.floor(o / 3) + (o % 3 ? '.' + (o % 3) : '');   // 1.1 = 1이닝 + 아웃 1개
-    function pitHtml() {
-        const L0 = pitchers(rk.recs || []);
+    function pitRows(recs) {   // 투수 표에 쓰는 비율까지 다 구한 목록 (3D 비교 화면도 같이 씀)
+        const L0 = pitchers(recs || []);
         L0.forEach(x => { x.g = x.apps.length; x.ip = x.outs; x.era = x.outs ? (x.er || 0) * 27 / x.outs : null; x.whip = x.hbOuts ? (x.hS + x.bbS) * 3 / x.hbOuts : null; x.oav = x.bfS - x.bfBB > 0 ? x.bfH / (x.bfS - x.bfBB) : null; x.k9 = x.kOuts ? x.kS * 27 / x.kOuts : null; x.bb9 = x.hbOuts ? x.bbS * 27 / x.hbOuts : null; x.er = x.er || 0; x.pa = x.outs;
             ['hS', 'bbS', 'kS'].forEach(k => { x['_' + k] = k === 'kS' ? (x.kOuts ? x.kS : null) : (x.hbOuts ? x[k] : null); }); x._bfS = x.bfS || null; });
+        return L0;
+    }
+    function pitHtml() {
+        const L0 = pitRows(rk.recs || []);
         const c = PCOLS.find(y => y[0] === rk.ps) || PCOLS[9], low = !!c[3], k = c[0];
         const L = filt(L0, 1); L.forEach(x => { x._v = ['hS', 'bbS', 'kS', 'bfS'].includes(k) ? x['_' + k] : x[k]; });
         const S = ranked(L, k, low, rk.pdir ? low : !low, () => 1);
@@ -448,5 +452,5 @@
                 Promise.resolve(save(d)).then(r => { admDraft = null; setPub(r || d); }).catch(() => { t.disabled = false; }); } });
     }
 
-    window.PS = { load, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard };
+    window.PS = { load, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard, _k: { COLS, PCOLS, LEAD, GRPS, catRank, pub, bv, ranked, fmt, role, pitRows } };   // _k = 3D 화면(stat3d/)이 같이 쓰는 계산식 · 부문 목록
 })();
