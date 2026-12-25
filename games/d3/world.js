@@ -131,6 +131,29 @@
     g.cheer = v => { g.ch = Math.max(g.ch || 0, v); }; g.ch = 0; g.tick = dt => { cheerU.uT.value += dt; g.ch = Math.max(0, g.ch - dt * .45); cheerU.uC.value = .16 + Math.min(1, g.ch) * .75; }; return g;
   };
 
+  // ---------- 홈플레이트 뒤 카메라 (타자 시점 게임: 퀴즈 · 홈런 한 방) ----------
+  //   D3.plateCam({ arc }) : 2D 사진 위 자리 V { plate, mound, batFoot, batH, pitH } 에 꼭 맞는 원근 카메라 + 구장
+  //   .fit(V) 자리 맞춤 · .look(f 배율, px, py) · .at(화면 x, y, 깊이, 벡터) · .put(물건, x, y, 반지름px, 깊이) · .D(tt) 투구 진행(0 손 ~ 1 존) → 깊이
+  D3.plateCam = (o = {}) => {
+    const U = 1.6, MD = H * .95, W = new T.Group(); D3.root.add(W); const P = { W, H: U, C: null }, cam = P.cam = D3.hcam(.3, 420).fxPlane(5); D3.scene.fog = new T.Fog('#0d1746', 36, 150); const st = P.st = D3.stadium({ mood: 'night', arc: 1.35, q: Math.max(0, D3.Q - 1), ...o }); W.add(st); let key = '', Z = null;
+    P.fit = V => {
+      const k = [V.batH, V.pitH, V.plate.x, V.plate.y, V.mound.x, V.mound.y].join(); if (k === key) return P.C; key = k; const r = (V.batFoot.y - V.mound.y) / (V.batH - V.pitH), h = r * U, py = V.mound.y - r * V.pitH, f = MD / (h * (1 / (V.mound.y - py) - 1 / (V.plate.y - py))), dp = f * h / (V.plate.y - py);
+      const C = P.C = { h, py, px: V.mound.x, f, dp, db: f * h / (V.batFoot.y - py), dm: f * h / (V.mound.y - py) }; st.position.set((V.plate.x - C.px) * dp / f, 0, -dp); Z = { f, px: C.px, py }; return C;
+    };
+    P.look = (z, px, py) => { D3.cam = cam; Z = { f: P.C.f * z, px, py }; cam.look3(0, P.C.h, 0, Z.f, px, py); };
+    P.at = (x, y, d, v, raw) => { const q = raw || Z; return v.set((x - q.px) * d / q.f, P.C.h - (y - q.py) * d / q.f, -d); };
+    P.put = (ob, x, y, r, d, raw) => { P.at(x, y, d, ob.position, raw); ob.scale.setScalar(r * d / (raw || Z).f); };
+    P.D = tt => 1 / (1 / P.C.dm + (1 / P.C.db - 1 / P.C.dm) * Math.min(1.15, tt));
+    P.foot = (V, ob, w) => { const C = P.C, b = w === 'bat'; P.at(b ? V.batFoot.x - V.batH * .1 : V.mound.x, b ? V.batFoot.y : V.mound.y, b ? C.db : C.dm, ob.position, C); ob.position.y = b ? 0 : .3; };
+    // 스윙 그림 번호(2D 연속 그림) → 3D 스윙 진행
+    const PT = [[0, 0], [38, .02], [70, .2], [76, .4], [82, .47], [100, .62]]; P.swing = f => { if (typeof f !== 'number') return .62; for (let i = 1; i < PT.length; i++) if (f <= PT[i][0]) { const a = PT[i - 1], b = PT[i]; return a[1] + (b[1] - a[1]) * (f - a[0]) / (b[0] - a[0]); } return .62; };
+    P.team = { bat: { jersey: '#e0202c', sleeve: '#15171d', hat: 'helmet', hatC: '#15171d', chest: null, back: ['17', '#ffffff', '#15171d'] }, pit: { jersey: '#1f56d8', sleeve: '#ffffff', hatC: '#1f56d8', brimC: '#ffffff', logo: ['A', '#ffffff', '#12306e'], trim: '#ffffff', belt: '#ffffff', chest: null } };
+    P.batter = () => { const b = D3.char('kid', P.team.bat); b.hold(b.b = D3.bat(.82), 'R'); b.scale.setScalar(U * .82); b.rotation.y = PI / 2 + .28; W.add(b); return b; };
+    P.pitcher = (ov = {}) => { const p = D3.char('kid', { ...P.team.pit, ...ov }), gl = D3.item('mitt'); gl.scale.setScalar(.16); gl.rotation.x = -.6; p.hold(gl, 'L'); p.hold(p.b = D3.ball('white', .07), 'R'); p.scale.setScalar(U); W.add(p); return p; };
+    P.fielders = () => [[-7, -25, .3], [7.5, -26, -.3], [1.5, -52, 0]].map(([x, z, r]) => { const f = D3.char('kid', P.team.pit, { lo: 1 }); f.scale.setScalar(U); f.position.set(x, 0, z); f.rotation.y = r; f.play('ready'); st.add(f); return f; });
+    return P;
+  };
+
   // ---------- 한 번만 그려 두는 배경 ----------
   //   cam: { p: 눈 자리, l: 보는 곳, fov } (m). 게임 판 뒤 먼 곳(z)에 걸어 두면 폰을 기울일 때 판과 따로 움직여 깊이가 남
   const BK = {};
