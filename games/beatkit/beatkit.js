@@ -250,8 +250,7 @@
     const now = songNow();
     if (G.auto) { const r = E.autoStep(G.P, G.autoI, now); G.autoI = r.i; handle(r.ev); r.pressed.forEach(n => { G.flash[n.lane] = n.t; C.onPress && C.onPress(n.lane, G); }); }
     handle(G.P.tick(now));
-    const g = hud.g; g.setTransform(hud.dpr, 0, 0, hud.dpr, 0, 0); g.clearRect(0, 0, 360, 640);
-    C.draw(g, now, G);
+    paint(now);
     const P = G.P;
     hud.score.textContent = PZ.fmt(P.score());
     hud.prog.style.width = Math.max(0, Math.min(100, now / G.endT * 100)) + '%';
@@ -260,6 +259,17 @@
     hud.combo.classList.toggle('fever', P.combo >= E.FEVER_COMBO);
     if (G.failed || now > G.endT || (P.finished() && now > G.endT - 1200)) end();
   }
+
+  // [D53] 3D 화면이 켜져 있으면 그림은 view3d.js 가 맡고, 여기 그림은 안 보이는 종이에 (버튼 불 켜기 · 박자 세기 같은 일은 그대로 돌아감)
+  let ghost = null;
+  function paint(now) {
+    let g = hud.g; const on = !!(window.D3 && D3.on);
+    if (on) g = ghost || (ghost = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d'));
+    else { g.setTransform(hud.dpr, 0, 0, hud.dpr, 0, 0); g.clearRect(0, 0, 360, 640); }
+    C.draw(g, now, G);
+  }
+  addEventListener('d3on', () => { if (hud.cv) hud.g.clearRect(0, 0, hud.cv.width, hud.cv.height); });
+  addEventListener('d3off', () => { if (G && G.P && !G.done) paint(songNow()); });
 
   // ---------- 멈춤 ----------
   // [D49] 3 · 2 · 1 세는 중에도 멈출 수 있게 (전엔 세는 중 멈춤 · 다른 앱으로 가기가 무시돼, 숨은 채로 노래가 다시 나왔음)
