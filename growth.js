@@ -300,7 +300,7 @@
         const o = el();
         o.innerHTML = `<div class="gr-top"><button type="button" data-gr-x="1" aria-label="닫기">✕</button><b>📈 ${esc(p.name)} 성장 리포트</b><small>${isStaff() && !isMine(p) ? '운영진 보기' : '우리 아이'}</small></div>
             <div class="gr-body"></div>
-            <div class="gr-foot" hidden><button type="button" class="pri" data-gr-save="1">🖼️ 시즌 카드 저장</button>${navigator.share ? '<button type="button" data-gr-share="1">📤 공유</button>' : ''}${st.opt.detail ? '<button type="button" data-gr-detail="1">📊 자세한 기록</button>' : ''}</div>`;
+            <div class="gr-foot" hidden><button type="button" class="pri" data-gr-save="1">🖼️ 시즌 카드 저장</button>${navigator.share ? '<button type="button" data-gr-share="1">📤 공유</button>' : ''}${st.opt.detail ? '<button type="button" data-gr-detail="1">📊 자세한 기록</button>' : ''}${window.S3D ? S3D.go('player', p, '🧊 3D로', '=') : ''}</div>`;
         o.hidden = false; document.body.classList.add('gr-open');
         if (st.opt.hist && !(history.state && history.state.gr)) { try { history.pushState(Object.assign({}, history.state || {}, { gr: 1 }), ''); } catch (e) {} }
         draw();
@@ -313,7 +313,7 @@
         }).catch(() => { if (st.p === p) o.querySelector('.gr-body').innerHTML = '<p class="gr-empty">기록을 못 받았어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
         return true;
     }
-    window.addEventListener('popstate', () => { if (st.opt.hist && isOpen()) hide(); });
+    window.addEventListener('popstate', () => { if (st.opt.hist && isOpen() && !(history.state && history.state.gr)) hide(); });   // 🧊 v2.246.0: 위에 뜬 3D 화면만 닫힐 때는 그대로
 
     // ---------- 🖼️ 시즌 카드 (1080×1350) ----------
     const imgP = {};

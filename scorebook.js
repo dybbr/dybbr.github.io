@@ -1149,7 +1149,8 @@
         let h = '';
         if (canRecord()) h += `<button type="button" class="sb-entry" onclick="closeModal('eventDetailModal');SB.open('${id}')">📝 ${loc ? (loc.done ? '기록 고치기 · 보내기' : '경기 기록 이어서 하기') : '경기 기록하기'}</button>`;
         if (has && canView()) h += `<button type="button" class="sb-entry ghost" onclick="closeModal('eventDetailModal');SB.view('${id}')">📋 기록표 보기</button>`;
-        return h ? `<div class="sb-entrybox">${h}</div>` : '';
+        const td = has && canView() && window.S3D ? S3D.go('game', { id: ev.id }, '🎬 3D로 다시 보기', 'w', '기록한 순서대로 타구를 다시 봐요') : '';   // 🧊 v2.246.0
+        return h ? `<div class="sb-entrybox">${h}</div>${td}` : '';
     }
     // 경기 날 맨 위 띠
     function band() {
