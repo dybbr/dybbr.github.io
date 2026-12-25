@@ -88,7 +88,7 @@
     s.remove(ob); k.shadow.map && k.shadow.map.dispose(); D3.fit(); D3.R.render(D3.scene, D3.cam); return u;
   };
   // 창(카드 · 결과) 안의 2D 그림도 3D 로 찍은 사진으로: D3.photos([[선택자, () => 물건, 옵션]]) — 한가할 때 한 장씩
-  D3.photos = list => { const go = () => { const l = list.shift(); if (!l) return; if (!D3.on) return; const [sel, mk, o = {}] = l, g = mk(), u = D3.snap(g, { w: 160, h: 200, bg: null, fov: 20, pos: [0, 60, 330], at: [0, 47, 0], ...o }); if (u) { const st = document.createElement('style'); st.textContent = `html.d3 ${sel} { background:url(${u}) center bottom/contain no-repeat !important; }`; document.head.append(st); } setTimeout(go, 160); }; setTimeout(go, 900); };
+  D3.photos = list => { const go = () => { const l = list.shift(); if (!l) return; if (!D3.on) return; const [sel, mk, o = {}] = l, g = mk(), u = D3.snap(g, { w: 160, h: 200, bg: null, fov: 20, pos: [0, 60, 330], at: [0, 47, 0], ...o }); if (u) { const st = document.createElement('style'); st.textContent = `html.d3 ${sel} { background:url(${u}) ${o.css || "center bottom/contain"} no-repeat !important; }`; document.head.append(st); } setTimeout(go, 160); }; setTimeout(go, 900); };
   // 숫자 공 (반지름 1): 'n' 보통 · 'x' 꺼진 공 · 'q' 숨긴 공
   D3.numBall = (v, kind = 'n') => {
     const g = new T.Group(), q = kind === 'q', x = kind === 'x', b = D3.ball(q ? 'blue' : x ? 'black' : v >= 7 ? 'gold' : 'white', 1); b.rotation.set(.18, .72, 1.25); g.add(b); g.b = b;

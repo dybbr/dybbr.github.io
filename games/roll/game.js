@@ -102,6 +102,7 @@
   function fail(t) { S.done = true; PZ.sfx.bad(); PZ.toast(t, 1000, true); const s0 = S; setTimeout(() => { if (S === s0 && S.done && !S.over) { reset(); hud(); } }, 1000); }
   function draw(t) {
     if (!F || !S) return; const ctx = F.ctx;
+    if (window.D3 && D3.on) { if (!F.off) { F.off = true; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, F.cv.width, F.cv.height); } return; } F.off = false;   // [D53] 3D 화면이 켜져 있으면 view3d.js 가 그림
     ctx.setTransform(F.dpr, 0, 0, F.dpr, 0, 0); ctx.clearRect(0, 0, CW, CH);
     const g = ctx.createLinearGradient(0, 0, 0, CH); g.addColorStop(0, '#0a1440d9'); g.addColorStop(1, '#06102ee6'); ctx.fillStyle = g; ctx.fillRect(0, 0, CW, CH);
     ctx.strokeStyle = '#ffffff0d'; ctx.lineWidth = 1; ctx.beginPath(); for (let x = 0; x <= CW; x += 24) { ctx.moveTo(x + .5, 0); ctx.lineTo(x + .5, CH); } for (let y = 0; y <= CH; y += 24) { ctx.moveTo(0, y + .5); ctx.lineTo(CW, y + .5); } ctx.stroke();

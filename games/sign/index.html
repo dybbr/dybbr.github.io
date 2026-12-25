@@ -393,8 +393,10 @@ function nbEnd(hostGone) {
 $('nbOv').addEventListener('click', e => { const b = e.target.closest('[data-nb]'); if (!b || !NB) return; if (b.dataset.nb === 'again') NB.ses.toLobby(); else NB.ses.leave(); });
 $('nbX').onclick = () => { if (NB) NB.ses.leave(); };
 if (netShown()) { $('vsBtn').hidden = false; $('vsBtn').onclick = () => netOpen(); const c = window.DYNet.roomFromUrl(); if (c && !DEMO) setTimeout(() => netOpen(c), 300); }
-window.__sign = { S, pose, start, get NB() { return NB; }, press, netOpen };
+window.__sign = { V, S, pose, get pose3() { return curPose; }, start, get NB() { return NB; }, press, netOpen };
 }
 </script>
+<script>if (window.__sign.V !== 'b') window.D3NO = 1;</script>
+<script src="../d3/boot.js?v=2" data-view="view3d.js?v=1"></script>
 </body>
 </html>
