@@ -2,16 +2,17 @@
 //   벽돌 = 두께 있는 둥근 가죽/쇠/황금 벽돌(종류마다 한 번에 그림), 깨지면 조각이 튀어나옴. 부캉이가 배트를 머리 위로 받침
 (function () {
   const D3 = window.D3, T = D3.T, X = window.__brick, V = X.v3, G = X.G, W = V.W, $ = id => document.getElementById(id);
-  let root, back, B = {}, ball, trail, halos = [], bat, bk, items = new Map(), net, last = '', hero, big = 1, bigM, rails;
+  let root, back, B = {}, ball, trail, halos = [], bat, bk, items = new Map(), net, last = '', hero, big = 1, bigM, rails, A;
   const MOOD = { a: 'night', b: 'dusk', c: 'day' }, IT = { glove: ['mitt', 13], multi: ['ball', 10], fire: ['fire', 14], big: ['bat', 15], slow: ['clock', 12], life: ['heart', 13] };
-  D3.page({ stage: $('cv'), el: $('screen'), s: () => V.scale });
+  D3.page({ stage: $('cv'), s: () => V.scale });      // 캔버스는 화면 전체: 태블릿 양옆까지 구장
   const seam = (base, st, o = {}) => D3.ctex(256, 128, (g, w, h) => { g.fillStyle = base; g.fillRect(0, 0, w, h); g.strokeStyle = st; g.lineWidth = o.lw || 8; g.lineCap = 'round'; g.setLineDash([15, 15]); g.strokeRect(24, 24, w - 48, h - 48); g.setLineDash([]); o.f && o.f(g, w, h); });
   const face = (map, o) => new T.MeshStandardMaterial({ map, roughness: .42, ...o });
   function geo() { return D3.geo('brk', () => { const g = D3.rbox(1.0001, .5001, .6001, .07, 3).clone(), p = g.attributes.position, uv = g.attributes.uv; for (let i = 0; i < p.count; i++) uv.setXY(i, p.getX(i) + .5, p.getY(i) * 2 + .5); return g; }); }
   D3.view({
-    css: `#screen { isolation:isolate; } #d3cv { z-index:-1; } html.d3 .bg { filter:blur(22px) brightness(.4); } html.d3 .ov.title { background:linear-gradient(rgba(4,6,24,.3), rgba(4,6,24,0) 40%, rgba(4,6,24,.8) 78%); } html.d3 .ov.title .hero { visibility:hidden; animation:none; }`,
+    css: `body { isolation:isolate; } #d3cv { position:fixed !important; z-index:-1; } html.d3 .bg { display:none; } html.d3 .app { box-shadow:none; } html.d3 .field, html.d3 .screen { background:none; } html.d3 .top { background:linear-gradient(#0b1236ee, #070b24cc); }
+      html.d3 .ov.title { background:linear-gradient(rgba(4,6,24,.45), rgba(4,6,24,0) 34%, rgba(4,6,24,0) 55%, rgba(4,6,24,.6) 86%); } html.d3 .ov.title .hero { visibility:hidden; animation:none; }`,
     init() {
-      root = new T.Group(); D3.root.add(root); back = D3.backdrop({ mid: .5, bot: .6 }); D3.root.add(back); D3.mood(MOOD[V.bgKey()]);
+      root = new T.Group(); D3.root.add(root); back = D3.backdrop({ mid: .3, bot: .55 }); D3.root.add(back); D3.mood(MOOD[V.bgKey()]);
       const wall = new T.Mesh(D3.geo('plane1', () => new T.PlaneGeometry(1, 1)), new T.MeshStandardMaterial({ color: '#0a1038', transparent: true, opacity: .34, roughness: .6 })); wall.scale.set(W + 40, 900, 1); wall.position.set(W / 2, -360, -26); wall.receiveShadow = true; root.add(wall);
       rails = []; for (const x of [-2.6, W + 2.6]) { const a = D3.mesh(D3.geo('bkRail', () => new T.CapsuleGeometry(3, 1000, 4, 12)), D3.metal('#aab8dc'), x, -400, 4), b = D3.mesh(D3.geo('bkTube', () => new T.CapsuleGeometry(1.2, 1000, 4, 8)), D3.glow('#ffb02e', 2), x < 0 ? .8 : W - .8, -400, 8, false); root.add(a, b); }
       root.add(D3.mesh(D3.geo('bkTop', () => new T.CapsuleGeometry(3, W, 4, 12).rotateZ(Math.PI / 2)), D3.metal('#aab8dc'), W / 2, 2.4, 4));
@@ -46,9 +47,10 @@
       for (const [it, o] of items) if (!G.items.includes(it)) { items.delete(it); root.remove(o); }
       net.visible = play && !!G.eff.glove; net.position.y = -(H - 40);
       const S = G.shake > .2 ? G.shake : 0; root.position.set((Math.random() - .5) * S, (Math.random() - .5) * S, 0);
-      // 첫 화면: 부캉이가 배트를 휘두름
-      const im = !play && document.querySelector('.ov.title .hero'); if (im) { if (!hero) { hero = D3.char('bukang'); const b2 = D3.bat(.86); hero.hold(b2, 'R'); D3.root.add(hero); } const r = D3.rect(im); hero.visible = r.h > 8; hero.scale.setScalar(Math.max(60, r.h * .98)); hero.position.set(r.cx, -(r.y + r.h), 30); hero.rotation.y = .25; const c = t % 3.2; hero.play('swing', { p: c < 1.1 ? c / 1.1 : c < 2 ? 1 : 0 }); hero.tick(dt); } else if (hero) hero.visible = false;
+      // 첫 화면: 불 켜진 구장 타석에서 부캉이가 배트를 휘두름
+      const im = !play && document.querySelector('.ov.title .hero'), r = im && D3.rect(im); if (r && r.h > 8) { if (!hero) { A = D3.arena({ mood: 'dusk' }); hero = D3.char('bukang'); hero.scale.setScalar(2); hero.hold(D3.bat(.86), 'R'); A.P.add(hero); }
+        A.show(true); root.visible = back.visible = false; if (!A.live) back.visible = true; const k = Math.max(60, r.h * .98) / 2; A.aim(dt, { x: r.cx, y: r.y + r.h - k * 1.05, h: 1.05, k }); hero.rotation.y = .25; const c = t % 3.2; hero.play('swing', { p: c < 1.1 ? c / 1.1 : c < 2 ? 1 : 0 }); hero.tick(dt); } else { if (A) A.show(false); root.visible = back.visible = true; }
     }
   });
-  addEventListener('d3on', () => X.render());
+  addEventListener('d3on', () => { X.render(); if (innerWidth > 900) D3.photos([['#infoL img', () => { const g = new T.Group(), c = D3.char('bukang'); c.scale.setScalar(200); c.play('cheer'); for (let i = 0; i < 40; i++) c.tick(1 / 30); c.rotation.y = .3; g.add(c); return g; }, { img: 1, w: 480, h: 480, fov: 24, pos: [0, 130, 560], at: [0, 112, 0] }]]); });
 })();

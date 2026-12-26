@@ -29,16 +29,16 @@
     field.visible = !!o.fielder; if (o.fielder) { const tag = o.fielder.pose === 'tag'; field.play(tag ? 'dive' : 'catch'); field.position.set(cx(o.fielder.x) + (tag ? .35 : .15), tag ? -.12 : 0, q.z(o.fielder.ly) - .1); field.rotation.y = -PI / 2 + .55; field.tick(dt); }
     for (const k in pool) for (const c of pool[k]) if (c) c.visible = c.ring.visible = false; const n = {};
     for (const e of o.ents) { const i = n[e.r.who] = (n[e.r.who] == null ? -1 : n[e.r.who]) + 1, c = char(e.r.who, i), x = cx(e.r.x); if (Math.abs(x) > 16) continue; c.visible = true; c.scale.setScalar(1.12); c.position.set(x, 0, q.z(e.ly)); pose(c, e.r, dt); if (e.ring) { c.ring.visible = true; c.ring.material.color.set(e.ring); c.ring.position.set(x, .02, q.z(e.ly)); } }
-    dust.begin(); for (const p of X.parts) { const k = p.life / p.max, e = o.ents.find(e => e.ly === p.ly); if (!e) continue; dust.put(cx(p.x), p.oy * 1.6 - .04, q.z(p.ly) + .15, p.r * 1.1 * (.7 + k * .9) * Math.min(1, (1 - k) * 2.4)); } dust.end();
+    dust.begin(); for (const p of X.parts) { const k = p.life / p.max, e = o.ents.find(e => e.ly === p.ly); if (!e) continue; dust.put(cx(p.x), p.oy * 1.6 - .04, q.z(p.ly) + .15, p.r * 1.5 * (.7 + k * .9) * Math.min(1, (1 - k) * 2.4)); } dust.end();
     ball.visible = !!o.ball; trail.forEach((h, i) => { h.visible = !!o.ball; }); if (o.ball) { const x = cx(o.ball.x), y = o.ball.h * .95, z = q.z(o.ball.ly) - .1; ball.position.set(x, y, z); ball.rotation.z = -t * 24; trail.forEach((h, i) => h.position.set(x - (i + 1) * .16, y + i * .004, z)); }
   }
   function look(v) { const { q, vw, vh, rot, x0, y0 } = v; cam.look3(0, q.h, 12, q.f, rot ? x0 + vw - q.px : x0 + q.px, rot ? y0 + vh - q.py : y0 + q.py, 0, rot ? PI : 0); }
   D3.view({
-    css: '#stage { isolation:isolate; } #stage > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; } html.d3 #title { background:none !important; } html.d3 #tArt { background:linear-gradient(rgba(11,34,90,.55), rgba(11,34,90,0) 30%, rgba(11,34,90,0) 55%, rgba(11,34,90,.55)) !important; }',
+    css: '#stage { isolation:isolate; } #stage > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; } html.d3 #title { background:none !important; } html.d3 #title .art::after { background:linear-gradient(180deg, #0b224000 44%, #0b2240a0 54%, #0b224090 78%, #0b2240b0 100%); } @media (orientation:landscape) { html.d3 #title .art::after { background:radial-gradient(ellipse 34% 52% at 50% 78%, #0b2240b8 40%, #0b224000 100%); } } html.d3 #tArt { background:linear-gradient(rgba(11,34,90,.5), rgba(11,34,90,0) 30%, rgba(11,34,90,0) 60%, rgba(11,34,90,.45)) !important; }',
     init() {
       X = window.__steal3; D3.mood('day'); W = new T.Group(); D3.root.add(W); cam = D3.hcam(.2, 90).fxPlane(9); D3.scene.fog = new T.Fog('#bfe0fb', 26, 70);
-      st = D3.strand({ mood: 'day', grass: -7.45, wall: 9.4, track: 0, wallH: 1.25, front: 1.1, line: [-6.7, -4.95, -2.95, -.95], decks: 1, blade: .6 }); W.add(st);
-      dust = D3.many(D3.geo('s_dst', () => new T.IcosahedronGeometry(1, 1)), new T.MeshStandardMaterial({ color: '#dcb48c', roughness: 1, transparent: true, opacity: .55, depthWrite: false }), 170, false); W.add(dust);
+      st = D3.strand({ mood: 'day', grass: -7.45, wall: 12.5, track: 1.2, wallH: 1.15, front: 1.1, line: [-6.7, -4.95, -2.95, -.95], decks: 2, blade: .6 }); W.add(st);
+      dust = D3.many(D3.geo('s_dst', () => new T.IcosahedronGeometry(1, 3)), D3.puffMat('#dcb48c', .8), 170, false); W.add(dust);
       ball = D3.ball('white', .12); W.add(ball); for (let i = 0; i < 6; i++) { const h = D3.halo(.42 - i * .05, '#ffffff', .6 - i * .08); W.add(h); trail.push(h); }
       const at = D3.ctex(64, 64, c => { c.fillStyle = 'rgba(255,210,63,.55)'; c.fillRect(0, 0, 64, 64); c.strokeStyle = '#fff'; c.lineWidth = 9; c.beginPath(); c.moveTo(18, 8); c.lineTo(42, 32); c.lineTo(18, 56); c.stroke(); }); at.wrapS = T.RepeatWrapping;
       zone = new T.Group(); zone.a = flat(decal({ map: at }), 1, 1); zone.g = flat(decal({ color: '#3cdc6e', emissive: '#1fae4a', emissiveIntensity: .5 }, 2), 1, 1, .014); zone.add(zone.a, zone.g); W.add(zone);
@@ -50,11 +50,11 @@
     frame(dt, t) {
       const L = D3.L, tt = !X.playing; title.visible = tt; D3.sceneLight([-7, 15, 9], [1, 0, -3], 11, .02); st.tick(dt); D3.draw = null;
       if (tt) {   // 첫 화면: 부캉이와 상대 선수들이 달려옴
-        W.visible = true; for (const o of W.children) o.visible = o === st; st.scroll(t * 5.5); const w = L.w, h = L.h, wide = w > h, ch = wide ? h * .5 : Math.min(h * .3, w * .62); cam.look3(0, 1.6, 12, 12 * ch, w * (wide ? .72 : .5), h * (wide ? .28 : .115));
-        title.h.play('run', { v: 13 }); title.h.position.set(.05, 0, 0); title.h.rotation.y = .75 + Math.sin(t * .8) * .1; title.h.scale.setScalar(1.12); title.h.tick(dt); title.r.forEach((o, i) => { o.play('run', { v: 12 + i }); o.position.set([-1.15, -.55, 1.25][i] + Math.sin(t * .9 + i * 2) * .18, 0, [-2.6, -4.6, -3.4][i]); o.rotation.y = .85; o.tick(dt); });
-        title.b.position.set(-1.1 + Math.sin(t * 1.4) * .1, 1.5 + Math.sin(t * 2) * .05, -.5); title.b.rotation.z = -t * 14; title.t.forEach((h, i) => h.position.set(title.b.position.x - (i + 1) * .13, title.b.position.y - (i + 1) * .01, -.5)); return;
+        W.visible = true; for (const o of W.children) o.visible = o === st; st.scroll(t * 5.5); const w = L.w, h = L.h, wide = w > h, ch = wide ? h * .4 : Math.min(h * .3, w * .62); cam.look3(0, 1.6, 12, 12 * ch, w * .5, h * (wide ? .3 : .08)); if (D3.post) D3.post.dof = { z: 12, r: 5, max: .35 }; const wx = wide ? w / h / .4 : 0;
+        title.h.play('run', { v: 13 }); title.h.position.set(wide ? -wx * .32 : .05, 0, 0); title.h.rotation.y = .75 + Math.sin(t * .8) * .1; title.h.scale.setScalar(1.12); title.h.tick(dt); title.r.forEach((o, i) => { o.play('run', { v: 12 + i }); o.position.set((wide ? [wx * .3, wx * .4, wx * .49][i] : [-1.15, -.55, 1.25][i]) + Math.sin(t * .9 + i * 2) * .18, 0, wide ? [-.4, -2.2, -1.2][i] : [-2.6, -4.6, -3.4][i]); o.rotation.y = .85; o.tick(dt); });
+        title.b.position.set((wide ? -wx * .12 : -1.1) + Math.sin(t * 1.4) * .1, 1.5 + Math.sin(t * 2) * .05, -.5); title.b.rotation.z = -t * 14; title.t.forEach((h, i) => h.position.set(title.b.position.x - (i + 1) * .13, title.b.position.y - (i + 1) * .01, -.5)); return;
       }
-      for (const o of W.children) o.visible = true; const vs = X.views; if (!vs.length) return;
+      if (D3.post) D3.post.dof = { z: 12, r: 9.5, max: .3 }; for (const o of W.children) o.visible = true; const vs = X.views; if (!vs.length) return;
       if (vs.length === 1) { setup(vs[0], dt, t); look(vs[0]); return; }
       // 둘이서 대결: 반쪽씩
       let d = dt; D3.draw = R => { R.setScissorTest(true); R.autoClear = false; R.clear(); for (const v of vs) { setup(v, d, t); d = 0; look(v); W.updateMatrixWorld(true); R.setScissor(v.x0, L.h - v.y0 - v.vh, v.vw, v.vh); R.render(D3.scene, D3.cam); R.clearDepth(); } R.setScissorTest(false); R.autoClear = true; };

@@ -7,8 +7,8 @@
   function block(t) {
     const p = (pool[t] || (pool[t] = [])).pop(); if (p) { p.visible = true; return p; }
     const g = new T.Group(), c = t === B.GOLD ? '#ffcf3a' : B.color(t), m = t === B.GOLD ? D3.metal('#ffcf3a', { metalness: .7, emissive: '#8a5200', emissiveIntensity: .35 }) : D3.plastic(c), b = D3.mesh(D3.rbox(52, 52, 34, 10, 4), m, 0, 0, 0);
-    const pit = new T.Mesh(D3.geo('blPit', () => new T.CircleGeometry(20.5, 36)), D3.mat('blPit' + c, { color: new T.Color(c).multiplyScalar(.5), roughness: .55 })); pit.position.z = 17.2; pit.receiveShadow = true;
-    const it = D3.item(KEY[t], OPT[KEY[t]]); it.scale.setScalar(t === 3 ? 20 : 18.5); it.position.z = 24; g.add(b, pit, it); g.it = it; g.t = t; G.add(g); return g;
+    const pit = new T.Mesh(D3.geo('blPit', () => new T.CircleGeometry(20.5, 36)), D3.mat('blPit' + c, { color: new T.Color(c).multiplyScalar(.34), roughness: .55 })); pit.position.z = 17.2; pit.receiveShadow = true;
+    const it = D3.item(KEY[t], OPT[KEY[t]]); it.scale.setScalar(t === 3 ? 21 : t === 2 ? 23 : 21); it.position.z = 24; g.add(b, pit, it); g.it = it; g.t = t; G.add(g); return g;
   }
   const free = o => { o.visible = false; pool[o.t].push(o); };
   D3.page({ stage: $('cv'), el: $('stage'), s: () => B.cell / U });
