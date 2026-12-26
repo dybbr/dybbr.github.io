@@ -9,7 +9,7 @@
   const V = '1', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  const B = window.D3BOOT = { DIR, V, on: false, ready: null };
+  const B = window.D3BOOT = { DIR, V, on: false, ready: null, more: (me.dataset.chars || '').split(' ').filter(Boolean) };   // data-chars="dog kid_lo": 화면이 바뀌기 전에 미리 받을 친구 모델
   // 저장: dy3d = 'off' (직접 끔) · dy3d.slow = 날짜(느린 폰이라 자동으로 끔, 30일 뒤 다시 시도)
   B.pref = () => QS.get('3d') === '0' ? 'off' : QS.get('3d') === '1' ? 'on' : get('dy3d') === 'off' ? 'off' : Date.now() - (+get('dy3d.slow') || 0) < 30 * 864e5 ? 'slow' : 'on';
   B.setPref = on => { set('dy3d', on ? null : 'off'); if (on) { set('dy3d.slow', null); set('dy3d.q', null); } };

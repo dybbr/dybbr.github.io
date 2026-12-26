@@ -5,7 +5,7 @@
 
 | 파일 | 하는 일 |
 |---|---|
-| `boot.js` | 켜기 스크립트. `<script src="../d3x/boot.js?v=1" data-view="view3d.js?v=2"></script>` |
+| `boot.js` | 켜기 스크립트. `<script src="../d3x/boot.js?v=1" data-view="view3d.js?v=2" data-chars="dog kid_lo"></script>` (data-chars = 켜지기 전에 미리 받을 친구 모델) |
 | `d3.js` | 카메라 · 빛 · 반사 그림(조명탑이 헬멧에 비침) · 야구공 · 진짜 글러브 · 효과 · 흙먼지(`D3.puffMat`) |
 | `chars.js` | 조각해서 만든 부캉이 · 친구 6종 · 어린이 선수. `D3.partGeo` = 조각 파일에서 물건 하나 꺼내기 |
 | `world.js` | 3D 야구장(`D3.stadium`), 달리는 구장(`D3.strand`), 위에서 보는 구장(`D3.park`), 큰 캐릭터 하나 뒤에 살아 있는 구장(`D3.arena`), 판 게임 뒤 배경(`D3.backdrop`) |

@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><title>관중 그림 만들기</title>
+<!-- [D56] 관중 16명 × 자세 5가지를 3D 로 빚어 한 장(crowd.webp)에 찍음. make_crowd.js 가 이 화면을 열어 저장 -->
+<body style="margin:0;background:#445"><script src="../../vendor/three/three.min.js"></script>
+<script>
+const T = THREE, CW = 120, CH = 230, COL = 16, ROW = 5, SS = 3, MW = 1.2, MH = 2.3;
+const R = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true }); R.setSize(CW * SS, CH * SS); R.shadowMap.enabled = true; R.shadowMap.type = T.PCFShadowMap; R.toneMapping = T.NoToneMapping; R.setClearColor(0, 0);
+const cam = new T.OrthographicCamera(-MW / 2, MW / 2, MH, 0, .1, 20); cam.position.set(0, -.75, 8); cam.lookAt(0, 0, 0); cam.top = MH - .0; cam.updateProjectionMatrix();
+let sd = 7; const rnd = () => ((sd = (sd * 1664525 + 1013904223) >>> 0) / 4294967296), pick = a => a[(rnd() * a.length) | 0], V = (x, y, z) => new T.Vector3(x, y, z);
+const M = (c, r = .85) => new T.MeshStandardMaterial({ color: c, roughness: r });
+const cap = (g, a, b, r0, r1, m) => { const l = a.distanceTo(b), c = new T.Mesh(new T.CylinderGeometry(r1, r0, l, 18, 1), m); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(V(0, 1, 0), b.clone().sub(a).normalize()); g.add(c); for (const [p, r] of [[a, r0], [b, r1]]) { const s = new T.Mesh(new T.SphereGeometry(r, 18, 14), m); s.position.copy(p); g.add(s); } };
+const ell = (g, x, y, z, a, b, c, m, rx = 0, rz = 0) => { const s = new T.Mesh(new T.SphereGeometry(1, 28, 20), m); s.position.set(x, y, z); s.scale.set(a, b, c); s.rotation.set(rx, 0, rz); g.add(s); return s; };
+function person(P, pose) {
+  const g = new T.Group(), sit = pose < 2, k = P.k, skin = M(P.skin, .6), hair = M(P.hair, .55), cloth = M(P.cloth), pants = M(P.pants), dark = M('#1a1411');
+  const hip = sit ? .47 : .86, tl = .5 * k, sh = hip + tl, w = P.w * (P.f ? .165 : .19), lean = sit ? .05 : 0;
+  // 몸통
+  const prof = P.f ? [[.0, -.06], [w * .92, -.02], [w * .8, tl * .35], [w * .9, tl * .7], [w * .98, tl * .9], [w * .6, tl * 1.02], [.05, tl * 1.08]] : [[.0, -.06], [w * .88, -.02], [w * .86, tl * .35], [w * 1.0, tl * .72], [w * 1.06, tl * .9], [w * .66, tl * 1.02], [.05, tl * 1.08]];
+  const tor = new T.Mesh(new T.LatheGeometry(new T.SplineCurve(prof.map(p => new T.Vector2(...p))).getPoints(30), 32), cloth); tor.scale.z = .62; tor.position.set(0, hip, 0); tor.rotation.x = lean; g.add(tor);
+  // 앞섶 · 줄
+  if (P.stripe) for (const y of [.42, .5]) { const s = new T.Mesh(new T.TorusGeometry(w * 1.0, .012, 6, 40), M(P.stripe)); s.rotation.x = Math.PI / 2; s.scale.set(1, .64, 1); s.position.y = hip + tl * y * 1.3; g.add(s); }
+  if (P.logo && !sit) { const l = new T.Mesh(new T.PlaneGeometry(.17, .05), M(P.logo)); l.position.set(0, hip + tl * .68, w * .68); g.add(l); }
+  // 다리
+  for (const s of [-1, 1]) { if (sit) { cap(g, V(s * .09, hip, .02), V(s * .13, hip + .02, .42), .085, .07, pants); cap(g, V(s * .13, hip + .02, .42), V(s * .12, .06, .4), .066, .05, pants); ell(g, s * .12, .04, .47, .05, .04, .11, dark); } else { cap(g, V(s * .09, hip, 0), V(s * .1, .46, .03), .088, .066, pants); cap(g, V(s * .1, .46, .03), V(s * .1, .07, 0), .064, .048, pants); ell(g, s * .1, .04, .05, .05, .04, .11, dark); } }
+  // 목 · 머리
+  const hy = sh + .2 * k, tilt = P.tilt; cap(g, V(0, sh - .02, 0), V(0, sh + .08, .01), .05, .048, skin);
+  const H = new T.Group(); H.position.set(0, hy, .02); H.rotation.set(sit ? -.05 : -.2, P.turn, tilt); g.add(H); const r = .1 * k;
+  ell(H, 0, 0, 0, r * .86, r * 1.16, r * .98, skin); ell(H, 0, -r * .55, r * .2, r * .62, r * .6, r * .7, skin); ell(H, 0, -r * .08, r * .98, r * .13, r * .18, r * .14, skin); for (const s of [-1, 1]) { ell(H, s * r * .86, -r * .05, 0, r * .12, r * .24, r * .16, skin); ell(H, s * r * .33, r * .12, r * .9, r * .13, r * .08, r * .06, dark); }
+  if (pose === 0) ell(H, 0, -r * .55, r * .88, r * .24, r * .05, r * .05, M('#8a3b36')); else ell(H, 0, -r * .58, r * .86, r * .26, r * .17, r * .08, M('#4a1216'));
+  if (P.hairT !== 'none') { ell(H, 0, r * .22, -r * .12, r * .96, r * 1.06, r * 1.0, hair, -.25); if (P.hairT === 'bob' || P.hairT === 'long') { const L = P.hairT === 'long' ? 1.7 : .95; ell(H, 0, -r * L * .5, -r * .35, r * 1.02, r * L, r * .72, hair); for (const s of [-1, 1]) ell(H, s * r * .82, -r * L * .42, r * .1, r * .24, r * L * .8, r * .4, hair); } if (P.hairT === 'tail') { ell(H, r * .5, r * .1, -r * 1.15, r * .34, r * .9, r * .34, hair, .4, .5); } }
+  if (P.cap) { const cm = M(P.cap); ell(H, 0, r * .42, -r * .05, r * 1.02, r * .86, r * 1.08, cm); const b = new T.Mesh(new T.CylinderGeometry(r * .92, r * .95, r * .1, 28, 1, false, -Math.PI / 2, Math.PI), cm); b.scale.z = 1.35; b.position.set(0, r * .42, r * .5); b.rotation.x = .12; H.add(b); }
+  if (P.glass) for (const s of [-1, 1]) { const q = new T.Mesh(new T.TorusGeometry(r * .22, r * .035, 6, 18), dark); q.position.set(s * r * .33, r * .1, r * .97); H.add(q); }
+  // 팔
+  const S = s => V(s * w * .98, sh - .055, 0), sleeve = P.long ? 1 : .55; const arm = (s, el, ha) => { const a = S(s), m = a.clone().lerp(el, sleeve); cap(g, a, m, .056, .052, cloth); if (sleeve < 1) cap(g, m, el, .042, .038, skin); cap(g, el, ha, P.long ? .045 : .037, .03, P.long ? cloth : skin); ell(g, ha.x, ha.y, ha.z, .038, .05, .034, skin); };
+  const o = P.o;
+  if (pose === 0) { arm(-1, V(-w * 1.35, hip + .2, .1), V(-.08, hip + .1, .32)); arm(1, V(w * 1.35, hip + .2, .1), V(.09, hip + .1, .33)); if (P.prop) { cap(g, V(.1, hip + .12, .36), V(.1, hip + .3, .37), .035, .042, M('#f2f2ee')); } }
+  else if (pose === 1) { arm(-1, V(-w * 1.4, hip + .24, .2), V(-.03 - o * .06, sh - .06, .34)); arm(1, V(w * 1.4, hip + .24, .2), V(.03 + o * .06, sh - .05, .34)); }
+  else if (pose === 2) { arm(-1, V(-w * 1.75, sh + .16, .06), V(-w * 1.5 - o * .05, sh + .46, .05)); arm(1, V(w * 1.75, sh + .16, .06), V(w * 1.45, sh + .47, .05)); }
+  else if (pose === 3) { arm(-1, V(-w * 1.7, sh + .08, .14), V(-w * 1.1, sh + .34, .16)); arm(1, V(w * 1.6, sh + .1, .14), V(w * 1.1, sh + .38, .16)); const sm = M(P.stick, .3); cap(g, V(-w * 1.1, sh + .3, .18), V(-w * .55 - o * .1, sh + .68, .2), .045, .045, sm); cap(g, V(w * 1.1, sh + .34, .18), V(w * .75 + o * .1, sh + .74, .2), .045, .045, sm); }
+  else { arm(-1, V(-w * 1.5, hip + .22, .12), V(-w * 1.2, hip + .02, .2)); arm(1, V(w * 1.55, sh + .16, .06), V(w * 1.1, sh + .47, .08)); const tw = new T.Mesh(new T.PlaneGeometry(.34, .16, 8, 1), M(P.stick)); tw.material.side = T.DoubleSide; tw.position.set(w * 1.1 + .02, sh + .6, .09); tw.rotation.z = .3 - o * .6; g.add(tw); }
+  g.traverse(q => { if (q.isMesh) q.castShadow = q.receiveShadow = true; }); return g;
+}
+// 옷 · 모자 가운데 '회색'은 게임에서 사람마다 다른 색으로 물들임(색이 있는 곳은 그대로)
+const SKIN = ['#f0c4a0', '#e8b48c', '#f6d2b4', '#d8a078'], HAIR = ['#1b1310', '#251914', '#120e0d', '#3a2418'], N = i => ['#f4f4f4', '#e2e2e2', '#d2d2d2'][i % 3];
+const list = []; for (let i = 0; i < COL; i++) { const f = i % 2 === 1; list.push({ f, k: i % 8 === 5 ? .8 : .94 + rnd() * .1, w: .94 + rnd() * .16, skin: SKIN[i % 4], hair: HAIR[(i * 3) % 4], hairT: f ? ['bob', 'long', 'tail', 'long'][(i >> 1) % 4] : 'short', cloth: N(i), pants: ['#2b3a5c', '#23304c', '#4a4238', '#33405e'][i % 4], cap: i % 3 === 0 ? '#c9c9c9' : i % 7 === 2 ? '#15224a' : null, glass: i % 6 === 4, long: i % 5 === 2, stripe: i % 4 === 1 ? '#c8202c' : null, logo: i % 4 === 0 ? '#b01c28' : i % 4 === 2 ? '#1c2f6a' : null, tilt: (rnd() - .5) * .2, turn: (rnd() - .5) * .7, stick: ['#e8283a', '#ffe14a', '#f03a4a', '#3aa0ff'][i % 4], o: rnd(), prop: i % 5 === 1 }); }
+const out = document.createElement('canvas'); out.width = CW * COL; out.height = CH * ROW; document.body.append(out); const g = out.getContext('2d');
+window.bake = (i, p) => {
+  const s = new T.Scene(), o = person(list[i], p); s.add(o); const acc = new Float32Array(CW * CH * 4), c = document.createElement('canvas'); c.width = CW; c.height = CH; const x = c.getContext('2d', { willReadFrequently: true });
+  const L = new T.DirectionalLight('#fff', 1); L.castShadow = true; L.shadow.mapSize.set(1024, 1024); Object.assign(L.shadow.camera, { left: -1.3, right: 1.3, top: 1.3, bottom: -1.3, near: .1, far: 12 }); L.shadow.bias = -.001; L.shadow.normalBias = .01; L.shadow.radius = 3; L.target.position.set(0, 1, 0); s.add(L, L.target);
+  const n = 14; for (let k = 0; k < n; k++) { const key = k < 5, a = key ? -.75 + k * .1 : (k - 5) / 9 * Math.PI * 2, e = key ? .85 : .35 + ((k * 7) % 5) * .22; L.position.set(Math.sin(a) * Math.cos(e) * 5, 1 + Math.sin(e) * 5, Math.cos(a) * Math.cos(e) * 5); L.intensity = key ? 2.5 : 1.5; L.color.set(key ? '#fff6ea' : '#c8d8ff'); R.render(s, cam); x.clearRect(0, 0, CW, CH); x.imageSmoothingQuality = 'high'; x.drawImage(R.domElement, 0, 0, CW, CH); const d = x.getImageData(0, 0, CW, CH).data; for (let q = 0; q < acc.length; q++) acc[q] += q % 4 === 3 ? d[q] : Math.pow(d[q] / 255, 2.2) ; }
+  const im = x.createImageData(CW, CH); for (let q = 0; q < acc.length; q++) im.data[q] = q % 4 === 3 ? acc[q] / n : 255 * Math.pow(Math.min(1, acc[q] / n * 2.1), 1 / 2.2); g.putImageData(im, i * CW, p * CH); o.traverse(q => { if (q.isMesh) { q.geometry.dispose(); q.material.dispose(); } });
+};
+</script></body>

@@ -39,7 +39,7 @@
     D3.root = new T.Group(); D3.scene.add(D3.root);
     cv.addEventListener('webglcontextlost', e => { e.preventDefault(); D3.stop(); });
     lights(); for (const v of D3.views) if (v.pre) await v.pre();
-    await Promise.all([loadIM(), loadBall(), D3.Q && D3.loadGlove(), document.fonts && document.fonts.ready, D3.packs([...(window.D3BOOT.chars || ['common', 'bukang']), 'props'].map(n => n + (D3.Q ? '' : '_lo')))].filter(Boolean));
+    await Promise.all([loadIM(), loadBall(), D3.Q && D3.loadGlove(), document.fonts && document.fonts.ready, D3.packs([...new Set([...(window.D3BOOT.chars || ['common', 'bukang']), 'props', ...(window.D3BOOT.more || [])].map(n => D3.Q || /_lo$/.test(n) ? n : n + '_lo'))])].filter(Boolean));
     D3.mood(D3.moodName || 'night');
     if (!D3.host) D3.host = () => ({ el: document.body, w: innerWidth, h: innerHeight, s: 1, ox: 0, oy: 0 });
     fit(); addEventListener('resize', fit);

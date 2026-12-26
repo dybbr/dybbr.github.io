@@ -127,7 +127,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m .ws-list #wheel .card.cur .rt { white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; font-size:17px; line-height:1.15; } /* 고른 곡 제목은 두 줄까지 (잘림 방지) */
   /* [D6-01] 점검 수정: 안내 글이 난이도 칸을 덮지 않게 · 받기 창·저장 공간 좁은 폰 · 결과 표 */
   html.m #selCols { order:0; } html.m #msg { order:1; position:static; padding:0 4px; font-size:14px; } html.m #msg:empty { display:none; } html.m #selPanel .mRow { order:2; }
-  html.m .dlp { width:calc(100vw - 16px); padding:16px 14px; gap:10px; } html.m .dlp h2 { font-size:20px; }
+  html.m .dlp { width:calc((100vw - 16px) / var(--dz,1)); padding:16px 14px; gap:10px; } html.m .dlp h2 { font-size:20px; }
   html.m .dlo { padding:12px; gap:8px; line-height:1.3; } html.m button.dlo { height:auto; min-height:56px; gap:10px; } html.m .dlo b { font-size:16px; } html.m .dlo strong { font-size:20px; flex:none; }
   html.m .dlo em { display:inline-block; margin:2px 0 0 4px; } html.m .dlgs { padding-left:0; }
   html.m .dlf .go { flex:1; } html.m .dlf > :first-child { min-width:100%; }
@@ -160,7 +160,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m #pause .row button { width:100%; min-height:58px; font-size:19px; border-radius:14px; }
   /* 결과: 세로 한 줄 흐름 (등급 → 점수 → 판정 4칸 → 콤보·공타 → 내 기록·닉네임 → TOP10), 아래에 큰 버튼 2개 */
   html.m #result { justify-content:flex-start; align-items:stretch; gap:10px; overflow-y:auto; touch-action:pan-y; padding-bottom:0; }
-  html.m #result > :not(canvas) { zoom:1; } html.m #result h1 { font-size:22px; margin:4px 0 0; text-align:center; letter-spacing:4px; }
+  html.m #result > :not(canvas) { zoom:1; } html.m #result h1 { font-size:22px; margin:4px 0 0; text-align:center; letter-spacing:4px; } html.m #rProg { align-self:center; }
   html.m #rSong { font-size:15px; text-align:center; } html.m #rFail { font-size:20px; text-align:center; } html.m #result .grade { font-size:96px; text-align:center; } html.m #rScore { font-size:40px; text-align:center; }
   html.m #rErr, html.m #rProgV, html.m #sync .muted { font-size:15px; } html.m #result .cols { flex-direction:column; flex-wrap:nowrap; gap:10px; }
   html.m #rStats { display:grid; grid-template-columns:repeat(4, 1fr); gap:6px; min-width:0 !important; padding:10px; }
@@ -382,10 +382,10 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   #dlBar { position:absolute; top:20px; right:20px; z-index:5; zoom:var(--s,1); display:flex; align-items:center; gap:10px; padding:6px 14px; border-radius:20px; background:#0e1638; border:1px solid #2a3670; font-size:14px; color:#e8ecff; }
   #dlBar[hidden] { display:none; } #dlBar span { color:#a9b3d9; } #dlBar b { font:700 18px Oswald,Impact,sans-serif; }
   #dlBar i { --p:0%; width:90px; height:6px; border-radius:3px; background:linear-gradient(90deg, #3ddc84 var(--p), #1f2a5c var(--p)); } #dlBar em { font-style:normal; font-size:12px; color:#ffb020; } #dlBar em.off { color:#ff4d6d; }
-  #dlSetup > *, #dlSet > * { zoom:max(1, var(--s,1)); }
-  .dlp { width:min(780px, 94vw); max-height:92vh; overflow:auto; box-sizing:border-box; padding:26px 30px; border-radius:20px; background:rgba(14,22,56,.97); border:1px solid #2a3670; box-shadow:0 30px 80px rgba(0,0,0,.8);
+  #dlSetup > *, #dlSet > * { --dz:max(1, var(--s,1)); zoom:var(--dz); } /* vw·vh도 zoom만큼 커지므로 창 크기는 --dz로 나눠서 화면 안에 (큰 태블릿에서 양옆이 잘렸음) */
+  .dlp { width:min(780px, 94vw / var(--dz,1)); max-height:calc(92vh / var(--dz,1)); overflow:auto; box-sizing:border-box; padding:26px 30px; border-radius:20px; background:rgba(14,22,56,.97); border:1px solid #2a3670; box-shadow:0 30px 80px rgba(0,0,0,.8);
     display:flex; flex-direction:column; gap:12px; font-size:15px; text-align:left; color:#e8ecff; }
-  .dlp.wide { width:min(1000px, 96vw); } .dlp h2 { margin:0; font-size:26px; font-weight:900; } .dlp p { margin:0; font-size:14px; }
+  .dlp.wide { width:min(1000px, 96vw / var(--dz,1)); } .dlp h2 { margin:0; font-size:26px; font-weight:900; } .dlp p { margin:0; font-size:14px; }
   .dlo { display:flex; flex-direction:column; gap:10px; padding:14px 18px; border-radius:14px; background:#0b1230; border:1px solid #2a3670; text-align:left; cursor:pointer; }
   button.dlo, .dlo .dlrow { flex-direction:row; display:flex; align-items:center; gap:14px; }
   .dlo i { flex:none; width:22px; height:22px; box-sizing:border-box; border-radius:50%; border:2px solid #5d6aa3; } .dlo.sel { background:#14307a; border-color:#7dd3fc; box-shadow:0 0 0 1px #7dd3fc, 0 0 24px rgba(125,211,252,.25); } .dlo.sel i { border:6px solid #7dd3fc; }
@@ -529,6 +529,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   html.m.t #top3Sec { flex:1 1 auto; } html.m.t #diffs button { font-size:14px; letter-spacing:-.02em; }
   html.m.t .ws-list #wheel { width:560px; } html.m.t .ws-list #wheel .card { width:560px; } html.m.t .ws-list #wheel .card .rt { font-size:22px; } html.m.t .ws-list #wheel .card .rp { width:80px; font-size:16px; }
   html.m.t .ws-list #wheel .card .rd { display:flex; } /* 태블릿은 난이도 점도 */
+  html.m.t .dlp { width:min(780px, (100vw - 16px) / var(--dz,1)); } html.m.t .dlp.wide { width:min(1000px, (100vw - 16px) / var(--dz,1)); } /* 태블릿: 저장 창은 가운데 카드로 */
   /* A: 오른쪽 2단 (왼쪽 옵션 | 오른쪽 곡 정보) */
   @media (orientation:landscape) { html.m.t #selPanel { width:48vw; height:auto; } }
   html.m.t #selCols { display:grid; grid-template-columns:1.15fr 1fr; gap:10px; flex:1; min-height:0; }
@@ -697,7 +698,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
   <div class="row"><button id="syncStart">시작</button><button id="syncSave">저장</button><button id="syncReset">보정 0으로</button><button id="syncBack">돌아가기</button></div>
 </section>
 
-<script src="../../games/rank.js?v=3"></script>
+<script src="../../games/rank.js?v=4"></script>
 <script>
 // 모듈 주소에 버전 꼬리표(?v=빌드번호): 배포 사이트의 서비스워커가 .js를 저장본부터 내줘도 새 배포면 새 주소라 새 파일을 받음.
 // 빌드번호는 version.js 한 곳에서 바꿈 (version.js 자체는 매번 새 주소로 받음). 로컬(localhost)은 고친 코드가 바로 보이게 시각을 붙임
