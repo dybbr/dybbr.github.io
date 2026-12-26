@@ -122,14 +122,18 @@
   // ---------- 화면 ----------
   function host() {
     if (S.el) return S.el;
-    const st = document.createElement('style'); st.textContent = CSS; document.head.appendChild(st);
-    const el = document.createElement('div'); el.id = 'dyrank'; el.className = 'dyr dyr-' + S.theme; el.hidden = true; document.body.appendChild(el);
+    // [D16-02] 게임 CSS 와 완전히 떼어 놓기 (shadow DOM): 게임의 .rk · .go 같은 이름이 순위 창에 섞여 글자가 어긋나던 것 방지 → 순위 창 모양은 아래 CSS 만 따름
+    const box = document.createElement('div'); box.id = 'dyrank'; box.style.cssText = 'all:initial'; document.body.appendChild(box);
+    const root = S.root = box.attachShadow ? box.attachShadow({ mode: 'open' }) : box;
+    const st = document.createElement('style'); st.textContent = CSS; root.appendChild(st);
+    const el = document.createElement('div'); el.className = 'dyr dyr-' + S.theme; el.hidden = true; root.appendChild(el);
+    el.addEventListener('touchmove', e => e.stopPropagation(), { passive: true });   // 게임이 손가락 밀기를 막아도 순위 목록은 넘겨 볼 수 있게
     el.addEventListener('click', onClick); el.addEventListener('submit', e => { e.preventDefault(); const i = el.querySelector('.dyr-in'); if (i) saveName(i.value); });
     el.addEventListener('pointerdown', e => e.stopPropagation()); el.addEventListener('touchstart', e => e.stopPropagation(), { passive: true });
     el.addEventListener('keydown', e => e.stopPropagation());
     S.el = el; return el;
   }
-  function close() { if (!S.el) return; S.el.hidden = true; S.view = ''; flush(); if (typeof S.onClose === 'function') S.onClose(); }
+  function close() { if (!S.el) return; S.el.hidden = true; S.view = ''; room(); flush(); if (typeof S.onClose === 'function') S.onClose(); }
   function saveName(v) {
     const n = setName(v); S.edit = false;
     if (!n) { S.edit = true; render(); return; }
@@ -271,9 +275,15 @@
   const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'ST' : n % 10 === 2 && n % 100 !== 12 ? 'ND' : n % 10 === 3 && n % 100 !== 13 ? 'RD' : 'TH');
   function render() {
     if (!S.el || S.el.hidden) return;
-    const f = document.activeElement && document.activeElement.classList.contains('dyr-in') ? document.activeElement.value : null;
+    const act = S.root.activeElement || document.activeElement, f = act && act.classList.contains('dyr-in') ? act.value : null;   // 순위 창 안에서 누른 칸은 S.root 가 알려 줌
     S.el.innerHTML = S.view === 'board' ? boardHtml() : resultHtml();
     if (f != null) { const i = S.el.querySelector('.dyr-in'); if (i) { i.value = f; i.focus(); } }
+    room();
+  }
+  // 결과 띠가 떠 있는 동안 그 높이를 --dyrank-h 로 알려 줌 → 게임 결과 화면이 아래를 비워 두면 단추가 안 가려짐 (쓰는 곳: 베이스 대시)
+  function room() {
+    const b = S.view === 'result' && !S.el.hidden && S.el.querySelector('.dyr-box'), st = document.documentElement.style;
+    if (b) st.setProperty('--dyrank-h', b.offsetHeight + 10 + 'px'); else st.removeProperty('--dyrank-h');
   }
 
   // ---------- 바깥에서 부르는 것 ----------
@@ -313,7 +323,7 @@
 
   // ---------- 모양 (시안 A 띠 · B 아케이드 · C 시상대) ----------
   const CSS = `
-.dyr{position:fixed;inset:0;z-index:2147483000;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+.dyr{position:fixed;inset:0;z-index:2147483000;font-family:'Pretendard','Apple SD Gothic Neo','Noto Sans KR',system-ui,sans-serif;color:#fff;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation;word-break:keep-all}
 .dyr[hidden]{display:none}
 .dyr *{box-sizing:border-box}
 .dyr button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}

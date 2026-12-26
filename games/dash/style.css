@@ -82,7 +82,7 @@ button, a { font:inherit; color:inherit; cursor:pointer; text-decoration:none; }
 .credit { margin:10px 0 0; font-size:10px; letter-spacing:2px; color:#6f7aa6; }
 
 .panel { margin:auto; width:min(100%, 420px); max-height:100%; overflow:auto; padding:22px 20px; border-radius:20px; background:#060c2ce8; border:1.5px solid #36e6ff88; box-shadow:0 0 0 1px #0a0d2a, 0 0 40px #36e6ff44, inset 0 0 30px #36e6ff14; display:flex; flex-direction:column; align-items:center; gap:10px; position:relative; z-index:1; }
-#pause, #howto { background:#01081fcc; } #result { background:#01081fb3; }
+#pause, #howto { background:#01081fcc; } #result { background:#01081fb3; padding-bottom:calc(18px + var(--sb) + var(--dyrank-h, 0px)); }   /* 순위 띠(rank.js)가 떠 있으면 그만큼 위로 */
 .panel h2 { margin:0; font-size:26px; letter-spacing:3px; color:#fff; text-shadow:0 0 14px var(--cy); font-weight:400; }
 .panel .start { min-height:54px; font-size:21px; margin-top:6px; }
 #howList { margin:4px 0; padding:0; list-style:none; text-align:left; display:flex; flex-direction:column; gap:10px; font-family:"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif; font-size:15px; line-height:1.5; color:#e3e8ff; }
