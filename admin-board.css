@@ -17,6 +17,7 @@
 .ab-on { color: #15803d; font-weight: 900; }
 .ab-off { color: #b91c1c; font-weight: 900; }
 .ab-empty { color: #64748b; font-size: 13px; }
+#admFull { z-index: 990; }   /* 여기서 여는 창(새 학년도 넘기기 · 집행부 바꾸기 · 비번 관리 · 당번 바꾸기 = .modal 999)이 이 화면 위에 뜨게. 다른 .rl-sheet 는 9003 그대로 */
 .ab-full .rl-list { max-width: 760px; }
 .ab-full .ab-body > .admin-group { display: block !important; margin: 0; background: #fff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px; }
 .ab-full .ab-body > .admin-group > .admin-fold { display: none; }   /* 전체 화면에서는 늘 펼친 채 (제목은 위 띠에) */

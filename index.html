@@ -5751,7 +5751,7 @@
             b.addEventListener('click', e => { e.preventDefault(); if (longFired) { longFired = false; return; } go(); });
         }
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind); else bind();
-        return { sync, show, server, toggleAll, ask };
+        return { sync, show, server, toggleAll, ask, closeSheet };
     })();
 
     // ---------------- 상단 탭 ----------------
@@ -12640,7 +12640,10 @@
     let backArmed = false, backTimer = null, backSkipPop = false, backEpoch = 0, backTopUpQ = 0;
     const backDepth = () => (history.state && +history.state.dyBack) || 0;
     function openLayerCount() {   // 뒤로가기로 닫을 수 있는 것 개수 (closeTopLayer와 같은 기준)
+        const shown = id => { const e = document.getElementById(id); return e && !e.hidden ? 1 : 0; };
         return (bkAskResolve ? 1 : 0) + (document.getElementById('appPick') ? 1 : 0) + document.querySelectorAll('.cf-layer:not(.out)').length +
+            shown('apkGuide') + shown('meMenu') + document.querySelectorAll('.gt-sheet, #jqOv.on, .sx-ov').length +   // 설치 안내 · 내 정보 메뉴 · 게임 탭 숨기기 · 모집 QR · 새 학년도 예외 고르기
+            (window.MEAL && MEAL.layers ? MEAL.layers() : 0) + (window.SB && SB.layers ? SB.layers() : 0) +   // 🍱 급식당번 · 📝 경기 기록 (작은 창까지)
             [...document.querySelectorAll('.modal')].filter(m => m.style.display === 'flex').length +
             document.querySelectorAll('.gsel-wrap.open, .cgsel-wrap.open').length +
             (window.plLayers ? window.plLayers() : 0) +   // 🎧 v2.106.0: 큰 플레이어 · 전체 가사
@@ -12665,12 +12668,17 @@
         } catch (e) {}
     }
     function closeTopLayer() {
+        const gts = document.querySelector('.gt-sheet'); if (gts) { GT.closeSheet(); return true; }   // 게임 탭 숨길까요?
+        if (document.querySelector('#jqOv.on')) { JQ.close(); return true; }   // 신입 모집 QR
         if (window.TOUR && TOUR.isOpen()) { TOUR.close(); return true; }   // 🦉 v2.234.0: 둘러보기 (맨 위)
         if (window.S3D && S3D.isOpen()) { S3D.back(); return true; }   // 🧊 v2.246.0: 3D 화면 (저장 창 → 고른 것 → 앞 화면 → 닫기)
         if (document.getElementById('appPick')) { appPickClose(); return true; }   // v2.52.0: 고르기 메뉴부터
         if (bkAskResolve) { bkAskClose(false); return true; }   // 부캉이 확인 창 → 취소
         const ag = document.getElementById('apkGuide'); if (ag && !ag.hidden) { apkGuideClose(); return true; }   // v2.58.0: APK 설치 안내 창
         const cf = document.querySelector('.cf-layer:not(.out)'); if (cf) { cf.click(); return true; }   // 승리 축하 화면
+        const mm = document.getElementById('meMenu'); if (mm && !mm.hidden) { mm.hidden = true; return true; }   // 「내 정보 ▾」
+        if (window.MEAL && MEAL.closeTop && MEAL.closeTop()) return true;   // 🍱 급식당번 (작은 창 → 화면)
+        if (window.SB && SB.closeTop && SB.closeTop()) return true;   // 📝 경기 기록 · 기록표 (작은 창 → 화면)
         if (window.RL && RL.isOpen()) { RL.closeSheet(); return true; }   // 📋 v2.229.0: 출석 부르기 (일정 상세 위)
         if (window.GROW && GROW.isOpen()) { GROW.close(); return true; }   // 📈 v2.228.0: 성장 리포트 (창은 그 위에 안 뜸)
         if (window.PS && PS.closeTop && PS.closeTop()) return true;   // 📊 v2.246.0: 선수 기록 · 순위 보드도 뒤로 가기로 닫힘
@@ -12680,10 +12688,10 @@
         if (window.GRAD && GRAD.confOpen()) { GRAD.closeTop(); return true; }   // 🎓 v2.241.0: 졸업 처리 확인 창 (어느 화면 위든)
         if (window.FAM && FAM.isOpen()) { FAM.closeTop(); return true; }   // 👥 v2.239.0: 선수 · 가족 관리 (선수 창 → 화면)
         if (window.GRAD && GRAD.isOpen()) { GRAD.closeTop(); return true; }   // 🎓 v2.241.0: 졸업 처리 화면
-        if (window.ADM && ADM.isOpen()) { ADM.closeTop(); return true; }   // 🗂 v2.239.0: 관리 메뉴 전체 화면
         if (window.VT && VT.admOpen()) { VT.closeTop(); return true; }   // 🗳 v2.231.0: 투표 (고치는 중이면 자세히로)
         if (window.FEE && FEE.isOpen()) { FEE.closeTop(); return true; }   // 💰 v2.232.0: 회비 · 장부 (열린 칸 → 편집 → 자세히 → 닫기)
         const dd0 = document.querySelector('.modal .cgsel-wrap.open'); if (dd0) { dd0.classList.remove('open'); return true; }   // v2.51.2: 창 안의 고르기 메뉴는 창보다 먼저 닫음
+        if (document.querySelector('.sx-ov')) { SEX.close(); return true; }   // 새 학년도 예외 고르기 (새 학년도 창 위)
         const open = [...document.querySelectorAll('.modal')].filter(m => m.style.display === 'flex');
         if (open.length) {   // 맨 위 창 하나만 닫음 (예: 큰 지도 → 일정 상세는 그대로)
             const z = m => parseInt(getComputedStyle(m).zIndex, 10) || 0;
@@ -12692,6 +12700,7 @@
             return true;
         }
         const dd = document.querySelector('.gsel-wrap.open, .cgsel-wrap.open'); if (dd) { dd.classList.remove('open'); return true; }
+        if (window.ADM && ADM.isOpen()) { ADM.closeTop(); return true; }   // 🗂 v2.239.0: 관리 메뉴 전체 화면 (여기서 연 창을 먼저 닫은 다음)
         if (window.plBack && window.plBack()) return true;   // 🎧 v2.106.0: 전체 가사 → 큰 플레이어 순서로 닫음 (노래는 계속)
         return false;
     }
