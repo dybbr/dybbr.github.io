@@ -16,6 +16,7 @@ html, body { overscroll-behavior:none; touch-action:none; }
 .pz-bg { display:none; }
 /* 결과 창: 창 전체를 덮고, 순위 띠(rank.js)가 떠 있으면 그 높이만큼 위로 → 단추가 안 가려짐. --vt · --hx(더 보이는 폭) · --ps(배율)는 game.js 가 넣음 */
 .pz-ov { inset:calc(-1 * var(--vt,0px)) calc(-1 * var(--hx,0px)); padding:14px 14px calc(14px + var(--dyrank-h,0px) / var(--ps,1)); } .pz-card { max-width:332px; }
+.pz-ov:not(.on) .sw3d { pointer-events:none; }                 /* 닫힌 멈춤 창 속 2D · 3D 단추가 첫 화면 단추를 가로채지 않게 */
 .ry-bg { position:absolute; left:0; top:-90px; width:360px; height:820px; background:#0a1440 url(assets/bg.webp) center/100% 100% no-repeat; }
 .ry-bg::before { content:""; position:absolute; left:0; right:0; top:-300px; bottom:-300px; z-index:-1; background:linear-gradient(180deg,#040a26 50%,#2a1a18 50%); }      /* 아주 길쭉한 화면: 그림 위아래 */
 .ry-bg::after, .ry-w .pz-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#04071acc 0,#04071a66 90px,#04071a55 200px,#04071a00 262px,#04071a00 640px,#04071a99 820px); }
@@ -25,6 +26,7 @@ html, body { overscroll-behavior:none; touch-action:none; }
 .ry-w .pz-bg::after { background:radial-gradient(ellipse 62% 90% at 50% 52%,#04071a00 55%,#04071a77 100%), linear-gradient(180deg,#04071aaa 60px,#04071a40 200px,#04071a00 290px); }
 /* 긴 폰의 2D 첫 화면: 그림 위쪽이 화면 끝까지 자연스럽게 어두워지게 */
 html:not(.d3):not(.ry-w) .pz-title::before { content:""; position:absolute; left:0; right:0; top:calc(-1 * var(--vt,0px)); bottom:calc(-1 * var(--vt,0px)); z-index:-1; background:#04071a; }
+.pz-title .key::after { bottom:-1px; }                              /* 그림 아랫변에 실금이 비치지 않게 한 줄 더 덮음 */
 html.ry-t:not(.d3) .pz-title .key::after { background:linear-gradient(180deg,#04071a 0%,#04071a00 26%,#04071a00 60%,#04071a 100%); }
 .ry-w .pz-title { border-radius:22px; overflow:hidden; box-shadow:0 0 0 2px #ffffff30, 0 24px 70px #000d; }
 .pz-top::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:var(--vt,0px); background:linear-gradient(0deg,#05081ef2,#05081e73); }      /* 긴 폰: 위에 더 보이는 하늘까지 이어지게 */

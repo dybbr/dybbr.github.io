@@ -6,6 +6,12 @@
   const D3 = window.D3, T = D3.T, PI = Math.PI, V = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), U = 1.45, Z0 = 1.2;      // Z0: 내가 서는 자리(홈플레이트 바로 뒤, m)
   const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), es = k => k * k * (3 - 2 * k), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
+  // 천 무늬를 넣는 계산이 아주 얇게 보이는 모서리 화소에서 0 으로 나뉘어, 흐림 효과를 거치면 까만 네모로 번지던 것 막기(그런 화소는 무늬 없이)
+  const CM = D3.charMat, SAFE = new WeakSet(); D3.charMat = k => {
+    const m = CM(k); if (SAFE.has(m)) return m; SAFE.add(m); const f = m.onBeforeCompile;
+    m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace(/normal=normalize\((abs\(dt\)\*normal-gd\*\(length\(sX\)\/max\(length\(dFdx\(vBd\)\),1e-7\)\))\);/, 'vec3 nw=$1;float nl=dot(nw,nw);if(nl>1e-24&&nl<1e24)normal=nw/sqrt(nl);'); }; return m;
+  };
+
   // ---------- 동작 ----------
   //   팔은 손 자리로 정함: [손 x, y, z, 팔꿈치 x, y, z] (몸 기준, 키 = 1, +x 캐릭터의 왼쪽, +z 앞). 다리 · 몸은 d3x 의 자세를 씀
   const ARM = { std: {
@@ -60,7 +66,25 @@
   const flameMat = inner => new T.ShaderMaterial({ side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, uniforms: { uT, uI: { value: inner } },
     vertexShader: 'uniform float uT; varying vec3 vN, vV; varying vec2 vU; void main(){ vec3 p = position; float h = clamp((p.y + .9) / 4.2, 0., 1.); p.x += sin(uT * 21. + h * 7.) * .22 * h * h; p.z += cos(uT * 17. + h * 8.) * .22 * h * h; vU = vec2(atan(position.z, position.x), h); vec4 q = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
     fragmentShader: 'uniform float uT, uI; varying vec3 vN, vV; varying vec2 vU; void main(){ float f = abs(dot(normalize(vN), normalize(vV))), h = vU.y, n = sin(vU.x * 3. + h * 11. - uT * 23.) * .5 + sin(vU.x * 5. - h * 17. + uT * 29.) * .5, a = smoothstep(.04, .8, f + n * .2 * (.35 + h)) * pow(max(0., 1. - h), .8) * smoothstep(0., .12, h); vec3 c = mix(vec3(1.5, .08, .01), vec3(2.1, .72, .06), clamp(a * 1.5 - h * .3, 0., 1.)); c = mix(c, vec3(2.6, 2.1, 1.), uI * smoothstep(.35, .95, a)); gl_FragColor = vec4(c * a * .9, a); }' });
-  const R3 = .098 * U, flO = flameMat(0), flI = flameMat(1), DP = V(), D1 = V(), D2 = V();
+  const R3 = .098 * U, flO = flameMat(0), flI = flameMat(1), DP = V(), D1 = V(), D2 = V(), DX = V(), DY = V(), MX = new T.Matrix4(), VP = new T.Vector4();
+  // 불길: 2D 불공 그림에서 공만 지운 것(dev/blaze.py)을 공 바로 앞에 겹쳐 세움 → 불이 공을 핥으며 뒤로 뻗음. 늘 카메라를 보고, 앞뒤로 날 때는 꼬리가 짧아 보이게
+  //   그림 크기 243×460, 공이 있던 자리는 가운데 (123, 100) · 반지름 98
+  const fireMat = () => new T.MeshBasicMaterial({ map: D3.tex('assets/blaze.webp?v=1'), color: new T.Color(1.6, 1.3, 1.1), transparent: true, depthWrite: false, side: T.DoubleSide, toneMapped: false, fog: false });
+  function blaze(o, d, eye, t, k = 1) {   // d: 꼬리 쪽 · eye: 카메라 (둘 다 공이 든 묶음의 좌표)
+    const f = o.fire, n = DP.copy(eye).sub(o.p).normalize(); DY.copy(d).addScaledVector(n, -d.dot(n)); const L = DY.length(); if (L < .02) DY.copy(UP).addScaledVector(n, -n.y); DY.normalize().negate(); DX.crossVectors(DY, n); f.quaternion.setFromRotationMatrix(MX.makeBasis(DX, DY, n));
+    const s = R3 / 98 * 1.26 * k, l = .66 + .6 * Math.min(1, L) + Math.sin(t * 37) * .06; f.scale.set(243 * s * (Math.floor(t * 13) % 2 ? 1 : -1) * (1 + Math.sin(t * 29) * .03), 460 * s * l, 1);
+    f.position.copy(DY).multiplyScalar(-130 * s * l).addScaledVector(n, R3 * 1.03);
+  }
+  // 빛나는 공이 땅에 비추는 빛: 낮게 날수록 작고 진하게
+  function pool(o, c, a, t, k = 1) { const m = o.pool, h = Math.max(0, o.p.y / k), w = (1.9 + h * 1.5) * k; m.visible = true; m.position.set(o.p.x, .028 * k, o.p.z); m.scale.set(w, w, 1); m.material.color.set(c); m.material.opacity = a * (1 + Math.sin(t * 23) * .08) / (1 + h * h * .7); }
+  // 불티: 지나온 길에 흩어져 식어 가는 작은 불씨
+  const EM = 26, emMat = () => new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, uniforms: { uP: { value: 1 } }, vertexShader: 'attribute float al; uniform float uP; varying float vA; void main(){ vA = al; vec4 q = modelViewMatrix * vec4(position, 1.); gl_Position = projectionMatrix * q; gl_PointSize = uP * (.35 + .65 * al) * projectionMatrix[1][1] / max(.1, -q.z); }', fragmentShader: 'varying float vA; void main(){ float e = max(0., 1. - length(gl_PointCoord - .5) * 2.); gl_FragColor = vec4(mix(vec3(1.6, .22, .02), vec3(2.6, 1.7, .5), vA) * e * e * vA * 1.6, 1.); }' });
+  function embers() { const g = new T.BufferGeometry(), pos = new Float32Array(EM * 3), al = new Float32Array(EM); g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('al', new T.BufferAttribute(al, 1)); const o = new T.Points(g, emMat()), q = { o, pos, al, g }; o.frustumCulled = false; o.renderOrder = 9; o.visible = false; o.onBeforeRender = R => { o.material.uniforms.uP.value = R.getCurrentViewport(VP).w * R3 * .3 * o.matrixWorld.getMaxScaleOnAxis(); }; return q; }
+  function glint(q, path, u, F) {   // u: 지금 진행 · F: 나는 시간(초)
+    q.o.visible = u > .03; if (!q.o.visible) return; const sn = i => { const x = Math.sin(i * 91.7 + 3.1) * 43758.5; return x - Math.floor(x); };
+    for (let i = 0; i < EM; i++) { const life = .22 + sn(i) * .3, age = ((u * F + sn(i + 40) * 9) % life), v = u - age / F, k = age / life; if (v <= 0) { q.al[i] = 0; continue; } path(v, D1); const a = sn(i + 80) * 2 * PI, r = R3 * (.4 + 2.1 * k) * (.35 + sn(i + 120)); q.pos.set([D1.x + Math.cos(a) * r, D1.y + Math.sin(a) * r + R3 * 1.6 * k * k, D1.z + Math.sin(a * 2.3) * r * .6], i * 3); q.al[i] = (1 - k) * (1 - k * .4); }
+    q.g.attributes.position.needsUpdate = q.g.attributes.al.needsUpdate = true;
+  }
   // 꼬리를 공이 지나온 길에 맞춤: path(진행 0~1, 담을 곳) · u 지금 · st 점 사이 · eye 보는 자리
   function trail(q, path, u, st, eye) {
     q.o.visible = u > .01; if (u <= .01) return;
@@ -73,9 +97,10 @@
   // 공 하나: 흰 공 · 황금공 · 불공 + 꼬리 + 불꽃 + 은은한 빛
   function ball() {
     const g = new T.Group(), o = { g, m: {}, tail: strip(18), p: V(), w0: V(), key: null }; for (const k of ['white', 'gold', 'hot']) { const m = D3.ball(k === 'hot' ? 'orange' : k, R3); m.visible = false; g.add(m); o.m[k] = m; }
-    o.halo = D3.halo(R3 * 4.6, '#ffffff', .5); g.add(o.halo); o.fl = new T.Group(); for (const [i, s] of [[0, 1.5], [1, 1.14]]) { const f = new T.Mesh(flameGeo(), i ? flI : flO); f.scale.set(R3 * s, R3 * s * (i ? .8 : 1), R3 * s); f.renderOrder = 7 + i; o.fl.add(f); } g.add(o.fl); g.visible = false; return o;
+    o.halo = D3.halo(R3 * 4.6, '#ffffff', .5); g.add(o.halo); o.fl = new T.Group(); for (const [i, s] of [[0, 1.5], [1, 1.14]]) { const f = new T.Mesh(flameGeo(), i ? flI : flO); f.scale.set(R3 * s, R3 * s * (i ? .8 : 1), R3 * s); f.renderOrder = 7 + i; o.fl.add(f); } g.add(o.fl); o.fire = new T.Mesh(D3.geo('plane1', () => new T.PlaneGeometry(1, 1)), fireMat()); o.fire.renderOrder = 8; o.fire.visible = false; g.add(o.fire); o.em = embers();
+    o.pool = new T.Mesh(D3.geo('plane1', () => new T.PlaneGeometry(1, 1)), new T.MeshBasicMaterial({ map: o.halo.material.map, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, fog: false })); o.pool.rotation.x = -PI / 2; o.pool.renderOrder = 3; o.pool.visible = false; g.visible = false; return o;
   }
-  D3.RLK = { actor, stadium, light, at, CAM, SEAT, YAW, U, camZ, REL, ARM, ball, strip, trail, uT, R3 };
+  D3.RLK = { actor, stadium, light, at, CAM, SEAT, YAW, U, camZ, REL, ARM, ball, strip, trail, blaze, uT, R3 };
   if (!window.RL) return;
 
   // ==================== 경기 화면 ====================
@@ -93,7 +118,7 @@
   }
   function world() {
     if (W) return W; W = new T.Group(); W.st = stadium(); W.add(W.st); W.men = new T.Group(); W.add(W.men); for (const k of ['bukang', 'dog', 'cat', 'rabbit', 'otter', 'raccoon']) { const c = who(k); if (!c.parent) W.men.add(c); if (k === 'raccoon') c.visible = false; }
-    W.b = [ball(), ball()]; for (const b of W.b) W.add(b.g, b.tail.o); W.mk = [mark(), mark()]; W.add(...W.mk);
+    W.b = [ball(), ball()]; for (const b of W.b) W.add(b.g, b.tail.o, b.em.o, b.pool); W.mk = [mark(), mark()]; W.add(...W.mk);
     W.st.screen.material = W.st.screen.material.clone(); W.st.screen.material.map = null; W.st.screen.material.color.set('#04070f');      // 숫자는 game.js 가 이 자리에 겹쳐 그림(흐림 효과 없이 또렷하게)
     return W;
   }
@@ -124,17 +149,17 @@
   function balls(dt, t) {
     const now = RL.now(), L = [0, 1]; W.eye = null; let n = 0;
     for (const i of L) {
-      const o = W.b[i], b = RL.BL[i], on = !!b && b.st !== 'none'; o.g.visible = on; o.tail.o.visible = false; if (!on) { o.key = null; continue; }
+      const o = W.b[i], b = RL.BL[i], on = !!b && b.st !== 'none'; o.g.visible = on; o.tail.o.visible = o.em.o.visible = o.pool.visible = false; if (!on) { o.key = null; continue; }
       const a = RL.A[b.from]; let vel = null; n++;
       if (b.st === 'hold') { handAt(b.from, o.p); const k = (now - a.t0) / 95; if (a.p === 'got') gloveAt(b.from, o.p); else if (a.p === 'hold' && a.was === 'got' && k < 1) { gloveAt(b.from, a1); o.p.lerpVectors(a1, o.p, es(cl(k))); o.p.y += Math.sin(PI * k) * .06 * U; } o.key = null; }
       else if (b.st === 'fly') {
         if (o.key !== b) { o.key = b; if (!o.has) handAt(b.from, o.p); o.w0.copy(o.p); handAt(b.from, a1); if (o.w0.distanceTo(a1) > .9) o.w0.copy(a1); }      // 손을 떠난 자리에서 출발
-        const u = cl((now - b.t0) / b.F), path = (k, out) => { out.lerpVectors(o.w0, a2, k); out.y += b.arc * U * Math.sin(PI * k); return out; }; gloveAt(b.to, a2); path(u, o.p); o.tail.c.set(RL.ballCol(b)).multiplyScalar(b.k || RL.fever() || RL.tier() > 1 ? 1.5 : .8); vel = a3.copy(o.p); path(Math.max(0, u - .02), pt); vel.sub(pt); trail(o.tail, path, u, 13 / b.F, cam.position);
+        const u = cl((now - b.t0) / b.F), path = (k, out) => { out.lerpVectors(o.w0, a2, k); out.y += b.arc * U * Math.sin(PI * k); return out; }; gloveAt(b.to, a2); path(u, o.p); o.tail.c.set(RL.ballCol(b)).multiplyScalar(b.k || RL.fever() || RL.tier() > 1 ? 1.5 : .8); vel = a3.copy(o.p); path(Math.max(0, u - .02), pt); vel.sub(pt); trail(o.tail, path, u, 13 / b.F, cam.position); if (b.k === 'hot' || RL.fever()) glint(o.em, path, u, b.F / 1000);
       } else { const w = RL.ballAt(b); if (w) o.p.copy(at(w.x, w.z, w.y)); o.key = b; }
       o.has = true; const hot = b.k === 'hot' || RL.fever(), k = b.k === 'gold' ? 'gold' : hot ? 'hot' : 'white'; for (const m in o.m) o.m[m].visible = m === k; const M = o.m[k]; o.g.position.copy(o.p);
       if (b.st === 'fly') { M.rotation.x -= dt * 17; M.rotation.z += dt * 5; } else if (b.st === 'drop') M.rotation.x += dt * 6;
-      o.fl.visible = hot && b.st !== 'drop'; if (o.fl.visible) { const d = vel && vel.lengthSq() > 1e-7 ? vel.normalize().negate() : UP; o.fl.quaternion.setFromUnitVectors(UP, d); o.fl.scale.setScalar(b.st === 'hold' ? .8 : 1.05 + Math.sin(t * 31) * .05); }
-      o.halo.visible = k !== 'white' || RL.tier() > 1; o.halo.material.color.set(RL.ballCol(b)); o.halo.material.opacity = .5 + Math.sin(t * 11) * .12; if (b.st !== 'drop' && !W.eye) W.eye = o.p;
+      o.fl.visible = hot && b.st !== 'drop'; if (o.fl.visible) { const d = vel && vel.lengthSq() > 1e-7 ? vel.normalize().negate() : UP; o.fl.quaternion.setFromUnitVectors(UP, d); o.fl.scale.setScalar(b.st === 'hold' ? .8 : 1.05 + Math.sin(t * 31) * .05); blaze(o, d, cam.position, t, b.st === 'hold' ? .66 : 1); } o.fire.visible = o.fl.visible;
+      o.halo.visible = k !== 'white' || RL.tier() > 1; o.halo.material.color.set(RL.ballCol(b)); o.halo.material.opacity = (hot ? .72 : .5) + Math.sin(t * 11) * .12; if (k !== 'white') pool(o, hot ? '#ff6a12' : '#ffc53a', hot ? .85 : .6, t, U); if (b.st !== 'drop' && !W.eye) W.eye = o.p;
     }
     for (const i of L) if (!W.b[i].g.visible) W.b[i].has = false;
     tx = W.eye ? cl(W.eye.x / U, -1.6, 1.6) : 0;
@@ -154,18 +179,21 @@
 
   // ==================== 첫 화면: 다섯 친구가 둥글게 서서 공을 이어 던짐 ====================
   //   자리 [캐릭터, x, z, 키(m), 몸 방향] · 던지는 차례는 별 모양(건너편으로 휙휙). 경기에 쓰는 캐릭터를 그대로 데려와 씀
-  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], HOLD = .5, FLY = .78;
+  //   TW: 태블릿 가로처럼 넓은 화면에서는 친구들이 제목 양옆으로 크게 나와 섬(좁은 화면과 넓은 화면 사이는 폭에 맞춰 이어짐)
+  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], TW = [[0, .5, 1.72, .06], [-3.05, 2.9, 1.5, .52], [-2.85, -.2, 1.62, .32], [2.85, -.2, 1.62, -.32], [3.05, 2.9, 1.5, -.52]], HOLD = .5, FLY = .78;
   function intro(P, g) {
     g.bk.visible = false; g.bk.tick = () => {}; const M = new T.Group(), b = ball(), eye = V(), h0 = V(), h1 = V(), men = TS.map(([k, x, z, s, y]) => { const c = who(k); c.visible = true; c.scale.setScalar(s); c.position.set(x, 0, z); c.rotation.y = c.yw = y; c.ball(''); c.act('ready'); M.add(c); return c; });
-    M.scale.setScalar(75); M.position.y = -98; M.add(b.g, b.tail.o); P.add(M); let i = 0, q = 0, n = 0, fly = 0; b.g.visible = true;
-    const loc = (o, v) => M.worldToLocal(o.getWorldPosition(v)), path = (k, out) => { out.lerpVectors(h0, h1, k); out.y += (.95 + h0.distanceTo(h1) * .1) * Math.sin(PI * k); return out; };
+    M.scale.setScalar(75); M.position.y = -98; M.add(b.g, b.tail.o, b.em.o, b.pool); P.add(M); let i = 0, q = 0, n = 0, fly = 0; b.g.visible = true;
+    const loc = (o, v) => M.worldToLocal(o.getWorldPosition(v)), path = (k, out) => { out.lerpVectors(h0, h1, k); out.y += (.95 + h0.distanceTo(h1) * .1) * (1 - .52 * wk) * Math.sin(PI * k); return out; };
+    let wk = -1; const pos = TS.map(s => s.slice()), spread = () => { const k = cl((D3.L.w / D3.L.s - 400) / 300); if (k === wk) return; wk = k; TS.forEach((s, i) => { for (let j = 1; j < 5; j++) pos[i][j] = s[j] + (TW[i][j - 1] - s[j]) * k; const c = men[i]; c.position.set(pos[i][1], 0, pos[i][2]); c.rotation.y = c.yw = pos[i][4]; }); };
     M.tickT = (dt, t) => {
+      spread();
       if (D3.post && D3.post.dof) D3.post.dof.max = .32; uT.value += dt; q += dt; const j = (i + 2) % 5; M.updateWorldMatrix(true, true); let u = 0;
       if (!fly && q > HOLD) { fly = 1; q = 0; loc(men[i].bl, h0); } if (fly && q > FLY) { fly = 0; q = 0; i = j; n++; }
       const a = i, z = fly ? (a + 2) % 5 : -1; u = fly ? q / FLY : 0; if (fly) { loc(men[z].gl, h1); path(u, b.p); } else if (q < .1 && n) b.p.lerpVectors(loc(men[a].gl, D1), loc(men[a].bl, D2), q / .1); else loc(men[a].bl, b.p);
-      const hot = n % 10 > 6, gold = !hot && n % 10 > 2 && n % 10 < 5; for (const k in b.m) b.m[k].visible = k === (hot ? 'hot' : gold ? 'gold' : 'white'); b.g.position.copy(b.p); b.tail.o.visible = false; if (fly) { b.m[hot ? 'hot' : gold ? 'gold' : 'white'].rotation.x -= dt * 17; b.tail.c.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#7fdcff').multiplyScalar(1.4); trail(b.tail, path, u, .02, M.worldToLocal(eye.copy(D3.cam.position))); }
-      b.halo.visible = true; b.halo.material.color.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#8fdcff'); b.halo.material.opacity = .45; b.fl.visible = hot; if (hot) { const d = V().copy(b.p); if (fly) { path(Math.max(0, u - .03), D1); d.sub(D1).negate().normalize(); } else d.copy(UP); b.fl.quaternion.setFromUnitVectors(UP, d.lengthSq() ? d : UP); }
-      men.forEach((c, k) => { const s = TS[k], to = k === a ? men[(a + 2) % 5].position : b.p, y = s[4] + cl(wrap(Math.atan2(to.x - s[1], to.z - s[2]) - s[4]), -.5, .5) * (k === a ? .7 : .45), past = (a - k + 5) % 5 === 3 && !fly; if (k === a) c.act('throw', fly ? .55 + Math.min(1, u * 2.2) * .45 : cl((q - .16) / (HOLD - .16)) * .55); else if (k === z) c.act('reach'); else if (past) c.act('cheer'); else c.act('ready'); c.yw += wrap(y - c.yw) * (1 - Math.exp(-7 * dt)); c.rotation.y = c.yw; const e = (k + 3) % 5 === a && !fly && q < .16 && n ? Math.sin(q / .16 * PI) : 0; c.scale.set(s[3] * (1 + e * .05), s[3] * (1 - e * .08), s[3] * (1 + e * .05)); c.look = [0, cl(wrap(Math.atan2(b.p.x - s[1], b.p.z - s[2]) - c.yw) * .4, -.35, .35)]; c.tick(dt); });
+      const hot = n % 10 > 6, gold = !hot && n % 10 > 2 && n % 10 < 5; for (const k in b.m) b.m[k].visible = k === (hot ? 'hot' : gold ? 'gold' : 'white'); b.g.position.copy(b.p); b.tail.o.visible = b.em.o.visible = b.pool.visible = false; if (hot || gold) pool(b, hot ? '#ff6a12' : '#ffc53a', hot ? .85 : .6, t); if (fly) { b.m[hot ? 'hot' : gold ? 'gold' : 'white'].rotation.x -= dt * 17; b.tail.c.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#7fdcff').multiplyScalar(1.4); trail(b.tail, path, u, .02, M.worldToLocal(eye.copy(D3.cam.position))); if (hot) glint(b.em, path, u, FLY); }
+      b.halo.visible = true; b.halo.material.color.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#8fdcff'); b.halo.material.opacity = .45; b.fl.visible = hot; if (hot) { const d = V().copy(b.p); if (fly) { path(Math.max(0, u - .03), D1); d.sub(D1).negate().normalize(); } else d.copy(UP); b.fl.quaternion.setFromUnitVectors(UP, d.lengthSq() ? d : UP); blaze(b, d.lengthSq() ? d : UP, M.worldToLocal(eye.copy(D3.cam.position)), t); } b.fire.visible = hot;
+      men.forEach((c, k) => { const s = pos[k], to = k === a ? men[(a + 2) % 5].position : b.p, y = s[4] + cl(wrap(Math.atan2(to.x - s[1], to.z - s[2]) - s[4]), -.5, .5) * (k === a ? .7 : .45), past = (a - k + 5) % 5 === 3 && !fly; if (k === a) c.act('throw', fly ? .55 + Math.min(1, u * 2.2) * .45 : cl((q - .16) / (HOLD - .16)) * .55); else if (k === z) c.act('reach'); else if (past) c.act('cheer'); else c.act('ready'); c.yw += wrap(y - c.yw) * (1 - Math.exp(-7 * dt)); c.rotation.y = c.yw; const e = (k + 3) % 5 === a && !fly && q < .16 && n ? Math.sin(q / .16 * PI) : 0; c.scale.set(s[3] * (1 + e * .05), s[3] * (1 - e * .08), s[3] * (1 + e * .05)); c.look = [0, cl(wrap(Math.atan2(b.p.x - s[1], b.p.z - s[2]) - c.yw) * .4, -.35, .35)]; c.tick(dt); });
     };
   }
 
