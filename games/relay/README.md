@@ -16,8 +16,8 @@
 | `game.js` | 규칙 · 심판(방장 폰) · 판정 · 2D 그림 · 화면. 3D 는 `window.RL` 로 같은 상태를 읽음 |
 | `view3d.js` | 3D 화면(보이는 것만). 앞부분 `D3.RLK` 는 그림 찍는 화면(dev)도 같이 씀 |
 | `index.html` | 모양(CSS). 넓은 화면은 `html.ry-w`, 길쭉한 폰은 `html.ry-t` |
-| `assets/` | 캐릭터 동작 그림(`f-` 앞 · `b-` 뒤 · `r-` 오른쪽 자리), 칸 자리표 `atlas.js`, 구장 `bg`(세로) · `wide`(넓은 화면), `key` 첫 화면 · `thumb` 목록 |
-| `dev/` | 3D 모델에서 2D 그림 찍기 |
+| `assets/` | 캐릭터 동작 그림(`f-` 앞 · `b-` 뒤 · `r-` 오른쪽 자리), 칸 자리표 `atlas.js`, 구장 `bg`(세로) · `wide`(넓은 화면), `key` 첫 화면 · `thumb` 목록 · `blaze` 3D 불공의 불길(「나이스 캐치」 불꽃 그림에서 공만 뺀 것) |
+| `dev/` | 3D 모델에서 2D 그림 찍기, `blaze.py` 불길 그림 만들기 |
 
 ## 규칙 숫자 (game.js 맨 위)
 - `TL` 던질 시간 · `FL` 날아가는 시간 · `BOT` 로봇이 던지기까지 · `WIN` 잡기 판정 · `EV` 이닝 규칙 · `SEQ` 이닝 순서(사람이 3명 이상이면 「되돌려 주기」 대신 「공 두 개」, 세 판 해 본 뒤에는 2~7회 순서를 섞음)
@@ -30,6 +30,8 @@
 
 ## 2D · 3D 자리 맞추기
 - `game.js` 의 `CAM` · `SEAT` 와 `view3d.js` 의 `CAM` · `SEAT` 는 **같은 값**이어야 함. 넓은 화면에서 옆으로 벌리는 것은 `game.js` 의 `vars()` 한 곳
+- 3D 만의 것(불길 · 불티 · 땅에 비치는 빛)은 `view3d.js` 의 `blaze · embers · pool`. 새 재질을 넣으면 놀이 도중 `D3.R.info.programs.length` 가 늘지 않는지 볼 것(늘면 그 순간 멈칫거림)
+- `view3d.js` 맨 위 `D3.charMat` 감싸기: 유니폼 · 베이스 가방의 천 무늬가 길이 0인 방향을 나누다가 화면에 까만 네모를 만들던 것을 막음(games/d3x/chars.js 가 고쳐지면 지워도 됨)
 - 이름표 · 고리 · 단추는 `RL.at / glove / hand / screen` 으로 3D 카메라가 본 자리를 받아 씀. 전광판 숫자는 두 화면 모두 `#ryBd`(캔버스)를 겹침
 
 ## 그림 다시 찍기
@@ -41,6 +43,8 @@ python3 pack.py /tmp/raw ../assets                                              
 node shoot.mjs /tmp/raw back && python3 pack.py /tmp/raw ../assets back                        # 구장 · 첫 화면 그림만
 ```
 첫 화면 그림의 구도는 `dev/shoot.js` 의 `KEY`(사람 자리 · 공 자리 · 카메라).
+3D 첫 화면은 `view3d.js` 의 `TS`(폰) · `TW`(넓은 화면, 친구들이 양옆에 크게)를 화면 폭에 따라 섞음.
+불길 그림: `python3 dev/blaze.py ../catch/assets/fire.webp assets/blaze.webp` (games/relay 에서)
 
 ## 시험용 주소
 `?demo=1` 내 차례 · `2` 황금공이 옴 · `3` 결과 · `4` 너구리 · `5` 불꽃 타임, `?net=local` 같은 브라우저 탭끼리 방 만들기, `?3d=0|1` · `?3dfreeze` 는 d3x 와 같음
