@@ -102,6 +102,7 @@ function bgmStop() { if (AU.timer) { clearInterval(AU.timer); AU.timer = 0; } if
 const cv = $('#cv'), g = cv.getContext('2d');
 let W = 0, H = 0, DPR = 1;
 const QUAL = { dpr: 2, slice: 2.6, acc: 0, n: 0 };   // 느린 기기면 자동으로 낮춤
+let P3D = null;                     // 3D 카메라가 정한 자리 (view3d.js)
 const L = {};                      // 화면 배치
 const cam = { y: 0 };
 let G = null;                      // 게임 상태
@@ -137,6 +138,7 @@ function layout() {
   const pad = $('#pad'); pad.className = 'm-' + CTL; pad.hidden = !(padOn && G && G.state !== 'title');
 }
 function P(wx, wy) {
+  if (P3D && on3()) return P3D(wx, wy);      // 3D 화면: view3d.js 의 카메라로 본 자리
   if (!L.persp) return { x: L.fx + wx * L.cell, y: L.by - (wy - cam.y) * L.cell, s: L.cell };
   const k = L.z0 / Math.max(wy - cam.y + L.z0, 0.2);
   return { x: L.cx + (wx - L.cols / 2) * L.S0 * k, y: L.hy + (L.by - L.hy) * k, s: L.S0 * k };
@@ -820,7 +822,7 @@ function initTitle() {
   syncSnd();
 }
 initTitle(); layout();
-window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove, start: s => { newGame(); if (s) { G.seed = s; buildCourse(); } }, update, draw, v3: { cam, rowAt, strip, obsX, fastState, P, ease, get W() { return W; }, get H() { return H; } } };
+window.__crossing = { get G() { return G; }, get L() { return L; }, tryMove, start: s => { newGame(); if (s) { G.seed = s; buildCourse(); } }, update, draw, v3: { cam, rowAt, strip, obsX, fastState, P, ease, get W() { return W; }, get H() { return H; }, set P3(f) { P3D = f; } } };
 window.D3NO = VIEW !== 'c';
 $('#bStart').classList.add('wait'); $('#bStart span').textContent = '불러오는 중…';
 loadAll().then(() => {

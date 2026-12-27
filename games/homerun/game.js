@@ -904,8 +904,8 @@ function drawB(t) {
 // ---------- 그리기 공통 ----------
 function drawBg() {
   const f = V.f; if (!on3()) g.drawImage(V.im, f.ox, f.oy, f.iw, f.ih);
-  const vg = g.createRadialGradient(W / 2, H * .55, V.md * .3, W / 2, H * .55, Math.max(W, H) * .8); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000a'); g.fillStyle = vg; g.fillRect(0, 0, W, H);
-  if (S.fever) { g.save(); g.globalAlpha = .12 + .08 * Math.sin(now() / 120); g.fillStyle = COL.ye; g.globalCompositeOperation = 'overlay'; g.fillRect(0, 0, W, H); g.restore(); }
+  if (!on3()) { const vg = g.createRadialGradient(W / 2, H * .55, V.md * .3, W / 2, H * .55, Math.max(W, H) * .8); vg.addColorStop(0, '#0000'); vg.addColorStop(1, '#000a'); g.fillStyle = vg; g.fillRect(0, 0, W, H); } // 3D 는 화면 마무리(fx3d.js)가 가장자리를 어둡게 함
+  if (S.fever) { g.save(); g.globalAlpha = (.12 + .08 * Math.sin(now() / 120)) * (on3() ? .3 : 1); g.fillStyle = COL.ye; g.globalCompositeOperation = 'overlay'; g.fillRect(0, 0, W, H); g.restore(); }
 }
 function drawFireworks(t) {
   for (let i = fireworks.length - 1; i >= 0; i--) {

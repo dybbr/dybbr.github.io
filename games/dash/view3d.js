@@ -12,9 +12,9 @@
     glove() { const g = new T.Group(), k = D3.item('mitt'); k.scale.setScalar(.42); k.rotation.x = -.22; g.add(k); const b = D3.ball('white', .11); b.position.set(.02, -.08, .16); g.add(b); return fit(g, 112, 104); },
     bucket() { return fit(D3.item('basket'), 92, 112); },
     bag() { const g = new T.Group(), b = D3.item('bag'), h = D3.item('helmet', { c: '#e0202c' }); b.scale.set(.62, .62, .62); h.scale.setScalar(.36); h.position.set(-.05, .4, 0); h.rotation.y = -.7; g.add(b, h); return fit(g, 124, 96); },
-    hurdle() { const g = new T.Group(), y = GL('#ffc21f'), p = D3.geo('d_hd', () => D3.sweep([[-.62, 0, 0], [-.62, .5, 0], [-.6, .6, 0], [-.5, .66, 0], [.5, .66, 0], [.6, .6, 0], [.62, .5, 0], [.62, 0, 0]], [.055, .055, .055, .055, .055, .055, .055, .055], 60, 12)); g.add(m(p, y)); for (const x of [-.62, .62]) { const f = m(D3.geo('d_hf', () => new T.CapsuleGeometry(.05, .5, 6, 12).rotateX(PI / 2)), y, x, .05, 0); g.add(f); for (const z of [-.27, .27]) g.add(m(D3.geo('d_hr', () => new T.SphereGeometry(.075, 14, 10)), DK(), x, .06, z)); } const s = m(box(.9, .16, .05), GL('#e8202e'), 0, .4, 0); g.add(s); return fit(D3.fuse(g), 150, 80, 1.1); },
-    cooler() { const g = new T.Group(), c = D3.item('cooler'); c.scale.setScalar(.34); c.position.y = .56; g.add(c, m(box(1, .07, .42), WD(), 0, .3, 0)); for (const x of [-.4, .4]) for (const z of [-.13, .13]) { const l = m(box(.08, .3, .07), WD(), x, .15, z); l.rotation.z = -x * .3; g.add(l); } g.add(m(box(.8, .05, .05), WD(), 0, .14, 0)); return fit(g, 140, 126); },
-    batrack() { const g = new T.Group(), w = WD(); for (const x of [-.5, .5]) { g.add(m(box(.09, 1.1, .12), w, x, .55, 0), m(box(.18, .08, .5), w, x, .04, 0)); } g.add(m(box(1.05, .1, .34), w, 0, .16, 0), m(box(1.05, .08, .1), w, 0, .92, -.1), m(box(1.05, .05, .05), w, 0, .92, .1)); for (let i = 0; i < 5; i++) { const b = D3.bat(1.0); b.position.set(-.36 + i * .18, 1.2, 0); b.rotation.z = PI; b.position.y = 1.2; const h = new T.Group(); h.add(b); g.add(h); } return fit(g, 168, 206, .9); },
+    hurdle() { return fit(D3.item('hurdle'), 150, 80, 1.1); },
+    cooler() { const g = new T.Group(), c = D3.item('cooler'); c.scale.setScalar(.36); c.position.y = .6; g.add(c, m(box(1, .07, .42), WD(), 0, .28, 0)); for (const x of [-.4, .4]) for (const z of [-.13, .13]) { const l = m(box(.08, .28, .07), WD(), x, .14, z); l.rotation.z = -x * .3; g.add(l); } g.add(m(box(.8, .05, .05), WD(), 0, .14, 0)); return fit(g, 140, 126); },
+    batrack() { return fit(D3.item('batrack'), 168, 206, .9); },
     machine() { const g = new T.Group(), b = GL('#1f4fc0'), s = ME(), k = DK(); for (let i = 0; i < 3; i++) { const a = i / 3 * PI * 2 + .5, l = m(cy(.03, .04, .74, 10), s, Math.sin(a) * .22, .33, Math.cos(a) * .22); l.rotation.set(-Math.cos(a) * .55, 0, Math.sin(a) * .55); g.add(l, m(D3.geo('d_ft', () => new T.SphereGeometry(.055, 12, 8)), k, Math.sin(a) * .42, .05, Math.cos(a) * .42)); } g.add(m(cy(.09, .11, .16), b, 0, .68, 0), m(box(.46, .3, .22, .06), b, -.02, .88, 0)); const br = m(cy(.1, .1, .5, 20), s, -.38, .92, 0); br.rotation.z = PI / 2; g.add(br); const mo = m(D3.geo('d_mz', () => new T.TorusGeometry(.1, .025, 10, 24).rotateY(PI / 2)), k, -.63, .92, 0); g.add(mo); D3.fuse(g); const wh = new T.Group(); wh.add(m(D3.geo('d_tr', () => new T.TorusGeometry(.24, .085, 14, 32)), k), m(D3.geo('d_rm', () => new T.CylinderGeometry(.18, .18, .1, 28).rotateX(PI / 2)), s), m(cy(.05, .05, .16), b)); for (let i = 0; i < 5; i++) { const q = m(box(.04, .32, .12, .01), b); q.rotation.z = i * PI / 5; wh.add(q); } wh.position.set(.2, 1.0, .06); g.add(wh); const o = fit(g, 150, 180, 1); o.wh = wh; return o; },
   };
   const take = (e, k, mk) => { let o = use.get(e); if (!o) { const l = pool[k] || (pool[k] = []); o = l.pop(); if (!o) { o = mk(); o.k = k; W.add(o); } o.visible = true; use.set(e, o); } o.live = true; return o; };
@@ -24,17 +24,17 @@
   const mkLiner = () => { const g = new T.Group(), b = D3.ball('white', 1); g.b = b; g.add(b); g.t = []; for (let i = 1; i < 9; i++) { const h = D3.halo(1.5 - i * .11, i < 3 ? '#ffffff' : '#ff4a6a', .7 - i * .07); h.position.x = i * .62; g.add(h); g.t.push(h); } return g; };
 
   D3.view({
-    css: '#view { isolation:isolate; } #view > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; }',
+    css: '#view { isolation:isolate; } #view > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; } html.d3 #title { background:linear-gradient(180deg, #01133ac0 0, #01133a70 30%, #01133a00 48%, #01133a00 60%, #01133a90 78%, #01133ad0 100%); } html.d3 #title::after { display:none; }',
     init() {
-      X = window.__dashV; D3.mood('night'); W = new T.Group(); D3.root.add(W); D3.scene.fog = new T.Fog('#0a1440', 1500, 4600);
-      st = D3.strand({ mood: 'night' }); W.add(st); hero = D3.char('bukang'); W.add(hero); balls = D3.balls('white', 40); golds = D3.balls('gold', 12); W.add(balls, golds);
+      X = window.__dashV; D3.mood('night'); W = new T.Group(); D3.root.add(W); D3.scene.fog = new T.Fog('#0a1440', 1500, 9000);
+      st = D3.strand({ mood: 'night', wall: 9.6, wallH: 1.3, track: 1.3, front: 1.35 }); W.add(st); hero = D3.char('bukang'); W.add(hero); balls = D3.balls('white', 40); golds = D3.balls('gold', 12); W.add(balls, golds);
       mag = m(D3.geo('d_mg', () => new T.TorusGeometry(1, .02, 8, 60)), D3.glow('#ff5a6e', 1.8)); mag.castShadow = false; glow = D3.halo(2.1, '#ffd23f', .7); W.add(mag, glow);
       for (const [x, c] of [[-3, '#36e6ff'], [0, '#ff2e88'], [3, '#ffd23f']]) { const p = new T.Mesh(D3.geo('d_cone', () => { const g = new T.ConeGeometry(1, 1, 24, 1, true); g.translate(0, -.5, 0); return g; }), new T.MeshBasicMaterial({ color: c, transparent: true, opacity: .16, depthWrite: false, side: T.DoubleSide, blending: T.AdditiveBlending, toneMapped: false, fog: false })); p.position.set(x * 2.2, 11.5, -13); p.scale.set(2.2, 15, 2.2); p.visible = false; W.add(p); spot.push(p); }
     },
     busy: () => X.ui !== 'pause',
     frame(dt, t) {
       const R = X.R, g = X.g; if (!g) return; const S = R.s * R.zoom * U, cam = R.camX || 0; W.scale.setScalar(S); W.position.set(R.rx * R.zoom + (R.shx || 0), -(R.gy + (R.shy || 0)), 0);
-      D3.eyeBase.y = Math.min(R.gy - S * .9, Math.max(R.gy - S * 2.5, R.H * .1)); D3.eyeBase.x = R.W / 2;
+      D3.eyeBase.y = R.gy - S * 1.12; D3.eyeBase.x = R.W / 2; D3.scene.fog.near = S * 14; D3.scene.fog.far = S * 46; if (D3.post) D3.post.dof = { z: D3.EYE, r: S * 3.4, max: .3 };      // 눈높이를 부캉이 머리께로 낮춰 뒤 관중석이 크게 보임
       st.scroll(cam / U); st.tick(dt); const fv = g.feverT > 0; spot.forEach((p, i) => { p.visible = fv; p.rotation.z = Math.sin(t * 1.7 + i * 2) * .5; p.rotation.x = .35; }); if (fv && st.ch < .5) st.cheer(1);
       const lx = -(R.rx * R.zoom + 200) / S, rx = (R.W - R.rx * R.zoom) / S + 1.4, gt = R.t; let nh = 0; for (const o of use.values()) o.live = false; balls.begin(); golds.begin();
       for (const e of g.ents) {

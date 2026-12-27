@@ -11,18 +11,17 @@
     arm: { R: [.1, .235, .285, -.34, .2, .2], L: [-.03, .285, .235, .42, .22, .16], ring: [.08, .25, .36] },
     clap: { R: [-.05, .43, .3, -.38, .2, .2], L: [.05, .43, .3, .38, .2, .2], ring: [0, .46, .36], face: 1 }
   };
-  let bk, ring, halo, bd, W, cur = '', pt = 0;
+  let bk, ring, halo, bd, A, W, cur = '', pt = 0; const KH = 2;      // 부캉이 키 2m
   const set = (c, k) => { const s = SIG[k]; c.reach = s ? { R: s.R, L: s.L } : null; c.look = s && s.look || null; c.face('open', s && s.face ? 'smile' : 'flat'); };
   const mk = () => { const c = D3.char('bukang'); c.lockFace = 1; c.flex(); return c; };
-  D3.page({ stage: G, el: G, s: () => G.clientWidth / 360 });
+  D3.page({ stage: G, s: () => G.clientWidth / 360 });
   D3.view({
-    css: `html.d3 .bg, html.d3 .coach img, html.d3 .glow { visibility:hidden; } html.d3 .pad button .th { opacity:1; }`,
+    css: `body { isolation:isolate; } #d3cv { position:fixed !important; z-index:-1; } html.d3 #game { background:none; } html.d3 .vign { background:linear-gradient(180deg, #0006 0%, #0000 18%, #0000 60%, #0008 100%); } html.d3 .bg, html.d3 .coach img, html.d3 .glow { visibility:hidden; } html.d3 .pad button .th { opacity:1; }`,
     pre() { D3.moodName = 'night'; },
     init() {
-      bd = D3.backdrop({ top: .34, mid: .2, bot: .3, blur: 1.8, cam: { p: [0, 4.2, 16], l: [0, 9.4, -40], fov: 56 } }); D3.root.add(bd);
-      W = new T.Group(); D3.root.add(W); bk = mk(); W.add(bk); set(bk, ''); 
-      const d = new T.Mesh(D3.geo('sg_d', () => new T.CylinderGeometry(.62, .66, .05, 56)), new T.MeshStandardMaterial({ map: D3.dirtTex('night', [2, 2]), roughness: 1 })); d.position.y = -.03; d.receiveShadow = true; const e = new T.Mesh(D3.geo('sg_e', () => new T.TorusGeometry(.64, .014, 10, 80)), D3.glow('#ffd23f', 1.2)); e.rotation.x = PI / 2; W.add(d, e);
-      ring = new T.Mesh(D3.geo('sg_r', () => new T.TorusGeometry(.13, .009, 10, 48)), D3.glow('#ffd23f', 2.4)); halo = D3.halo(.24, '#ffd23f', .55); W.add(ring, halo);
+      // 1루 쪽 코치석: 하얀 줄로 그린 네모 안에 감독 부캉이. 뒤로 불 켜진 구장
+      A = D3.arena({ mood: 'night', arc: 2, at: [0, 0, 1.5] }); if (!A.live) { bd = D3.backdrop({ mid: .3 }); D3.root.add(bd); } W = A.P; A.show(true); bk = mk(); bk.scale.setScalar(KH); W.add(bk); set(bk, '');
+      ring = new T.Mesh(D3.geo('sg_r', () => new T.TorusGeometry(.13, .009, 10, 48)), D3.glow('#ffd23f', 2.4)); halo = D3.halo(.24 * KH, '#ffd23f', .55); W.add(ring, halo);
       // 버튼 사진 (사인마다 한 장, 손이 닿는 곳이 잘 보이게)
       const shot = mk(); shot.b = 1; const ks = Object.keys(SIG); D3.photos(ks.map((k, i) => [`.pad button[data-i="${i}"] .th`, () => { set(shot, k); shot.reach = SIG[k]; shot.scale.setScalar(100); shot.rotation.y = 0; shot.play('idle'); shot.snap(); return shot; }, { w: 300, h: 220, bg: '#16265e', fov: 20, pos: [0, k === 'cap' || k === 'nose' || k === 'ear' ? 66 : 48, 250], at: [0, k === 'cap' || k === 'nose' || k === 'ear' ? 62 : 44, 0], css: 'center/cover' }]));
     },
@@ -30,8 +29,8 @@
     frame(dt, t) {
       const k = X.pose3, r = D3.rect($('coach')); if (k !== cur) { cur = k; pt = 0; set(bk, k); D3.wake(.8); } pt += dt;
       if (k === 'clap') { const q = .05 + Math.abs(Math.cos(t * 9)) * .06; bk.reach = { R: [-q, .43, .3, -.38, .2, .2], L: [q, .43, .3, .38, .2, .2] }; D3.wake(.2); }
-      W.position.set(180, -(r.y + r.h * .9), 0); W.scale.setScalar(r.h * .72); bk.tick(dt); bk.position.y = 0;
-      const s = SIG[k], a = s ? D3.clamp(pt / .16, 0, 1) : 0; ring.visible = halo.visible = !!s; if (s) { const q = 1.7 - .7 * D3.ease.out(a); for (const o of [ring, halo]) o.position.set(...s.ring); ring.scale.setScalar(q * (1 + Math.sin(t * 9) * .04)); halo.material.opacity = .5 * a; }
+      A.aim(dt, { x: 180, y: r.y + r.h * .9 - r.h * .72 * .55, h: KH * .55, k: r.h * .72 / KH, sway: .1 }); bk.tick(dt); bk.position.y = 0;
+      const s = SIG[k], a = s ? D3.clamp(pt / .16, 0, 1) : 0; ring.visible = halo.visible = !!s; if (s) { const q = 1.7 - .7 * D3.ease.out(a); for (const o of [ring, halo]) o.position.set(...s.ring).multiplyScalar(KH); ring.scale.setScalar(KH * q * (1 + Math.sin(t * 9) * .04)); halo.material.opacity = .5 * a; }
     }
   });
 })();
