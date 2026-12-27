@@ -11,6 +11,7 @@
 /* [D58-03] 주루 던전 — 한 칸씩 움직이는 턴제 로그라이크 (games/dungeon/)
    시안 4탄(로그라이크 B)에서 완성. 규칙은 logic.js, 화면은 game.js(2D 캔버스) · view3d.js(3D) */
 html, body { touch-action:none; overscroll-behavior:none; }
+#pzStage { word-break:keep-all; overflow-wrap:break-word; }      /* 낱말 가운데서 줄이 바뀌지 않게 */
 #gv { position:absolute; left:0; top:0; width:360px; height:640px; touch-action:none; }
 #game .pz-top { background:linear-gradient(180deg,#05081ef2,#05081ecc 70%,#05081e00); }
 /* 윗줄: 베이스 길 · 아웃 · 걸음 */
@@ -92,7 +93,7 @@ html, body { touch-action:none; overscroll-behavior:none; }
 <script src="atlas.js?v=1"></script>
 <script src="logic.js?v=1"></script>
 <script src="game.js?v=1"></script>
-<script src="../sw3d.js?v=2"></script>
+<script src="../sw3d.js?v=3"></script>
 <script src="../d3x/boot.js?v=3" data-view="view3d.js?v=1" data-chars="raccoon_lo dog_lo cat_lo rabbit_lo common_lo"></script>
 </body>
 </html>
