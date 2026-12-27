@@ -16,7 +16,8 @@
     html.d3 .pz-title { background:none; } html.d3ti #game, html.d3ti #pzStage > .pz-top { visibility:hidden; }
     html.d3 #pzStage { transition:box-shadow .2s; } html.d3 #pzStage:has(.pz-ov.on) { box-shadow:0 0 0 100vmax #02040fcc; }
     html.d3 .pz-title .key { background-image:none !important; } html.d3 .pz-title .key::after { display:none; }
-    html.d3 .pz-title .logo::before { content:""; position:absolute; z-index:-1; inset:-20px -34px -30px; background:radial-gradient(closest-side,#060a24d0,#060a24a6 46%,#060a2400); }
+    html.d3 .pz-title .logo::before { content:""; position:absolute; z-index:-1; inset:-26px 0 -30px; background:radial-gradient(closest-side,#060a24d0,#060a24ae 50%,#060a2400); }
+    html.d3 .pz-title :is(.logo p,.best) { text-shadow:0 1px 2px #000b, 0 0 8px #0009; } html.d3 .pz-title .opts button { background:#060a2485; }      /* 흙 · 잔디 위에서도 작은 글씨가 읽히게 */
     html.d3 :is(.bs-sel,.px-sel,.rl-sel,.sp-sel) .sc { background:#060a24c4; border-radius:16px; } html.d3 :is(.bs-sel,.px-sel,.rl-sel,.sp-sel) .lock { opacity:.72; }      /* 단계 고르기: 뒤의 관중석이 글씨를 가리지 않게 */
     html.d3 .pz-top { background:linear-gradient(180deg,#05081ecc,#05081e55 70%,#05081e00); }
     @media (min-aspect-ratio:2/3) { html.d3 .pz-top { background:#0a1034b0; border-radius:0 0 18px 18px; box-shadow:0 6px 24px #0006, inset 0 0 0 1px #ffffff14; } }`;
