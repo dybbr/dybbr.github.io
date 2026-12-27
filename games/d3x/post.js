@@ -32,7 +32,7 @@
   M.up.blending = T.CustomBlending; M.up.blendSrc = T.OneFactor; M.up.blendDst = T.OneFactor; M.up.transparent = true;
   // 초점 흐림: 멀리(또는 가까이) 있는 것만 동그란 빛망울로. hf = 반 크기 그림 + 흐린 정도(알파)
   M.hf = mk('uniform sampler2D tC,tZ;uniform vec3 uF;void main(){float z=texture2D(tZ,v).r;gl_FragColor=vec4(min(texture2D(tC,v).rgb,vec3(7.)),clamp((abs(z-uF.x)-uF.y)/uF.x,0.,1.)*uF.z);}', { tC: null, tZ: null, uF: new V3() });
-  const dof = n => mk(`uniform sampler2D tC;uniform vec2 uPx;void main(){vec4 s=texture2D(tC,v);float c0=s.a,a=0.;if(c0<.012){gl_FragColor=vec4(s.rgb,0.);return;}vec2 px=uPx*c0*9.;s.a=1.;for(int i=1;i<${n};i++){a+=2.39996;vec4 q=texture2D(tC,v+vec2(cos(a),sin(a))*sqrt(float(i)/${n}.)*px);float k=max(.02,step(c0*.35,q.a))*(1.+dot(q.rgb,vec3(.16)));s+=vec4(q.rgb*k,k);}gl_FragColor=vec4(s.rgb/s.a,c0);}`, { tC: null, uPx: new V2() });
+  const dof = n => mk(`uniform sampler2D tC;uniform vec2 uPx;void main(){vec4 s=texture2D(tC,v);float c0=s.a,a=0.;if(c0<.012){gl_FragColor=vec4(s.rgb,0.);return;}vec2 px=uPx*c0*5.;s.a=1.;for(int i=1;i<${n};i++){a+=2.39996;vec4 q=texture2D(tC,v+vec2(cos(a),sin(a))*sqrt(float(i)/${n}.)*px);float k=max(.02,step(c0*.35,q.a))*(1.+dot(q.rgb,vec3(.16)));s+=vec4(q.rgb*k,k);}gl_FragColor=vec4(s.rgb/s.a,c0);}`, { tC: null, uPx: new V2() });
   M.dof = dof(22); M.dof2 = dof(12);
   if (window.D3PACE) M.fin = mk(D3PACE.UP.replace('varying vec2 v;', ''), { tC: null, uS: new V2(), uK: .7 });
   M.out = mk(`uniform sampler2D tC,tA,tB,tS,tF;uniform float uAO,uBl,uEx,uVi,uSa,uCo,uGr,uTi,uCa,uSS,uDF;uniform vec3 uTn,uSh,uRy;uniform vec2 uPx;

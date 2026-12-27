@@ -80,7 +80,8 @@
     frame(dt, t) {
       const G = X.G, L = X.L, S = D3.L; title.visible = !G; root.visible = !!G; L.wide = S.w / S.h > .9;
       if (!G) {
-        const w = S.w, h = S.h, wide = w / h > .9, f = h * 1.25, a = D3.calm ? 0 : Math.sin(t * .27) * .1; cam.look3(Math.sin(a) * 6 - (wide ? .1 : 0), .95, -6 + Math.cos(a) * 6.6, f, w * (wide ? .6 : .5), h * (wide ? .56 : .5), a, 0, .09); D3.sceneLight([-7, 13, 5], [0, 1, -8], 8, .02);
+        const w = S.w, h = S.h, wide = w / h > .9, f = h * 1.25, a = D3.calm ? 0 : Math.sin(t * .27) * .1, bd = wide ? null : D3.band('#title .t-logo', '#title .t-foot'), up = wide ? 0 : Math.max(0, h * .635 - bd.b, Math.min(h * .765 - bd.b, h * .335 - bd.a));   // 폰: 글자 · 단추 사이로 부캉이를 올림
+        cam.look3(Math.sin(a) * 6 - (wide ? .1 : 0), .95, -6 + Math.cos(a) * 6.6, f, w * (wide ? .6 : .5), h * (wide ? .56 : .5) - up, a, 0, .09); D3.sceneLight([-7, 13, 5], [0, 1, -8], 8, .02);
         title.h.tick(dt); title.f.forEach((o, i) => { o.position.x += Math.sin(t * 1.1 + i * 2) * .002; o.tick(dt); }); title.balls.forEach((o, i) => { o.position.y = o.p[1] + Math.sin(t * 1.3 + i * 2) * .3; o.rotation.x = t * 2 + i; }); title.st.tick(dt); title.st.ch = Math.max(title.st.ch, .45); if (D3.post) D3.post.dof = { z: 7, r: 5, max: .34 }; FG(200, 900); return;
       }
       const k = [G.cols, L.wide, S.w > 900].join(); if (seedOf !== G.rows || key !== k) { clear(); seedOf = G.rows; key = k; course = mkCourse(G, L); root.add(course); } if (D3.post) D3.post.dof = LOOK.mini ? { z: foc / (cellOf(L)), r: 4.2, max: .42 } : null; FG(24, 110);

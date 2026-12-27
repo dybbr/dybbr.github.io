@@ -336,6 +336,8 @@
   const seen2 = el => el.checkVisibility ? el.checkVisibility({ visibilityProperty: true, checkVisibilityCSS: true }) : getComputedStyle(el).visibility !== 'hidden';   // 멈춤 때 판을 가리는 게임(visibility)도 따라감
   const stageEl = () => D3.stageEl || (window.PZ && PZ.stage) || document.body;
   const rect = D3.rect = (el, S0, s) => { S0 = S0 || stageEl().getBoundingClientRect(); s = s || L.s; const r = el.getBoundingClientRect(), x = (r.left - S0.left) / s, y = (r.top - S0.top) / s, w = r.width / s, h = r.height / s; return { x, y, w, h, cx: x + w / 2, cy: y + h / 2, o: 1 }; };
+  // 첫 화면의 빈 자리: 위 글자(top)의 아래 끝 a ~ 아래 단추(bot)의 위 끝 b. 폰에서 단추가 캐릭터 얼굴을 가리지 않게 맞출 때 씀 (안 보이는 것은 건너뜀)
+  D3.band = (top, bot) => { const q = s => [...document.querySelectorAll(s)].find(e => e.getClientRects().length), t = q(top), b = q(bot), u = t && rect(t), d = b ? rect(b) : { x: 0, y: L.h, w: L.w }, a = u ? u.y + u.h : 0; return { a, b: d.y, h: d.y - a, x: d.x, w: d.w }; };
   // 자리로 부드럽게: 처음이면 바로, 아니면 살짝 늦게 따라감
   D3.follow = (ob, x, y, z, dt, first, rate = 26) => { const p = ob.position; if (first) { p.set(x, -y, z); return; } p.x = D3.damp(p.x, x, rate, dt); p.y = D3.damp(p.y, -y, rate, dt); p.z = D3.damp(p.z, z, rate * .6, dt); };
 
@@ -349,6 +351,8 @@
     prepT = setTimeout(prepOne, 50);
   };
   D3.prep = (...f) => { prepQ.push(...f); if (!prepT && !D3.FREEZE) prepT = setTimeout(prepOne, 600); }; D3.prepLeft = () => prepQ.length;
+  //   큰 묶음(구장처럼 시작한 뒤에야 나오는 것): 첫 화면에서 쉬는 틈에 만들어 두고, 재질을 하나씩 나눠 준비 (한꺼번에 하면 첫 화면이 멈칫함)
+  D3.prepBig = make => () => { const g = make(), seen = new Set(), l = []; g && g.traverse(o => { if (!o.material) return; const k = [].concat(o.material).map(m => m.uuid).join() + (o.isInstancedMesh ? 'i' + !!o.instanceColor : '') + (o.isSkinnedMesh ? 's' : ''); if (!seen.has(k)) { seen.add(k); l.push(o); } }); prepQ.unshift(...l.map(o => () => { const q = o.clone(false); q.material = o.material; return q; })); };
   // 그림자용 셰이더는 진짜로 그려야 만들어짐 → 보이지 않는 크기로 처음 몇 장에만 끼워 둠
   const ghosts = () => {
     const g = new T.Group(), b = new T.PlaneGeometry(1, 1), tx = D3.ctex(4, 4, () => {}), I = (m, c) => { const o = new T.InstancedMesh(b, m, 1); o.setMatrixAt(0, new T.Matrix4()); c && o.setColorAt(0, new T.Color('#fff')); return o; };
@@ -358,7 +362,7 @@
   function kit() {                      // 거의 모든 게임이 도중에 꺼내 쓰는 재질 묶음
     const g = new T.PlaneGeometry(1, 1), tx = D3.ctex(8, 8, () => {}), one = (m, k) => { const o = k ? new T.InstancedMesh(g, m, 1) : new T.Mesh(g, m); if (k > 1) o.setColorAt(0, new T.Color('#fff')); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; return o; };
     const B = (o, ...k) => () => k.map(n => one(new T.MeshBasicMaterial({ toneMapped: false, ...o }), n)), S = (o, ...k) => () => k.map(n => one(new T.MeshStandardMaterial(o), n)), P = (o, ...k) => () => k.map(n => one(D3.mat('kit' + JSON.stringify(Object.keys(o)), { clearcoat: .7, ...o }, true), n)), D = { side: T.DoubleSide }, A = { transparent: true, depthWrite: false };
-    D3.prep(() => D3.ball(), () => one(D3.ballMat('white'), 1), () => [one(D3.ballMat('gold'), 0), one(D3.ballMat('gold'), 1)], () => D3.hasGlove && D3.hasGlove() && D3.glove(1), () => D3.halo(), P({}, 0), P({}, 1), P({ map: tx }, 0), P({ map: tx }, 1), B({}, 0, 1), B({ vertexColors: true }, 0), B(A, 0, 1), B({ ...A, map: tx }, 0), B({ ...A, map: tx, ...D }, 0), B({ ...A, ...D }, 0), B({ toneMapped: true, ...A }, 0), S({}, 0, 1, 2), S({ map: tx }, 0), S({ map: tx, ...A }, 0), S(A, 0), S({ map: tx, normalMap: tx }, 1, 2));
+    D3.prep(() => D3.ball(), () => one(D3.ballMat('white'), 1), () => [one(D3.ballMat('gold'), 0), one(D3.ballMat('gold'), 1)], () => D3.hasGlove && D3.hasGlove() && D3.glove(1), () => D3.halo(), P({}, 0), P({}, 1), P({ map: tx }, 0), P({ map: tx }, 1), B({}, 0, 1), B({ vertexColors: true }, 0), B(A, 0, 1), B({ ...A, map: tx }, 0), B({ ...A, map: tx, ...D }, 0), B({ ...A, ...D }, 0), B({ toneMapped: true, ...A }, 0), S({}, 0, 1, 2), S({ vertexColors: true }, 0), () => one(D3.charMat(), 0), S({ map: tx }, 0, 2), S({ map: tx, ...A }, 0), S(A, 0), S({ map: tx, normalMap: tx }, 1, 2));
   }
 
   // ---------- 효과: 3D 색종이 · 불꽃 · 흙먼지 · 고리 ----------

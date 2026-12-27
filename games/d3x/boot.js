@@ -6,7 +6,7 @@
 //   주소: ?3d=0 끄기 · ?3d=1 켜기 · ?3dq=0|1|2 화질 고정(자동 조절 안 함)
 (function () {
   'use strict';
-  const V = '2', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
+  const V = '3', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const B = window.D3BOOT = { DIR, V, on: false, ready: null, more: (me.dataset.chars || '').split(' ').filter(Boolean) };   // data-chars="dog kid_lo": 화면이 바뀌기 전에 미리 받을 친구 모델

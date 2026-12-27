@@ -114,8 +114,8 @@ float gF(vec3 p){ ${kind === 'cloth' ? 'vec3 a = abs(fract(p) - .5); return (a.x
   };
   // 전광판 전구 (반지름 1): .set(켜짐)
   D3.bulb = c => {
-    const g = new T.Group(), a = D3.mesh(D3.geo('p_blr', () => new T.TorusGeometry(1.08, .2, 10, 32)), D3.metal('#6a7396'), 0, 0, 0), k = new T.Color(c), m = new T.MeshPhysicalMaterial({ color: k.clone().multiplyScalar(.16), roughness: .18, clearcoat: 1, emissive: c, emissiveIntensity: 0 }), d = D3.mesh(D3.geo('p_bld', () => new T.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2).rotateX(PI / 2)), m), h = D3.halo(2.6, c, .75);
-    d.scale.z = .7; h.position.z = .9; h.visible = false; g.add(a, d, h); g.on = null; g.set = on => { if (on === g.on) return g; g.on = on; m.emissiveIntensity = on ? 1.5 : 0; m.color.copy(k).multiplyScalar(on ? 1 : .16); h.visible = on; return g; }; return g;
+    const g = new T.Group(), a = D3.mesh(D3.geo('p_blr', () => new T.TorusGeometry(1.08, .2, 10, 32)), D3.metal('#6a7396'), 0, 0, 0), k = new T.Color(c), m = D3.mat('p_blb', { roughness: .18, clearcoat: 1, emissiveIntensity: 0 }, true).clone(), d = D3.mesh(D3.geo('p_bld', () => new T.SphereGeometry(1, 28, 14, 0, PI * 2, 0, PI / 2).rotateX(PI / 2)), m), h = D3.halo(2.6, c, .75);
+    m.color.copy(k).multiplyScalar(.16); m.emissive.set(c); d.scale.z = .7; h.position.z = .9; h.visible = false; g.add(a, d, h); g.on = null; g.set = on => { if (on === g.on) return g; g.on = on; m.emissiveIntensity = on ? 1.5 : 0; m.color.copy(k).multiplyScalar(on ? 1 : .16); h.visible = on; return g; }; return g;
   };
   // 3D 숫자 · 물건이 톡 튀는 도우미
   D3.pulse = (o, to = 1.2, dur = .28) => { const s = o.scale.x; D3.tween(dur, k => o.scale.setScalar(s * (1 + (to - 1) * Math.sin(k * Math.PI))), () => o.scale.setScalar(s)); };

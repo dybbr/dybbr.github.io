@@ -34,7 +34,7 @@
   }
   function look(v) { const { q, vw, vh, rot, x0, y0 } = v; cam.look3(0, q.h, 12, q.f, rot ? x0 + vw - q.px : x0 + q.px, rot ? y0 + vh - q.py : y0 + q.py, 0, rot ? PI : 0); }
   D3.view({
-    css: '#stage { isolation:isolate; } #stage > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; } html.d3 #title { background:none !important; } html.d3 #title .art::after { background:linear-gradient(180deg, #0b224000 44%, #0b2240a0 54%, #0b224090 78%, #0b2240b0 100%); } @media (orientation:landscape) { html.d3 #title .art::after { background:radial-gradient(ellipse 34% 52% at 50% 78%, #0b2240b8 40%, #0b224000 100%); } } html.d3 #tArt { background:linear-gradient(rgba(11,34,90,.5), rgba(11,34,90,0) 30%, rgba(11,34,90,0) 60%, rgba(11,34,90,.45)) !important; }',
+    css: '#stage { isolation:isolate; } #stage > #d3cv { position:absolute !important; left:0; top:0; z-index:-1; } html.d3 #title { background:none !important; } html.d3 .mhead { text-shadow:0 1px 2px #061430, 0 0 5px #061430, 0 0 10px #061430, 0 0 16px #061430; } html.d3 #title .art::after { background:linear-gradient(180deg, #0b224000 44%, #0b2240a0 54%, #0b224090 78%, #0b2240b0 100%); } @media (orientation:landscape) { html.d3 #title .art::after { background:radial-gradient(ellipse 34% 52% at 50% 78%, #0b2240b8 40%, #0b224000 100%); } } html.d3 #tArt { background:linear-gradient(rgba(11,34,90,.5), rgba(11,34,90,0) 30%, rgba(11,34,90,0) 60%, rgba(11,34,90,.45)) !important; }',
     init() {
       X = window.__steal3; D3.mood('day'); W = new T.Group(); D3.root.add(W); cam = D3.hcam(.2, 90).fxPlane(9); D3.scene.fog = new T.Fog('#bfe0fb', 26, 70);
       st = D3.strand({ mood: 'day', grass: -7.45, wall: 12.5, track: 1.2, wallH: 1.15, front: 1.1, line: [-6.7, -4.95, -2.95, -.95], decks: 2, blade: .6 }); W.add(st);
@@ -50,7 +50,8 @@
     frame(dt, t) {
       const L = D3.L, tt = !X.playing; title.visible = tt; D3.sceneLight([-7, 15, 9], [1, 0, -3], 11, .02); st.tick(dt); D3.draw = null;
       if (tt) {   // 첫 화면: 부캉이와 상대 선수들이 달려옴
-        W.visible = true; for (const o of W.children) o.visible = o === st; st.scroll(t * 5.5); const w = L.w, h = L.h, wide = w > h, ch = wide ? h * .4 : Math.min(h * .3, w * .62); cam.look3(0, 1.6, 12, 12 * ch, w * .5, h * (wide ? .3 : .08)); if (D3.post) D3.post.dof = { z: 12, r: 5, max: .35 }; const wx = wide ? w / h / .4 : 0;
+        W.visible = true; for (const o of W.children) o.visible = o === st; st.scroll(t * 5.5); const w = L.w, h = L.h, wide = w > h, bd = wide ? null : D3.band('#title .logo', '#tMhead, #tModes, #tStarts'), ch = wide ? h * .4 : Math.min(h * .3, w * .62, Math.max(110, (bd.h + 34) / .72)); cam.look3(0, 1.6, 12, 12 * ch, w * .5, wide ? h * .3 : Math.min(h * .08, bd.b - 1.16 * ch));   // 폰: 목이 「경기 방식 고르기」 위로 오게
+        if (D3.post) D3.post.dof = { z: 12, r: 5, max: .35 }; const wx = wide ? w / h / .4 : 0;
         title.h.play('run', { v: 13 }); title.h.position.set(wide ? -wx * .32 : .05, 0, 0); title.h.rotation.y = .75 + Math.sin(t * .8) * .1; title.h.scale.setScalar(1.12); title.h.tick(dt); title.r.forEach((o, i) => { o.play('run', { v: 12 + i }); o.position.set((wide ? [wx * .3, wx * .4, wx * .49][i] : [-1.15, -.55, 1.25][i]) + Math.sin(t * .9 + i * 2) * .18, 0, wide ? [-.4, -2.2, -1.2][i] : [-2.6, -4.6, -3.4][i]); o.rotation.y = .85; o.tick(dt); });
         title.b.position.set((wide ? -wx * .12 : -1.1) + Math.sin(t * 1.4) * .1, 1.5 + Math.sin(t * 2) * .05, -.5); title.b.rotation.z = -t * 14; title.t.forEach((h, i) => h.position.set(title.b.position.x - (i + 1) * .13, title.b.position.y - (i + 1) * .01, -.5)); return;
       }
