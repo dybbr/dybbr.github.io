@@ -180,12 +180,12 @@
   // ==================== 첫 화면: 다섯 친구가 둥글게 서서 공을 이어 던짐 ====================
   //   자리 [캐릭터, x, z, 키(m), 몸 방향] · 던지는 차례는 별 모양(건너편으로 휙휙). 경기에 쓰는 캐릭터를 그대로 데려와 씀
   //   TW: 태블릿 가로처럼 넓은 화면에서는 친구들이 제목 양옆으로 크게 나와 섬(좁은 화면과 넓은 화면 사이는 폭에 맞춰 이어짐)
-  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], TW = [[0, .5, 1.72, .06], [-3.05, 2.9, 1.5, .52], [-2.85, -.2, 1.62, .32], [2.85, -.2, 1.62, -.32], [3.05, 2.9, 1.5, -.52]], HOLD = .5, FLY = .78;
+  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], TW = [[0, -.7, 2.2, .06], [-3.05, 2.9, 1.5, .52], [-2.85, -.2, 1.62, .32], [2.85, -.2, 1.62, -.32], [3.05, 2.9, 1.5, -.52]], HOLD = .5, FLY = .78;
   function intro(P, g) {
     g.bk.visible = false; g.bk.tick = () => {}; const M = new T.Group(), b = ball(), eye = V(), h0 = V(), h1 = V(), men = TS.map(([k, x, z, s, y]) => { const c = who(k); c.visible = true; c.scale.setScalar(s); c.position.set(x, 0, z); c.rotation.y = c.yw = y; c.ball(''); c.act('ready'); M.add(c); return c; });
     M.scale.setScalar(75); M.position.y = -98; M.add(b.g, b.tail.o, b.em.o, b.pool); P.add(M); let i = 0, q = 0, n = 0, fly = 0; b.g.visible = true;
     const loc = (o, v) => M.worldToLocal(o.getWorldPosition(v)), path = (k, out) => { out.lerpVectors(h0, h1, k); out.y += (.95 + h0.distanceTo(h1) * .1) * (1 - .52 * wk) * Math.sin(PI * k); return out; };
-    let wk = -1; const pos = TS.map(s => s.slice()), spread = () => { const k = cl((D3.L.w / D3.L.s - 400) / 300); if (k === wk) return; wk = k; TS.forEach((s, i) => { for (let j = 1; j < 5; j++) pos[i][j] = s[j] + (TW[i][j - 1] - s[j]) * k; const c = men[i]; c.position.set(pos[i][1], 0, pos[i][2]); c.rotation.y = c.yw = pos[i][4]; }); };
+    let wk = 0, was = 0; const pos = TS.map(s => s.slice()), spread = () => { const w = D3.L.w / D3.L.s; if (w === was) return; was = w; const k = wk = cl((w - 400) / 300), f = cl(w / 1025, .8, 1.25); TS.forEach((s, i) => { for (let j = 1; j < 5; j++) pos[i][j] = s[j] + (TW[i][j - 1] * (j === 1 ? f : 1) - s[j]) * k; const c = men[i]; c.position.set(pos[i][1], 0, pos[i][2]); c.rotation.y = c.yw = pos[i][4]; }); };
     M.tickT = (dt, t) => {
       spread();
       if (D3.post && D3.post.dof) D3.post.dof.max = .32; uT.value += dt; q += dt; const j = (i + 2) % 5; M.updateWorldMatrix(true, true); let u = 0;
