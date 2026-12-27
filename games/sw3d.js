@@ -27,14 +27,14 @@
   addEventListener('d3slow', () => { const d = document.createElement('div'); d.className = 'sw3d-say'; d.setAttribute('role', 'status'); d.textContent = '3D 가 버벅여서 2D 로 바꿨어요'; document.body.append(d); setTimeout(() => d.remove(), 2600); });
 
   // ---------- 모양 ----------
-  const CSS = `.sw3d{all:unset;box-sizing:border-box;display:flex;align-items:stretch;gap:3px;width:max-content;max-width:100%;margin:8px auto;padding:3px;border-radius:99px;background:#050a24cc;box-shadow:inset 0 0 0 1.5px #ffffff38,0 3px 10px #0005;position:relative;z-index:3;flex:none;font-family:inherit;pointer-events:auto;visibility:visible}
-    .sw3d button{all:unset;box-sizing:border-box;display:flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:38px;padding:0 13px;border-radius:99px;color:#c6d0f2;font-size:14px;line-height:1.1;font-weight:700;white-space:nowrap;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
-    .sw3d button b{font-size:16px;font-weight:800;letter-spacing:.02em}
+  const CSS = `.sw3d{all:unset;box-sizing:border-box;display:flex;align-items:stretch;gap:3px;width:max-content;max-width:100%;margin:8px auto;padding:3px;border-radius:99px;background:#050a24cc;box-shadow:inset 0 0 0 1.5px #ffffff38,0 3px 10px #0005;position:relative;z-index:3;flex:none;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:0;pointer-events:auto;visibility:visible}
+    .sw3d button{all:unset;box-sizing:border-box;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:38px;padding:0 13px;border-radius:99px;color:#c6d0f2;font-size:14px;line-height:1.1;font-weight:700;white-space:nowrap;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+    .sw3d button b,.sw3d button span{all:unset;color:inherit} .sw3d button b{font-size:16px;font-weight:800;letter-spacing:.02em}
     .sw3d button.on{background:#ffd23f;color:#1a1400;box-shadow:0 2px 8px #0006}
     .sw3d button.on[data-m="3"]{background:linear-gradient(90deg,#36e6ff,#7aa8ff);color:#04122e}
     .sw3d button:focus-visible{outline:3px solid #fff;outline-offset:1px}
     .sw3d button.no{opacity:.5} .sw3d .ld{animation:sw3d 1s linear infinite;display:inline-block} @keyframes sw3d{to{transform:rotate(1turn)}}
-    .sw3d-say{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:14px;background:#050a24ee;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;box-shadow:0 6px 20px #0008;pointer-events:none}
+    .sw3d-say{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:14px;background:#050a24ee;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}
     .sw3d.sm{margin:0 0 0 auto;align-self:center} .sw3d.sm button{min-width:52px;min-height:36px;padding:0 10px} .sw3d.sm span{display:none}
     @media (prefers-reduced-motion:reduce){.sw3d .ld{animation:none}}`;
   const label = (m, st) => m === '2' ? '<b>2D</b><span>빠르게</span>' : st === 'load' ? '<b><i class="ld">◌</i> 3D</b><span>여는 중</span>' : st === 'no' ? '<b>3D</b><span>안 되는 기기</span>' : '<b>3D</b><span>실감 나게</span>';
@@ -43,7 +43,7 @@
     d.addEventListener('click', e => { e.stopPropagation(); e.preventDefault(); const b = e.target.closest('button'); if (b) S.go(b.dataset.m); }); return d; };
   function paint() { const m = S.mode(); document.querySelectorAll('.sw3d button').forEach(b => { const on = b.dataset.m === m, t = label(b.dataset.m, S.state), k = t + on; if (b.k === k) return; b.k = k; b.innerHTML = t; b.classList.toggle('on', on); b.classList.toggle('no', b.dataset.m === '3' && S.state === 'no'); b.setAttribute('aria-pressed', on); }); }
   // ---------- 자리 ----------
-  const AT = ((me && me.dataset.at) || 'before:.pz-title .opts; afterrow:.pz-ov.on [data-a="resume"]').split(';').map(s => { const i = s.indexOf(':'); return [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
+  const AT = ((me && me.dataset.at) || 'before:.pz-title .opts; afterrow:.pz-ov.on [data-a="resume"], .pz-ov.on [data-pause]').split(';').map(s => { const i = s.indexOf(':'); return [s.slice(0, i).trim(), s.slice(i + 1).trim()]; });
   function mount() {
     let n = 0; for (const [w, q] of AT) for (const a of document.querySelectorAll(q)) { const e = w === 'afterrow' ? a.closest('.row, .gorow') || a : a, p = e.parentNode; if (!p) continue; if (w === 'in' || w === 'sm') { if (e.querySelector(':scope > .sw3d')) continue; e.append(make(w === 'sm')); } else { if (p.querySelector(':scope > .sw3d')) continue; p.insertBefore(make(), w === 'before' ? e : e.nextSibling); } n++; }
     if (n) paint();

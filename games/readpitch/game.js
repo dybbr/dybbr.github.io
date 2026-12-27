@@ -365,7 +365,7 @@
     if (!S) return; const net = PZ.net.on();
     PZ.modal(`<h2>잠깐 멈춤</h2><p>${net ? '대결 중이에요. 나가면 대결이 끝나요.' : '나가면 이 경기는 기록되지 않아요.'}</p>
       <div class="row"><button class="pz-btn ghost" data-a="rule">📋 수 싸움 표</button></div>
-      <div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close">계속하기</button></div>`);
+      <div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close" data-pause>계속하기</button></div>`);
   });
   function onBack() {
     if (PZ.isOpen()) { PZ.close(); return true; }

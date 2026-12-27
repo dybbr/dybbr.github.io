@@ -396,7 +396,7 @@
   PZ.on('pause', () => {
     if (!G || G.over) return; const net = !!ses();
     PZ.modal(`<h2>${net ? '경기 중' : '잠깐 멈춤'}</h2><p>${net ? '함께하는 경기는 멈출 수 없어요. 나가면 내 자리는 🤖 로봇이 맡아요.' : '경기는 멈추지 않고 흘러가요. 처음 화면으로 갈까요?'}</p>
-      <div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '경기 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close">계속하기</button></div>`);
+      <div class="row"><button class="pz-btn ghost" data-a="${net ? 'netLeave' : 'home'}">${net ? '경기 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close" data-pause>계속하기</button></div>`);
   });
   function onBack() {
     if (PZ.isOpen()) { if (!(G && G.over)) PZ.close(); return true; }
