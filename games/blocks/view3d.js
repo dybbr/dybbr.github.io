@@ -21,6 +21,7 @@
       links = new T.InstancedMesh(new T.BoxGeometry(1, 1, 1), new T.MeshStandardMaterial({ roughness: .4 }), 130); links.count = 0; links.frustumCulled = false; links.castShadow = true; links.setColorAt(0, new T.Color()); G.add(links);
       const ring = () => new T.Mesh(D3.geo('blRing', () => { const s = D3.rrect(54, 54, 11); s.holes.push(D3.rrect(47, 47, 8)); return new T.ExtrudeGeometry(s, { depth: 3, bevelEnabled: false }); }), new T.MeshBasicMaterial({ transparent: true, toneMapped: false })); for (let i = 0; i < 2; i++) { const r = ring(); G.add(r); ghosts.push(r); } sel = ring(); G.add(sel); halo = D3.halo(80, '#ffd23f', .6); G.add(halo);
     },
+    prep: () => KEY.map((k, t) => () => { if (!k) return null; const o = block(t); free(o); return o; }),      // 블록 9가지를 첫 화면에서 미리 만들어 둠
     fit() { back && back.fit(); }, mood(m) { back && back.mood(m); }, busy: () => window.__blocks.state === 'play',
     frame(dt, t) {
       if (cellSeen !== B.cell) { cellSeen = B.cell; D3.fit(); }

@@ -46,8 +46,10 @@
     D3.on = true;
     for (const v of D3.views) v.init && v.init();
     tilt();
-    D3.enrich(D3.scene); try { if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); R.compile(D3.scene, D3.cam); R.setRenderTarget(null); } catch (e) {}
+    D3.fx.warm(); const gh = ghosts(); D3.enrich(D3.scene); try { if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); R.compile(D3.scene, D3.cam); R.setRenderTarget(null); } catch (e) {}
     if (D3.FREEZE) D3.step(1 / 60); else { PC.calib(R.getContext(), () => D3.step(1 / 240)); D3.step(1 / 240); PC.reset(); next(); }
+    D3.root.remove(gh);
+    kit(); for (const v of D3.views) if (v.prep) D3.prep(...v.prep());
     window.dispatchEvent(new Event('d3on'));
   };
   D3.stop = () => {
@@ -178,17 +180,17 @@
   }
 
   // ---------- 한 장 그리기 ----------
-  let raf = 0, turn = 0, awakeT = 2;
+  let raf = 0, turn = 0, awakeT = 2, calmT = 20;
   D3.wake = s => { awakeT = Math.max(awakeT, s || .5); };
-  addEventListener('pointerdown', () => D3.wake(1.5), true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
-  D3.idleFps = 30;                      // 아무 일 없을 때 초당 장 수 (게임이 늘 움직이면 view.busy() 가 true)
+  addEventListener('pointerdown', () => { D3.wake(1.5); calmT = 20; }, true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
+  D3.idleFps = 30;                      // 첫 화면처럼 아무 일 없을 때: 처음 20초(누를 때마다 다시)는 60장, 그 뒤엔 30장으로 쉬어 배터리를 아낌 (게임이 늘 움직이면 view.busy() 가 true)
   // 한 박자 안에서 3D 는 게임 시계보다 뒤에 그려야 방금 누른 것이 바로 보임 → 가끔(그리고 누를 때마다) 줄을 맨 뒤로 다시 섬
   const tail = new MessageChannel(); tail.port1.onmessage = () => { if (D3.on && !raf) raf = requestAnimationFrame(loop); };
   const next = () => { if (++turn % 60) raf = requestAnimationFrame(loop); else { raf = 0; tail.port2.postMessage(0); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
   addEventListener('click', () => { if (D3.on && raf && !D3.FREEZE) { halt(); turn = 0; tail.port2.postMessage(0); } }, true);
   function loop(now) {
     next(); if (document.hidden) { PC.reset(); return; } let busy = awakeT > 0; for (let i = 0; !busy && i < D3.views.length; i++) { const v = D3.views[i]; if (v.busy && v.busy()) busy = true; }
-    PC.idle = 1 / D3.idleFps; const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
+    PC.idle = 1 / (calmT > 0 && D3.idleFps > 20 ? 60 : D3.idleFps); const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; calmT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
   }
   // 화면을 나눠 그릴 때 자르는 칸(가위)을 마무리용 그림판에도 똑같이
   function split(R) { const t = D3.post.target(), k = D3.post.k, a = R.setScissorTest, b = R.setScissor; R.setScissorTest = v => { t.scissorTest = v; R.setRenderTarget(t); }; R.setScissor = (x, y, w, h) => { t.scissor.set(x * k, y * k, w * k, h * k); R.setRenderTarget(t); }; try { D3.draw(R); } finally { delete R.setScissorTest; delete R.setScissor; if (R.setScissorTest !== a) { R.setScissorTest = a; R.setScissor = b; } t.scissorTest = false; } }
@@ -337,6 +339,28 @@
   // 자리로 부드럽게: 처음이면 바로, 아니면 살짝 늦게 따라감
   D3.follow = (ob, x, y, z, dt, first, rate = 26) => { const p = ob.position; if (first) { p.set(x, -y, z); return; } p.x = D3.damp(p.x, x, rate, dt); p.y = D3.damp(p.y, -y, rate, dt); p.z = D3.damp(p.z, z, rate * .6, dt); };
 
+  // ---------- 미리 만들기 ----------
+  //   처음 보는 재질이 나오면 그 순간 셰이더(그림 그리는 작은 프로그램)를 새로 만드느라 멈칫함 → 첫 화면에서 쉬는 틈에 하나씩 만들어 둠
+  //   D3.prep(() => 물체, …) 게임별로 「시작한 뒤에야 처음 나오는 것」을 더 넣을 수 있음
+  const prepQ = []; let prepT = 0;
+  const prepOne = () => {
+    prepT = 0; if (D3.dead || !prepQ.length) return;
+    if (D3.on && !document.hidden) { const R = D3.R, old = R.getRenderTarget(); try { const o = prepQ.shift()(); if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); if (o) [].concat(o).forEach(q => R.compile(q, D3.cam, D3.scene)); } catch (e) { console.warn('[3D] 미리 만들기', e && e.message); } R.setRenderTarget(old); }
+    prepT = setTimeout(prepOne, 50);
+  };
+  D3.prep = (...f) => { prepQ.push(...f); if (!prepT && !D3.FREEZE) prepT = setTimeout(prepOne, 600); }; D3.prepLeft = () => prepQ.length;
+  // 그림자용 셰이더는 진짜로 그려야 만들어짐 → 보이지 않는 크기로 처음 몇 장에만 끼워 둠
+  const ghosts = () => {
+    const g = new T.Group(), b = new T.PlaneGeometry(1, 1), tx = D3.ctex(4, 4, () => {}), I = (m, c) => { const o = new T.InstancedMesh(b, m, 1); o.setMatrixAt(0, new T.Matrix4()); c && o.setColorAt(0, new T.Color('#fff')); return o; };
+    for (const side of [T.FrontSide, T.DoubleSide]) for (const o of [{}, { map: tx }, { map: tx, alphaTest: .5 }]) { const m = new T.MeshBasicMaterial({ side, ...o }); g.add(new T.Mesh(b, m), I(m), I(m, 1)); }
+    g.scale.setScalar(1e-5); g.traverse(o => { o.castShadow = true; o.frustumCulled = false; }); D3.root.add(g); return g;
+  };
+  function kit() {                      // 거의 모든 게임이 도중에 꺼내 쓰는 재질 묶음
+    const g = new T.PlaneGeometry(1, 1), tx = D3.ctex(8, 8, () => {}), one = (m, k) => { const o = k ? new T.InstancedMesh(g, m, 1) : new T.Mesh(g, m); if (k > 1) o.setColorAt(0, new T.Color('#fff')); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; return o; };
+    const B = (o, ...k) => () => k.map(n => one(new T.MeshBasicMaterial({ toneMapped: false, ...o }), n)), S = (o, ...k) => () => k.map(n => one(new T.MeshStandardMaterial(o), n)), P = (o, ...k) => () => k.map(n => one(D3.mat('kit' + JSON.stringify(Object.keys(o)), { clearcoat: .7, ...o }, true), n)), D = { side: T.DoubleSide }, A = { transparent: true, depthWrite: false };
+    D3.prep(() => D3.ball(), () => one(D3.ballMat('white'), 1), () => [one(D3.ballMat('gold'), 0), one(D3.ballMat('gold'), 1)], () => D3.hasGlove && D3.hasGlove() && D3.glove(1), () => D3.halo(), P({}, 0), P({}, 1), P({ map: tx }, 0), P({ map: tx }, 1), B({}, 0, 1), B({ vertexColors: true }, 0), B(A, 0, 1), B({ ...A, map: tx }, 0), B({ ...A, map: tx, ...D }, 0), B({ ...A, ...D }, 0), B({ toneMapped: true, ...A }, 0), S({}, 0, 1, 2), S({ map: tx }, 0), S({ map: tx, ...A }, 0), S(A, 0), S({ map: tx, normalMap: tx }, 1, 2));
+  }
+
   // ---------- 효과: 3D 색종이 · 불꽃 · 흙먼지 · 고리 ----------
   const FX = D3.fx = (() => {
     const COL = ['#ffd23f', '#ff3b6b', '#38e8ff', '#3fe07a', '#ffffff', '#ff8a1f', '#a77bff'].map(c => new T.Color(c)), N = 260, P = []; let conf, dots, bits, n = 0; const m4 = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), sc = new T.Vector3(), ps = new T.Vector3(), cc = new T.Color();
@@ -350,6 +374,8 @@
     const col = c => c instanceof T.Color ? c : new T.Color(c);
     return {
       COL, add, to(g) { par = g; if (conf) g.add(conf, dots, bits); },      // 다른 묶음(다른 단위 장면)에 띄우기
+      // 처음 터지는 순간에 멈칫하지 않게: 보이지 않는 크기(0)로 한 번 그려 셰이더를 미리 만들어 둠
+      warm() { mk(); sc.setScalar(0); for (const x of [conf, dots, bits]) { x.setMatrixAt(0, m4.compose(ps.set(0, 0, 0), q.identity(), sc)); x.instanceMatrix.needsUpdate = true; x.count = 1; } n = 1; },
       sparks(x, y, n = 18, cols, z = 30) { if (n > 7) D3.punch(.25 + Math.min(.6, n / 50)); for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
       confetti(n = 90) { D3.punch(.7); for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
       dust(x, y, n = 8, c = '#d6a068', z = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; add({ x, y, z, vx: Math.cos(a) * (40 + Math.random() * 90), vy: -20 - Math.random() * 60, vz: Math.sin(a) * 90, g: 90, drag: .92, life: .4 + Math.random() * .35, s: 3 + Math.random() * 5, k: 1, a: .5, c: col(c) }); } },

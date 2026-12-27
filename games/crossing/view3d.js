@@ -14,6 +14,8 @@
   const lay = (k, w, h, x, y, z, draw) => { const m = new T.Mesh(plane(), decal(k, w, h, draw)); m.rotation.x = -PI / 2; m.scale.set(w, h, 1); m.position.set(x, y + .006, z); m.receiveShadow = true; m.renderOrder = 2; return m; };
   const chalkText = (s, px) => (g, w, h) => { g.font = `${px}px ${/[가-힣]/.test(s) ? D3.F.title : D3.F.num}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillStyle = 'rgba(255,253,244,.9)'; g.fillText(s, w / 2, h * .54, w - .1); g.globalCompositeOperation = 'destination-out'; const r = D3.rnd(s.length * 7 + 3); for (let i = 0; i < 420 * w; i++) { g.fillStyle = `rgba(0,0,0,${r() * .5})`; g.fillRect(r() * w, r() * h, .012 + r() * .03, .01 + r() * .014); } };
 
+  const gateMat = () => { const m = new T.MeshStandardMaterial({ color: '#0b0f1c', roughness: .35, emissive: '#ffffff', emissiveIntensity: MOOD === 'day' ? .7 : 1.9 }); m.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;'); }; return m; };
+
   // ---------- 경기장: 양옆 관중석 · 문 · 끝의 큰 구장 ----------
   function mkCourse(G, L) {
     const g = new T.Group(), R = G.rows.length, hx = G.cols / 2, wide = L.wide, W0 = hx + (wide ? 3.7 : 2.7), n = Math.ceil(W0 * 2 + 1), lm = (k, dir) => D3.laneMat(k, { mood: MOOD, hx, wx: W0, dir, neon: NEON }); g.W0 = W0; g.rows = [];
@@ -36,7 +38,7 @@
     const sk = new T.Mesh(box(), D3.mat('cskirt', { color: '#10162c', roughness: .6 })); for (const s of [-1, 1]) { const k = sk.clone(); k.scale.set(.12, .3, R + 40); k.position.set(s * (W0 - .02), -.08, -(R + 20) / 2 + 8); g.add(k); }
     // 선수들이 드나드는 문 (줄마다)
     const gate = D3.geo('cgate', () => { const door = (w, h, r) => { const s = new T.Shape(); s.moveTo(-w / 2, -.76); s.lineTo(w / 2, -.76); s.lineTo(w / 2, h - r); s.absarc(w / 2 - r, h - r, r, 0, PI / 2); s.lineTo(-w / 2 + r, h); s.absarc(-w / 2 + r, h - r, r, PI / 2, PI); s.closePath(); return s; }, s = door(.98, .78, .3); s.holes.push(door(.84, .71, .24)); const e = new T.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelSize: .015, bevelThickness: .015, bevelSegments: 2, curveSegments: 6 }); e.translate(0, .66, 0); return e; }), hole = D3.geo('chole', () => { const s = new T.Shape(); s.moveTo(-.44, -.76); s.lineTo(.44, -.76); s.lineTo(.44, .5); s.absarc(.2, .5, .24, 0, PI / 2); s.lineTo(-.2, .74); s.absarc(-.2, .5, .24, PI / 2, PI); s.closePath(); const e = new T.ShapeGeometry(s, 6); e.translate(0, .66, .03); return e; });
-    const lanes = G.rows.map((q, r) => [q, r]).filter(([q]) => q.dir), GC = { run: '#ffb21a', ball: '#eef4ff', cart: '#ff5a1a', fast: '#ff2244' }, fr = new T.InstancedMesh(gate, new T.MeshStandardMaterial({ color: '#0b0f1c', roughness: .35, emissive: '#ffffff', emissiveIntensity: MOOD === 'day' ? .7 : 1.9 }), lanes.length * 2 || 1), hl = new T.InstancedMesh(hole, new T.MeshBasicMaterial({ color: '#02030a' }), lanes.length * 2 || 1); fr.material.onBeforeCompile = s => { s.fragmentShader = s.fragmentShader.replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance*=vColor.rgb;'); }; let i = 0; const Q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), up = new T.Vector3(0, 1, 0), col = new T.Color();
+    const lanes = G.rows.map((q, r) => [q, r]).filter(([q]) => q.dir), GC = { run: '#ffb21a', ball: '#eef4ff', cart: '#ff5a1a', fast: '#ff2244' }, fr = new T.InstancedMesh(gate, gateMat(), lanes.length * 2 || 1), hl = new T.InstancedMesh(hole, new T.MeshBasicMaterial({ color: '#02030a' }), lanes.length * 2 || 1); let i = 0; const Q = new T.Quaternion(), one = new T.Vector3(1, 1, 1), up = new T.Vector3(0, 1, 0), col = new T.Color();
     for (const [q, r] of lanes) for (const s of [-1, 1]) { BM.compose(v3.set(s * (W0 - .03), DR + .02, -(r + .5)), Q.setFromAxisAngle(up, -s * PI / 2), one); fr.setMatrixAt(i, BM); hl.setMatrixAt(i, BM); fr.setColorAt(i, col.set(GC[q.type] || '#ffffff')); i++; } fr.count = hl.count = i; g.add(fr, hl);
     // 끝: 큰 구장 (둥근 관중석 · 전광판 · 조명탑)
     const K = .56, far = g.far = D3.stadium({ mood: MOOD, field: false, arc: 1.3, board: 'HOME IN!' }); far.scale.setScalar(K); far.position.z = -(R + 5.4) + 66 * K; g.add(far); if (NEON) far.traverse(q => { if (q.material && q.material.emissiveMap) { q.material.color.set('#39406a'); q.material.emissiveIntensity = .22; } }); D3.enrich(g); g.R = R; return g;
@@ -69,6 +71,11 @@
       shield = new T.Mesh(D3.geo('cshd', () => new T.SphereGeometry(.86, 40, 26)), new T.MeshPhysicalMaterial({ color: '#7fe9ff', transparent: true, opacity: .16, roughness: .05, metalness: 0, clearcoat: 1, depthWrite: false, emissive: '#1fa8ff', emissiveIntensity: .5 })); root.add(shield);
       balls = D3.balls('white', 60); root.add(balls); title = mkTitle(); if (NEON && D3.post) D3.post.set({ bloom: .95, thr: .85, sat: 1.18, con: 1.08, vig: .5 });
     },
+    prep: () => [   // 시작하는 순간 처음 나오는 것들의 셰이더
+      () => { const m = new T.Mesh(strip(2), D3.laneMat('run', { mood: MOOD, hx: 4.5, wx: 7.2, dir: 1, neon: NEON })); m.receiveShadow = true; return m; },
+      () => { const m = new T.InstancedMesh(box(), gateMat(), 1); m.setColorAt(0, new T.Color('#fff')); return m; },
+      () => { const o = D3.char('kid', { hat: 'helmet', logo: null }, { lo: 1 }); D3.enrich(o); return o; }
+    ],
     busy: () => !!X.G && X.G.state !== 'pause' && X.G.state !== 'over', mood() {},
     frame(dt, t) {
       const G = X.G, L = X.L, S = D3.L; title.visible = !G; root.visible = !!G; L.wide = S.w / S.h > .9;

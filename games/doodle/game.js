@@ -89,7 +89,7 @@
   }
   function ask() {
     stop(); if (!S || S.over) return; if (S.q >= N) return soloEnd();
-    const key = S.list[S.q], s0 = S; S.key = key; S.half = 0; S.phase = 'q';
+    const key = S.list[S.q], s0 = S; S.key = key; S.half = 0; S.pt = 100; S.k = 0; S.phase = 'q';
     chip('cQ', `${S.q + 1}/${N}`); $('#cQn').innerHTML = `<b>${S.q + 1}번째 그림</b>${['', '쉬움', '보통', '어려움 · 동작'][DR[key].lv]}`;
     const strokes = P.prep(key, S.r, .8).map(s => ({ ...s, c: '#15204f' })), dur = 5200 + DR[key].lv * 1300;
     $('#cCho').innerHTML = choices(S.r, key).map(k => `<button class="pz-btn" data-a="cAns" data-k="${k}">${DR[k].ko}</button>`).join('');

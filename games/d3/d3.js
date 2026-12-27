@@ -170,17 +170,17 @@
   }
 
   // ---------- 한 장 그리기 ----------
-  let raf = 0, turn = 0, awakeT = 2;
+  let raf = 0, turn = 0, awakeT = 2, calmT = 20;
   D3.wake = s => { awakeT = Math.max(awakeT, s || .5); };
-  addEventListener('pointerdown', () => D3.wake(1.5), true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
-  D3.idleFps = 30;                      // 아무 일 없을 때 초당 장 수 (게임이 늘 움직이면 view.busy() 가 true)
+  addEventListener('pointerdown', () => { D3.wake(1.5); calmT = 20; }, true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
+  D3.idleFps = 30;                      // 첫 화면처럼 아무 일 없을 때: 처음 20초(누를 때마다 다시)는 60장, 그 뒤엔 30장으로 쉬어 배터리를 아낌 (게임이 늘 움직이면 view.busy() 가 true)
   // 한 박자 안에서 3D 는 게임 시계보다 뒤에 그려야 방금 누른 것이 바로 보임 → 가끔(그리고 누를 때마다) 줄을 맨 뒤로 다시 섬
   const tail = new MessageChannel(); tail.port1.onmessage = () => { if (D3.on && !raf) raf = requestAnimationFrame(loop); };
   const next = () => { if (++turn % 60) raf = requestAnimationFrame(loop); else { raf = 0; tail.port2.postMessage(0); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
   addEventListener('click', () => { if (D3.on && raf && !D3.FREEZE) { halt(); turn = 0; tail.port2.postMessage(0); } }, true);
   function loop(now) {
     next(); if (document.hidden) { PC.reset(); return; } let busy = awakeT > 0; for (let i = 0; !busy && i < D3.views.length; i++) { const v = D3.views[i]; if (v.busy && v.busy()) busy = true; }
-    PC.idle = 1 / D3.idleFps; const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
+    PC.idle = 1 / (calmT > 0 && D3.idleFps > 20 ? 60 : D3.idleFps); const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; calmT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
   }
   D3.step = dt => {
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
