@@ -49,7 +49,7 @@
       const S = G.shake > .2 ? G.shake : 0; root.position.set((Math.random() - .5) * S, (Math.random() - .5) * S, 0);
       // 첫 화면: 불 켜진 구장 타석에서 부캉이가 배트를 휘두름
       const im = !play && document.querySelector('.ov.title .hero'), r = im && D3.rect(im); if (r && r.h > 8) { if (!hero) { A = D3.arena({ mood: 'dusk' }); hero = D3.char('bukang'); hero.scale.setScalar(2); hero.hold(D3.bat(.86), 'R'); A.P.add(hero); }
-        A.show(true); root.visible = back.visible = false; if (!A.live) back.visible = true; const k = Math.max(60, r.h * .98) / 2; A.aim(dt, { x: r.cx, y: r.y + r.h - k * 1.05, h: 1.05, k }); hero.rotation.y = .25; const c = t % 3.2; hero.play('swing', { p: c < 1.1 ? c / 1.1 : c < 2 ? 1 : 0 }); hero.tick(dt); } else { if (A) A.show(false); root.visible = back.visible = true; }
+        A.show(true); root.visible = back.visible = false; if (!A.live) back.visible = true; const bd = D3.band('.ov.title .subt', '.ov.title .card'), k = Math.min(Math.max(60, r.h * .98) / 2, Math.max(34, (bd.h + 14) / 1.2)), ov = r.x < bd.x + bd.w && r.x + r.w > bd.x; A.aim(dt, { x: r.cx, y: Math.min(r.y + r.h - k * 1.05, ov ? bd.b - .2 * k : 1e4), h: 1.05, k }); hero.rotation.y = .25; const c = t % 3.2; hero.play('swing', { p: c < 1.1 ? c / 1.1 : c < 2 ? 1 : 0 }); hero.tick(dt); } else { if (A) A.show(false); root.visible = back.visible = true; }
     }
   });
   let shot = 0; addEventListener('d3on', () => { X.render(); if (!shot && innerWidth > 900 && (shot = 1)) D3.photos([['#infoL img', () => { const g = new T.Group(), c = D3.char('bukang'); c.scale.setScalar(200); c.play('cheer'); for (let i = 0; i < 40; i++) c.tick(1 / 30); c.rotation.y = .3; g.add(c); return g; }, { img: 1, w: 480, h: 480, fov: 24, pos: [0, 130, 560], at: [0, 112, 0] }]]); });

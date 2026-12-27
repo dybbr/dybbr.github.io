@@ -1,6 +1,6 @@
 // [D57-01] 2D ↔ 3D 전환 (games/sw3d.js) — 모든 게임 첫 화면 · 멈춤 창에 같은 스위치. 누르면 새로 고침 없이 그 자리에서 바뀜
 //   2D = 예전 화면(가볍고 빠름) · 3D = 새 화면. 조작 · 판정 · 점수 · 순위는 어느 쪽이든 같음
-//   쓰는 법: boot.js 바로 앞에 <script src="../sw3d.js?v=1" data-at="after:#bStart; after:#bResume"></script>
+//   쓰는 법: boot.js 바로 앞에 <script src="../sw3d.js?v=2" data-at="after:#bStart; after:#bResume"></script>
 //     data-at = 스위치를 놓을 자리: before: 앞 · after: 뒤 · afterrow: 그 단추가 든 줄의 뒤 · in: 안 · sm: 안에 작게. pzkit 게임은 안 적어도 됨
 //   저장: dy3d.g = {"게임": "2"|"3"} 게임마다 고른 것 · dy3d.all = "2"|"3" 게임 모음에서 한꺼번에 고른 것 · 둘 다 없으면 DEF
 (function () {
@@ -28,7 +28,7 @@
 
   // ---------- 모양 ----------
   const CSS = `.sw3d{all:unset;box-sizing:border-box;display:flex;align-items:stretch;gap:3px;width:max-content;max-width:100%;margin:8px auto;padding:3px;border-radius:99px;background:#050a24cc;box-shadow:inset 0 0 0 1.5px #ffffff38,0 3px 10px #0005;position:relative;z-index:3;flex:none;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;letter-spacing:0;pointer-events:auto;visibility:visible}
-    .sw3d button{all:unset;box-sizing:border-box;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:38px;padding:0 13px;border-radius:99px;color:#c6d0f2;font-size:14px;line-height:1.1;font-weight:700;white-space:nowrap;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+    .sw3d button{all:unset;box-sizing:border-box;font-family:inherit;display:flex;align-items:center;justify-content:center;gap:5px;min-width:104px;min-height:38px;padding:0 13px;border-radius:99px;color:#c6d0f2;font-size:14px;line-height:1.1;font-weight:700;white-space:nowrap;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
     .sw3d button b,.sw3d button span{all:unset;color:inherit} .sw3d button b{font-size:16px;font-weight:800;letter-spacing:.02em}
     .sw3d button.on{background:#ffd23f;color:#1a1400;box-shadow:0 2px 8px #0006}
     .sw3d button.on[data-m="3"]{background:linear-gradient(90deg,#36e6ff,#7aa8ff);color:#04122e}
@@ -36,6 +36,7 @@
     .sw3d button.no{opacity:.5} .sw3d .ld{animation:sw3d 1s linear infinite;display:inline-block} @keyframes sw3d{to{transform:rotate(1turn)}}
     .sw3d-say{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:14px;background:#050a24ee;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}
     .sw3d.sm{margin:0 0 0 auto;align-self:center} .sw3d.sm button{min-width:52px;min-height:36px;padding:0 10px} .sw3d.sm span{display:none}
+    @media (max-height:480px){.sw3d{margin:3px auto;padding:2px} .sw3d button{min-width:56px;min-height:32px;padding:0 10px} .sw3d button span{display:none}}   /* 가로로 눕힌 폰: 작게 */
     @media (prefers-reduced-motion:reduce){.sw3d .ld{animation:none}}`;
   const label = (m, st) => m === '2' ? '<b>2D</b><span>빠르게</span>' : st === 'load' ? '<b><i class="ld">◌</i> 3D</b><span>여는 중</span>' : st === 'no' ? '<b>3D</b><span>안 되는 기기</span>' : '<b>3D</b><span>실감 나게</span>';
   const make = sm => { const d = document.createElement('div'); d.className = 'sw3d' + (sm ? ' sm' : ''); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '화면 고르기'); d.innerHTML = '<button type="button" data-m="2"></button><button type="button" data-m="3"></button>';

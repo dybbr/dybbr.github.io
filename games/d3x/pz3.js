@@ -2,7 +2,7 @@
 //   게임별 view3d.js 는 D3.pz({ ... }) 한 번:
 //     css      3D 때 감출 2D 조각 (.d3 로 시작하게 자동으로 붙임: '&' = html.d3)
 //     game     게임 화면이 떠 있는지 확인할 선택자 (기본 '#game')
-//     build(G) 게임 화면이 새로 뜰 때마다. G(묶음)에 물건을 넣음 → 화면이 닫히면 통째로 치움
+//     prep() 첫 화면에서 쉬는 틈에 미리 만들 것들 [함수, …] (D3.prepBig(() => 구장)) · build(G) 게임 화면이 새로 뜰 때마다. G(묶음)에 물건을 넣음 → 화면이 닫히면 통째로 치움
 //     frame(dt, t, el, G)
 //     title(G) 첫 화면 디오라마에 놓을 물건 (가운데 0,0 · 폭 약 320 · 높이 230). 없으면 부캉이만
 //     back     배경 설정 (D3.backdrop 옵션) · 또는 false
@@ -37,6 +37,7 @@
     off() { document.documentElement.classList.remove('d3ti'); tiOn = null; if (PZ.applyBg) PZ.applyBg(); },
     back() { D3.mood(moodOf()); if (G && V && V.back2) V.back2(); },
     busy() { return V && V.busy ? V.busy() : false; },
+    prep: () => V && V.prep ? V.prep() : [],
     frame(dt, t) {
       const el = PZ.stage.querySelector((V && V.game) || '#game'), ti = PZ.stage.querySelector('.pz-title');
       if (el !== cur) { if (G) { V && V.close && V.close(G); D3.root.remove(G); clearMirrors(); G = null; } cur = el; if (el) { G = new T.Group(); D3.root.add(G); D3.G = G; mirrorsOf(() => V && V.build && V.build(G, el)); } D3.wake(1); }

@@ -2,7 +2,7 @@
 //   달리는 줄(z=0)이 2D 와 같은 자리 · 같은 크기. 1 = 캐릭터 키(게임 안 160칸)
 (function () {
   const D3 = window.D3, T = D3.T, PI = Math.PI, U = 160, $ = id => document.getElementById(id);
-  let X, W, st, hero, balls, golds, halos = [], bases = [], liners = [], mag, glow, spot = []; const pool = {}, use = new Map();
+  let X, W, st, hero, balls, golds, halos = [], bases = [], liners = [], mag, glow, spot = [], up = 0; const pool = {}, use = new Map();
   D3.host = () => { const v = $('view'); return { el: v, w: v.clientWidth, h: v.clientHeight, s: 1, ox: 0, oy: 0 }; };
   // ---------- 물건 ----------
   const box = (w, h, d, r = .02) => D3.rbox(w, h, d, r, 2), cy = (a, b, h, n = 18) => D3.geo(`dc${a}_${b}_${h}_${n}`, () => new T.CylinderGeometry(a, b, h, n)), GL = c => D3.plastic(c), WD = () => D3.mat('d_wood', { color: '#a5642e', roughness: .6 }), ME = () => D3.metal('#cfd8e3'), DK = () => D3.mat('d_dk', { color: '#23262f', roughness: .6 }), m = (g, ma, x = 0, y = 0, z = 0) => D3.mesh(g, ma, x, y, z);
@@ -33,8 +33,10 @@
     },
     busy: () => X.ui !== 'pause',
     frame(dt, t) {
-      const R = X.R, g = X.g; if (!g) return; const S = R.s * R.zoom * U, cam = R.camX || 0; W.scale.setScalar(S); W.position.set(R.rx * R.zoom + (R.shx || 0), -(R.gy + (R.shy || 0)), 0);
-      D3.eyeBase.y = R.gy - S * 1.12; D3.eyeBase.x = R.W / 2; D3.scene.fog.near = S * 14; D3.scene.fog.far = S * 46; if (D3.post) D3.post.dof = { z: D3.EYE, r: S * 3.4, max: .3 };      // 눈높이를 부캉이 머리께로 낮춰 뒤 관중석이 크게 보임
+      const R = X.R, g = X.g; if (!g) return; const S = R.s * R.zoom * U, cam = R.camX || 0; W.scale.setScalar(S);
+      if (X.ui === 'title') { const b = D3.rect(document.getElementById('btnStart')), x = R.rx * R.zoom; if (b.h && x > b.x - S * .5 && x < b.x + b.w + S * .5) up = Math.max(0, R.gy + 8 - b.y); } else up = up < .5 ? 0 : D3.damp(up, 0, 9, dt);   // 첫 화면: 단추가 부캉이 다리를 가리면 그만큼 위로
+      const gy = R.gy - up; W.position.set(R.rx * R.zoom + (R.shx || 0), -(gy + (R.shy || 0)), 0);
+      D3.eyeBase.y = gy - S * 1.12; D3.eyeBase.x = R.W / 2; D3.scene.fog.near = S * 14; D3.scene.fog.far = S * 46; if (D3.post) D3.post.dof = { z: D3.EYE, r: S * 3.4, max: .3 };      // 눈높이를 부캉이 머리께로 낮춰 뒤 관중석이 크게 보임
       st.scroll(cam / U); st.tick(dt); const fv = g.feverT > 0; spot.forEach((p, i) => { p.visible = fv; p.rotation.z = Math.sin(t * 1.7 + i * 2) * .5; p.rotation.x = .35; }); if (fv && st.ch < .5) st.cheer(1);
       const lx = -(R.rx * R.zoom + 200) / S, rx = (R.W - R.rx * R.zoom) / S + 1.4, gt = R.t; let nh = 0; for (const o of use.values()) o.live = false; balls.begin(); golds.begin();
       for (const e of g.ents) {

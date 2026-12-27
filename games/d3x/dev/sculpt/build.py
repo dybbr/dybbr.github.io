@@ -49,11 +49,12 @@ def patch(name, f, cx, cy, hx, hy, nx, ny, wk, off, z0=.6, back=False, bulge=Non
         if az: a = az * sg; e = v(np.cos(a), 0, -np.sin(a)); D = v(-np.sin(a), 0, -np.cos(a)); C = v(cx * sg, cy, zf(f, cx * sg, cy)); P = (C - D * .2 + e * ((u * 2 - 1) * hx)[:, None] + v(0, 1, 0) * ((w * 2 - 1) * hy)[:, None]).astype(F)
         for _ in range(90): d = chunk(f, P); P += (np.clip(d, -.01, .03) * .85)[:, None] * D
         if dome:                                      # 눈알: 울퉁불퉁한 살을 따라가지 않고 매끈한 볼록면으로 (dome = 눈 타원 안 0 ~ 1 ~ 밖). 눈 밖(눈썹)은 살에 붙임
-            q = dome(u * 2 - 1, w * 2 - 1); X = np.stack([np.ones_like(u), u, w, u * u, u * w, w * w], 1); t = (P - (C - D * .2)) @ D; m = q < 1.05; k = np.linalg.lstsq(X[m], t[m], rcond=None)[0]; t2 = X @ k; t2 -= max(0, (t2 - t)[m].max()) * .8; t3 = np.where(q < 2, t2 + (t - t2) * ss(1.02, 1.3, q), t); P = (P + D * (t3 - t)[:, None]).astype(F)
-        N = normals(f, P, .004); o = off + (bulge(u * 2 - 1, w * 2 - 1) if bulge else 0); P = P + N * np.reshape(o, (-1, 1)) * np.ones((len(P), 1), F)
+            q = dome(u * 2 - 1, w * 2 - 1); X = np.stack([np.ones_like(u), u, w, u * u, u * w, w * w], 1); t = (P - (C - D * .2)) @ D; m = q < 1.05; k = np.linalg.lstsq(X[m], t[m], rcond=None)[0]; t2 = X @ k; t2 -= max(0, (t2 - t)[m].max()) * .8; t3 = np.where(q < 2, t2 + (t - t2) * ss(1.02, 1.3, q), t); S = P + D * (t2 - t)[:, None]; P = (P + D * (t3 - t)[:, None]).astype(F)
+        N = normals(f, P, .004); o = off + (bulge(u * 2 - 1, w * 2 - 1) if bulge else 0); P = P + ((N - (N + D) * ss(1.5, 1.1, q)[:, None]) if dome else N) * np.reshape(o, (-1, 1)) * np.ones((len(P), 1), F)
         if bulge:                                     # 볼록하게 만든 뒤의 법선
-            G = P.reshape(ny, nx, 3); du = np.gradient(G, axis=1); dw = np.gradient(G, axis=0); N = np.cross(du, dw).reshape(-1, 3); N /= np.linalg.norm(N, axis=1)[:, None]
+            G = (S - D * np.reshape(o, (-1, 1)) if dome else P).reshape(ny, nx, 3); N0 = N; du = np.gradient(G, axis=1); dw = np.gradient(G, axis=0); N = np.cross(du, dw).reshape(-1, 3); N /= np.linalg.norm(N, axis=1)[:, None]
             if back: N = -N
+            if dome: N = N + (N0 - N) * ss(1.25, 1.7, q)[:, None]; N /= np.linalg.norm(N, axis=1)[:, None]      # 눈 안쪽은 매끈한 눈알의 법선, 눈썹 쪽은 살의 법선
         i = np.arange((nx - 1) * (ny - 1)); a = i // (nx - 1) * nx + i % (nx - 1); I = np.concatenate([np.stack([a, a + 1, a + nx], 1), np.stack([a + 1, a + nx + 1, a + nx], 1)]); q = uv[0] + u * uv[2], uv[1] + w * uv[3]
         if mirror: q = ((q[0] * .5) + (.5 if sg > 0 else 0), q[1])
         out.append((P.astype(F), I, N.astype(F), np.stack(q, 1).astype(F)))

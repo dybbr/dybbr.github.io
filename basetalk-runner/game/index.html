@@ -714,7 +714,7 @@ if (/[?&]m(&|=|$)/.test(location.search)) {
 </script>
 <!-- [D53] 플레이 화면 3D (games/d3). 게임 모듈이 늦게 뜨므로 그때까지 기다렸다 켬 -->
 <script>window.D3WAIT = new Promise(ok => { const t = setInterval(() => { if (window.BR3) { clearInterval(t); ok(); } }, 120); });</script>
-<script src="../../games/sw3d.js?v=1" data-at='in:#title; sm:html:not(.m) .selNav; afterrow:#pzGo'></script>
-<script src="../../games/d3x/boot.js?v=2" data-view="view3d.js?v=2"></script>
+<script src="../../games/sw3d.js?v=2" data-at='in:#title; sm:html:not(.m) .selNav; afterrow:#pzGo'></script>
+<script src="../../games/d3x/boot.js?v=3" data-view="view3d.js?v=2"></script>
 </body>
 </html>
