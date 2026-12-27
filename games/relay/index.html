@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>릴레이 송구 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=14">
+<style>
+/* [D58-02] 릴레이 송구 — 팀 협동: 가족이 각자 폰으로 한 자리씩, 공을 떨어뜨리지 않고 이어 던지기 (games/relay/)
+   시안 4탄(팀 협동 B)에서 완성. 캐릭터 · 구장 그림은 3D 모델에서 찍은 것(dev/) */
+html, body { overscroll-behavior:none; touch-action:none; }
+.pz-card, .pz-how { touch-action:pan-y; }
+#pzStage { overflow:visible; }                                  /* 길쭉한 폰: 위아래 남는 자리까지 구장이 이어지게 */
+.pz-bg { display:none; }
+/* 결과 창: 창 전체를 덮고, 순위 띠(rank.js)가 떠 있으면 그 높이만큼 위로 → 단추가 안 가려짐. --vt · --hx(더 보이는 폭) · --ps(배율)는 game.js 가 넣음 */
+.pz-ov { inset:calc(-1 * var(--vt,0px)) calc(-1 * var(--hx,0px)); padding:14px 14px calc(14px + var(--dyrank-h,0px) / var(--ps,1)); } .pz-card { max-width:332px; }
+.ry-bg { position:absolute; left:0; top:-90px; width:360px; height:820px; background:#0a1440 url(assets/bg.webp) center/100% 100% no-repeat; }
+.ry-bg::before { content:""; position:absolute; left:0; right:0; top:-300px; bottom:-300px; z-index:-1; background:linear-gradient(180deg,#040a26 50%,#2a1a18 50%); }      /* 아주 길쭉한 화면: 그림 위아래 */
+.ry-bg::after, .ry-w .pz-bg::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#04071acc 0,#04071a66 90px,#04071a55 200px,#04071a00 262px,#04071a00 640px,#04071a99 820px); }
+/* 태블릿 가로처럼 넓은 화면: 같은 카메라로 넓게 찍은 구장이 창을 가득 채움(첫 화면 · 경기) */
+.ry-w #pzScr { overflow:visible; border-radius:0; box-shadow:none; } .ry-w #pzStage { background:none; } .ry-w .ry-bg { display:none; }
+.ry-w .pz-bg { display:block; inset:auto; left:-640px; top:-60px; width:1640px; height:760px; transform:none; background:#0a1440 center/100% 100% no-repeat; background-image:url(assets/wide.webp) !important; }
+.ry-w .pz-bg::after { background:radial-gradient(ellipse 62% 90% at 50% 52%,#04071a00 55%,#04071a77 100%), linear-gradient(180deg,#04071aaa 60px,#04071a40 200px,#04071a00 290px); }
+.ry-w .pz-title { border-radius:22px; overflow:hidden; box-shadow:0 0 0 2px #ffffff30, 0 24px 70px #000d; }
+.ry-w .pz-top { background:#0a1034c0; border-radius:0 0 18px 18px; box-shadow:0 6px 24px #0006, inset 0 0 0 1px #ffffff1f; }
+#ryCv { position:absolute; z-index:2; pointer-events:none; }
+.ry-spark { position:absolute; z-index:70; pointer-events:none; display:none; }
+.ry-fire { position:absolute; inset:calc(-1 * var(--vt,0px)) calc(-1 * var(--hx,0px)); z-index:3; pointer-events:none; opacity:0; transition:opacity .35s; box-shadow:inset 0 0 46px 10px #ff6a00cc, inset 0 0 120px 20px #ff3b0066; }
+.ry-fire.on { opacity:1; animation:ryFire .5s ease-in-out infinite alternate; }
+@keyframes ryFire { to { opacity:.62; } }
+
+/* 부르는 이름 */
+.ry-cue { position:absolute; left:12px; right:12px; top:56px; height:58px; z-index:12; display:flex; align-items:center; justify-content:center; gap:10px; border-radius:18px; background:#050a24c9; box-shadow:inset 0 0 0 1.5px #ffffff2e, 0 6px 18px #0007; overflow:hidden; transition:background .2s, box-shadow .2s; }
+.ry-cue small { font-size:15px; color:#d5dcfa; white-space:nowrap; }
+.ry-cue b { font:22px/1 var(--tf); font-weight:normal; color:var(--c,#fff); white-space:nowrap; text-shadow:0 2px 0 #0009; }
+.ry-cue i.fc { width:34px; height:34px; border-radius:50%; background:#ffffff1c center/contain no-repeat; box-shadow:0 0 0 2px var(--c,#fff); flex:none; }
+.ry-cue.me { background:linear-gradient(180deg,#0b1550f2,#060b2cf2); box-shadow:inset 0 0 0 2.5px var(--c,#ffd23f), 0 0 26px var(--c,#ffd23f); }
+.ry-cue.me b { font-size:36px; letter-spacing:.5px; }
+.ry-cue.me i.fc { width:46px; height:46px; box-shadow:0 0 0 3px var(--c,#fff); }
+.ry-cue.in b { animation:ryIn .26s var(--spring); }
+@keyframes ryIn { from { transform:scale(1.7); opacity:0; } }
+.ry-cue.soon { box-shadow:inset 0 0 0 2px #ffd23f, 0 0 16px #ffd23f66; }
+.ry-cue u { position:absolute; left:0; bottom:0; height:5px; width:100%; transform-origin:0 50%; background:linear-gradient(90deg,#ff3b6b,#ffd23f 40%,#3fe07a); }
+.ry-cue.low { animation:ryLow .22s linear infinite; }
+@keyframes ryLow { 50% { background:#5a0f1ff2; } }
+
+/* 이름표 */
+.ry-tag { position:absolute; left:0; top:0; z-index:6; margin:0; transform:translate(-50%,0); padding:2px 9px 3px; border-radius:11px; font-size:15px; line-height:1.15; white-space:nowrap; background:#060a24d9; box-shadow:inset 0 0 0 2px var(--c,#fff), 0 2px 6px #0009; pointer-events:none; transition:box-shadow .15s, font-size .12s; }
+.ry-tag em { font-style:normal; font-size:12px; margin-right:3px; }
+.ry-tag.near { font-size:16.5px; }
+.ry-tag.aim { background:var(--c); color:#0a1030; box-shadow:0 0 0 3px #fff, 0 0 22px var(--c); font-size:19px; z-index:9; }
+.ry-tag.hint { box-shadow:inset 0 0 0 2px var(--c), 0 0 0 3px #ffffffcc, 0 0 20px var(--c); }
+.ry-tag kbd { font:11px var(--nf); margin-right:4px; padding:0 4px; border-radius:4px; background:#ffffff26; }
+.ry-here { position:absolute; left:0; top:0; z-index:8; width:34px; height:30px; margin:-30px 0 0 -17px; pointer-events:none; opacity:0; transition:opacity .15s; }
+.ry-here::before { content:""; position:absolute; left:3px; top:0; border:14px solid transparent; border-bottom:0; border-top:20px solid var(--c,#ffd23f); filter:drop-shadow(0 0 5px #fff) drop-shadow(0 2px 2px #000a); animation:ryHere .42s ease-in-out infinite alternate; }
+.ry-here.on { opacity:1; }
+@keyframes ryHere { from { transform:translateY(-9px); } }
+
+/* 잡기 · 던지기 고리 */
+.ry-ring { position:absolute; left:0; top:0; width:0; height:0; z-index:9; pointer-events:none; display:none; }
+.ry-ring.on { display:block; }
+.ry-ring svg { position:absolute; left:-60px; top:-60px; width:120px; height:120px; overflow:visible; }
+.ry-ring .o { fill:none; stroke:#ffffff; stroke-width:5; opacity:.95; }
+.ry-ring .g { fill:#ffffff12; stroke:#ffffffb0; stroke-width:3.5; stroke-dasharray:6 5; }
+.ry-ring.ok .o { stroke:#3fe07a; filter:drop-shadow(0 0 7px #3fe07a); }
+.ry-ring .t { fill:none; stroke:#ffd23f; stroke-width:7; stroke-linecap:round; transform:rotate(-90deg); transform-origin:60px 60px; filter:drop-shadow(0 0 5px #ffb300); }
+.ry-ring .b { fill:none; stroke:#0009; stroke-width:9; }
+.ry-aim { position:absolute; left:0; top:-90px; width:360px; height:820px; z-index:7; pointer-events:none; overflow:visible; }
+.ry-aim path { fill:none; stroke:var(--c,#fff); stroke-width:9; stroke-linecap:round; stroke-dasharray:2 15; opacity:.95; filter:drop-shadow(0 0 5px var(--c,#fff)); }
+
+/* 아래쪽 안내 · 응원 */
+.ry-say { position:absolute; left:50%; top:592px; transform:translateX(-50%); z-index:13; padding:6px 14px 7px; border-radius:14px; background:#050a24d9; box-shadow:inset 0 0 0 1.5px #ffffff33; font-size:16px; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .15s; }
+.ry-say.on { opacity:1; }
+.ry-say b { color:var(--gold); font-weight:normal; }
+.ry-say.hot { background:linear-gradient(180deg,#ffe066,#ffb800); color:#3a2000; box-shadow:0 3px 0 #a86a00, 0 0 20px #ffc800aa; font-size:19px; } .ry-say.hot b { color:#c0002f; }
+.ry-ch { position:absolute; top:540px; width:88px; height:88px; z-index:14; border:0; border-radius:50%; padding:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:0; touch-action:none; color:#fff; background:radial-gradient(circle at 50% 32%,#ff8fb0,#ff3b6b 52%,#c3133f); box-shadow:inset 0 3px 0 #ffffff66, inset 0 -6px 0 #0004, 0 5px 0 #7a0a26, 0 0 22px #ff3b6b77; transition:transform .06s, opacity .2s, filter .2s; }
+.ry-ch.l { left:calc(8px - var(--chx,0px)); background:radial-gradient(circle at 50% 32%,#9beaff,#22b8e8 52%,#0d74ae); box-shadow:inset 0 3px 0 #ffffff66, inset 0 -6px 0 #0004, 0 5px 0 #083f62, 0 0 22px #22b8e877; }
+.ry-ch.r { right:calc(8px - var(--chx,0px)); }
+.ry-ch span { font-size:34px; line-height:1; } .ry-ch b { font:16px var(--tf); font-weight:normal; text-shadow:0 2px 0 #0007; }
+.ry-ch.dn { transform:translateY(4px) scale(.96); }
+.ry-ch.off { opacity:0; pointer-events:none; transform:scale(.7); }
+.ry-ch svg { position:absolute; inset:-5px; width:98px; height:98px; transform:rotate(-90deg); pointer-events:none; }
+.ry-ch circle { fill:none; stroke-width:5; stroke:#0007; } .ry-ch circle + circle { stroke:#ffd23f; stroke-linecap:round; filter:drop-shadow(0 0 4px #ffb300); transition:stroke-dashoffset .2s; }
+.ry-ch.full circle + circle { stroke:#ff7a1a; }
+.ry-fx { position:absolute; left:0; top:0; z-index:11; pointer-events:none; font-size:26px; animation:ryUp .9s ease-out forwards; }
+@keyframes ryUp { 0% { transform:translate(-50%,0) scale(.4); opacity:0; } 20% { transform:translate(-50%,-14px) scale(1.15); opacity:1; } 100% { transform:translate(-50%,-64px) scale(.9); opacity:0; } }
+
+/* 너구리: 톡톡 누르는 자리 (그림은 캔버스 · 3D) */
+.ry-rac { position:absolute; left:0; top:0; width:100px; height:120px; margin:-116px 0 0 -50px; z-index:10; border:0; background:none; display:none; touch-action:none; }
+.ry-rac.on { display:block; }
+.ry-rac::after { content:""; position:absolute; inset:6px 2px 0; border-radius:42%; box-shadow:0 0 0 3px #ffd23f, 0 0 20px #ffd23f99; animation:ryHere .4s ease-in-out infinite alternate; opacity:.85; }
+.ry-rac i { position:absolute; left:50%; top:-17px; transform:translateX(-50%); font-style:normal; font-size:14px; padding:2px 8px; border-radius:10px; background:#ffd23f; color:#3a2000; white-space:nowrap; z-index:1; }
+
+.ry-hearts { letter-spacing:.5px; font-size:13px !important; }
+.ry-top3 { display:flex; align-items:center; gap:3px; }
+.ry-prog { position:absolute; left:0; bottom:-2px; height:3px; width:100%; background:#ffffff1f; } .ry-prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cy),var(--ok)); transition:width .25s; }
+.ry-stars { font-size:34px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 14px #ffd23f88; line-height:1.1; }
+.ry-res { display:flex; gap:6px; justify-content:center; margin:6px 0; }
+.ry-res div { flex:1; padding:6px 3px; border-radius:12px; background:#ffffff12; } .ry-res small { display:block; font-size:11.5px; color:var(--sub); } .ry-res b { display:block; font:16px var(--tf); font-weight:normal; margin-top:2px; }
+.ry-aw { display:grid; gap:5px; margin-top:8px; text-align:left; } .ry-aw div { display:flex; align-items:center; gap:9px; padding:5px 10px; border-radius:12px; background:#ffffff12; font-size:15px; }
+.ry-aw i { width:34px; height:34px; border-radius:50%; background:#ffffff1c center/contain no-repeat; box-shadow:0 0 0 2px var(--c,#fff); flex:none; } .ry-aw span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ry-aw em { font-style:normal; color:var(--gold); white-space:nowrap; }
+@media (hover:none) { .ry-tag kbd { display:none; } }
+@media (prefers-reduced-motion:reduce) { .ry-fire.on, .ry-cue.low, .ry-here::before, .ry-rac::after { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=4"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=3"></script>
+<script src="assets/atlas.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="../sw3d.js?v=2"></script>
+<script src="../d3x/boot.js?v=3" data-view="view3d.js?v=1" data-chars="dog cat rabbit otter raccoon"></script>
+</body>
+</html>
