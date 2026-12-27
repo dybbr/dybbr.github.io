@@ -115,7 +115,7 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
   draw();
 })();
 </script>
-<script src="sw3d.js?v=2"></script>
+<script src="sw3d.js?v=3"></script>
 <script>
 // [D6-06] 게임 모음 (하코 선택 B안: 큰 배너 + 게임 목록, ?v=a·c 는 다른 시안). 게임이 늘면 GAMES에 한 줄 추가 (hidden:true 로 숨김), 배너는 맨 앞 게임
 const GAMES = [
@@ -153,6 +153,7 @@ const GAMES = [
   { id: 'roll', title: 'ROLL TO THE MITT', ko: '데굴데굴 미트', genre: '물리 퍼즐', desc: '투수가 놓은 공이 포수 미트까지 데굴데굴! 판자를 놓아 기울이거나 손가락으로 길을 그려요. 15단계마다 별 3개, 3단계 기록 도전으로 팀 순위.', tags: ['🪵 판자 · ✏️ 선 두 모드', '15단계 · 💡 힌트', '🤝 같은 3단계 대결 2~6명', '첫 연습'], art: 'roll/assets/thumb.webp', pc: 'roll/', phone: 'roll/', vs: true },   // [D44-03] 시안 5탄 공 굴리기 A+B (games/roll/)
   { id: 'doodle', title: 'DOODLE SIGN', ko: '그림 사인 맞히기', genre: '그림 맞히기', desc: '부캉이가 한 줄씩 그리는 그림을 빨리 맞혀요! 덜 그렸을 때 맞힐수록 점수 UP. 가족끼리는 폰 한 대를 돌려 가며 그리고 맞히는 팀 대결.', tags: ['부캉이 그림 60개', '📱 폰 한 대 가족 팀전', '🤝 같은 10문제 대결 2~6명', '1인용 순위'], art: 'doodle/assets/thumb.webp', pc: 'doodle/', phone: 'doodle/', vs: true },   // [D44-04] 시안 5탄 그림 사인 C+A (games/doodle/)
   { id: 'spot', title: 'SPOT THE DIFFERENCE', ko: '틀린 그림 찾기', genre: '관찰력 · 그림 찾기', desc: '그림 88장을 EASY · NORMAL · HARD 로! 위아래 두 그림에서 다른 곳을 찾아 톡. HARD 는 🎨 일러스트 그림 속 일부만 살짝 바뀌어요. 같은 그림도 다시 하면 다른 곳이 바뀌고, 폰 한 대로 마주 보고 둘이서도!', tags: ['88장 · EASY · NORMAL · HARD', '다시 하면 새 틀린 곳', '👫 폰 한 대 둘이서', '🤝 같은 그림 대결 2~6명'], art: 'spot/assets/thumb.webp', pc: 'spot/', phone: 'spot/', vs: true },   // [D45-02] 틀린 그림 찾기 시안 A+B (games/spot/) · [D45-05] 🎨 일러스트 그림 24장
+  { id: 'dungeon', title: 'BASE DUNGEON', ko: '주루 던전', genre: '턴제 로그라이크', desc: '한 칸 움직이면 수비수도 한 칸! 수비수가 다음에 올 빨간 칸을 피해 1루 · 2루 · 3루를 밟고 홈으로. 이길 때마다 능력 카드를 골라 8경기 결승에서 너구리 감독과 붙어요. 오늘의 시즌은 모두 같은 판!', tags: ['한 칸씩 두뇌 주루', '📅 날마다 새 던전', '능력 카드 12가지', '🤝 같은 판 대결 2~6명'], art: 'dungeon/assets/thumb.webp', pc: 'dungeon/', phone: 'dungeon/', vs: true },   // [D58-01] 로그라이크 시안 B (games/dungeon/)
   { id: 'soon1', soon: true, title: 'COMING SOON', ko: '새 게임 준비 중', desc: '다음 게임을 만들고 있어요. 아이디어가 있으면 감독님께 알려 주세요!', icon: '⚾' },
 ].filter(g => !g.hidden);
 const QS = new URLSearchParams(location.search);
