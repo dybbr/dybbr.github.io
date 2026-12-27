@@ -82,7 +82,7 @@
   // ---------- 화면 틀 ----------
   function build() {
     const L = document.createElement('div'); L.className = 'pz-layer'; L.id = 'game';
-    L.innerHTML = `<div class="ry-bg"></div><canvas id="ryCv"></canvas><div class="ry-fire" id="ryFire"></div>
+    L.innerHTML = `<div class="ry-bg"></div><canvas id="ryBd" width="456" height="189"></canvas><canvas id="ryCv"></canvas><div class="ry-fire" id="ryFire"></div>
       <svg class="ry-aim" viewBox="0 -90 360 820"><path id="ryAim" d=""/></svg><div id="ryTags"></div><div class="ry-here" id="ryHere"></div>
       <button class="ry-rac" id="ryRac" aria-label="너구리 쫓기"><i>톡톡!</i></button>
       <div class="ry-ring" id="ryRing"><svg viewBox="0 0 120 120"><circle class="b" cx="60" cy="60" r="34"/><circle class="g" cx="60" cy="60" r="34"/><circle class="o" cx="60" cy="60" r="34"/><circle class="t" cx="60" cy="60" r="34"/></svg></div>
@@ -151,7 +151,7 @@
     const a = settle(id), t = now() - a.t0, sd = id.charCodeAt(id.length - 1) * 1.7, w = Math.sin(now() / 380 + sd), o = { f: 0, dy: 0, sx: 1, sy: 1 + w * .012, r: 0 };
     if (a.p === 'reach') { o.f = 1; o.sy = 1 + Math.min(1, t / 110) * .03; }
     else if (a.p === 'got') { o.f = 1; const k = Math.sin(Math.min(1, t / gotMs()) * Math.PI); o.sy = 1 - k * .09; o.sx = 1 + k * .06; }
-    else if (a.p === 'hold') { const b = BL.find(x => x && x.st === 'hold' && x.from === id), k = b ? (now() - b.t0) / b.T : 0; o.f = b && isBot(id) && b.T - (now() - b.t0) < 210 ? 3 : 2; if (k > .72 && !isBot(id)) o.r = Math.sin(now() / 28) * .016; }
+    else if (a.p === 'hold') { const b = BL.find(x => x && x.st === 'hold' && x.from === id), k = b ? (now() - b.t0) / b.T : 0; o.f = b && (isBot(id) ? b.T - (now() - b.t0) < 210 : id === G.me && aim) ? 3 : 2; if (k > .72 && !isBot(id)) o.r = Math.sin(now() / 28) * .016; }
     else if (a.p === 'throw') { o.f = t < 34 ? 3 : t < 150 ? 4 : 5; o.sx = t < 150 ? 1.03 : 1; }
     else if (a.p === 'cheer') { const h = Math.abs(Math.sin(t / 143)); o.f = 6; o.dy = -h * .15; o.sy = .97 + h * .06; }
     else if (a.p === 'sad') { o.f = 7; o.sy = .98 + w * .008; }
@@ -430,8 +430,9 @@
     shade(s.x, s.z, .44, 1 + f.dy * 2.2); spr(n, f.f, p.x, p.y, p.s, { m, dy: f.dy, sx: f.sx, sy: f.sy, r: f.r });
   }
   const TR = [[0, '#ffffff'], [5, '#7fe9ff'], [10, '#ffd23f'], [20, '#ff8a1f'], [30, '#ff5ad0']], tier = () => { let c = 0; TR.forEach((t, i) => { if (G.sk >= t[0]) c = i; }); return c; };
+  const ballCol = b => b.k === 'gold' ? '#ffd23f' : b.k === 'hot' || fever() ? '#ff7a1f' : TR[tier()][1];
   function drawBall(b) {
-    const w = ballAt(b); if (!w) return; const p = proj(w.x, w.y, w.z), r = p.s * R0, t = now(), hot = b.k === 'hot', col = b.k === 'gold' ? '#ffd23f' : hot || fever() ? '#ff7a1f' : TR[tier()][1];
+    const w = ballAt(b); if (!w) return; const p = proj(w.x, w.y, w.z), r = p.s * R0, t = now(), hot = b.k === 'hot', col = ballCol(b);
     if (b.st !== 'hold') { const h = proj(w.x, 0, w.z); cx.globalAlpha = .5; cx.drawImage(blob, h.x - r * 1.2, h.y - r * .4, r * 2.4, r * .8); cx.globalAlpha = 1; }
     let ang = 0; if (b.st === 'fly') {   // 꼬리: 조금 전까지 지나온 자리를 이어서, 끝으로 갈수록 가늘게 (화면이 초당 몇 장이든 같은 길이)
       const u = cl((t - b.t0) / b.F, 0, 1), h = hand(b.to, 1), L = tier() > 0 || b.k || fever() ? 1 : .8, N = 13; let q = p; cx.save(); cx.globalCompositeOperation = 'lighter'; cx.lineCap = 'round';
@@ -443,8 +444,8 @@
     if (hot || fever()) { const f = img('fire'); if (f.ok) { const k = r / 74 * (1.05 + Math.sin(t / 40) * .06); cx.save(); cx.translate(p.x, p.y); cx.rotate(ang || Math.PI); cx.drawImage(f, -122 * k, -112 * k, 243 * k, 460 * k); cx.restore(); return; } }
     const m = img(b.k === 'gold' ? 'gold' : 'ball'); if (m.ok) { cx.save(); cx.translate(p.x, p.y); cx.rotate(b.st === 'hold' ? .4 : b.sp + t / 85); cx.drawImage(m, -r, -r, r * 2, r * 2); cx.restore(); }
   }
-  // 전광판: 팀 연속 · 점수 · 노래가 얼마나 이어졌는지. 2D 는 담장 위 자리에, 3D 는 구장 전광판 그림으로
-  const BD = { k: '', c: null, x: 104, y: 118, w: 152, h: 63 };
+  // 전광판: 팀 연속 · 점수 · 노래가 얼마나 이어졌는지. 그림이 바뀔 때만 다시 그림. 3D 에서는 구장 전광판이 보이는 자리로 옮겨 놓음
+  const BD = { k: '', p: '' };
   function board(g, W, HH) {
     const s = W / 152, sk = G ? G.sk : 0, f = fever(); g.setTransform(s, 0, 0, HH / 63, 0, 0); g.fillStyle = f ? '#260800' : '#03060f'; g.fillRect(0, 0, 152, 63); g.textBaseline = 'middle'; const TF = '"PZTitle","Black Han Sans",sans-serif', NF = '"PZNum",monospace', col = f ? '#ff9a3f' : TR[tier()][1] === '#ffffff' ? '#ffb321' : TR[tier()][1];
     g.textAlign = 'left'; g.font = '10px ' + TF; g.fillStyle = '#9fb0e6'; g.fillText('팀 점수', 7, 10); g.textAlign = 'right'; g.font = '12px ' + NF; g.fillStyle = '#ffffff'; g.fillText(PZ.fmt(G ? G.sc : 0), 145, 10.5); g.fillStyle = '#ffffff22'; g.fillRect(6, 18, 140, 1);
@@ -453,8 +454,8 @@
     g.fillStyle = 'rgba(0,0,0,.26)'; for (let y = 0; y < 63; y += 1.5) g.fillRect(0, y, 152, .5);
   }
   function drawBoard() {
-    const k = [G.sk, G.sc, fever(), fontOk].join(); if (!BD.c) { BD.c = document.createElement('canvas'); BD.c.width = 456; BD.c.height = 189; } if (k !== BD.k) { BD.k = k; board(BD.c.getContext('2d'), 456, 189); }
-    cx.fillStyle = '#0b0f1c'; cx.fillRect(BD.x - 3, BD.y - 3, BD.w + 6, BD.h + 6); cx.drawImage(BD.c, BD.x, BD.y, BD.w, BD.h);
+    const c = $('#ryBd'); if (!c) return; const k = [G.sk, G.sc, fever(), fontOk].join(); if (k !== BD.k) { BD.k = k; board(c.getContext('2d'), 456, 189); }
+    const q = D3on() && RL.screen ? RL.screen() : null, p = q ? `translate(${q.x.toFixed(1)}px,${q.y.toFixed(1)}px) scale(${q.k.toFixed(3)})` : ''; if (p !== BD.p || c.style.transform !== p) { BD.p = p; c.style.transform = p; }
   }
   let fontOk = 0; if (document.fonts) document.fonts.ready.then(() => { fontOk = 1; }); if (document.fonts && document.fonts.load) Promise.all([document.fonts.load('20px PZTitle', '연속'), document.fonts.load('20px PZNum', '0')]).then(() => { fontOk = 2; }).catch(() => {});
   function drawRac() {
@@ -462,7 +463,7 @@
     shade(q.x, q.z, .4, a); const in0 = RC.out ? 1 : q.i; spr('f-raccoon', f, p.x + (hit ? Math.sin(t / 14) * 3 : 0), p.y, p.s * .96, { m: dir, dy: -hop - (lt ? .06 : 0), sy: .2 + .8 * in0 + (hit ? -.1 : 0), sx: hit ? 1.08 : 1, a });
   }
   function draw() {
-    if (!cx) return; cx.setTransform(ck, 0, 0, ck, -CV.x * ck, -CV.y * ck); cx.clearRect(CV.x, CV.y, CV.w, CV.h); drawBoard();
+    if (!cx) return; cx.setTransform(ck, 0, 0, ck, -CV.x * ck, -CV.y * ck); cx.clearRect(CV.x, CV.y, CV.w, CV.h);
     const L = G.ring.map(id => [spot(id).z, () => person(id)]); if (RC) L.push([racAt().z, drawRac]);
     for (const b of BL) { if (!b || b.st === 'none') continue; const w = ballAt(b); if (!w) continue; let z = w.z - .02; if (b.st === 'hold') z = spot(b.from).z + (b.from === G.me ? -.01 : -.01); else if (b.st === 'fly' && b.to === G.me && (now() - b.t0) / b.F > .8) z = SEAT[0].z - .05; L.push([z, () => drawBall(b)]); }
     L.sort((a, z) => z[0] - a[0]); for (const l of L) l[1]();
@@ -496,7 +497,7 @@
     if (!G.solo && !G.host && t - (G.rx || t) > 9000 && !hold()) { say('📡 방장 폰을 기다리고 있어요', 0, 600); }
     if (sayT && t > sayT) { sayT = 0; $('#rySay').classList.remove('on'); }
   }
-  let raf = 0; function loop() { raf = 0; if (!G) return; if (!CK.at) { pump(); if (!G) return; if (!G.over && !document.hidden) ui(); if (!G) return; } if (!D3on()) draw(); raf = requestAnimationFrame(loop); }
+  let raf = 0; function loop() { raf = 0; if (!G) return; if (!CK.at) { pump(); if (!G) return; if (!G.over && !document.hidden) ui(); if (!G) return; } drawBoard(); if (!D3on()) draw(); raf = requestAnimationFrame(loop); }
   const run = () => { if (!raf) raf = requestAnimationFrame(loop); };
 
   // ---------- 새 경기 ----------
@@ -588,7 +589,7 @@
   }
 
   // ---------- 3D(view3d.js)가 보는 것 ----------
-  const RL = window.RL = { SEAT, CAM, EV, get G() { return G; }, get H() { return H; }, get BL() { return BL; }, get RC() { return RC; }, A, now, spot, seatNo, isBot, settle, racAt, fever, tier, board, colOf, hint: () => HT.id, aim: () => aim, live, frozen: () => !!CK.at, at: null, glove: null, hand: null,
+  const RL = window.RL = { SEAT, CAM, EV, get G() { return G; }, get H() { return H; }, get BL() { return BL; }, get RC() { return RC; }, A, now, spot, seatNo, isBot, settle, racAt, fever, tier, colOf, ballCol, ballAt, hint: () => HT.id, aim: () => aim, live, frozen: () => !!CK.at, at: null, glove: null, hand: null,
     // 시험용
     t: { recv, solo, throwTo, tryCatch, mine, hold, coming, shoo, cheerTap, later, home, tutorial, freeze, thaw, get Q() { return Q; }, INN, PER, WIN } };
 

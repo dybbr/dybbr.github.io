@@ -3,7 +3,7 @@
 //   2D 화면의 캐릭터 · 구장 그림도 이 파일의 캐릭터 · 구장을 dev/shoot.html 로 찍은 것이라 두 화면의 자리가 같음
 (function () {
   'use strict';
-  const D3 = window.D3, T = D3.T, PI = Math.PI, U = 1.45, Z0 = 1.2;      // Z0: 내가 서는 자리(홈플레이트 바로 뒤, m)
+  const D3 = window.D3, T = D3.T, PI = Math.PI, V = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), U = 1.45, Z0 = 1.2;      // Z0: 내가 서는 자리(홈플레이트 바로 뒤, m)
   const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), es = k => k * k * (3 - 2 * k), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
   // ---------- 동작 ----------
@@ -45,7 +45,142 @@
     st.board.scale.setScalar(.34); st.board.position.set(0, 6.4, -41.2); st.board.rotation.x = 0;      // 전광판을 가운데 담장 위로 (팀 연속 숫자)
     return st;
   }
-  const light = () => { D3.sceneLight([-7, 13, camZ + 4], [0, .6, camZ - 6 * U], 9, .02); if (D3.post) D3.post.dof = { z: 7.6, r: 15, max: .5 }; };
-  D3.RLK = { actor, stadium, light, at, CAM, SEAT, YAW, U, camZ, REL, ARM };
+  const light = () => { D3.sceneLight([-7, 13, camZ + 4], [0, .6, camZ - 6 * U], 9, .02); if (D3.post) D3.post.dof = { z: 7.6, r: 15, max: .17 }; };
+
+  // ---------- 공 ----------
+  // 꼬리 띠: 지나온 자리를 잇는 빛 (점 두 줄, 가운데가 밝음)
+  function strip(n) {
+    const g = new T.BufferGeometry(), pos = new Float32Array(n * 6), al = new Float32Array(n * 2), ix = []; for (let i = 0; i < n - 1; i++) { const k = i * 2; ix.push(k, k + 1, k + 2, k + 2, k + 1, k + 3); }
+    g.setAttribute('position', new T.BufferAttribute(pos, 3)); g.setAttribute('al', new T.BufferAttribute(al, 1)); g.setAttribute('sd', new T.BufferAttribute(new Float32Array(n * 2).map((_, i) => i % 2 ? 1 : -1), 1)); g.setIndex(ix);
+    const m = new T.ShaderMaterial({ uniforms: { uC: { value: new T.Color() } }, transparent: true, depthWrite: false, blending: T.AdditiveBlending, side: T.DoubleSide, toneMapped: false, vertexShader: 'attribute float al, sd; varying float vA, vS; void main(){ vA = al; vS = sd; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'uniform vec3 uC; varying float vA, vS; void main(){ float e = max(0., 1. - vS * vS); gl_FragColor = vec4((uC * e + vec3(1.) * pow(e, 6.) * .7) * vA * e, 1.); }' });
+    const o = new T.Mesh(g, m); o.frustumCulled = false; o.renderOrder = 6; o.visible = false; return { o, pos, al, n, c: m.uniforms.uC.value, g };
+  }
+  // 불꽃: 속은 하얗고 노랗게, 끝으로 갈수록 붉고 성기게. 공 뒤쪽 면만 그려서 공이 불에 덮이지 않음. 일렁이는 결은 화소마다 계산 (모양은 노히트 글러브의 불꽃과 같은 식)
+  const uT = { value: 0 }, flameGeo = () => D3.geo('ry_flame', () => new T.LatheGeometry(new T.SplineCurve([[0, -.9], [.6, -.75], [1.02, -.1], [1, .55], [.72, 1.5], [.36, 2.5], [0, 3.3]].map(q => new T.Vector2(...q))).getPoints(24), 20));
+  const flameMat = inner => new T.ShaderMaterial({ side: T.BackSide, transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, uniforms: { uT, uI: { value: inner } },
+    vertexShader: 'uniform float uT; varying vec3 vN, vV; varying vec2 vU; void main(){ vec3 p = position; float h = clamp((p.y + .9) / 4.2, 0., 1.); p.x += sin(uT * 21. + h * 7.) * .22 * h * h; p.z += cos(uT * 17. + h * 8.) * .22 * h * h; vU = vec2(atan(position.z, position.x), h); vec4 q = modelViewMatrix * vec4(p, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }',
+    fragmentShader: 'uniform float uT, uI; varying vec3 vN, vV; varying vec2 vU; void main(){ float f = abs(dot(normalize(vN), normalize(vV))), h = vU.y, n = sin(vU.x * 3. + h * 11. - uT * 23.) * .5 + sin(vU.x * 5. - h * 17. + uT * 29.) * .5, a = smoothstep(.04, .8, f + n * .2 * (.35 + h)) * pow(max(0., 1. - h), .8) * smoothstep(0., .12, h); vec3 c = mix(vec3(1.5, .08, .01), vec3(2.1, .72, .06), clamp(a * 1.5 - h * .3, 0., 1.)); c = mix(c, vec3(2.6, 2.1, 1.), uI * smoothstep(.35, .95, a)); gl_FragColor = vec4(c * a * .9, a); }' });
+  const R3 = .098 * U, flO = flameMat(0), flI = flameMat(1), DP = V(), D1 = V(), D2 = V();
+  // 꼬리를 공이 지나온 길에 맞춤: path(진행 0~1, 담을 곳) · u 지금 · st 점 사이 · eye 보는 자리
+  function trail(q, path, u, st, eye) {
+    q.o.visible = u > .01; if (u <= .01) return;
+    for (let j = 0; j < q.n; j++) {
+      const v = u - j * st, h = 1 - j / (q.n - 1); path(Math.max(0, v), D1); path(Math.max(0, v - .012), D2); D2.sub(D1); if (D2.lengthSq() < 1e-9) D2.set(0, 0, 1); D2.cross(DP.copy(eye).sub(D1)).normalize().multiplyScalar(R3 * (.25 + .8 * h));
+      q.pos.set([D1.x + D2.x, D1.y + D2.y, D1.z + D2.z, D1.x - D2.x, D1.y - D2.y, D1.z - D2.z], j * 6); q.al[j * 2] = q.al[j * 2 + 1] = v < 0 ? 0 : h * h * .85;
+    }
+    q.g.attributes.position.needsUpdate = q.g.attributes.al.needsUpdate = true;
+  }
+  // 공 하나: 흰 공 · 황금공 · 불공 + 꼬리 + 불꽃 + 은은한 빛
+  function ball() {
+    const g = new T.Group(), o = { g, m: {}, tail: strip(18), p: V(), w0: V(), key: null }; for (const k of ['white', 'gold', 'hot']) { const m = D3.ball(k === 'hot' ? 'orange' : k, R3); m.visible = false; g.add(m); o.m[k] = m; }
+    o.halo = D3.halo(R3 * 4.6, '#ffffff', .5); g.add(o.halo); o.fl = new T.Group(); for (const [i, s] of [[0, 1.5], [1, 1.14]]) { const f = new T.Mesh(flameGeo(), i ? flI : flO); f.scale.set(R3 * s, R3 * s * (i ? .8 : 1), R3 * s); f.renderOrder = 7 + i; o.fl.add(f); } g.add(o.fl); g.visible = false; return o;
+  }
+  D3.RLK = { actor, stadium, light, at, CAM, SEAT, YAW, U, camZ, REL, ARM, ball, strip, trail, uT, R3 };
   if (!window.RL) return;
+
+  // ==================== 경기 화면 ====================
+  const RL = window.RL, Q = D3.Q, wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
+  let W = null, cam = null, fx = 0, cheer = 0, lastSk = 0;
+  const cast = {}, a1 = V(), a2 = V(), a3 = V(), pt = V(), my = { hand: null, glove: null, screen: null };
+  const who = k => cast[k] || (cast[k] = (() => { const c = actor(k, Q < 1 || (Q < 2 && k !== 'bukang') ? 1 : 0); c.scale.setScalar(U); c.yw = null; c.ball(''); if (k === 'raccoon') c.gl.visible = false; return c; })());
+
+  // 던질 사람 발밑 고리 + 빛기둥
+  function mark() {
+    const g = new T.Group(), M = o => new T.MeshBasicMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, side: T.DoubleSide, ...o });
+    g.rg = new T.Mesh(D3.geo('ry_ring', () => new T.RingGeometry(.8, 1, 56).rotateX(-PI / 2)), M({ polygonOffset: true, polygonOffsetFactor: -4 })); g.rg.position.y = .02;
+    g.pl = new T.Mesh(D3.geo('ry_pil', () => new T.CylinderGeometry(1, .82, 1, 40, 1, true).translate(0, .5, 0)), new T.ShaderMaterial({ transparent: true, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false, uniforms: { uC: { value: new T.Color() }, uA: { value: 1 } }, vertexShader: 'varying vec3 vN, vV; varying float vY; void main(){ vY = position.y; vec4 q = modelViewMatrix * vec4(position, 1.); vN = normalize(normalMatrix * normal); vV = normalize(-q.xyz); gl_Position = projectionMatrix * q; }', fragmentShader: 'uniform vec3 uC; uniform float uA; varying vec3 vN, vV; varying float vY; void main(){ float f = abs(dot(normalize(vN), normalize(vV))); gl_FragColor = vec4(uC * pow(f, 1.6) * pow(max(0., 1. - vY), 1.7) * uA, 1.); }' }));
+    g.pl.renderOrder = 5; g.add(g.rg, g.pl); g.visible = false; g.k = 0; return g;
+  }
+  function world() {
+    if (W) return W; W = new T.Group(); W.st = stadium(); W.add(W.st); W.men = new T.Group(); W.add(W.men); for (const k of ['bukang', 'dog', 'cat', 'rabbit', 'otter', 'raccoon']) { const c = who(k); if (!c.parent) W.men.add(c); if (k === 'raccoon') c.visible = false; }
+    W.b = [ball(), ball()]; for (const b of W.b) W.add(b.g, b.tail.o); W.mk = [mark(), mark()]; W.add(...W.mk);
+    W.st.screen.material = W.st.screen.material.clone(); W.st.screen.material.map = null; W.st.screen.material.color.set('#04070f');      // 숫자는 game.js 가 이 자리에 겹쳐 그림(흐림 효과 없이 또렷하게)
+    return W;
+  }
+  // 카메라: 2D 화면과 같은 자리 · 같은 원근(내 캐릭터 등 뒤). 공 쪽으로 아주 조금 고개를 돌림
+  function look(dt) {
+    const L = D3.L, s = L.s, k = D3.calm ? 0 : 1; if (D3.cam !== cam) { D3.cam = cam; cam.fxPlane(6); } fx = D3.damp(fx, tx, 3.2, dt);
+    cam.look3(k * (D3.ex * .0022 + fx * .05), CAM.E * U + k * D3.ey * .0012, camZ, CAM.F * s, (180 - L.x0) * s, (CAM.H - L.y0) * s, k * -fx * .016, 0, 0); light();
+  }
+  let tx = 0;
+
+  // 한 사람: game.js 의 동작 이름 → 3D 자세
+  function man(id, c, dt) {
+    const g = RL.G, now = RL.now(), a = RL.settle(id), e = now - a.t0, s = RL.spot(id), me = id === g.me, b = RL.BL.find(x => x && x.st === 'hold' && x.from === id), y0 = me ? PI : -s.x * .5; let sq = 0, to = null, run = null;
+    c.position.copy(at(s.x, s.z)); c.visible = true;
+    if (a.sw) { const w = a.sw, k = (now - w.t0) / w.T, n = SPOT(w, RL.SEAT[RL.seatNo(id)], Math.min(1, k + .08)); run = Math.atan2((n.x - s.x), -(n.z - s.z)); c.act('run', 0, { v: 17 }); }
+    else if (a.p === 'throw') c.act('throw', .5 + Math.min(1, e / 340) * .5);
+    else if (a.p === 'hold') { const left = b ? b.T - (now - b.t0) : 1e4; if (b && RL.isBot(id) && left < 210) c.act('throw', .35 * (1 - Math.max(0, left) / 210)); else if (me && RL.aim()) c.act('throw', .3); else c.act('hold'); }
+    else if (a.p === 'reach' || a.p === 'got') { c.act('reach'); if (a.p === 'got') sq = Math.sin(Math.min(1, e / 170) * PI); }
+    else if (a.p === 'cheer' || a.p === 'sad') c.act(a.p); else c.act('ready');
+    // 몸 돌리기: 들고 있으면 던질 사람 쪽, 아니면 공 쪽을 봄
+    if (b) { const q = RL.spot(me && RL.aim() || b.to); to = Math.atan2(q.x - s.x, -(q.z - s.z)); } else if (W.eye) to = Math.atan2(W.eye.x / U - s.x, (W.eye.z - camZ) / U + s.z);
+    let y = y0; if (run != null) y = run; else if (to != null && a.p !== 'cheer' && a.p !== 'sad') y += cl(wrap(to - y0) * (b ? .75 : .5), -.62, .62); if (c.yw == null || Math.abs(wrap(y - c.yw)) > 3) c.yw = y; c.yw += wrap(y - c.yw) * (1 - Math.exp(-(run != null ? 26 : 10) * dt)); c.rotation.y = c.yw;
+    c.look = me || run != null || to == null ? [0, 0] : [0, cl(wrap(to - c.yw) * .5, -.4, .4)]; c.scale.set(U * (1 + sq * .05), U * (1 - sq * .08), U * (1 + sq * .05)); c.tick(dt);
+  }
+  const SPOT = (w, s, k) => { const e = k * k * (3 - 2 * k), b = Math.sin(PI * k); return { x: w.x + (s.x - w.x) * e + b * w.bx, z: w.z + (s.z - w.z) * e + b * w.bz }; };
+  const kindOf = id => RL.G.P[id].kind, handAt = (id, o) => who(kindOf(id)).bl.getWorldPosition(o), gloveAt = (id, o) => who(kindOf(id)).gl.getWorldPosition(o);
+
+  function balls(dt, t) {
+    const now = RL.now(), L = [0, 1]; W.eye = null; let n = 0;
+    for (const i of L) {
+      const o = W.b[i], b = RL.BL[i], on = !!b && b.st !== 'none'; o.g.visible = on; o.tail.o.visible = false; if (!on) { o.key = null; continue; }
+      const a = RL.A[b.from]; let vel = null; n++;
+      if (b.st === 'hold') { handAt(b.from, o.p); const k = (now - a.t0) / 95; if (a.p === 'got') gloveAt(b.from, o.p); else if (a.p === 'hold' && a.was === 'got' && k < 1) { gloveAt(b.from, a1); o.p.lerpVectors(a1, o.p, es(cl(k))); o.p.y += Math.sin(PI * k) * .06 * U; } o.key = null; }
+      else if (b.st === 'fly') {
+        if (o.key !== b) { o.key = b; if (!o.has) handAt(b.from, o.p); o.w0.copy(o.p); handAt(b.from, a1); if (o.w0.distanceTo(a1) > .9) o.w0.copy(a1); }      // 손을 떠난 자리에서 출발
+        const u = cl((now - b.t0) / b.F), path = (k, out) => { out.lerpVectors(o.w0, a2, k); out.y += b.arc * U * Math.sin(PI * k); return out; }; gloveAt(b.to, a2); path(u, o.p); o.tail.c.set(RL.ballCol(b)).multiplyScalar(b.k || RL.fever() || RL.tier() > 1 ? 1.5 : .8); vel = a3.copy(o.p); path(Math.max(0, u - .02), pt); vel.sub(pt); trail(o.tail, path, u, 13 / b.F, cam.position);
+      } else { const w = RL.ballAt(b); if (w) o.p.copy(at(w.x, w.z, w.y)); o.key = b; }
+      o.has = true; const hot = b.k === 'hot' || RL.fever(), k = b.k === 'gold' ? 'gold' : hot ? 'hot' : 'white'; for (const m in o.m) o.m[m].visible = m === k; const M = o.m[k]; o.g.position.copy(o.p);
+      if (b.st === 'fly') { M.rotation.x -= dt * 17; M.rotation.z += dt * 5; } else if (b.st === 'drop') M.rotation.x += dt * 6;
+      o.fl.visible = hot && b.st !== 'drop'; if (o.fl.visible) { const d = vel && vel.lengthSq() > 1e-7 ? vel.normalize().negate() : UP; o.fl.quaternion.setFromUnitVectors(UP, d); o.fl.scale.setScalar(b.st === 'hold' ? .8 : 1.05 + Math.sin(t * 31) * .05); }
+      o.halo.visible = k !== 'white' || RL.tier() > 1; o.halo.material.color.set(RL.ballCol(b)); o.halo.material.opacity = .5 + Math.sin(t * 11) * .12; if (b.st !== 'drop' && !W.eye) W.eye = o.p;
+    }
+    for (const i of L) if (!W.b[i].g.visible) W.b[i].has = false;
+    tx = W.eye ? cl(W.eye.x / U, -1.6, 1.6) : 0;
+  }
+  function marks(dt, t) {
+    const g = RL.G, ids = [RL.hint() && RL.aim() !== RL.hint() ? RL.hint() : '', RL.aim()]; W.mk.forEach((m, i) => {
+      const id = ids[i]; m.k = D3.damp(m.k, id ? 1 : 0, id ? 16 : 22, dt); m.visible = m.k > .03; if (id && g.P[id]) { const s = RL.spot(id); m.position.copy(at(s.x, s.z)); m.rg.material.color.set(RL.colOf(id)); m.pl.material.uniforms.uC.value.set(RL.colOf(id)); }
+      if (!m.visible) return; const p = 1 + Math.sin(t * 9) * .05; m.rg.scale.set(.62 * U * p, 1, .62 * U * p); m.rg.material.opacity = m.k * (i ? 1 : .8); m.pl.scale.set(.56 * U, (i ? 2.1 : 1.6) * U * m.k, .56 * U); m.pl.material.uniforms.uA.value = m.k * (i ? 1.25 : .85);
+    });
+  }
+  function raccoon(dt) {
+    const R = RL.RC, c = who('raccoon'); c.visible = !!R; if (!R) { c.yw = null; return; } const q = RL.racAt(), now = RL.now(), hit = now - R.hit < 160, lt = now - (R.lt || 0) < 700; c.position.copy(at(q.x, q.z, Math.min(0, q.y)));
+    if (R.out) { c.act('run', 0, { v: 18 }); c.yw = q.x < 0 ? -1.35 : 1.35; } else { c.act(hit ? 'hit' : lt ? 'cheer' : (now - R.t0) % 1500 < 800 ? 'wave' : 'cheer'); c.yw = -q.x * .32 + Math.sin(now / 210) * .12; } c.rotation.y = c.yw; const k = hit ? Math.sin((now - R.hit) / 160 * PI) : 0; c.scale.set(U * .97 * (1 + k * .1), U * .97 * (1 - k * .16), U * .97 * (1 + k * .1)); if (hit) c.position.x += Math.sin(now / 13) * .05; c.tick(dt);
+  }
+  // 겹쳐 놓는 것(이름표 · 고리 · 너구리 단추)의 자리는 이 카메라가 본 자리로
+  RL.at = (x, y, z) => D3.toStage(at(x, z, y)); RL.glove = () => my.glove; RL.hand = () => my.hand; RL.screen = () => my.screen;
+
+  // ==================== 첫 화면: 다섯 친구가 둥글게 서서 공을 이어 던짐 ====================
+  //   자리 [캐릭터, x, z, 키(m), 몸 방향] · 던지는 차례는 별 모양(건너편으로 휙휙). 경기에 쓰는 캐릭터를 그대로 데려와 씀
+  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], HOLD = .5, FLY = .78;
+  function intro(P, g) {
+    g.bk.visible = false; g.bk.tick = () => {}; const M = new T.Group(), b = ball(), eye = V(), h0 = V(), h1 = V(), men = TS.map(([k, x, z, s, y]) => { const c = who(k); c.visible = true; c.scale.setScalar(s); c.position.set(x, 0, z); c.rotation.y = c.yw = y; c.ball(''); c.act('ready'); M.add(c); return c; });
+    M.scale.setScalar(75); M.position.y = -98; M.add(b.g, b.tail.o); P.add(M); let i = 0, q = 0, n = 0, fly = 0; b.g.visible = true;
+    const loc = (o, v) => M.worldToLocal(o.getWorldPosition(v)), path = (k, out) => { out.lerpVectors(h0, h1, k); out.y += (.95 + h0.distanceTo(h1) * .1) * Math.sin(PI * k); return out; };
+    M.tickT = (dt, t) => {
+      if (D3.post && D3.post.dof) D3.post.dof.max = .32; uT.value += dt; q += dt; const j = (i + 2) % 5; M.updateWorldMatrix(true, true); let u = 0;
+      if (!fly && q > HOLD) { fly = 1; q = 0; loc(men[i].bl, h0); } if (fly && q > FLY) { fly = 0; q = 0; i = j; n++; }
+      const a = i, z = fly ? (a + 2) % 5 : -1; u = fly ? q / FLY : 0; if (fly) { loc(men[z].gl, h1); path(u, b.p); } else if (q < .1 && n) b.p.lerpVectors(loc(men[a].gl, D1), loc(men[a].bl, D2), q / .1); else loc(men[a].bl, b.p);
+      const hot = n % 10 > 6, gold = !hot && n % 10 > 2 && n % 10 < 5; for (const k in b.m) b.m[k].visible = k === (hot ? 'hot' : gold ? 'gold' : 'white'); b.g.position.copy(b.p); b.tail.o.visible = false; if (fly) { b.m[hot ? 'hot' : gold ? 'gold' : 'white'].rotation.x -= dt * 17; b.tail.c.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#7fdcff').multiplyScalar(1.4); trail(b.tail, path, u, .02, M.worldToLocal(eye.copy(D3.cam.position))); }
+      b.halo.visible = true; b.halo.material.color.set(hot ? '#ff7a1f' : gold ? '#ffcf3f' : '#8fdcff'); b.halo.material.opacity = .45; b.fl.visible = hot; if (hot) { const d = V().copy(b.p); if (fly) { path(Math.max(0, u - .03), D1); d.sub(D1).negate().normalize(); } else d.copy(UP); b.fl.quaternion.setFromUnitVectors(UP, d.lengthSq() ? d : UP); }
+      men.forEach((c, k) => { const s = TS[k], to = k === a ? men[(a + 2) % 5].position : b.p, y = s[4] + cl(wrap(Math.atan2(to.x - s[1], to.z - s[2]) - s[4]), -.5, .5) * (k === a ? .7 : .45), past = (a - k + 5) % 5 === 3 && !fly; if (k === a) c.act('throw', fly ? .55 + Math.min(1, u * 2.2) * .45 : cl((q - .16) / (HOLD - .16)) * .55); else if (k === z) c.act('reach'); else if (past) c.act('cheer'); else c.act('ready'); c.yw += wrap(y - c.yw) * (1 - Math.exp(-7 * dt)); c.rotation.y = c.yw; const e = (k + 3) % 5 === a && !fly && q < .16 && n ? Math.sin(q / .16 * PI) : 0; c.scale.set(s[3] * (1 + e * .05), s[3] * (1 - e * .08), s[3] * (1 + e * .05)); c.look = [0, cl(wrap(Math.atan2(b.p.x - s[1], b.p.z - s[2]) - c.yw) * .4, -.35, .35)]; c.tick(dt); });
+    };
+  }
+
+  D3.pz({
+    mood: 'night', noBack: true, hero: 'bukang', title: intro,
+    css: `& .ry-bg, & #ryCv { display:none; } & .pz-title { border-radius:0; box-shadow:none; overflow:visible; } & #pzStage:has(.pz-ov.on) { box-shadow:none; }`,
+    prep: () => [D3.prepBig(world)],
+    build(G) { cam = cam || D3.hcam(.1, 600); D3.cam = cam; cam.fxPlane(6); G.add(world()); for (const k in cast) { W.men.add(cast[k]); cast[k].yw = null; } W.b.forEach(b => { b.has = false; b.key = null; }); fx = tx = 0; look(1); },
+    close() { D3.cam = D3.pcam; D3.fx.to(D3.root); D3.stageLight(); if (D3.post) D3.post.dof = null; my.hand = my.glove = null; },
+    busy: () => !!(RL.G && !RL.G.over && !RL.frozen()),
+    frame(dt, t) {
+      const g = RL.G; if (!g || !W) return; if (RL.frozen()) dt = 0; if (PZ.titleOn) return; if (who('bukang').parent !== W.men) for (const k in cast) W.men.add(cast[k]); look(dt); uT.value += dt; const w = W.st;
+      if (g.sk > lastSk) { if (g.sk % 10 === 0) { cheer = 1; D3.punch(.8); } else D3.punch(.3); } lastSk = g.sk; cheer = Math.max(RL.fever() ? .9 : 0, cheer - dt * .5); if (cheer > .02) w.cheer(cheer); w.tick(dt);
+      for (const id of g.ring) man(id, who(kindOf(id)), dt || 1e-4); balls(dt, t); marks(dt, t); raccoon(dt || 1e-4);
+      my.hand = D3.toStage(handAt(g.me, a1)); my.glove = D3.toStage(gloveAt(g.me, a1)); const sc = w.screen, p0 = D3.toStage(sc.localToWorld(a1.set(-.5, 0, 0))), p1 = D3.toStage(sc.localToWorld(a1.set(.5, 0, 0))); my.screen = { x: (p0.x + p1.x) / 2 - 180, y: (p0.y + p1.y) / 2 - 149.5, k: Math.hypot(p1.x - p0.x, p1.y - p0.y) / 152 };
+    }
+  });
 })();
