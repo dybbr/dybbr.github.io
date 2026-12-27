@@ -39,7 +39,7 @@
 - view3d.js: 진짜 3D(`../d3x`). `V`(보이는 것)를 읽기만 함 → 점수 · 판은 2D 와 똑같음. 글자 표시(다음 베이스 · 쉼 · 숫자)는 3D 에서도 game.js `marks()` 가 위에 그림
   - 첫 화면에서 경기장 네 가지를 미리 지어 재료(셰이더)를 만들어 둠 → 놀이 도중 멈칫거림 없음. 새 물건을 넣으면 시즌을 돌리며 `D3.R.info.programs.length` 가 늘지 않는지 볼 것
   - 경기장을 바꿀 때 `bye()` 로 앞 경기장을 그래픽 메모리에서 지움
-- 그림: `dev/tiles.py`(블렌더 bpy → 벽 · 바닥 · 베이스), `dev/icons.py`(능력 카드 그림), `dev/pack.py`(한 장으로 묶고 atlas.js 를 씀). 캐릭터는 다른 게임 그림(steal · crossing · numbase)을 모은 것
+- 그림: `dev/tiles.py`(블렌더 bpy → 벽 · 바닥 · 베이스), `dev/icons.py`(능력 카드 그림), `dev/pack.py`(한 장으로 묶고 atlas.js 를 씀). 캐릭터는 다른 게임 그림(steal · crossing · numbase)을 모은 것. 결승 상대 「너구리 감독」은 pack.py 의 `boss()` 가 너구리 그림을 빨간 감독 옷으로 바꾼 것(3D 와 같은 색). chars.webp 를 다시 만들면 game.js · index.html 의 `chars.webp?v=` 도 올릴 것(기기에 받아 둔 옛 그림과 자리표가 어긋남)
 - 대표 그림 key.webp(1280×720) · thumb.webp(960×600)는 게임 3D 화면을 그대로 찍은 것
 
 ## 시험
