@@ -377,10 +377,11 @@
   function end(won) {
     if (S.over) return; S.over = true; PZ.awake(false); const s0 = S, st = S.st, n = S.k + (won ? 1 : 0); drop(); if (won) S.score += PT.cup; hud(); $('#gScore').textContent = PZ.fmt(S.score);
     if (S.mode === 'race') return PZ.race.finish(-S.score, `${PZ.fmt(S.score)}점 · ${won ? '우승' : S.k + 1 + '경기'}`);
-    const daily = S.mode === 'day' && S.seed === today() && !PZ.QS.get('seed'), nb = !S.tut && PZ.best(S.score); if (won) { PZ.sfx.win(); PZ.cheer(.6); PZ.fx.confetti(160); } else { PZ.sfx.lose(); if (nb) PZ.fx.confetti(80); }
+    // 자정을 넘겨 끝내거나 어제 하던 시즌을 이어서 끝내도 팀 순위에 올라감
+    const daily = S.mode === 'day' && S.seed <= today() && !PZ.QS.get('seed'), nb = !S.tut && PZ.best(S.score); if (won) { PZ.sfx.win(); PZ.cheer(.6); PZ.fx.confetti(160); } else { PZ.sfx.lose(); if (nb) PZ.fx.confetti(80); }
     PZ.modal(`<div class="hero" style="background-image:url(../crossing/assets/${won ? 'bk-win' : 'bk-sad'}.webp)"></div><h2>${won ? '시즌 우승!' : '시즌 끝!'}</h2><div class="big">${PZ.fmt(S.score)}점</div>
       <div class="d-tally"><div><small>이긴 경기</small><b>${n} / ${S.list.length}</b></div><div><small>별</small><b>${st.star}개</b></div><div><small>아슬아슬</small><b>${st.near}번</b></div><div><small>날린 수비수</small><b>${st.ko}명</b></div></div>
-      ${mine()}${nb ? '<p><b style="color:var(--gold);font-weight:normal">최고 기록!</b></p>' : ''}<p style="font-size:13.5px;color:var(--sub)">${daily ? '모두 같은 판이에요. 내일은 새 던전이 열려요!' : '연습 시즌은 팀 순위에 안 올라가요.'}</p>
+      ${mine()}${nb ? '<p><b style="color:var(--gold);font-weight:normal">최고 기록!</b></p>' : ''}<p style="font-size:13.5px;color:var(--sub)">${!daily ? '연습 시즌은 팀 순위에 안 올라가요.' : S.seed === today() ? '모두 같은 판이에요. 내일은 새 던전이 열려요!' : '오늘은 새 던전이 열렸어요. 이어서 도전!'}</p>
       <div class="row"><button class="pz-btn ghost" data-a="home">처음 화면</button><button class="pz-btn hot" data-a="again">한 판 더</button></div>`, 'd-m'); if (daily) PZ.rank.submit(s0.score);
   }
   const mine = () => { const k = Object.keys(S.R); return k.length ? `<div class="d-abs">${k.map(q => `<span>${icon(AB[q].ic)}${AB[q].n} <b>${S.R[q]}</b></span>`).join('')}</div>` : ''; };

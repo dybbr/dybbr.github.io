@@ -118,7 +118,7 @@
   function bye(g) { const share = new Set(); for (const v of Object.values(D3.GEO)) if (v && v.isBufferGeometry) share.add(v); else if (v && v.isObject3D) v.traverse(o => o.geometry && share.add(o.geometry)); g.traverse(o => { if (o.isSkinnedMesh) o.skeleton.dispose(); if (o.isSkinnedMesh || o.isSprite) return; if (o.isInstancedMesh) o.dispose(); if (o.geometry && !share.has(o.geometry)) o.geometry.dispose(); }); (g.own || []).forEach(x => x && x.dispose()); }
 
   // ---------- 경기장: 판 둘레 담장 + 바깥 땅 + 관중석 ----------
-  let A = null, BD = null, FX = null, P0 = null, foes = [], team = '', cam = null, curTh = '', curB = null, curWide = null, was = null, intro = 0, win = 0, lastS = null, foc = 1000, items = new Map();
+  let A = null, BD = null, FX = null, P0 = null, foes = [], team = '', cam = null, curTh = '', curB = null, curWide = null, intro = 0, win = 0, lastS = null, mine = null, foc = 1000, items = new Map();
   function sign(txt, col, bg) { return D3.panel(4.1, .78, (g, w, h) => { g.fillStyle = bg; g.beginPath(); g.roundRect(0, 0, w, h, .12); g.fill(); g.strokeStyle = 'rgba(255,255,255,.28)'; g.lineWidth = .03; g.beginPath(); g.roundRect(.05, .05, w - .1, h - .1, .09); g.stroke(); g.font = `.5px ${D3.F.title}`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.lineJoin = 'round'; g.lineWidth = .09; g.strokeStyle = 'rgba(0,0,0,.55)'; g.strokeText(txt, w / 2, h * .54, w - .4); g.fillStyle = col; g.fillText(txt, w / 2, h * .54, w - .4); }, { k: 240, solid: true }); }
   // 땅에 그린 흰 동그라미와 글자 (대기 타석)
   const paint = (s, th) => { const m = new T.Mesh(lie(), mk('pnt' + s + (th === 'dome'), () => new T.MeshStandardMaterial({ map: D3.ctex(512, 512, (c, w) => { c.translate(w / 2, w / 2); c.strokeStyle = c.fillStyle = th === 'dome' ? '#8fa6ff' : '#fffdf4'; c.lineWidth = 16; c.beginPath(); c.arc(0, 0, 232, 0, 7); c.stroke(); c.lineWidth = 5; c.beginPath(); c.arc(0, 0, 206, 0, 7); c.stroke(); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = `124px ${D3.F.title}`; c.fillText(s < 0 ? '대연초' : '부캉이', 0, -6, 370); c.font = `40px ${D3.F.num}`; c.fillText(s < 0 ? 'BASEBALL' : 'GO! GO!', 0, 92); c.globalCompositeOperation = 'destination-out'; const r = D3.rnd(5 + s); for (let i = 0; i < 2600; i++) { c.fillStyle = `rgba(0,0,0,${r() * .5})`; c.fillRect((r() - .5) * w, (r() - .5) * w, 1 + r() * 4, 1 + r() * 4); } }), transparent: true, opacity: .8, roughness: .95, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -4 }))); m.scale.set(2, 1, 2); m.position.set(s * 4.86, -.335, 5.05); m.receiveShadow = true; m.renderOrder = 1; return m; };
@@ -211,9 +211,9 @@
   D3.pz({
     css: `& #game .pz-top { background:linear-gradient(180deg,#05081ee0,#05081e88 70%,#05081e00); }`, noBack: true, back: { mid: .3 },
     build(G) {
-      was = D3.cam; if (!cam) cam = D3.hcam(.5, 260); else D3.cam = cam; cam.fxPlane(6); D3.fx.to(cam.fxG); install(); A = BD = null; curTh = ''; curB = null; curWide = null; lastS = null; intro = 0; win = 0; actors(G);
+      if (!cam) cam = D3.hcam(.5, 260); else D3.cam = cam; cam.fxPlane(6); D3.fx.to(cam.fxG); install(); A = BD = null; curTh = ''; curB = null; curWide = null; lastS = null; intro = 0; win = 0; actors(G);
     },
-    close() { V3.at = V3.top = V3.pick = null; D3.cam = was === cam || !was ? D3.pcam : was; D3.fx.to(D3.root); D3.stageLight(); if (D3.post) D3.post.dof = null; D3.mood(D3.moodName); if (A) bye(A); if (BD) bye(BD); if (FX) bye(FX); A = BD = FX = P0 = null; foes = []; items.clear(); },
+    close() { V3.at = V3.top = V3.pick = null; mine = null; D3.cam = D3.pcam; D3.fx.to(D3.root); D3.stageLight(); if (D3.post) D3.post.dof = null; D3.mood(D3.moodName); if (A) bye(A); if (BD) bye(BD); if (FX) bye(FX); A = BD = FX = P0 = null; foes = []; items.clear(); },
     fit() { curWide = null; },
     busy: () => !!(X.S && X.S.G && !X.S.over && !PZ.isOpen()),
     // 첫 화면에서 쉬는 틈에: 경기장 4가지를 지어 보고, 처음 보는 종류의 재질만 하나씩 준비 (같은 종류는 셰이더를 같이 씀)
@@ -233,7 +233,7 @@
       const c = cur; c.th = TH; c.s = sp * R.s; c.ax = 0; c.ay = 0; c.az = 0; c.yaw = D3.calm ? 0 : D3.ex * .00022; c.sx = R.ox + 180 * R.s; c.sy = R.oy + 580 * R.s - dy;
       if (intro > 0) { intro = Math.max(0, intro - dt / 1.25); const e = D3.ease.inOut(intro); c.th = D3.lerp(TH, .16, e); c.az = -3.4 * e; c.ay = 1.1 * e; c.s *= 1 + .5 * e; c.sy = D3.lerp(c.sy, R.oy + 330 * R.s, e); c.yaw += Math.sin(e * PI) * .12; }
       win = S.over1 && !S.show ? Math.min(1, win + dt / .7) : 0; if (win > 0 && V && !D3.calm) { const e = D3.ease.inOut(win); c.th = D3.lerp(TH, .42, e); c.ax = V.p.x * 0 + (V.p.x - 2.5) * e; c.az = (V.p.y - 3.5) * e; c.ay = .55 * e; c.s *= 1 + .9 * e; c.sy = D3.lerp(c.sy, R.oy + 400 * R.s, e); c.yaw += Math.sin(t * .55) * .3 * e; }
-      if (V && V.shake > .1 && !D3.calm) { c.sx += (Math.random() - .5) * V.shake * R.s; c.sy += (Math.random() - .5) * V.shake * R.s; } if (A.far) A.far.visible = S.show || intro > 0 || win > 0; aim(c, R); D3.sceneLight([-6.5, 15, 7.5], [0, 0, -.4], wide ? 9.5 : 6.6, .02); if (D3.post) D3.post.dof = { z: c.d, r: win > 0 || intro > 0 ? 9 : 6.5, max: win > 0 ? .4 : .5 };
+      if (V && V.shake > .1 && !D3.calm) { c.sx += (Math.random() - .5) * V.shake * R.s; c.sy += (Math.random() - .5) * V.shake * R.s; } if (A.far) A.far.visible = S.show || intro > 0 || win > 0; aim(c, R); mine = () => { D3.cam = cam; D3.sceneLight([-6.5, 15, 7.5], [0, 0, -.4], wide ? 9.5 : 6.6, .02); if (D3.post) D3.post.dof = { z: c.d, r: win > 0 || intro > 0 ? 9 : 6.5, max: win > 0 ? .4 : .5 }; }; mine();
       // 관중 · 친구들
       D3.cheerTick(A, dt); if (S.over1) A.ch = 1; if (V && V.near > .9) A.ch = Math.max(A.ch || 0, .7); const mood = S.over1 || (V && V.p.pose === 'safe') ? 'cheer' : V && V.p.pose === 'out' ? 'sad' : 'idle'; for (const o of A.pals) { o.play(mood); o.tick(dt); }
       if (!V || !S.G && !S.over1 && !V) return; setTeam(V);
@@ -273,4 +273,6 @@
       o.tickT = (dt, t) => { uT.value = t; rc.tick(dt); gb.rotation.y = t * 1.6; gg.position.y = .4 + Math.sin(t * 2.4) * .06; o.position.y = -34 + Math.sin(t * 1.1) * 2.5; o.rotation.y = -.2 + Math.sin(t * .6) * .1; dc.begin(); dc.put(L.at(2, 3), 0, 1, 2, .96); dc.put(L.at(2, 4), 5, 1, 0, .9); dc.put(L.at(3, 4), 8, 1); dc.end(); };
     }
   });
+  // 첫 화면에서 바로 시작하면 같은 장 안에서 첫 화면이 나중에 치워지며 카메라 · 빛을 예전 것으로 돌려놓음 → 그리기 직전에 다시 내 것으로 (안 하면 경기장이 안 보임)
+  D3.view({ frame() { if (mine && D3.cam !== cam) { mine(); D3.fx.to(cam.fxG); } } });
 })();
