@@ -18,12 +18,10 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   D3.calm = calm;
 
-  // ---------- 화질 ----------
-  const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-  const FIXQ = QS.get('3dq');
-  D3.Q = FIXQ != null ? clamp(+FIXQ | 0, 0, 2) : ls('dy3d.q') != null ? clamp(+ls('dy3d.q') | 0, 0, 2) : mem >= 6 && cores >= 8 ? 2 : mem <= 2 ? 0 : 1;
-  let RS = 1;                            // 느리면 먼저 그리는 크기를 줄임 (1 → .85 → .72)
-  const DPR = () => { const a = Math.max(1, L.w * L.h); return Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][D3.Q], Math.sqrt([1.1e6, 2.0e6, 3.6e6][D3.Q] / a)) * RS; };
+  // ---------- 화질: 고르기 · 자동 조절은 pace.js(D3PACE). 모양 화질 Q(0~2)는 켤 때 정하고, 그리는 크기(칸)만 하는 도중에 바뀜 ----------
+  const PC = window.D3PACE; D3.Q = PC.q; D3.AF = [1, 2, 4][D3.Q];      // AF = 비스듬한 바닥 그림을 또렷하게 하는 정도(비등방). 값이 비싸서 바닥에만
+  // 장면을 그리는 배율(s)과 화면 배율(c). 장면은 작게 그리고 마무리 단계(post.js)가 또렷하게 키움
+  const dims = () => { const a = Math.max(1, L.w * L.h), dev = Math.min(window.devicePixelRatio || 1, 3), l = PC.l, s = Math.min(dev, Math.sqrt(l.px / a)); PC.full = a * dev * dev; return { s, c: D3.Q && D3.post && l.fx > 2 ? Math.min(dev, Math.max(s, Math.min(s * 1.7, Math.sqrt(3.7e6 / a)))) : s }; };
   D3.FREEZE = QS.has('3dfreeze');       // 시험: 저절로 안 그림 → D3.step(초) 로 한 장씩
 
   // ---------- 켜기 ----------
@@ -32,7 +30,7 @@
   D3.view = def => { D3.views.push(def); };
   D3.start = async () => {
     const cv = D3.cv = document.createElement('canvas'); cv.id = 'd3cv'; cv.setAttribute('aria-hidden', 'true');
-    const R = D3.R = new T.WebGLRenderer({ canvas: cv, antialias: D3.Q > 0 && !D3.post, alpha: false, powerPreference: 'default', stencil: false });
+    const R = D3.R = new T.WebGLRenderer({ canvas: cv, antialias: D3.Q < 1 || !D3.post, alpha: false, powerPreference: 'high-performance', stencil: false });
     R.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = T.SRGBColorSpace;
     R.shadowMap.enabled = D3.Q > 0; R.shadowMap.type = T.PCFShadowMap;
     D3.scene = new T.Scene(); D3.cam = D3.pcam = new T.PerspectiveCamera(40, 1, 60, 9000);
@@ -48,17 +46,23 @@
     D3.on = true;
     for (const v of D3.views) v.init && v.init();
     tilt();
-    D3.enrich(D3.scene); try { if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); R.compile(D3.scene, D3.cam); R.setRenderTarget(null); } catch (e) {}
-    last = performance.now(); if (!D3.FREEZE) raf = requestAnimationFrame(loop); else D3.step(1 / 60);
+    D3.fx.warm(); const gh = ghosts(); D3.enrich(D3.scene); try { if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); R.compile(D3.scene, D3.cam); R.setRenderTarget(null); } catch (e) {}
+    if (D3.FREEZE) D3.step(1 / 60); else { PC.calib(R.getContext(), () => D3.step(1 / 240)); D3.step(1 / 240); PC.reset(); next(); }
+    D3.root.remove(gh);
+    kit(); for (const v of D3.views) if (v.prep) D3.prep(...v.prep());
     window.dispatchEvent(new Event('d3on'));
   };
   D3.stop = () => {
-    if (D3.dead) return; D3.dead = true; D3.on = false; cancelAnimationFrame(raf);
+    if (D3.dead) return; D3.dead = true; D3.on = false; halt();
     document.documentElement.classList.remove('d3'); D3.styleEl && D3.styleEl.remove(); D3.cv && D3.cv.remove();
     for (const v of D3.views) try { v.off && v.off(); } catch (e) {}
     window.dispatchEvent(new Event('d3off'));
     try { D3.R && D3.R.dispose(); } catch (e) {}
   };
+
+  // 2D 로 잠깐 물러나기 ↔ 다시 3D (스위치): 만들어 둔 3D 는 그대로 두고 그리기만 멈춤 → 다시 켤 때 기다림 없음
+  D3.sleep = () => { if (D3.dead || !D3.on) return; D3.on = false; halt(); document.documentElement.classList.remove('d3'); D3.styleEl.remove(); D3.cv.style.display = 'none'; for (const v of D3.views) try { v.off && v.off(); } catch (e) {} window.dispatchEvent(new Event('d3off')); };
+  D3.resume = () => { if (D3.dead || D3.on) return; D3.on = true; document.head.append(D3.styleEl); document.documentElement.classList.add('d3'); D3.cv.style.display = 'block'; for (const v of D3.views) try { v.back && v.back(); } catch (e) {} fit(); PC.reset(); if (!D3.FREEZE) next(); else D3.step(1 / 60); D3.wake(2); window.dispatchEvent(new Event('d3on')); };
 
   // ---------- 화면 맞춤 ----------
   //   D3.host() → { el: 캔버스를 넣을 곳, w, h: 그 크기(css px), s: 무대 배율, ox, oy: 무대 왼쪽 위 자리 }
@@ -68,10 +72,11 @@
     if (D3.cv.parentNode !== h.el) h.el.prepend(D3.cv);
     Object.assign(L, { w: h.w, h: h.h, s: h.s, ox: h.ox, oy: h.oy });
     L.x0 = -L.ox / L.s; L.y0 = -L.oy / L.s; L.x1 = L.x0 + L.w / L.s; L.y1 = L.y0 + L.h / L.s; L.cx = (L.x0 + L.x1) / 2; L.cy = (L.y0 + L.y1) / 2;
-    D3.R.setPixelRatio(DPR()); D3.R.setSize(L.w, L.h, false); if (D3.post) D3.post.size(L.w * DPR(), L.h * DPR()); D3.cv.style.width = L.w + 'px'; D3.cv.style.height = L.h + 'px';
+    res(); D3.cv.style.width = L.w + 'px'; D3.cv.style.height = L.h + 'px';
     D3.wake(1.5); for (const v of D3.views) v.fit && v.fit(L);
   }
-  D3.fit = fit;
+  function res() { if (!L.w) return; const d = dims(); PC.px = L.w * L.h * d.s * d.s; D3.R.setPixelRatio(d.c); D3.R.setSize(L.w, L.h, false); if (D3.post) { D3.post.k = d.s; D3.post.size(L.w * d.c, L.h * d.c, L.w * d.s, L.h * d.s, PC.l); } }
+  PC.apply = res; PC.slow = () => window.D3BOOT.tooSlow(); D3.fit = fit;
   // 무대 좌표(px, 아래가 +) → 3D 자리. 3D 는 x 오른쪽 · y 위 · z 보는 사람 쪽
   D3.v = (x, y, z = 0, o) => (o || new T.Vector3()).set(x, -y, z);
   D3.eyeBase = { x: null, y: null };     // 눈 자리(무대 좌표). null = 화면 가운데
@@ -175,34 +180,33 @@
   }
 
   // ---------- 한 장 그리기 ----------
-  let raf = 0, last = 0, awakeT = 2, idleAcc = 0; const ms = []; let slowT = 0;
+  let raf = 0, turn = 0, awakeT = 2, calmT = 20;
   D3.wake = s => { awakeT = Math.max(awakeT, s || .5); };
-  addEventListener('pointerdown', () => D3.wake(1.5), true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
-  D3.idleFps = 24;                      // 아무 일 없을 때 초당 장 수 (게임이 늘 움직이면 view.busy() 가 true)
+  addEventListener('pointerdown', () => { D3.wake(1.5); calmT = 20; }, true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
+  D3.idleFps = 30;                      // 첫 화면처럼 아무 일 없을 때: 처음 20초(누를 때마다 다시)는 60장, 그 뒤엔 30장으로 쉬어 배터리를 아낌 (게임이 늘 움직이면 view.busy() 가 true)
+  // 한 박자 안에서 3D 는 게임 시계보다 뒤에 그려야 방금 누른 것이 바로 보임 → 가끔(그리고 누를 때마다) 줄을 맨 뒤로 다시 섬
+  const tail = new MessageChannel(); tail.port1.onmessage = () => { if (D3.on && !raf) raf = requestAnimationFrame(loop); };
+  const next = () => { if (++turn % 60) raf = requestAnimationFrame(loop); else { raf = 0; tail.port2.postMessage(0); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  addEventListener('click', () => { if (D3.on && raf && !D3.FREEZE) { halt(); turn = 0; tail.port2.postMessage(0); } }, true);
   function loop(now) {
-    raf = requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
-    let dt = (now - last) / 1000; const busy = awakeT > 0 || D3.views.some(v => v.busy && v.busy());
-    if (!busy && dt < 1 / D3.idleFps - .004) return;
-    if (dt < 1 / 75) return; last = now; const raw = dt; dt = Math.min(dt, .05); awakeT -= dt; D3.step(dt); if (busy) gauge(raw);
+    next(); if (document.hidden) { PC.reset(); return; } let busy = awakeT > 0; for (let i = 0; !busy && i < D3.views.length; i++) { const v = D3.views[i]; if (v.busy && v.busy()) busy = true; }
+    PC.idle = 1 / (calmT > 0 && D3.idleFps > 20 ? 60 : D3.idleFps); const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; calmT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
   }
   // 화면을 나눠 그릴 때 자르는 칸(가위)을 마무리용 그림판에도 똑같이
-  function split(R) { const t = D3.post.target(), k = R.getPixelRatio(), a = R.setScissorTest, b = R.setScissor; R.setScissorTest = v => { t.scissorTest = v; R.setRenderTarget(t); }; R.setScissor = (x, y, w, h) => { t.scissor.set(x * k, y * k, w * k, h * k); R.setRenderTarget(t); }; try { D3.draw(R); } finally { delete R.setScissorTest; delete R.setScissor; if (R.setScissorTest !== a) { R.setScissorTest = a; R.setScissor = b; } t.scissorTest = false; } }
-  let enT = 0;
-  D3.step = dt => {
+  function split(R) { const t = D3.post.target(), k = D3.post.k, a = R.setScissorTest, b = R.setScissor; R.setScissorTest = v => { t.scissorTest = v; R.setRenderTarget(t); }; R.setScissor = (x, y, w, h) => { t.scissor.set(x * k, y * k, w * k, h * k); R.setRenderTarget(t); }; try { D3.draw(R); } finally { delete R.setScissorTest; delete R.setScissor; if (R.setScissorTest !== a) { R.setScissorTest = a; R.setScissor = b; } t.scissorTest = false; } }
+  // 타격감: 치고 받고 터지는 순간 화면이 아주 짧게 번쩍 · 톡 당겨짐 (0.2초). 자리 · 판정과 상관없는 눈 효과
+  let pk = 0; D3.punch = (k = .6) => { pk = Math.max(pk, Math.min(1, k)); D3.wake(.4); }; const PM = new T.Matrix4(), PI2 = new T.Matrix4();
+  let enT = 0, inStep = false;
+  D3.step = dt => { if (inStep) return; inStep = true; try { step(dt); } finally { inStep = false; } };      // 그리는 도중에 다시 부르면(사진 찍기) 건너뜀
+  const step = dt => {
     if ((enT -= dt) < 0) { enT = .4; D3.enrich(D3.scene); }
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
     for (const v of D3.views) v.frame && v.frame(dt, D3.t);
     for (let i = 0; i < mirrors.length; i++) { if (mirrors[i].dead) mirrors.splice(i--, 1); else mirrors[i].tick(dt); } tweens(dt); FX.tick(dt);
+    const c = D3.cam, hit = pk > .02; D3.pk = hit ? pk : 0; if (hit) { pk *= Math.exp(-11 * dt); if (!calm && !D3.draw) { const e = c.projectionMatrix.elements, z = 1 + pk * .016; PM.copy(c.projectionMatrix); PI2.copy(c.projectionMatrixInverse); e[0] *= z; e[8] *= z; e[5] *= z; e[9] *= z; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } }
     if (D3.post && D3.post.on) D3.post.render(D3.draw ? split : R => R.render(D3.scene, D3.cam)); else if (D3.draw) D3.draw(D3.R); else D3.R.render(D3.scene, D3.cam);      // D3.draw = 화면을 나눠 그리는 게임(둘이서 대결)이 직접 그리기
+    if (hit && !calm && !D3.draw) { c.projectionMatrix.copy(PM); c.projectionMatrixInverse.copy(PI2); }
   };
-  // 느리면 화질을 한 칸씩 내리고, 가장 낮은 화질에서도 버거우면 2D 로
-  function gauge(dt) {
-    if (FIXQ != null || dt > .4) return; ms.push(dt); if (ms.length < 90) return; ms.sort((a, b) => a - b); const med = ms[45], p85 = ms[76]; ms.length = 0;
-    if (med < 1 / 42 && p85 < 1 / 28) { slowT = 0; return; }
-    if (++slowT < 2) return; slowT = 0; if (D3.Q > 0 && RS > .75) { RS = RS > .9 ? .85 : .72; fit(); return; } RS = 1;
-    if (D3.Q > 0) { D3.Q--; ls('dy3d.q', String(D3.Q)); D3.R.shadowMap.enabled = D3.Q > 0; key.castShadow = D3.Q > 0; D3.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); fit(); for (const v of D3.views) v.quality && v.quality(D3.Q); }
-    else if (med > 1 / 20) { window.D3BOOT.markSlow(); D3.stop(); if (window.PZ && PZ.toast) PZ.toast('이 폰에서는 2D 화면으로 할게요', 1800); }
-  }
 
   // ---------- 짧은 움직임 ----------
   const TW = [];
@@ -211,9 +215,9 @@
 
   // ---------- 그림(텍스처) ----------
   D3.canvas = (w, h, draw) => { const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); return c; };
-  D3.ctex = (w, h, draw, o = {}) => { const t = new T.CanvasTexture(D3.canvas(w, h, draw)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = D3.Q ? 4 : 1; if (o.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; };
+  D3.ctex = (w, h, draw, o = {}) => { const t = new T.CanvasTexture(D3.canvas(w, h, draw)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = D3.Q > 1 ? 2 : 1; if (o.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; };
   const TX = {};
-  D3.tex = (url, o = {}) => TX[url] || (TX[url] = (() => { const t = new T.TextureLoader().load(url, () => D3.wake(.5)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = 4; if (o.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; })());
+  D3.tex = (url, o = {}) => TX[url] || (TX[url] = (() => { const t = new T.TextureLoader().load(url, () => D3.wake(.5)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = D3.Q > 1 ? 2 : 1; if (o.repeat) { t.wrapS = t.wrapT = T.RepeatWrapping; } return t; })());
   const img = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
   D3.img = img;
   D3.F = { title: '"PZTitle","Black Han Sans","PZText",sans-serif', text: '"PZText","Jua",sans-serif', num: '"PZNum","Russo One","PZTitle",sans-serif' };
@@ -335,6 +339,28 @@
   // 자리로 부드럽게: 처음이면 바로, 아니면 살짝 늦게 따라감
   D3.follow = (ob, x, y, z, dt, first, rate = 26) => { const p = ob.position; if (first) { p.set(x, -y, z); return; } p.x = D3.damp(p.x, x, rate, dt); p.y = D3.damp(p.y, -y, rate, dt); p.z = D3.damp(p.z, z, rate * .6, dt); };
 
+  // ---------- 미리 만들기 ----------
+  //   처음 보는 재질이 나오면 그 순간 셰이더(그림 그리는 작은 프로그램)를 새로 만드느라 멈칫함 → 첫 화면에서 쉬는 틈에 하나씩 만들어 둠
+  //   D3.prep(() => 물체, …) 게임별로 「시작한 뒤에야 처음 나오는 것」을 더 넣을 수 있음
+  const prepQ = []; let prepT = 0;
+  const prepOne = () => {
+    prepT = 0; if (D3.dead || !prepQ.length) return;
+    if (D3.on && !document.hidden) { const R = D3.R, old = R.getRenderTarget(); try { const o = prepQ.shift()(); if (D3.post && D3.post.on) R.setRenderTarget(D3.post.target()); if (o) [].concat(o).forEach(q => R.compile(q, D3.cam, D3.scene)); } catch (e) { console.warn('[3D] 미리 만들기', e && e.message); } R.setRenderTarget(old); }
+    prepT = setTimeout(prepOne, 50);
+  };
+  D3.prep = (...f) => { prepQ.push(...f); if (!prepT && !D3.FREEZE) prepT = setTimeout(prepOne, 600); }; D3.prepLeft = () => prepQ.length;
+  // 그림자용 셰이더는 진짜로 그려야 만들어짐 → 보이지 않는 크기로 처음 몇 장에만 끼워 둠
+  const ghosts = () => {
+    const g = new T.Group(), b = new T.PlaneGeometry(1, 1), tx = D3.ctex(4, 4, () => {}), I = (m, c) => { const o = new T.InstancedMesh(b, m, 1); o.setMatrixAt(0, new T.Matrix4()); c && o.setColorAt(0, new T.Color('#fff')); return o; };
+    for (const side of [T.FrontSide, T.DoubleSide]) for (const o of [{}, { map: tx }, { map: tx, alphaTest: .5 }]) { const m = new T.MeshBasicMaterial({ side, ...o }); g.add(new T.Mesh(b, m), I(m), I(m, 1)); }
+    g.scale.setScalar(1e-5); g.traverse(o => { o.castShadow = true; o.frustumCulled = false; }); D3.root.add(g); return g;
+  };
+  function kit() {                      // 거의 모든 게임이 도중에 꺼내 쓰는 재질 묶음
+    const g = new T.PlaneGeometry(1, 1), tx = D3.ctex(8, 8, () => {}), one = (m, k) => { const o = k ? new T.InstancedMesh(g, m, 1) : new T.Mesh(g, m); if (k > 1) o.setColorAt(0, new T.Color('#fff')); o.castShadow = o.receiveShadow = !m.isMeshBasicMaterial; return o; };
+    const B = (o, ...k) => () => k.map(n => one(new T.MeshBasicMaterial({ toneMapped: false, ...o }), n)), S = (o, ...k) => () => k.map(n => one(new T.MeshStandardMaterial(o), n)), P = (o, ...k) => () => k.map(n => one(D3.mat('kit' + JSON.stringify(Object.keys(o)), { clearcoat: .7, ...o }, true), n)), D = { side: T.DoubleSide }, A = { transparent: true, depthWrite: false };
+    D3.prep(() => D3.ball(), () => one(D3.ballMat('white'), 1), () => [one(D3.ballMat('gold'), 0), one(D3.ballMat('gold'), 1)], () => D3.hasGlove && D3.hasGlove() && D3.glove(1), () => D3.halo(), P({}, 0), P({}, 1), P({ map: tx }, 0), P({ map: tx }, 1), B({}, 0, 1), B({ vertexColors: true }, 0), B(A, 0, 1), B({ ...A, map: tx }, 0), B({ ...A, map: tx, ...D }, 0), B({ ...A, ...D }, 0), B({ toneMapped: true, ...A }, 0), S({}, 0, 1, 2), S({ map: tx }, 0), S({ map: tx, ...A }, 0), S(A, 0), S({ map: tx, normalMap: tx }, 1, 2));
+  }
+
   // ---------- 효과: 3D 색종이 · 불꽃 · 흙먼지 · 고리 ----------
   const FX = D3.fx = (() => {
     const COL = ['#ffd23f', '#ff3b6b', '#38e8ff', '#3fe07a', '#ffffff', '#ff8a1f', '#a77bff'].map(c => new T.Color(c)), N = 260, P = []; let conf, dots, bits, n = 0; const m4 = new T.Matrix4(), q = new T.Quaternion(), eu = new T.Euler(), sc = new T.Vector3(), ps = new T.Vector3(), cc = new T.Color();
@@ -348,12 +374,14 @@
     const col = c => c instanceof T.Color ? c : new T.Color(c);
     return {
       COL, add, to(g) { par = g; if (conf) g.add(conf, dots, bits); },      // 다른 묶음(다른 단위 장면)에 띄우기
-      sparks(x, y, n = 18, cols, z = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
-      confetti(n = 90) { for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
+      // 처음 터지는 순간에 멈칫하지 않게: 보이지 않는 크기(0)로 한 번 그려 셰이더를 미리 만들어 둠
+      warm() { mk(); sc.setScalar(0); for (const x of [conf, dots, bits]) { x.setMatrixAt(0, m4.compose(ps.set(0, 0, 0), q.identity(), sc)); x.instanceMatrix.needsUpdate = true; x.count = 1; } n = 1; },
+      sparks(x, y, n = 18, cols, z = 30) { if (n > 7) D3.punch(.25 + Math.min(.6, n / 50)); for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
+      confetti(n = 90) { D3.punch(.7); for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
       dust(x, y, n = 8, c = '#d6a068', z = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; add({ x, y, z, vx: Math.cos(a) * (40 + Math.random() * 90), vy: -20 - Math.random() * 60, vz: Math.sin(a) * 90, g: 90, drag: .92, life: .4 + Math.random() * .35, s: 3 + Math.random() * 5, k: 1, a: .5, c: col(c) }); } },
       // 깨진 조각 (작은 상자)
-      chunks(x, y, n = 8, c = '#ffffff', { z = 10, s = 5, v = 190, g = 720, life = .8 } = {}) { const k = col(c); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, w = v * (.35 + Math.random()); add({ x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 8, z, vx: Math.cos(a) * w, vy: Math.sin(a) * w - 90, vz: 40 + Math.random() * 230, g, life: life * (.6 + Math.random() * .7), s: s * (.5 + Math.random() * .8), k: 2, vr: 5 + Math.random() * 12, c: k }); } },
-      ring(x, y, c = '#ffd23f', z = 20) { for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; add({ x, y, z, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, g: 0, drag: .93, life: .5, s: 3, k: 1, c: col(c) }); } },
+      chunks(x, y, n = 8, c = '#ffffff', { z = 10, s = 5, v = 190, g = 720, life = .8 } = {}) { D3.punch(.35); const k = col(c); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, w = v * (.35 + Math.random()); add({ x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 8, z, vx: Math.cos(a) * w, vy: Math.sin(a) * w - 90, vz: 40 + Math.random() * 230, g, life: life * (.6 + Math.random() * .7), s: s * (.5 + Math.random() * .8), k: 2, vr: 5 + Math.random() * 12, c: k }); } },
+      ring(x, y, c = '#ffd23f', z = 20) { D3.punch(.45); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; add({ x, y, z, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, g: 0, drag: .93, life: .5, s: 3, k: 1, c: col(c) }); } },
       tick(dt) {
         if (!conf || (!P.length && !n)) return; let a = 0, b = 0, e = 0;
         for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if ((p.t += dt) >= p.life) { P.splice(i, 1); continue; } const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vz *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rx += p.vr * dt; p.ry += p.vr * .7 * dt; }

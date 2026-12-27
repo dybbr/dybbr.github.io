@@ -18,11 +18,9 @@
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   D3.calm = calm;
 
-  // ---------- 화질 ----------
-  const mem = navigator.deviceMemory || 4, cores = navigator.hardwareConcurrency || 4;
-  const FIXQ = QS.get('3dq');
-  D3.Q = FIXQ != null ? clamp(+FIXQ | 0, 0, 2) : ls('dy3d.q') != null ? clamp(+ls('dy3d.q') | 0, 0, 2) : mem >= 6 && cores >= 8 ? 2 : mem <= 2 ? 0 : 1;
-  const DPR = () => Math.min(window.devicePixelRatio || 1, [1, 1.5, 2][D3.Q]);
+  // ---------- 화질: 고르기 · 자동 조절은 ../d3x/pace.js(D3PACE). 모양 화질 Q(0~2)는 켤 때 정하고, 그리는 크기(칸)만 하는 도중에 바뀜 ----------
+  const PC = window.D3PACE; D3.Q = PC.q;
+  D3.dims = () => { const a = Math.max(1, L.w * L.h), dev = Math.min(window.devicePixelRatio || 1, 3), l = PC.l, s = Math.min(dev, Math.sqrt(l.px / a)); PC.full = a * dev * dev; PC.px = a * s * s; return { s, c: l.fx > 2 ? Math.min(dev, Math.max(s, Math.min(s * 1.7, Math.sqrt(3.7e6 / a)))) : s }; };      // s 장면을 그리는 배율 · c 화면(캔버스) 배율
   D3.FREEZE = QS.has('3dfreeze');       // 시험: 저절로 안 그림 → D3.step(초) 로 한 장씩
 
   // ---------- 켜기 ----------
@@ -31,7 +29,7 @@
   D3.view = def => { D3.views.push(def); };
   D3.start = async () => {
     const cv = D3.cv = document.createElement('canvas'); cv.id = 'd3cv'; cv.setAttribute('aria-hidden', 'true');
-    const R = D3.R = new T.WebGLRenderer({ canvas: cv, antialias: D3.Q > 0, alpha: false, powerPreference: 'default', stencil: false });
+    const R = D3.R = new T.WebGLRenderer({ canvas: cv, antialias: D3.Q > 0, alpha: false, powerPreference: 'high-performance', stencil: false });
     R.toneMapping = T.NeutralToneMapping || T.ACESFilmicToneMapping; R.toneMappingExposure = 1.0; R.outputColorSpace = T.SRGBColorSpace;
     R.shadowMap.enabled = D3.Q > 0; R.shadowMap.type = T.PCFShadowMap;
     D3.scene = new T.Scene(); D3.cam = D3.pcam = new T.PerspectiveCamera(40, 1, 60, 9000);
@@ -48,16 +46,20 @@
     for (const v of D3.views) v.init && v.init();
     tilt();
     try { R.compile(D3.scene, D3.cam); } catch (e) {}
-    last = performance.now(); if (!D3.FREEZE) raf = requestAnimationFrame(loop); else D3.step(1 / 60);
+    if (D3.FREEZE) D3.step(1 / 60); else { PC.calib(R.getContext(), () => D3.step(1 / 240)); D3.step(1 / 240); PC.reset(); next(); }
     window.dispatchEvent(new Event('d3on'));
   };
   D3.stop = () => {
-    if (D3.dead) return; D3.dead = true; D3.on = false; cancelAnimationFrame(raf);
+    if (D3.dead) return; D3.dead = true; D3.on = false; halt();
     document.documentElement.classList.remove('d3'); D3.styleEl && D3.styleEl.remove(); D3.cv && D3.cv.remove();
     for (const v of D3.views) try { v.off && v.off(); } catch (e) {}
     window.dispatchEvent(new Event('d3off'));
     try { D3.R && D3.R.dispose(); } catch (e) {}
   };
+
+  // 2D 로 잠깐 물러나기 ↔ 다시 3D (스위치): 만들어 둔 3D 는 그대로 두고 그리기만 멈춤 → 다시 켤 때 기다림 없음
+  D3.sleep = () => { if (D3.dead || !D3.on) return; D3.on = false; halt(); document.documentElement.classList.remove('d3'); D3.styleEl.remove(); D3.cv.style.display = 'none'; for (const v of D3.views) try { v.off && v.off(); } catch (e) {} window.dispatchEvent(new Event('d3off')); };
+  D3.resume = () => { if (D3.dead || D3.on) return; D3.on = true; document.head.append(D3.styleEl); document.documentElement.classList.add('d3'); D3.cv.style.display = 'block'; for (const v of D3.views) try { v.back && v.back(); } catch (e) {} fit(); PC.reset(); if (!D3.FREEZE) next(); else D3.step(1 / 60); D3.wake(2); window.dispatchEvent(new Event('d3on')); };
 
   // ---------- 화면 맞춤 ----------
   //   D3.host() → { el: 캔버스를 넣을 곳, w, h: 그 크기(css px), s: 무대 배율, ox, oy: 무대 왼쪽 위 자리 }
@@ -67,10 +69,11 @@
     if (D3.cv.parentNode !== h.el) h.el.prepend(D3.cv);
     Object.assign(L, { w: h.w, h: h.h, s: h.s, ox: h.ox, oy: h.oy });
     L.x0 = -L.ox / L.s; L.y0 = -L.oy / L.s; L.x1 = L.x0 + L.w / L.s; L.y1 = L.y0 + L.h / L.s; L.cx = (L.x0 + L.x1) / 2; L.cy = (L.y0 + L.y1) / 2;
-    D3.R.setPixelRatio(DPR()); D3.R.setSize(L.w, L.h, false); D3.cv.style.width = L.w + 'px'; D3.cv.style.height = L.h + 'px';
+    res(); D3.cv.style.width = L.w + 'px'; D3.cv.style.height = L.h + 'px';
     D3.wake(1.5); for (const v of D3.views) v.fit && v.fit(L);
   }
-  D3.fit = fit;
+  function res() { if (!L.w) return; const d = D3.dims(); if (D3.sizer) return D3.sizer(d, PC.l); D3.R.setPixelRatio(d.s); D3.R.setSize(L.w, L.h, false); }
+  PC.apply = res; PC.slow = () => window.D3BOOT.tooSlow(); D3.fit = fit;
   // 무대 좌표(px, 아래가 +) → 3D 자리. 3D 는 x 오른쪽 · y 위 · z 보는 사람 쪽
   D3.v = (x, y, z = 0, o) => (o || new T.Vector3()).set(x, -y, z);
   D3.eyeBase = { x: null, y: null };     // 눈 자리(무대 좌표). null = 화면 가운데
@@ -167,15 +170,17 @@
   }
 
   // ---------- 한 장 그리기 ----------
-  let raf = 0, last = 0, awakeT = 2, idleAcc = 0; const ms = []; let slowT = 0;
+  let raf = 0, turn = 0, awakeT = 2, calmT = 20;
   D3.wake = s => { awakeT = Math.max(awakeT, s || .5); };
-  addEventListener('pointerdown', () => D3.wake(1.5), true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
-  D3.idleFps = 24;                      // 아무 일 없을 때 초당 장 수 (게임이 늘 움직이면 view.busy() 가 true)
+  addEventListener('pointerdown', () => { D3.wake(1.5); calmT = 20; }, true); addEventListener('pointermove', () => D3.wake(.5), true); addEventListener('keydown', () => D3.wake(1.5), true);
+  D3.idleFps = 30;                      // 첫 화면처럼 아무 일 없을 때: 처음 20초(누를 때마다 다시)는 60장, 그 뒤엔 30장으로 쉬어 배터리를 아낌 (게임이 늘 움직이면 view.busy() 가 true)
+  // 한 박자 안에서 3D 는 게임 시계보다 뒤에 그려야 방금 누른 것이 바로 보임 → 가끔(그리고 누를 때마다) 줄을 맨 뒤로 다시 섬
+  const tail = new MessageChannel(); tail.port1.onmessage = () => { if (D3.on && !raf) raf = requestAnimationFrame(loop); };
+  const next = () => { if (++turn % 60) raf = requestAnimationFrame(loop); else { raf = 0; tail.port2.postMessage(0); } }, halt = () => { cancelAnimationFrame(raf); raf = 0; };
+  addEventListener('click', () => { if (D3.on && raf && !D3.FREEZE) { halt(); turn = 0; tail.port2.postMessage(0); } }, true);
   function loop(now) {
-    raf = requestAnimationFrame(loop); if (document.hidden) { last = now; return; }
-    let dt = (now - last) / 1000; const busy = awakeT > 0 || D3.views.some(v => v.busy && v.busy());
-    if (!busy && dt < 1 / D3.idleFps - .004) return;
-    if (dt < 1 / 75) return; last = now; const raw = dt; dt = Math.min(dt, .05); awakeT -= dt; D3.step(dt); if (busy) gauge(raw);
+    next(); if (document.hidden) { PC.reset(); return; } let busy = awakeT > 0; for (let i = 0; !busy && i < D3.views.length; i++) { const v = D3.views[i]; if (v.busy && v.busy()) busy = true; }
+    PC.idle = 1 / (calmT > 0 && D3.idleFps > 20 ? 60 : D3.idleFps); const dt = PC.tick(now, busy); if (!dt) return; awakeT -= dt; calmT -= dt; D3.step(dt); PC.mark(D3.R.getContext(), performance.now() - now);
   }
   D3.step = dt => {
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
@@ -183,14 +188,6 @@
     for (let i = 0; i < mirrors.length; i++) { if (mirrors[i].dead) mirrors.splice(i--, 1); else mirrors[i].tick(dt); } tweens(dt); FX.tick(dt);
     if (D3.draw) D3.draw(D3.R); else D3.R.render(D3.scene, D3.cam);      // D3.draw = 화면을 나눠 그리는 게임(둘이서 대결)이 직접 그리기
   };
-  // 느리면 화질을 한 칸씩 내리고, 가장 낮은 화질에서도 버거우면 2D 로
-  function gauge(dt) {
-    if (FIXQ != null || dt > .4) return; ms.push(dt); if (ms.length < 90) return; ms.sort((a, b) => a - b); const med = ms[45], p85 = ms[76]; ms.length = 0;
-    if (med < 1 / 42 && p85 < 1 / 28) { slowT = 0; return; }
-    if (++slowT < 2) return; slowT = 0;
-    if (D3.Q > 0) { D3.Q--; ls('dy3d.q', String(D3.Q)); D3.R.shadowMap.enabled = D3.Q > 0; key.castShadow = D3.Q > 0; D3.scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); fit(); for (const v of D3.views) v.quality && v.quality(D3.Q); }
-    else if (med > 1 / 20) { window.D3BOOT.markSlow(); D3.stop(); if (window.PZ && PZ.toast) PZ.toast('이 폰에서는 2D 화면으로 할게요', 1800); }
-  }
 
   // ---------- 짧은 움직임 ----------
   const TW = [];

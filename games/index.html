@@ -81,11 +81,12 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
 .vc .dots { display:flex; justify-content:center; gap:10px; padding:4px 0 6px; } .vc .dots i { width:10px; height:10px; border-radius:50%; background:#ffffff33; } .vc .dots i.on { background:var(--cy); width:26px; border-radius:5px; }
 .vc .hint { text-align:center; color:var(--sub); font-size:13px; }
 .vc .nav { display:none; } @media (min-width:900px) { .vc .nav { display:flex; justify-content:center; gap:12px; padding-top:6px; } .vc .nav button { min-width:54px; min-height:48px; border-radius:12px; border:1px solid var(--line); background:#ffffff10; color:#fff; font-size:20px; } }
+.dim { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 16px; margin:4px 0 18px; padding:12px 16px; border-radius:16px; border:1px solid var(--line); background:#0d1330; } .dim .tx { flex:1 1 190px; min-width:0; } .dim .tx b { display:block; font-size:16px; } .dim .tx span { display:block; margin-top:3px; color:var(--sub); font-size:13px; line-height:1.4; } .dim .sw3d { margin:0; }
 </style>
 </head>
 <body>
 <div id="app"></div>
-<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gt3d" class="gthide" hidden></div><div id="gtHide" class="gthide" hidden></div></footer>
+<footer>대연초 야구부 · 게임은 휴대폰·태블릿·PC에서 모두 할 수 있어요<div id="gtHide" class="gthide" hidden></div></footer>
 <script>
 // [D17-01] 게임 목록을 켜 둔 채 오래(30분 넘게) 다른 데 있다 돌아오면 한 번 새로 고침 → 새 게임 · 바뀐 목록이 바로 보이게 (목록 화면이라 하던 게임은 없음)
 (function () {
@@ -95,20 +96,6 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
     if (hiddenAt && Date.now() - hiddenAt > LONG) location.reload();
   });
   window.addEventListener('pageshow', function (e) { if (e.persisted) location.reload(); });   // 뒤로 가기로 돌아올 때 옛 화면 그대로 꺼내지 않게
-})();
-</script>
-<script>
-// [D53-02] 게임 화면 3D ↔ 2D (../d3/boot.js 와 같은 저장: dy3d = 'off' 직접 끔 · dy3d.slow = 느린 폰이라 저절로 꺼진 날짜, 30일 뒤 다시 시도). 점수 · 기록은 어느 쪽이든 같음
-(function () {
-  const el = document.getElementById('gt3d'); let ls = null; try { ls = localStorage; ls.getItem('dy3d'); } catch (e) { return; }
-  try { if (!document.createElement('canvas').getContext('webgl2')) return; } catch (e) { return; }
-  const draw = () => {
-    const off = ls.getItem('dy3d') === 'off', slow = !off && Date.now() - (+ls.getItem('dy3d.slow') || 0) < 30 * 864e5;
-    el.innerHTML = (off ? '게임 화면을 2D 로 해 두었어요 · ' : slow ? '이 폰에서는 느려서 2D 로 바꿔 두었어요 · ' : '게임 화면이 느리거나 폰이 뜨거워지나요? ') + '<button type="button">' + (off || slow ? '🧊 3D 로 보기' : '2D 로 바꾸기') + '</button>';
-    el.querySelector('button').onclick = () => { try { if (off || slow) { ls.removeItem('dy3d'); ls.removeItem('dy3d.slow'); ls.removeItem('dy3d.q'); } else ls.setItem('dy3d', 'off'); } catch (e) {} draw(); };
-    el.hidden = false;
-  };
-  draw();
 })();
 </script>
 <script>
@@ -128,6 +115,7 @@ footer { text-align:center; color:#6f7aa6; font-size:12px; padding:20px 16px cal
   draw();
 })();
 </script>
+<script src="sw3d.js?v=1"></script>
 <script>
 // [D6-06] 게임 모음 (하코 선택 B안: 큰 배너 + 게임 목록, ?v=a·c 는 다른 시안). 게임이 늘면 GAMES에 한 줄 추가 (hidden:true 로 숨김), 배너는 맨 앞 게임
 const GAMES = [
@@ -198,6 +186,18 @@ const R = {
   },
 };
 document.getElementById('app').innerHTML = R[V]();
+// [D57-01] 게임 화면 2D ↔ 3D 한꺼번에 고르기 (게임마다 따로 고르는 스위치와 같은 저장: sw3d.js). 점수 · 순위는 어느 쪽이든 같음
+(function () {
+  const S = window.SW3D, main = document.querySelector('#app main'); if (!S || !main) return;
+  let can = false; try { can = !!document.createElement('canvas').getContext('webgl2'); } catch (e) {}
+  const box = document.createElement('section'); box.className = 'dim'; box.setAttribute('aria-label', '게임 화면 고르기'); main.prepend(box);
+  const draw = () => {
+    const m = S.all();
+    box.innerHTML = `<div class="tx"><b>게임 화면</b><span>${can ? '모든 게임에 한꺼번에 적용돼요' : '이 기기는 3D 화면을 켤 수 없어요'}</span></div><div class="sw3d" role="group"><button type="button" data-m="2" class="${m === '2' ? 'on' : ''}" aria-pressed="${m === '2'}"><b>2D</b><span>빠르게</span></button><button type="button" data-m="3" class="${m === '3' ? 'on' : ''}${can ? '' : ' no'}" aria-pressed="${m === '3'}"${can ? '' : ' disabled'}><b>3D</b><span>실감 나게</span></button></div>`;
+    box.querySelectorAll('button').forEach(b => { b.onclick = () => { S.setAll(b.dataset.m); draw(); box.querySelector(`[data-m="${b.dataset.m}"]`).focus({ preventScroll: true }); }; });
+  };
+  draw();
+})();
 if (V === 'c') {
   const rail = document.getElementById('rail'), sl = [...rail.children], dots = [...document.getElementById('dots').children];
   const cur = () => { const c = rail.scrollLeft + rail.clientWidth / 2; let k = 0; sl.forEach((s, i) => { if (Math.abs(s.offsetLeft + s.offsetWidth / 2 - c) < Math.abs(sl[k].offsetLeft + sl[k].offsetWidth / 2 - c)) k = i; }); sl.forEach((s, i) => s.classList.toggle('cur', i === k)); dots.forEach((d, i) => d.classList.toggle('on', i === k)); return k; };

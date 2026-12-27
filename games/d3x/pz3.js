@@ -16,6 +16,8 @@
     html.d3 .pz-title { background:none; } html.d3ti #game, html.d3ti #pzStage > .pz-top { visibility:hidden; }
     html.d3 #pzStage { transition:box-shadow .2s; } html.d3 #pzStage:has(.pz-ov.on) { box-shadow:0 0 0 100vmax #02040fcc; }
     html.d3 .pz-title .key { background-image:none !important; } html.d3 .pz-title .key::after { display:none; }
+    html.d3 .pz-title .logo::before { content:""; position:absolute; z-index:-1; inset:-20px -34px -30px; background:radial-gradient(closest-side,#060a24d0,#060a24a6 46%,#060a2400); }
+    html.d3 :is(.bs-sel,.px-sel,.rl-sel,.sp-sel) .sc { background:#060a24c4; border-radius:16px; } html.d3 :is(.bs-sel,.px-sel,.rl-sel,.sp-sel) .lock { opacity:.72; }      /* 단계 고르기: 뒤의 관중석이 글씨를 가리지 않게 */
     html.d3 .pz-top { background:linear-gradient(180deg,#05081ecc,#05081e55 70%,#05081e00); }
     @media (min-aspect-ratio:2/3) { html.d3 .pz-top { background:#0a1034b0; border-radius:0 0 18px 18px; box-shadow:0 6px 24px #0006, inset 0 0 0 1px #ffffff14; } }`;
   let V = null, bd = null, cur = null, G = null, TG = null, tiOn = false;
@@ -32,7 +34,8 @@
     },
     mood(m) { if (bd) bd.mood(m); if (V && V.onMood) V.onMood(m); },
     fit() { if (bd) bd.fit(); if (V && V.fit) V.fit(D3.L); },
-    off() { document.documentElement.classList.remove('d3ti'); if (PZ.applyBg) PZ.applyBg(); },
+    off() { document.documentElement.classList.remove('d3ti'); tiOn = null; if (PZ.applyBg) PZ.applyBg(); },
+    back() { D3.mood(moodOf()); if (G && V && V.back2) V.back2(); },
     busy() { return V && V.busy ? V.busy() : false; },
     frame(dt, t) {
       const el = PZ.stage.querySelector((V && V.game) || '#game'), ti = PZ.stage.querySelector('.pz-title');
@@ -54,11 +57,11 @@
   function title() {
     const g = new T.Group(), P = new T.Group(), live = D3.Q > 0, bk = D3.char((V && V.hero) || 'bukang'); bk.scale.setScalar(150); bk.position.set(-84, -98, 40); bk.rotation.y = .32; bk.play('wave'); P.add(bk); g.bk = bk; if (V && V.title) V.title(P, g); g.add(P); let n = 0;
     const act = dt => { bk.tick(dt); if ((n += dt) > 5) { n = 0; const a = ['wave', 'cheer', 'idle']; bk.play(a[(a.indexOf(bk.now) + 1) % 3]); } };
-    if (!live) { const L = D3.L; g.position.set(180, -(L.y0 + (262 - L.y0) * .5 + 12), 0); P.rotation.x = .16; g.tick = (dt, t) => { P.rotation.y = Math.sin(t * .5) * .13; act(dt); P.children.forEach(o => o.tickT && o.tickT(dt, t)); }; g.off = () => {}; return g; }
+    if (!live) { const L = D3.L; g.position.set(180, -(L.y0 + (262 - L.y0) * .5 - 1), 0); P.rotation.x = .16; g.tick = (dt, t) => { P.rotation.y = Math.sin(t * .5) * .13; act(dt); P.children.forEach(o => o.tickT && o.tickT(dt, t)); }; g.off = () => {}; return g; }
     const md = D3.moodName, was = D3.cam; if (!SC) { SC = new T.Group(); D3.root.add(SC); SC.cam = D3.hcam(.1, 600); } else D3.cam = SC.cam; if (scMood !== md) { if (SC.st) SC.remove(SC.st); SC.add(SC.st = D3.stadium({ mood: md, arc: 2.0, shafts: true })); scMood = md; } SC.visible = true; SC.cam.fxPlane(6); const cam = SC.cam;
     P.scale.setScalar(PX); P.position.set(0, 98 * PX, -1.5);
     g.tick = (dt, t) => {
-      const L = D3.L, s = L.s, wide = L.w / L.h > .8, D = 7.4, zm = wide ? 1.12 : 1, f = 75 * s * D * zm, px = (180 - L.x0) * s, py = (L.y0 + (262 - L.y0) * .5 + 12 - L.y0) * s, a = D3.calm ? 0 : Math.sin(t * .23) * .16, ey = 1.45 + (D3.calm ? 0 : Math.sin(t * .31) * .12), R0 = D - 1.5 + 1.5;
+      const L = D3.L, s = L.s, wide = L.w / L.h > .8, D = 7.4, zm = wide ? 1.12 : 1, f = 75 * s * D * zm, px = (180 - L.x0) * s, py = (L.y0 + (262 - L.y0) * .5 - 1 - L.y0) * s, a = D3.calm ? 0 : Math.sin(t * .23) * .16, ey = 1.45 + (D3.calm ? 0 : Math.sin(t * .31) * .12), R0 = D - 1.5 + 1.5;
       cam.look3(Math.sin(a) * R0 + D3.ex * .002, ey, -1.5 + Math.cos(a) * R0, f, px, py, a, 0, -(ey - 1.28) / D); D3.sceneLight([-6, 12, 9], [0, 1, -1.5], 5.5, .02); if (D3.post) D3.post.dof = { z: D, r: 3.2, max: .55 };
       SC.st.tick(dt); act(dt); if (bk.now === 'cheer') SC.st.cheer(.8); P.children.forEach(o => o.tickT && o.tickT(dt, t));
     };

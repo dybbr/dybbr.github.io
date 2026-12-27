@@ -6,23 +6,22 @@
 //   주소: ?3d=0 끄기 · ?3d=1 켜기 · ?3dq=0|1|2 화질 고정(자동 조절 안 함)
 (function () {
   'use strict';
-  const V = '3', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
+  const V = '4', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
   const B = window.D3BOOT = { DIR, V, on: false, ready: null };
-  // 저장: dy3d = 'off' (직접 끔) · dy3d.slow = 날짜(느린 폰이라 자동으로 끔, 30일 뒤 다시 시도)
-  B.pref = () => QS.get('3d') === '0' ? 'off' : QS.get('3d') === '1' ? 'on' : get('dy3d') === 'off' ? 'off' : Date.now() - (+get('dy3d.slow') || 0) < 30 * 864e5 ? 'slow' : 'on';
-  B.setPref = on => { set('dy3d', on ? null : 'off'); if (on) { set('dy3d.slow', null); set('dy3d.q', null); } };
-  B.markSlow = () => set('dy3d.slow', String(Date.now()));
-  function gl2() { try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: QS.get('3d') !== '1' && !QS.get('3dq') }); if (!g) return false; const l = g.getExtension('WEBGL_lose_context'); l && l.loseContext(); return true; } catch (e) { return false; } }
-  // 첫 화면(pzkit) 아래 단추 줄에 「🧊 3D 켜짐 / 꺼짐」. 누르면 바꾸고 새로 고침
-  function btn() { const o = document.querySelector('.pz-title .opts'); if (!o || o.querySelector('.o3d')) return; const on = B.pref() === 'on', b = document.createElement('button'); b.className = 'o3d'; b.type = 'button'; b.textContent = on ? '🧊 3D 켜짐' : '🧊 3D 꺼짐'; b.onclick = e => { e.stopPropagation(); B.setPref(!on); location.reload(); }; o.style.flexWrap = 'wrap'; o.append(b); }
-  if (window.PZ && PZ.title && !window.D3NO) { const t = PZ.title; PZ.title = function () { const r = t.apply(this, arguments); btn(); return r; }; btn(); }
-  if (window.D3NO || B.pref() !== 'on' || !gl2()) return;      // D3NO = 이 화면은 3D 를 안 씀 (예전 시안 등)
-  B.on = true;
+  // 2D · 3D 고르기와 저장은 ../sw3d.js (window.SW3D). 없으면(예전 시안 · 확인용 화면) 주소의 ?3d= 만 봄
+  const W = window.SW3D; B.pref = () => (W ? W.mode() === '3' : QS.get('3d') !== '0') ? 'on' : 'off';
+  let g2 = null; B.can = () => { if (g2 == null) try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: QS.get('3d') !== '1' && !QS.get('3dq') }); g2 = !!g; const i = g && g.getExtension('WEBGL_debug_renderer_info'); B.gpu = g ? String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : ''; const l = g && g.getExtension('WEBGL_lose_context'); l && l.loseContext(); } catch (e) { g2 = false; } return g2; };
+  if (window.D3NO) return;                               // D3NO = 이 화면은 3D 를 안 씀 (예전 시안 등)
   const load = src => new Promise((ok, no) => { const s = document.createElement('script'); s.src = src; s.async = false; s.onload = ok; s.onerror = () => no(new Error(src)); document.head.append(s); });
-  const list = [DIR + '../vendor/three/three.min.js?v=r187', DIR + 'd3.js?v=' + V, DIR + 'world.js?v=' + V, DIR + 'chars.js?v=' + V, DIR + 'props.js?v=' + V];
+  const list = [DIR + '../vendor/three/three.min.js?v=r187', DIR + '../d3x/pace.js?v=2', DIR + 'd3.js?v=' + V, DIR + 'world.js?v=' + V, DIR + 'chars.js?v=' + V, DIR + 'props.js?v=' + V];
   if (window.PZ) list.push(DIR + 'pz3.js?v=' + V);
   (me.dataset.view || '').split(/\s+/).filter(Boolean).forEach(v => list.push(v));
-  B.ready = Promise.all([...list.map(load), window.D3WAIT]).then(() => window.D3.start()).catch(e => { B.on = false; console.warn('[3D] 못 켬 → 2D 로 계속', (e && (e.stack || e.message)) || e); window.D3 && D3.stop && D3.stop(); });
+  const say = st => W && W.set(st);
+  const begin = () => B.ready || (B.ready = (say('load'), Promise.all([...list.map(load), window.D3WAIT])).then(() => window.D3.start()).then(() => { say(''); if (B.pref() !== 'on') window.D3.sleep(); }).catch(e => { B.on = false; say('no'); console.warn('[3D] 못 켬 → 2D 로 계속', (e && (e.stack || e.message)) || e); window.D3 && D3.stop && D3.stop(); }));
+  B.show = () => { B.on = true; if (window.D3 && D3.dead) { location.reload(); return; } if (window.D3 && D3.R) D3.resume(); else begin(); };      // 2D → 3D: 처음이면 받아서, 아니면 바로
+  B.hide = () => { B.on = false; if (window.D3 && D3.on) D3.sleep(); };                                                                          // 3D → 2D: 그리기를 완전히 멈춤 (예전 화면 그대로의 속도)
+  B.tooSlow = () => { if (W) W.save('2'); B.hide(); window.dispatchEvent(new Event('d3slow')); };
+  if (B.pref() !== 'on' || !B.can()) return; B.show();
 })();

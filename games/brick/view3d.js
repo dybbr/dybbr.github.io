@@ -52,5 +52,5 @@
         A.show(true); root.visible = back.visible = false; if (!A.live) back.visible = true; const k = Math.max(60, r.h * .98) / 2; A.aim(dt, { x: r.cx, y: r.y + r.h - k * 1.05, h: 1.05, k }); hero.rotation.y = .25; const c = t % 3.2; hero.play('swing', { p: c < 1.1 ? c / 1.1 : c < 2 ? 1 : 0 }); hero.tick(dt); } else { if (A) A.show(false); root.visible = back.visible = true; }
     }
   });
-  addEventListener('d3on', () => { X.render(); if (innerWidth > 900) D3.photos([['#infoL img', () => { const g = new T.Group(), c = D3.char('bukang'); c.scale.setScalar(200); c.play('cheer'); for (let i = 0; i < 40; i++) c.tick(1 / 30); c.rotation.y = .3; g.add(c); return g; }, { img: 1, w: 480, h: 480, fov: 24, pos: [0, 130, 560], at: [0, 112, 0] }]]); });
+  let shot = 0; addEventListener('d3on', () => { X.render(); if (!shot && innerWidth > 900 && (shot = 1)) D3.photos([['#infoL img', () => { const g = new T.Group(), c = D3.char('bukang'); c.scale.setScalar(200); c.play('cheer'); for (let i = 0; i < 40; i++) c.tick(1 / 30); c.rotation.y = .3; g.add(c); return g; }, { img: 1, w: 480, h: 480, fov: 24, pos: [0, 130, 560], at: [0, 112, 0] }]]); });
 })();

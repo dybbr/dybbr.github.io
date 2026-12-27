@@ -256,7 +256,7 @@
   }
   PZ.on('again', () => { PZ.close(); newGame('solo'); });
   PZ.on('home', home);
-  PZ.on('pause', () => { if (!S) return; PZ.modal(`<h2>잠깐 멈춤</h2><p>${S.mode === 'duel' ? '대결 중이에요. 나가면 대결이 끝나요.' : '숨은 숫자는 그대로예요.'}</p><div class="row"><button class="pz-btn ghost" data-a="${PZ.net.on() ? 'netLeave' : 'home'}">${PZ.net.on() ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close">계속하기</button></div>`); });
+  PZ.on('pause', () => { if (!S) return; PZ.modal(`<h2>잠깐 멈춤</h2><p>${S.mode === 'duel' ? '대결 중이에요. 나가면 대결이 끝나요.' : '숨은 숫자는 그대로예요.'}</p><div class="row"><button class="pz-btn ghost" data-a="${PZ.net.on() ? 'netLeave' : 'home'}">${PZ.net.on() ? '대결 나가기' : '처음 화면'}</button><button class="pz-btn hot" data-a="close" data-pause>계속하기</button></div>`); });
   function onBack() { if (PZ.isOpen()) { PZ.close(); return true; } if (S && !S.over) { PZ.ACT.pause(); return true; } if (!PZ.titleOn) { home(); return true; } return false; }
 
   // 대결 시간 막대 · 시계
