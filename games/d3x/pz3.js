@@ -32,7 +32,8 @@
     },
     mood(m) { if (bd) bd.mood(m); if (V && V.onMood) V.onMood(m); },
     fit() { if (bd) bd.fit(); if (V && V.fit) V.fit(D3.L); },
-    off() { document.documentElement.classList.remove('d3ti'); if (PZ.applyBg) PZ.applyBg(); },
+    off() { document.documentElement.classList.remove('d3ti'); tiOn = null; if (PZ.applyBg) PZ.applyBg(); },
+    back() { D3.mood(moodOf()); if (G && V && V.back2) V.back2(); },
     busy() { return V && V.busy ? V.busy() : false; },
     frame(dt, t) {
       const el = PZ.stage.querySelector((V && V.game) || '#game'), ti = PZ.stage.querySelector('.pz-title');

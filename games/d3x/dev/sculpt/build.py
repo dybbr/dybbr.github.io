@@ -30,23 +30,26 @@ def weights(kind, V):
     return W
 
 # ---- 한 조각 만들기 ----
-def part(name, f, lo, hi, h, tri, wk, pid, m1=None, m2=None, m3=None, soft=None, drop=None):
+def part(name, f, lo, hi, h, tri, wk, pid, m1=None, m2=None, m3=None, soft=None, drop=None, rng=.04):     # rng: 색 나눔 거리값을 담는 폭 (넓을수록 큰 세모 위에서도 경계가 매끈)
     V, I = mc(f, lo, hi, h); V = project(f, V, 2)
     if drop is not None: V, I = compact(V, I, ~drop(V))
     r = []
     for t in (tri, max(60, int(tri * .24))):
         A, B = decimate(V, I, t); A = project(f, A, 3, .006); N = normals(f, A)
         q = np.cross(A[B[:, 1]] - A[B[:, 0]], A[B[:, 2]] - A[B[:, 0]]); B = B[np.linalg.norm(q, axis=1) > 1e-9]
-        sd = lambda g: np.full(len(A), 1., F) if g is None else np.clip(chunk(g, A) / .04, -1, 1)
+        sd = lambda g: np.full(len(A), 1., F) if g is None else np.clip(chunk(g, A) / rng, -1, 1)
         P = np.stack([sd(m1), sd(m2), sd(m3), np.zeros(len(A), F) if soft is None else np.clip(soft(A), 0, 1)], 1); W = weights(wk, A) if isinstance(wk, str) else wk(A)
         r.append(dict(name=name, V=A, I=B, N=N, P=P, W=W, pid=pid))
     log(name, len(V), '→', [len(q['I']) for q in r], 'tri'); return r
 
-def patch(name, f, cx, cy, hx, hy, nx, ny, wk, off, z0=.6, back=False, bulge=None, uv=(0, 0, 1, 1), mirror=False):   # 겉면에 딱 붙는 그림판
+def patch(name, f, cx, cy, hx, hy, nx, ny, wk, off, z0=.6, back=False, bulge=None, uv=(0, 0, 1, 1), mirror=False, az=0, dome=None):   # 겉면에 딱 붙는 그림판 (az: 옆으로 돌아간 자리에서 똑바로 붙이기)
     out = []
     for sg in ((1, -1) if mirror else (1,)):
         u, w = np.meshgrid(np.linspace(0, 1, nx), np.linspace(0, 1, ny)); u, w = u.ravel(), w.ravel(); x = cx * sg + (u * 2 - 1) * hx * (-1 if back else 1); y = cy + (w * 2 - 1) * hy; P = np.stack([x, y, np.full_like(x, -z0 if back else z0)], 1).astype(F); D = v(0, 0, 1 if back else -1)
+        if az: a = az * sg; e = v(np.cos(a), 0, -np.sin(a)); D = v(-np.sin(a), 0, -np.cos(a)); C = v(cx * sg, cy, zf(f, cx * sg, cy)); P = (C - D * .2 + e * ((u * 2 - 1) * hx)[:, None] + v(0, 1, 0) * ((w * 2 - 1) * hy)[:, None]).astype(F)
         for _ in range(90): d = chunk(f, P); P += (np.clip(d, -.01, .03) * .85)[:, None] * D
+        if dome:                                      # 눈알: 울퉁불퉁한 살을 따라가지 않고 매끈한 볼록면으로 (dome = 눈 타원 안 0 ~ 1 ~ 밖). 눈 밖(눈썹)은 살에 붙임
+            q = dome(u * 2 - 1, w * 2 - 1); X = np.stack([np.ones_like(u), u, w, u * u, u * w, w * w], 1); t = (P - (C - D * .2)) @ D; m = q < 1.05; k = np.linalg.lstsq(X[m], t[m], rcond=None)[0]; t2 = X @ k; t2 -= max(0, (t2 - t)[m].max()) * .8; t3 = np.where(q < 2, t2 + (t - t2) * ss(1.02, 1.3, q), t); P = (P + D * (t3 - t)[:, None]).astype(F)
         N = normals(f, P, .004); o = off + (bulge(u * 2 - 1, w * 2 - 1) if bulge else 0); P = P + N * np.reshape(o, (-1, 1)) * np.ones((len(P), 1), F)
         if bulge:                                     # 볼록하게 만든 뒤의 법선
             G = P.reshape(ny, nx, 3); du = np.gradient(G, axis=1); dw = np.gradient(G, axis=0); N = np.cross(du, dw).reshape(-1, 3); N /= np.linalg.norm(N, axis=1)[:, None]
@@ -144,7 +147,7 @@ def kind(name):
     return R, pt, {'eye': [ex, ey, rx, ry], 'mouth': [my, mw, mh]}
 
 if __name__ == '__main__':
-    import os, pickle; os.makedirs(OUT, exist_ok=True); names = sys.argv[1:] or ['common'] + list(K.KINDS)
+    import os, pickle; os.makedirs(OUT, exist_ok=True); names = [n for n in sys.argv[1:] or ['common'] + list(K.KINDS) if n != 'bukang']      # 부캉이는 bukang.py 가 따로 만듦
     cf = '/tmp/d3x_common.pkl'
     if 'common' in names or not os.path.exists(cf): CR, CP = common(); pickle.dump((CR, CP), open(cf, 'wb'))
     CR, CP = pickle.load(open(cf, 'rb')); by = {p[0]['name']: p for p in CR}

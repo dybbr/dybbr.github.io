@@ -9,7 +9,7 @@
   const UB = 1.36, RUB = 18.44;                                  // 타격 자세 키(m) · 투수판까지
   const TEAM = { jersey: '#c8102e', sleeve: '#111111', pants: '#eceef2', helmet: '#0c0c10', number: '#ffffff', numberEdge: '#111111' };
   const RIVAL = { rOver: '#1c3f94', lOver: '#0b6b45', fire: '#e2500c', side: '#5b2ea6', lSide: '#a3215f', under: '#23272e', knuck: '#0f7f9e' };   // 투수 종류마다 상대 팀 옷 색
-  let P, SC, cam, fx, bat, pit, crew = [], blob, ball, gold, hand, halo, flare, trail, sw, dust, conf, C = {}, F = {}, uJ, Q = D3.Q, scale = 1, pk = '', lu = 0, luT = 0, cut = '', lastCine = 0, bkey = '', tm = 0, post;
+  let P, SC, cam, fx, bat, pit, crew = [], blob, ball, gold, hand, halo, flare, trail, sw, dust, conf, C = {}, F = {}, uJ, Q = D3.Q, pk = '', lu = 0, luT = 0, cut = '', lastCine = 0, bkey = '', tm = 0, post;
   const v = V3(), v2 = V3(), v3 = V3(), bw = V3(), CP = V3(), q0 = new T.Quaternion();
 
   D3.page({ stage: document.body, s: () => 1 });
@@ -24,25 +24,15 @@
       cam = new T.PerspectiveCamera(40, 1, .1, 1400); F.cam = cam; C.cam = new T.PerspectiveCamera(40, 1, .06, 1400);
       players(bg, pg); things(); fx = window.HRFX(R); if (!fx.ok) throw new Error('HDR 화면을 못 쓰는 폰');
       for (const o of [bat.mirror, pit.mirror, ...crew.map(c => c.f.mirror)]) o.visible = false; P.capture(); for (const o of [bat.mirror, pit.mirror, ...crew.map(c => c.f.mirror)]) o.visible = true;
-      D3.draw = draw; await new Promise(r => setTimeout(r, 0));
+      D3.draw = draw; D3.sizer = size; await new Promise(r => setTimeout(r, 0));
     },
     init() { fx.warm(SC, cam); },          // 홈런 순간에 멈칫하지 않게 셰이더를 미리 만들어 둠
-    fit() { size(); },
-    quality(q) { Q = q; scale = 1; lower(); size(); },
     busy: () => X.S.on && !X.S.paused,
-    frame, off() { D3.draw = null; }
+    frame, off() { D3.draw = null; }, back() { D3.draw = draw; }
   });
 
-  // ---------- 화면 크기: 화질마다 그리는 화소 수를 정해 두고, 느려지면 화소부터 조금씩 줄임 (모양 · 빛은 그대로) ----------
-  const CAP = [1.0e6, 1.9e6, 3.3e6];
-  function size() { const L = D3.L; if (!fx || !L.w) return; let d = Math.min(window.devicePixelRatio || 1, 2); const n = L.w * L.h * d * d, c = CAP[Q] * scale; if (n > c) d *= Math.sqrt(c / n); const R = D3.R; R.setPixelRatio(d); R.setSize(L.w, L.h, false); fx.size(Math.floor(L.w * d), Math.floor(L.h * d), Q); }
-  function lower() {
-    D3.R.shadowMap.enabled = Q > 0; if (P.key) { P.key.castShadow = Q > 0; P.rim.castShadow = Q > 1; } P.turf.visible = Q > 0;
-    const m = P.C.root.children[0].material; if (Q === 0) { delete m.defines.A2C; m.alphaToCoverage = false; } P.C.root.children.forEach(o => { const g = o.geometry; g.userData.n = g.userData.n || g.instanceCount; g.instanceCount = Q > 0 ? g.userData.n : Math.floor(g.userData.n * .6); });
-    SC.traverse(o => { if (o.material) [].concat(o.material).forEach(m => { m.needsUpdate = true; }); }); crew.forEach((c, i) => { c.f.mirror.visible = Q > 0 || i < 4; });
-  }
-  const gt = []; let gl = 0;
-  function pace() { if (D3.FREEZE || QS.get('3dq') != null) return; const n = performance.now(), d = n - gl; gl = n; if (d > 200 || d <= 0) return; gt.push(d); if (gt.length < 45) return; gt.sort((a, b) => a - b); const m = gt[22]; gt.length = 0; if (m > 21 && scale > .5) { scale *= .8; size(); } }
+  // ---------- 화면 크기: 칸(화소 수)은 ../d3x/pace.js 가 정함. 장면은 작게 그리고 마지막에 또렷하게 키움 ----------
+  function size(d, l) { const L = D3.L; if (!fx || !L.w) return; const R = D3.R; R.setPixelRatio(d.c); R.setSize(L.w, L.h, false); fx.size(L.w * d.s, L.h * d.s, Q, { cw: L.w * d.c, s: l.s, fx: l.fx }); }
 
   // ---------- 선수 ----------
   function tintRed(mat) {                                          // 빨간 유니폼 · 모자만 다른 색으로 (살 · 흰 바지 · 검은 신발은 그대로)
@@ -125,7 +115,7 @@
 
   // ---------- 한 장 ----------
   function frame(dt, t) {
-    const V = X.V, S = X.S; if (!V || !P) return; pace(); D3.idleFps = S.paused ? 5 : 30; if (S.paused) dt = 0; tm += dt; const n = X.now(), w = X.W, h = X.H, B = X.B, ci = X.cine; fitCam(V, h); gameCam(X.cam, w, h); F.dof = 0; F.focus = 6; F.vig = .1; F.fade = 1;
+    const V = X.V, S = X.S; if (!V || !P) return; D3.idleFps = S.paused ? 5 : 30; if (S.paused) dt = 0; tm += dt; const n = X.now(), w = X.W, h = X.H, B = X.B, ci = X.cine; fitCam(V, h); gameCam(X.cam, w, h); F.dof = 0; F.focus = 6; F.vig = .1; F.fade = 1;
     for (const o of [ball, gold, hand, halo, flare, trail.o, sw.o]) o.visible = false; dust.tick(dt); conf.tick(dt); const H = S.phase === 'hit' ? S.hit : null, hr = H && H.res === 'hr';
     P.excite = !S.on ? .1 : hr && n > H.t0 ? 1 : S.fever ? .55 : H ? .3 : S.phase === 'flight' ? .2 : .1; if (!ci) P.hot(0, 0, 0); board(S, H, n, t);
     // 야수는 한 장에 두 명씩만 새로 계산

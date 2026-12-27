@@ -134,7 +134,7 @@
   }
   const cap = (geo, x0, y0) => { const p = geo.attributes.position, uv = geo.attributes.uv; for (let q = 0; q < p.count; q++) uv.setXY(q, (x0 + p.getX(q)) / 300, 1 - (y0 - p.getY(q)) / 300); uv.needsUpdate = true; return geo; };
   const pics = {};
-  const picT = u => pics[u] || (pics[u] = (() => { const t = new T.TextureLoader().load(u, () => D3.wake(.5)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 4; return t; })());
+  const picT = u => pics[u] || (pics[u] = (() => { const t = new T.TextureLoader().load(u, () => D3.wake(.5)); t.colorSpace = T.SRGBColorSpace; t.anisotropy = 1; return t; })());
   const urlOf = e => (/url\("?([^")]+)"?\)/.exec(e.style.backgroundImage) || [])[1];
   function jigsaw(G) {
     const S = () => K.Jigsaw.S; G.add(board(30, 128, 300, 300, { r: 6, rim: wood(), z: -10, d: 14, mat: D3.mat('kd_jb', { color: '#eaf4ff', roughness: .85 }) }), board(10, 446, 340, 178, { r: 22, rim: wood(), z: -26, mat: D3.mat('kd_tray', { color: '#3c8f58', roughness: .9 }) })); const h = G.hl = D3.halo(250, '#ffd23f', .8); h.position.set(180, -278, -40); G.add(h);

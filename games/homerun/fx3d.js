@@ -1,7 +1,8 @@
 // [D56] 홈런 한 방 — 영화 같은 화면 만들기(후처리). 전역 HRFX(renderer) · three.js r187 만 있으면 됨(다른 파일과 상관없음)
 //   1) 장면을 밝기 제한 없는 그림(HDR)에 그림 → 2) 깊이로 구석 그늘(AO)과 발밑 접지 그림자(화면 속 광선 추적)
 //   → 3) 밝은 곳만 여러 크기로 번지게(블룸 · 가로 빛줄기) → 4) 초점 흐림 → 5) 필름 톤 · 색 보정 · 또렷하게 · 비네트 · 입자
-//   쓰는 법: const fx = HRFX(R); fx.size(w, h, 최대 화소, 화질 0~2); fx.render(scene, camera, 값들)
+//   → 6) 작게 그린 장면을 또렷하게 키우기(../d3x/pace.js 의 UP)
+//   쓰는 법: const fx = HRFX(R); fx.size(w, h, 화질 0~2, { cw 화면 너비, s 표본 수, fx 칸 }); fx.render(scene, camera, 값들)
 (function () {
   'use strict';
   const T = window.THREE;
@@ -24,7 +25,7 @@ void main(){
     ao = clamp(1. - ao * 1.9 / float(NS), 0., 1.); } else ao = 1.;
 #ifdef CONTACT
   // 빛 쪽으로 조금씩 나아가며 깊이와 비교 = 화면 속 광선 추적 (발밑 · 옷 주름 · 배트와 손 사이)
-  if (uCon > 0. && dep < 32.) { float L = .32 + dep * .012; vec3 s = uL * L / 11., q = p + n * (.006 + dep * .0011) + s * j; for (int i = 0; i < 11; i++) { q += s; vec4 h = uP * vec4(q, 1.); vec2 u = h.xy / h.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float g = P(u).z - q.z; if (g > .008 + dep * .0014 && g < .16 + dep * .01) { con = float(i) / 14.; break; } } con = mix(1., con, uCon * smoothstep(32., 18., dep)); }
+  if (uCon > 0. && dep < 32.) { float L = .32 + dep * .012; vec3 s = uL * L / 8., q = p + n * (.006 + dep * .0011) + s * j; for (int i = 0; i < 8; i++) { q += s; vec4 h = uP * vec4(q, 1.); vec2 u = h.xy / h.w * .5 + .5; if (u.x < 0. || u.x > 1. || u.y < 0. || u.y > 1.) break; float g = P(u).z - q.z; if (g > .008 + dep * .0014 && g < .16 + dep * .01) { con = float(i) / 10.; break; } } con = mix(1., con, uCon * smoothstep(32., 18., dep)); }
 #endif
   float w = clamp(dep / 160., 0., 1.); o = vec4(ao, con, floor(w * 255.) / 255., fract(w * 255.));
 }`;
@@ -61,7 +62,7 @@ void main(){
 #endif
 #ifdef DOF
   // 초점 흐림: 초점 거리에서 멀수록 넓은 동그라미로 섞음 (밝은 전구는 동그란 빛망울). tH 의 알파 = 거리
-  if (uDof > 0.) { float z = vz(v), k = clamp((abs(z - uFz) - uFr) / (uFz * .5 + uFr), 0., 1.) * uDof; if (k > .01) { vec3 h = vec3(0.); float w = 0., j = ign(gl_FragCoord.xy) * 6.28318, sm = 1.; for (int i = 0; i < 26; i++) { float a = float(i) * 2.39996 + j * .4, r = sqrt((float(i) + .5) / 26.); vec2 u = v + vec2(cos(a), sin(a)) * r * k * uN * uPx; vec4 q = textureLod(tH, u, 0.); float kk = q.a < z - .4 ? smoothstep(.1, .7, clamp((abs(q.a - uFz) - uFr) / (uFz * .5 + uFr), 0., 1.)) + .003 : 1.; kk *= 1. + luma(min(q.rgb, vec3(6.))) * .5; h += q.rgb * kk; w += kk; } c = mix(c, h / w, smoothstep(.0, .18, k)); } }
+  if (uDof > 0.) { float z = vz(v), k = clamp((abs(z - uFz) - uFr) / (uFz * .5 + uFr), 0., 1.) * uDof; if (k > .01) { vec3 h = vec3(0.); float w = 0., j = ign(gl_FragCoord.xy) * 6.28318, sm = 1.; for (int i = 0; i < 18; i++) { float a = float(i) * 2.39996 + j * .4, r = sqrt((float(i) + .5) / 18.); vec2 u = v + vec2(cos(a), sin(a)) * r * k * uN * uPx; vec4 q = textureLod(tH, u, 0.); float kk = q.a < z - .4 ? smoothstep(.1, .7, clamp((abs(q.a - uFz) - uFr) / (uFz * .5 + uFr), 0., 1.)) + .003 : 1.; kk *= 1. + luma(min(q.rgb, vec3(6.))) * .5; h += q.rgb * kk; w += kk; } c = mix(c, h / w, smoothstep(.0, .18, k)); } }
 #endif
   vec3 bl = texture(tB, v).rgb; c += bl * uBloom + texture(tS, v).rgb * vec3(.55, .75, 1.15) * uStr;
   c *= uExp; vec2 q = (v - .5) * vec2(1., .92); c *= 1. - uVig * smoothstep(.18, .85, length(q) * 1.18);
@@ -74,12 +75,12 @@ void main(){
     const cam = new T.OrthographicCamera(-1, 1, 1, -1, 0, 1), sc = new T.Scene(), mesh = new T.Mesh(tri, null); mesh.frustumCulled = false; sc.add(mesh);
     const mat = (fs, u, def, add) => new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: 'in vec3 position;' + VS, fragmentShader: (def || '') + fs, uniforms: Object.fromEntries(Object.entries(u).map(([k, v]) => [k, { value: v }])), depthTest: false, depthWrite: false, toneMapped: false, blending: add ? T.CustomBlending : T.NoBlending, blendSrc: T.OneFactor, blendDst: T.OneFactor, blendEquation: T.AddEquation, transparent: !!add });
     const v2 = () => new T.Vector2(), v3 = () => new T.Vector3(), m4 = () => new T.Matrix4(); let M = {};
-    const make = () => { for (const k in M) M[k].dispose(); const q = F.q; M = { ao: mat(AO, { tD: null, uPi: m4(), uP: m4(), uPx: v2(), uR: .55, uF: 1, uCon: 1, uL: v3() }, `#define NS ${q > 1 ? 14 : 7}\n${q > 1 ? '#define CONTACT\n' : ''}`), aob: mat(AOB, { tA: null, uDir: v2() }), pre: mat(PRE, { tC: null, uPx: v2(), uT: 1 }), down: mat(DOWN, { tC: null, uPx: v2() }), up: mat(UP, { tC: null, uPx: v2(), uK: 1 }, '', true), str: mat(STR, { tC: null, uPx: v2() }), cp: mat(HALF, { tC: null, tD: null, uPx: v2(), uPi: m4() }),
+    const make = () => { for (const k in M) M[k].dispose(); const q = F.q; M = { ao: mat(AO, { tD: null, uPi: m4(), uP: m4(), uPx: v2(), uR: .55, uF: 1, uCon: 1, uL: v3() }, `#define NS ${q > 1 ? 9 : 6}\n${q > 1 ? '#define CONTACT\n' : ''}`), aob: mat(AOB, { tA: null, uDir: v2() }), pre: mat(PRE, { tC: null, uPx: v2(), uT: 1 }), down: mat(DOWN, { tC: null, uPx: v2() }), up: mat(UP, { tC: null, uPx: v2(), uK: 1 }, '', true), str: mat(STR, { tC: null, uPx: v2() }), cp: mat(HALF, { tC: null, tD: null, uPx: v2(), uPi: m4() }),
       fin: mat(FIN, { tC: null, tA: null, tB: null, tS: null, tD: null, tH: null, uPx: v2(), uAp: v2(), uExp: 1, uBloom: .5, uStr: .1, uAO: 1, uSh: .16, uVig: .5, uGr: .02, uTime: 0, uSat: 1, uCon: .2, uDof: 0, uFz: 5, uFr: 1, uN: 18, uFa: 1, uFade: 1, uLift: v3(), uGain: new T.Vector3(1, 1, 1), uPi: m4() }, `${q > 0 ? '#define AOON\n#define SHARP\n' : ''}${q > 0 ? '#define DOF\n' : ''}`) }; };
     const RT = (w, h, o = {}) => new T.WebGLRenderTarget(Math.max(2, Math.round(w)), Math.max(2, Math.round(h)), { type, format, depthBuffer: false, stencilBuffer: false, minFilter: T.LinearFilter, magFilter: T.LinearFilter, generateMipmaps: false, ...o });
     const free = () => { for (const k in rt) rt[k].dispose(); for (const c of chain) c.dispose(); rt = {}; chain = []; };
-    F.size = (w, h, q) => { w = Math.round(w); h = Math.round(h); if (w === F.w && h === F.h && q === F.q && rt.main) return; if (q !== F.q || !M.fin) { F.q = q; make(); } F.w = w; F.h = h; free();
-      const dt = new T.DepthTexture(w, h); dt.type = T.UnsignedIntType; dt.minFilter = dt.magFilter = T.NearestFilter; rt.main = RT(w, h, { depthBuffer: true, depthTexture: dt, samples: q > 1 ? 4 : q > 0 ? 2 : 0 });
+    F.size = (w, h, q, x = {}) => { w = Math.round(w); h = Math.round(h); const sm = q > 0 ? x.s || (q > 1 ? 4 : 2) : 0; F.up = !!window.D3PACE && x.cw > w * 1.04; F.fx = x.fx == null ? 3 : x.fx; if (w === F.w && h === F.h && q === F.q && sm === F.sm && rt.main) { if (!F.up && rt.o) { rt.o.dispose(); delete rt.o; } return; } F.sm = sm; if (q !== F.q || !M.fin) { F.q = q; make(); } F.w = w; F.h = h; free();
+      const dt = new T.DepthTexture(w, h); dt.type = T.UnsignedIntType; dt.minFilter = dt.magFilter = T.NearestFilter; rt.main = RT(w, h, { depthBuffer: true, depthTexture: dt, samples: sm });
       if (q > 0) { rt.a = RT(w / 2, h / 2, { type: T.UnsignedByteType, format: T.RGBAFormat, minFilter: T.NearestFilter, magFilter: T.NearestFilter }); rt.b = rt.a.clone(); rt.h = RT(w / 2, h / 2, { type: T.HalfFloatType, format: T.RGBAFormat }); }
       const s = Math.max(2, Math.round(Math.min(w, h) / 380)); let cw = w / s, ch = h / s; for (let i = 0; i < (q > 0 ? 6 : 4) && Math.min(cw, ch) > 6; i++) { chain.push(RT(cw, ch)); cw /= 2; ch /= 2; } rt.s = RT(chain[1].width, chain[1].height); };
     const pass = (m, to, clear = true) => { mesh.material = m; R.setRenderTarget(to); R.autoClear = false; void clear; R.render(sc, cam); };
@@ -95,10 +96,10 @@ void main(){
       for (let i = 1; i < chain.length; i++) { const u = U('down'); u.tC.value = chain[i - 1].texture; u.uPx.value.set(1 / chain[i - 1].width, 1 / chain[i - 1].height); pass(M.down, chain[i]); }
       { const u = U('str'); u.tC.value = chain[1].texture; u.uPx.value.set(1 / chain[1].width, 0); pass(M.str, rt.s); }
       for (let i = chain.length - 1; i > 0; i--) { const u = U('up'); u.tC.value = chain[i].texture; u.uPx.value.set(1 / chain[i].width, 1 / chain[i].height); u.uK.value = .92; pass(M.up, chain[i - 1]); }
-      const dof = F.q > 0 && p.dof ? p.dof : 0; if (dof) { const u = U('cp'); u.tC.value = C; u.tD.value = D; u.uPi.value.copy(camera.projectionMatrixInverse); u.uPx.value.set(1 / w, 1 / h); pass(M.cp, rt.h); }
+      const dof = F.q > 0 && F.fx > 0 && p.dof ? p.dof : 0; if (dof) { const u = U('cp'); u.tC.value = C; u.tD.value = D; u.uPi.value.copy(camera.projectionMatrixInverse); u.uPx.value.set(1 / w, 1 / h); pass(M.cp, rt.h); }
       const u = U('fin'); u.tC.value = C; u.tD.value = D; u.tA.value = rt.a ? rt.a.texture : null; u.tB.value = chain[0].texture; u.tS.value = rt.s.texture; u.tH.value = rt.h ? rt.h.texture : null; u.uPx.value.set(1 / w, 1 / h); if (rt.a) u.uAp.value.set(1 / rt.a.width, 1 / rt.a.height); u.uPi.value.copy(camera.projectionMatrixInverse);
       u.uExp.value = p.exp || 1; u.uBloom.value = p.bloom == null ? .16 : p.bloom; u.uStr.value = p.streak == null ? .1 : p.streak; u.uAO.value = p.ao == null ? 1 : p.ao; u.uSh.value = p.sharp == null ? .14 : p.sharp; u.uVig.value = p.vig == null ? .45 : p.vig; u.uGr.value = p.grain == null ? .022 : p.grain; u.uTime.value = (p.t || 0) % 10; u.uSat.value = p.sat || 1; u.uCon.value = p.con == null ? .2 : p.con; u.uDof.value = dof; u.uFz.value = p.focus || 5; u.uFr.value = p.range == null ? 1 : p.range; u.uN.value = (p.blur || 20) * h / 1000; u.uFade.value = p.fade == null ? 1 : p.fade; if (p.lift) u.uLift.value.set(...p.lift); if (p.gain) u.uGain.value.set(...p.gain);
-      pass(M.fin, null); R.autoClear = old; R.toneMapping = tm; R.shadowMap.autoUpdate = sm;
+      if (F.up) { rt.o = rt.o || RT(w, h, { type: T.UnsignedByteType, format: T.RGBAFormat }); M.big = M.big || new T.ShaderMaterial({ vertexShader: 'varying vec2 v;void main(){v=position.xy*.5+.5;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: window.D3PACE.UP, uniforms: { tC: { value: null }, uS: { value: v2() }, uK: { value: .7 } }, depthTest: false, depthWrite: false, toneMapped: false }); pass(M.fin, rt.o); M.big.uniforms.tC.value = rt.o.texture; M.big.uniforms.uS.value.set(w, h); pass(M.big, null); } else pass(M.fin, null); R.autoClear = old; R.toneMapping = tm; R.shadowMap.autoUpdate = sm;
     };
     F.dispose = () => { free(); for (const k in M) M[k].dispose(); }; return F;
   };

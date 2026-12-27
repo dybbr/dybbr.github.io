@@ -5,7 +5,7 @@
 (function () {
   'use strict';
   const T = window.THREE, PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, k) => a + (b - a) * k, sst = (a, b, v) => { const k = clamp((v - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
-  const DEPTH = 42, N = 48, BLOCK = 8.5;
+  const DEPTH = 42, N = 48, BLOCK = 8.5, AF = () => window.D3 && D3.Q > 1 ? 4 : 2;      // AF = 비스듬한 바닥 그림을 또렷하게 하는 정도(비등방)
   // ---------- 분위기 (config.js 의 look 또는 주소 ?look=) ----------
   //   key = 홈 뒤 조명(타자 등을 비춤) · rim = 외야 조명(선수 가장자리를 빛나게) · hemi = 하늘빛 · crowd = 관중석 밝기 · post = 색 보정
   const LOOK = {
@@ -20,7 +20,7 @@
   };
   const rngf = s => () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
   const cv = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; f(c.getContext('2d'), w, h); return c; };
-  const ctex = (w, h, f, o = {}) => { const t = new T.CanvasTexture(cv(w, h, f)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = o.an || 8; if (o.rep !== false) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
+  const ctex = (w, h, f, o = {}) => { const t = new T.CanvasTexture(cv(w, h, f)); t.colorSpace = o.data ? T.NoColorSpace : T.SRGBColorSpace; t.anisotropy = o.an || AF(); if (o.rep !== false) t.wrapS = t.wrapT = T.RepeatWrapping; return t; };
 
   // ---------- 관중석 (한 단씩 진짜 계단 · 의자 줄 · 통로) ----------
   //   가로 그림 한 장 = 한 구역 8.5m(의자 16개 + 통로), 세로 = 위쪽 반은 의자가 보이는 앞면, 아래 반은 발 딛는 바닥
@@ -54,7 +54,7 @@
     return { root, cols, secs, rowD, hAt, up, MID };
   }
   function ledTex() {
-    const c = document.createElement('canvas'); c.width = 2048; c.height = 96; const g = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = 8; let key = '';
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 96; const g = c.getContext('2d'), t = new T.CanvasTexture(c); t.colorSpace = T.SRGBColorSpace; t.wrapS = T.RepeatWrapping; t.anisotropy = AF(); let key = '';
     const draw = (words, bg, ink) => { const k = words.join() + bg + ink; if (k === key) return; key = k; const W = c.width, H = c.height, gr = g.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, bg[0]); gr.addColorStop(.5, bg[1]); gr.addColorStop(1, bg[0]); g.fillStyle = gr; g.fillRect(0, 0, W, H); g.textBaseline = 'middle'; g.textAlign = 'center'; const n = words.length, ff = z => { g.font = `900 ${z}px "Russo One",HRGame,"Noto Sans KR",sans-serif`; }; ff(72); { const m = Math.max(...words.map(w => g.measureText(w).width)); ff(Math.min(72, 72 * (W / n - 70) / m)); } words.forEach((w, i) => { const x = (i + .5) * W / n; g.fillStyle = ink; g.fillText(w, x, H / 2 + 4); g.fillStyle = '#ffffff66'; g.fillRect((i + 1) * W / n - 3, 18, 6, H - 36); });
       g.fillStyle = 'rgba(0,0,0,.42)'; for (let y = 0; y < H; y += 4) g.fillRect(0, y, W, 1.4); for (let x = 0; x < W; x += 4) g.fillRect(x, 0, 1.2, H); t.needsUpdate = true; };
     draw(['DAEYEON BASEBALL', 'HOMERUN DERBY'], ['#8e1230', '#17309a'], '#ffffff'); return { t, draw };
@@ -84,7 +84,7 @@ void main(){ vec4 c = texture2D(tM, vU); float a = c.a;
   const PAL = [['#c8102e', 34], ['#e9e9ea', 22], ['#17244f', 13], ['#15161b', 9], ['#ffcf2e', 5], ['#8a1020', 7], ['#3a6fd8', 5], ['#9aa2b0', 5]], PT = []; PAL.forEach(([c, n]) => { for (let i = 0; i < n; i++) PT.push(new T.Color(c)); });
   function crowd(S, base, Q, K, R) {
     const r = rngf(77), quad = new T.BufferGeometry(); quad.setAttribute('position', new T.Float32BufferAttribute([-.5, 0, 0, .5, 0, 0, -.5, 1, 0, .5, 1, 0], 3)); quad.setIndex([0, 1, 2, 2, 1, 3]);
-    const tex = new T.TextureLoader().load(base + 'assets/crowd.webp?v=2'); tex.colorSpace = T.SRGBColorSpace; tex.premultiplyAlpha = true; tex.anisotropy = 4;
+    const tex = new T.TextureLoader().load(base + 'assets/crowd.webp?v=2'); tex.colorSpace = T.SRGBColorSpace; tex.premultiplyAlpha = true; tex.anisotropy = 1;
     const dir = v => new T.Vector3(...v).normalize(), col = (c, k) => { const q = new T.Color(c); return new T.Vector3(q.r * k, q.g * k, q.b * k); };
     const u = { tM: { value: tex }, uT: { value: 0 }, uE: { value: .1 }, uNear: { value: 0 }, uCam: { value: new T.Vector3() }, uHot: { value: new T.Vector3() }, uAmb: { value: col(K.hemi[0], K.crowd[0]) }, uK: { value: col(K.rim[0], K.crowd[1] * 1.1) }, uKd: { value: new T.Vector3(0, .8, 0) }, uR: { value: col(K.key[0], K.crowd[1]) }, uRd: { value: dir(K.key[2]) }, uFog: { value: new T.Color(K.fog[0]) }, uFd: { value: K.fog[1] }, uTint: { value: new T.Color(K.tint) } };
     const a2c = Q > 0, m = new T.ShaderMaterial({ vertexShader: CV, fragmentShader: CF, uniforms: u, defines: a2c ? { A2C: 1 } : {}, alphaToCoverage: a2c, side: T.DoubleSide, toneMapped: false }), g0 = new T.Group(); let n = 0;
