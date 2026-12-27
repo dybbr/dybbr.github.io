@@ -824,7 +824,8 @@ async function boot() {
     const ba = store.get('best.a', 0), bb = store.get('best.b', null), lv = store.get('c.lv', 0);
     $('tBest').textContent = v === 'a' ? (ba ? `BEST ${ba.toLocaleString()}` : '') : v === 'b' ? (bb != null ? `BEST ${bb.toFixed(2)}초` : '') : `컴퓨터 ${lv + 1}단계`;
     $('howList').innerHTML = inf.how.map((s, i) => `<li><i>${i + 1}</i><span>${s}</span></li>`).join('');
-    try { const u = new URL(location.href); u.searchParams.set('v', v); history.replaceState(null, '', u); } catch (e) { /* 주소를 못 바꿔도 괜찮음 */ }
+    // 고른 방식은 위에서 기기에 기억함. 주소에 ?v= 가 남아 있으면 rank.js 가 시험용 주소로 보고 팀 순위에 안 올리므로 지움 (?debug · ?dev 같은 시험용 꼬리는 그대로 둠)
+    try { const u = new URL(location.href); if (u.searchParams.has('v')) { u.searchParams.delete('v'); history.replaceState(history.state, '', u); } } catch (e) { /* 주소를 못 바꿔도 괜찮음 */ }
     layout();
   }
   let lastOpt = null;
