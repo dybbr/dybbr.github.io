@@ -137,7 +137,7 @@
   const grip = o => { pit.handWorld(o); pit.bones.RightForeArm.getWorldPosition(v2); return o.add(v2.sub(o).normalize().multiplyScalar(-.085)); };   // 손목 뼈 → 손가락 끝
   // 타석 앞에서 천천히 움직이는 카메라 (뒤 배경은 흐리게)
   function beauty(t, w, h) {
-    const a = Math.sin(t * .09) * .22, c = C.cam, tall = w < h; v.set(lerp(1.9, 2.3, .5 + a) + a * 2, .62 + a * .25, -3.5 - a); v2.set(tall ? -.72 : -1.55, tall ? 1.0 : 1.05, 0);
+    const a = Math.sin(t * .09) * .22, c = C.cam, tall = w < h; v.set(lerp(1.9, 2.3, .5 + a) + a * 2, .62 + a * .25, -3.5 - a); v2.set(tall ? -.72 : -.42, tall ? 1.0 : 1.05, 0);         // 가로 화면은 왼쪽이 메뉴 → 타자를 가운데 조금 오른쪽에
     c.aspect = w / h; c.fov = tall ? 46 : 31; c.near = .1; c.far = 1400; c.updateProjectionMatrix(); c.position.copy(v); c.lookAt(v2); c.updateMatrixWorld(); F.cam = c; F.dof = 1; F.focus = v.distanceTo(v3.set(-.75, 1, 0)); F.vig = .35;
   }
   // 전광판 · LED 띠: 진짜 점수

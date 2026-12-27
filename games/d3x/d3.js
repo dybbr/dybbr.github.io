@@ -192,13 +192,18 @@
   }
   // 화면을 나눠 그릴 때 자르는 칸(가위)을 마무리용 그림판에도 똑같이
   function split(R) { const t = D3.post.target(), k = D3.post.k, a = R.setScissorTest, b = R.setScissor; R.setScissorTest = v => { t.scissorTest = v; R.setRenderTarget(t); }; R.setScissor = (x, y, w, h) => { t.scissor.set(x * k, y * k, w * k, h * k); R.setRenderTarget(t); }; try { D3.draw(R); } finally { delete R.setScissorTest; delete R.setScissor; if (R.setScissorTest !== a) { R.setScissorTest = a; R.setScissor = b; } t.scissorTest = false; } }
-  let enT = 0;
-  D3.step = dt => {
+  // 타격감: 치고 받고 터지는 순간 화면이 아주 짧게 번쩍 · 톡 당겨짐 (0.2초). 자리 · 판정과 상관없는 눈 효과
+  let pk = 0; D3.punch = (k = .6) => { pk = Math.max(pk, Math.min(1, k)); D3.wake(.4); }; const PM = new T.Matrix4(), PI2 = new T.Matrix4();
+  let enT = 0, inStep = false;
+  D3.step = dt => { if (inStep) return; inStep = true; try { step(dt); } finally { inStep = false; } };      // 그리는 도중에 다시 부르면(사진 찍기) 건너뜀
+  const step = dt => {
     if ((enT -= dt) < 0) { enT = .4; D3.enrich(D3.scene); }
     dt *= D3.timeScale; D3.dt = dt; D3.t += dt; eye(dt); aim();
     for (const v of D3.views) v.frame && v.frame(dt, D3.t);
     for (let i = 0; i < mirrors.length; i++) { if (mirrors[i].dead) mirrors.splice(i--, 1); else mirrors[i].tick(dt); } tweens(dt); FX.tick(dt);
+    const c = D3.cam, hit = pk > .02; D3.pk = hit ? pk : 0; if (hit) { pk *= Math.exp(-11 * dt); if (!calm && !D3.draw) { const e = c.projectionMatrix.elements, z = 1 + pk * .016; PM.copy(c.projectionMatrix); PI2.copy(c.projectionMatrixInverse); e[0] *= z; e[8] *= z; e[5] *= z; e[9] *= z; c.projectionMatrixInverse.copy(c.projectionMatrix).invert(); } }
     if (D3.post && D3.post.on) D3.post.render(D3.draw ? split : R => R.render(D3.scene, D3.cam)); else if (D3.draw) D3.draw(D3.R); else D3.R.render(D3.scene, D3.cam);      // D3.draw = 화면을 나눠 그리는 게임(둘이서 대결)이 직접 그리기
+    if (hit && !calm && !D3.draw) { c.projectionMatrix.copy(PM); c.projectionMatrixInverse.copy(PI2); }
   };
 
   // ---------- 짧은 움직임 ----------
@@ -345,12 +350,12 @@
     const col = c => c instanceof T.Color ? c : new T.Color(c);
     return {
       COL, add, to(g) { par = g; if (conf) g.add(conf, dots, bits); },      // 다른 묶음(다른 단위 장면)에 띄우기
-      sparks(x, y, n = 18, cols, z = 30) { for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
-      confetti(n = 90) { for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
+      sparks(x, y, n = 18, cols, z = 30) { if (n > 7) D3.punch(.25 + Math.min(.6, n / 50)); for (let i = 0; i < n; i++) { const a = Math.random() * 7, b = Math.random() * 2 - 1, v = 160 + Math.random() * 330, r = Math.sqrt(1 - b * b); add({ x, y, z, vx: Math.cos(a) * r * v, vy: Math.sin(a) * r * v, vz: b * v * 1.3 + 60, g: 560, life: .45 + Math.random() * .45, s: 1.8 + Math.random() * 2.6, k: 1, c: col((cols || COL)[i % (cols || COL).length]) }); } },
+      confetti(n = 90) { D3.punch(.7); for (let i = 0; i < n; i++) add({ x: L.cx + (Math.random() - .5) * 160, y: L.cy, z: 60 + Math.random() * 120, vx: (Math.random() - .5) * 640, vy: -380 - Math.random() * 520, vz: (Math.random() - .3) * 260, g: 780, drag: .965, life: 1.7 + Math.random() * 1.1, s: 7 + Math.random() * 6, k: 0, vr: 4 + Math.random() * 9, c: COL[i % COL.length] }); },
       dust(x, y, n = 8, c = '#d6a068', z = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3; add({ x, y, z, vx: Math.cos(a) * (40 + Math.random() * 90), vy: -20 - Math.random() * 60, vz: Math.sin(a) * 90, g: 90, drag: .92, life: .4 + Math.random() * .35, s: 3 + Math.random() * 5, k: 1, a: .5, c: col(c) }); } },
       // 깨진 조각 (작은 상자)
-      chunks(x, y, n = 8, c = '#ffffff', { z = 10, s = 5, v = 190, g = 720, life = .8 } = {}) { const k = col(c); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, w = v * (.35 + Math.random()); add({ x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 8, z, vx: Math.cos(a) * w, vy: Math.sin(a) * w - 90, vz: 40 + Math.random() * 230, g, life: life * (.6 + Math.random() * .7), s: s * (.5 + Math.random() * .8), k: 2, vr: 5 + Math.random() * 12, c: k }); } },
-      ring(x, y, c = '#ffd23f', z = 20) { for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; add({ x, y, z, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, g: 0, drag: .93, life: .5, s: 3, k: 1, c: col(c) }); } },
+      chunks(x, y, n = 8, c = '#ffffff', { z = 10, s = 5, v = 190, g = 720, life = .8 } = {}) { D3.punch(.35); const k = col(c); for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, w = v * (.35 + Math.random()); add({ x: x + (Math.random() - .5) * 14, y: y + (Math.random() - .5) * 8, z, vx: Math.cos(a) * w, vy: Math.sin(a) * w - 90, vz: 40 + Math.random() * 230, g, life: life * (.6 + Math.random() * .7), s: s * (.5 + Math.random() * .8), k: 2, vr: 5 + Math.random() * 12, c: k }); } },
+      ring(x, y, c = '#ffd23f', z = 20) { D3.punch(.45); for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; add({ x, y, z, vx: Math.cos(a) * 240, vy: Math.sin(a) * 240, g: 0, drag: .93, life: .5, s: 3, k: 1, c: col(c) }); } },
       tick(dt) {
         if (!conf || (!P.length && !n)) return; let a = 0, b = 0, e = 0;
         for (let i = P.length - 1; i >= 0; i--) { const p = P[i]; if ((p.t += dt) >= p.life) { P.splice(i, 1); continue; } const d = Math.pow(p.drag, dt * 60); p.vx *= d; p.vz *= d; p.vy = p.vy * d + p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt; p.rx += p.vr * dt; p.ry += p.vr * .7 * dt; }

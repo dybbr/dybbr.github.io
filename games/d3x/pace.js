@@ -3,7 +3,7 @@
 //   2) 화면 주사율(60 · 90 · 120번)에 딱 맞춘 간격으로 그림. 120번 화면에서 여유가 있으면 120장, 아니면 고르게 60장
 //   3) 밀리면 0.5초 안에 「그리는 크기」부터 한 칸 줄이고, 여유가 생기면 되돌림. 크기를 줄여도 그대로면(다른 일이 느린 것) 흐리게 하지 않음
 //   4) 가장 작은 크기에서도 초당 20장이 안 되면 그때만 2D 로. 한 번 느렸다고 계속 흐린 화면으로 두지 않음(기록은 7일)
-//   시험: ?3dq=0|1|2 모양 화질 고정(자동 조절 끔) · ?3dlv=0~6 크기 칸 고정
+//   시험: ?3dq=0|1|2 모양 화질 고정(자동 조절 끔) · ?3dlv=0~6 크기 칸 고정 · ?3dfps 왼쪽 아래에 초당 장 수 · 칸 · 그래픽 칩 이름 표시
 (function () {
   'use strict';
   const QS = new URLSearchParams(location.search), FIXQ = QS.get('3dq'), FIXL = QS.get('3dlv'), FIX = FIXQ != null || FIXL != null, clamp = (v, a, b) => v < a ? a : v > b ? b : v;
@@ -24,7 +24,7 @@
   const P = window.D3PACE = { q, lv: FIXL != null ? clamp(+FIXL | 0, 0, END) : FIXQ != null ? [4, 3, 1][q] : keep ? Math.max(cl, 4) : cl, top: cl > 0 && !FIX ? Math.max(0, cl - 1) : 0, L: LAD, V: 1 / 60, n: 1, fast: false, idle: 1 / 30, px: 0, log: [], apply() {}, slow() {}, get l() { return LAD[P.lv]; } };
 
   // ---------- 그릴 차례 ----------
-  let last = 0, lastV = 0, win = [], skip = 40, good = 0, need = 4, m0 = 0, stuck = 0, hold = 0, low = 0, upAt = 0, ban = 0, banK = 1, gl = null, fence = null, hN = 0, hO = 0, head = 0, cw = []; const dv = [];
+  let last = 0, lastV = 0, win = [], skip = 40, good = 0, need = 4, m0 = 0, stuck = 0, hold = 0, low = 0, upAt = 0, ban = 0, banK = 1, gl = null, fence = null, hN = 0, hO = 0, head = 0, cw = [], shown = 0; const dv = [];
   P.reset = () => { last = lastV = performance.now(); win.length = 0; dv.length = 0; skip = 24; };
   P.tick = (now, busy) => {                              // 지금 그릴 차례면 지난 시간(초), 아니면 0
     const v = now - lastV; lastV = now; if (v > 2 && v < 60) { dv.push(v); if (dv.length >= 40) { dv.sort((a, b) => a - b); const x = dv[10] / 1000; dv.length = 0; if (x < P.V * .95) P.V = Math.max(1 / 240, x); } }
@@ -33,7 +33,7 @@
     last = now; if (busy) gauge(dt, now); else win.length = 0; return Math.min(dt, .05);
   };
   // 한 장을 다 부탁한 뒤: ms = 이번 박자에 스크립트가 쓴 시간. 120번 화면에서는 반 박자 안에 다 그렸는지 신호도 달아 둠 → 여유를 알 수 있음
-  P.mark = (g, ms) => { if (FIX) return; if (cw.push(ms) > 60) cw.shift(); if (P.V > .0095 || P.fast) return; gl = g; if (g.fenceSync && !fence) fence = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); };
+  P.mark = (g, ms) => { shown++; if (FIX) return; if (cw.push(ms) > 60) cw.shift(); if (P.V > .0095 || P.fast) return; gl = g; if (g.fenceSync && !fence) fence = g.fenceSync(g.SYNC_GPU_COMMANDS_COMPLETE, 0); };
   P.go = lv => { lv = clamp(lv, P.top, END); if (lv === P.lv) return false; P.lv = lv; P.log.push(lv); skip = 10; win.length = 0; head = hN = hO = 0; P.apply(); return true; };
   function gauge(dt, now) {
     if (FIX || dt > .5) return; if (skip > 0) { skip--; return; } if (hold > 0) { hold -= dt; return; } win.push(dt); if (win.length < 30) return;
@@ -57,6 +57,7 @@
       vec3 e=texture2D(tC,b).rgb,r=texture2D(tC,b+vec2(d.x,0.)).rgb,t=texture2D(tC,b+vec2(0.,d.y)).rgb,x=texture2D(tC,b+d).rgb,mn=min(min(e,r),min(t,x)),mx=max(max(e,r),max(t,x)),lo=mix(mix(e,r,f.x),mix(t,x,f.x),f.y),av=(e+r+t+x)*.25;
       c+=(c-lo)*uK+(lo-av)*uK*.5;gl_FragColor=vec4(clamp(c,mn,mx),1.);}`;
   P.keep = v => { try { if (q > 0 && v < q) localStorage.setItem(KEY, JSON.stringify({ q: v, t: Date.now() })); } catch (e) {} };
+  if (QS.has('3dfps')) { const d = document.createElement('pre'); d.style.cssText = 'position:fixed;left:6px;bottom:6px;margin:0;z-index:99999;padding:5px 9px;border-radius:9px;background:#000c;color:#8dffb8;font:13px/1.35 monospace;pointer-events:none;white-space:pre-wrap;max-width:70vw'; document.body.append(d); setInterval(() => { d.textContent = `초당 ${shown}장 · 크기 칸 ${P.lv}(${(P.px / 1e6).toFixed(1)}M) · 모양 ${q} · 화면 ${Math.round(1 / P.V)}Hz${P.fast ? ' 빠르게' : ''}\n${(window.D3BOOT && window.D3BOOT.gpu) || ''}${P.cal ? '\n처음 잰 시간 ' + P.cal.a + ' / ' + P.cal.c + 'ms' : ''}`; shown = 0; }, 1000); }
   // ---------- 켤 때 한 번 재 보기: 두 크기로 그려 본 시간에서 알맞은 칸을 고름 (0.1~0.4초) ----------
   P.calib = (g, draw) => {
     if (FIX) return null; const b = new Uint8Array(4), one = () => { const t = performance.now(); draw(); g.readPixels(0, 0, 1, 1, g.RGBA, g.UNSIGNED_BYTE, b); return performance.now() - t; }, set = lv => { P.lv = lv; P.apply(); return P.px; };

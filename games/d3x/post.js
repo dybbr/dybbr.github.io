@@ -62,7 +62,7 @@
   P.target = () => RT && RT.c;
   P.render = draw => {
     const R = D3.R, C = D3.cam, U = P.U; R.setRenderTarget(RT.c); draw(R); const ac = R.autoClear, sa = R.shadowMap.autoUpdate; R.autoClear = false; R.shadowMap.autoUpdate = false;
-    const cT = RT.c.texture, B = RT.b, e = C.projectionMatrix.elements, uQ = [1 / e[0], 1 / e[5], e[8], e[9]], far = C.far, un = U.aoR || (C === D3.pcam ? 26 : .3), hp = [2 / W, 2 / H], fx = P.fx; let ao = 0, ss = 0, df = 0;
+    const cT = RT.c.texture, B = RT.b, e = C.projectionMatrix.elements, uQ = [1 / e[0], 1 / e[5], e[8], e[9]], far = C.far, un = U.aoR || (C === D3.pcam ? 26 : .3), hp = [2 / W, 2 / H], fx = P.fx, pk = D3.pk || 0; let ao = 0, ss = 0, df = 0;
     if (RT.z) {
       const isA = U.ao > 0 && !P.noAO, isS = P.ssr > 0 && fx > 1, isF = !!P.dof; if (isA || isS || isF) pass(M.lz, RT.z, { tD: RT.c.depthTexture, uZ: [e[10], e[14]] });
       if (isA) { ao = U.ao; pass(M.ao, RT.a, { tZ: RT.z.texture, uQ, uPx: hp, uR: un, uFar: far }); pass(M.aob, RT.a2, { tA: RT.a.texture, uPx: hp }); }
@@ -71,7 +71,7 @@
     }
     pass(M.dn, B[0], { tC: cT, uPx: [1 / W, 1 / H], uT: U.thr }); for (let i = 1; i < B.length; i++) pass(M.dn, B[i], { tC: B[i - 1].texture, uPx: [1 / B[i - 1].width, 1 / B[i - 1].height], uT: 0 }); for (let i = B.length - 1; i > 0; i--) pass(M.up, B[i - 1], { tC: B[i].texture, uPx: [1 / B[i].width, 1 / B[i].height], uK: .92 });
     if (P.up && !RT.o) RT.o = half(W, H, { type: T.UnsignedByteType });
-    pass(M.out, P.up ? RT.o : null, { tC: cT, tA: RT.a2 ? RT.a2.texture : null, tB: B[0].texture, tS: RT.s ? RT.s.texture : null, tF: RT.f ? RT.f.texture : null, uAO: ao, uBl: U.bloom / B.length * 1.6, uEx: U.exp, uVi: U.vig, uSa: U.sat, uCo: U.con, uGr: U.grain, uTi: D3.t % 7, uCa: U.ca, uSS: ss, uDF: df, uTn: U.tint, uSh: U.shad, uRy: P.rays && !D3.calm ? [P.rays.x, P.rays.y, P.rays.k] : [0, 0, 0], uPx: hp });
+    pass(M.out, P.up ? RT.o : null, { tC: cT, tA: RT.a2 ? RT.a2.texture : null, tB: B[0].texture, tS: RT.s ? RT.s.texture : null, tF: RT.f ? RT.f.texture : null, uAO: ao, uBl: U.bloom / B.length * 1.6 * (1 + pk * .8), uEx: U.exp * (1 + pk * .1), uVi: U.vig, uSa: U.sat, uCo: U.con, uGr: U.grain, uTi: D3.t % 7, uCa: U.ca + (D3.calm ? 0 : pk * .02), uSS: ss, uDF: df, uTn: U.tint, uSh: U.shad, uRy: P.rays && !D3.calm ? [P.rays.x, P.rays.y, P.rays.k] : [0, 0, 0], uPx: hp });
     if (P.up) pass(M.fin, null, { tC: RT.o.texture, uS: [W, H] });
     R.autoClear = ac; R.shadowMap.autoUpdate = sa;
   };
