@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.254.0 · 새해 해맞이 꾸밈";
+        const APP_VERSION = "v2.254.1 · 새해 해맞이 꾸밈";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -115,8 +115,8 @@
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
         }
-        // 🆕 새 버전 알림에서 [새로고침]으로 들어온 경우 주소창의 ?r=… 표시를 지움 (v2.38.0)
-        try { if (/[?&]r=\d/.test(location.search)) history.replaceState(null, '', location.pathname + location.hash); } catch (e) {}
+        // 🆕 새 버전 알림에서 [새로고침]으로 들어온 경우 주소창의 ?r=… 표시를 지움 (v2.38.0) · 나머지 표시는 남김 → 미리 보기 주소 ?r=1&ny=on 은 새 화면을 먼저 받아 한 번에 보임 (v2.254.1)
+        try { if (/[?&]r=\d/.test(location.search)) history.replaceState(null, '', location.pathname + location.search.replace(/([?&])r=\d+&?/, '$1').replace(/[?&]$/, '') + location.hash); } catch (e) {}
         // 🎄 v2.211.0: 크리스마스 장식 미리 보기 · 끄기 — ?xmas=on | off (이 기기에 기억) · ?xmas=auto (날짜 따라감, 12/1~12/25)
         try {
             var _xm = (location.search.match(/[?&]xmas=(on|off|auto)\b/) || [])[1];
