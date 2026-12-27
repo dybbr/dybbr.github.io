@@ -37,6 +37,7 @@
     .sw3d-say{position:fixed;left:50%;top:18%;transform:translateX(-50%);z-index:9999;padding:12px 18px;border-radius:14px;background:#050a24ee;color:#fff;font-size:16px;font-weight:700;white-space:nowrap;font-family:system-ui,-apple-system,'Apple SD Gothic Neo','Noto Sans KR',sans-serif;box-shadow:0 6px 20px #0008;pointer-events:none}
     .sw3d.sm{margin:0 0 0 auto;align-self:center} .sw3d.sm button{min-width:52px;min-height:36px;padding:0 10px} .sw3d.sm span{display:none}
     @media (max-height:480px){.sw3d{margin:3px auto;padding:2px} .sw3d button{min-width:56px;min-height:32px;padding:0 10px} .sw3d button span{display:none}}   /* 가로로 눕힌 폰: 작게 */
+    .pz-ov:not(.on) .sw3d{visibility:hidden;pointer-events:none}      /* 닫힌 창(투명하게만 숨김) 속 스위치가 안 보이는 채로 눌리지 않게 */
     @media (prefers-reduced-motion:reduce){.sw3d .ld{animation:none}}`;
   const label = (m, st) => m === '2' ? '<b>2D</b><span>빠르게</span>' : st === 'load' ? '<b><i class="ld">◌</i> 3D</b><span>여는 중</span>' : st === 'no' ? '<b>3D</b><span>안 되는 기기</span>' : '<b>3D</b><span>실감 나게</span>';
   const make = sm => { const d = document.createElement('div'); d.className = 'sw3d' + (sm ? ' sm' : ''); d.setAttribute('role', 'group'); d.setAttribute('aria-label', '화면 고르기'); d.innerHTML = '<button type="button" data-m="2"></button><button type="button" data-m="3"></button>';
