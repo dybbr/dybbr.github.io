@@ -1,5 +1,5 @@
 // ==========================================================
-// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.82.0)
+// ⚾ 대연초 야구부 관리 시스템 통합 백엔드 API (v2.83.0)
 // ==========================================================
 // ★ API_KEY 는 코드에 적지 않고 「프로젝트 설정 → 스크립트 속성」의 API_KEY 에 넣어 둡니다 (v2.36.0~).
 //   값은 index.html / player.html 의 API_KEY 와 "같은 값"이어야 합니다. 속성이 비어 있으면 모든 요청을 거절합니다.
@@ -649,7 +649,7 @@ function joinInfo(ss) {
 // 🩺 v2.77.0 (D1-21): 배포 점검 창구 — 하코 12-19 「배포 뒤 Claude 도 볼 수 있게」. 비밀번호 대신 개인정보 없는 숫자만 돌려줌
 //   · 서버 버전 · 명단 선수 수(노출 / 전체) · 「이전배번」 칸 있는지 · 옛 배번 적힌 선수 수 · 주요 탭 줄 수 · 스크립트 속성 「있는지」만(값은 절대 안 보냄)
 //   · 10분에 30번까지 (rateOk) · 시트 · 속성 쓰기 없음
-var SERVER_VERSION = "v2.82.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
+var SERVER_VERSION = "v2.83.0";   // ★ 첫 줄 버전 주석을 올릴 때 이것도 같이 올리기 (deployCheck 가 보여 줌)
 function getDeployCheckOn() { return PropertiesService.getScriptProperties().getProperty("DEPLOY_CHECK") !== "false"; }   // 기본 켜짐
 function setDeployCheckOn(on) { PropertiesService.getScriptProperties().setProperty("DEPLOY_CHECK", on ? "true" : "false"); }
 function deployCheck(ss) {
@@ -5295,7 +5295,7 @@ function handleMealCfg(ss, session, p) {
 // ==========================================================
 var GR_LOG = "게임기록", GR_LOG_HEAD = ["일시", "시즌", "게임", "모드", "이름", "점수", "로그인", "기기"];
 var GR_BEST = "게임순위", GR_BEST_HEAD = ["시즌", "게임", "모드", "이름", "최고점수", "기록일", "판수"];
-var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento", "numbase", "basepath", "sumball", "hr3d", "count", "defense", "pixel", "basket", "dstep", "zone9", "stepswing", "glove", "teamdef", "owner", "readpitch", "roll", "doodle", "spot"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노, v2.61.0 [D35-02] 퍼즐 3종 numbase · basepath · sumball · [D35-01] hr3d 홈런 더비 3D, v2.63.0 [D39-02] count 볼카운트 지킴이, v2.64.0 [D39-03] defense 수비 판단왕 · pixel 픽셀 그림 퍼즐 · basket 공 바구니 정리, v2.65.0 [D41] dstep 다이아몬드 스텝 · zone9 스윙 존 9 · stepswing 스텝 & 스윙, v2.66.0 [D42] glove 글러브 서바이벌 · teamdef 내 자리 지키기, v2.67.0 [D43] owner 꼬마 구단주 · readpitch 노림수 대결, v2.68.0 [D44] roll 데굴데굴 미트 · doodle 그림 사인 맞히기, v2.69.0 [D45] spot 틀린 그림 찾기
+var GR_GAMES = ["runner", "homerun", "crossing", "blocks", "bubble", "dash", "brick", "catch", "steal", "quiz", "sign", "pento", "numbase", "basepath", "sumball", "hr3d", "count", "defense", "pixel", "basket", "dstep", "zone9", "stepswing", "glove", "teamdef", "owner", "readpitch", "roll", "doodle", "spot", "relay"];   // v2.57.0 [D25-02] quiz · sign, v2.59.0 [D31-01] pento 싹쓸이 펜토미노, v2.61.0 [D35-02] 퍼즐 3종 numbase · basepath · sumball · [D35-01] hr3d 홈런 더비 3D, v2.63.0 [D39-02] count 볼카운트 지킴이, v2.64.0 [D39-03] defense 수비 판단왕 · pixel 픽셀 그림 퍼즐 · basket 공 바구니 정리, v2.65.0 [D41] dstep 다이아몬드 스텝 · zone9 스윙 존 9 · stepswing 스텝 & 스윙, v2.66.0 [D42] glove 글러브 서바이벌 · teamdef 내 자리 지키기, v2.67.0 [D43] owner 꼬마 구단주 · readpitch 노림수 대결, v2.68.0 [D44] roll 데굴데굴 미트 · doodle 그림 사인 맞히기, v2.69.0 [D45] spot 틀린 그림 찾기, v2.83.0 [D58] relay 릴레이 송구
 var GR_MAX = 99999999, GR_TOP = 30, GR_TTL = 1800, GR_KEY = "C_GRANK";
 function grProps() { return PropertiesService.getScriptProperties(); }
 function grCfg() {

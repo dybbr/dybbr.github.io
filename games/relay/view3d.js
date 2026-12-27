@@ -20,7 +20,7 @@
   const mitt = () => { if (D3.hasGlove && D3.hasGlove()) return D3.glove(.34); const m = D3.item('mitt'); m.scale.setScalar(.18); return m; };
   function actor(kind, lo) {
     const c = D3.char(kind, {}, { lo }), A = ARM[kind === 'bukang' ? 'bukang' : 'std'], gl = c.gl = mitt(), bl = c.bl = new T.Group();
-    c.gs = c.hold(gl, 'L'); bl.position.set(0, -.05, .03); c.bs = c.hold(bl, 'R');
+    if (D3.Q < 2) gl.traverse(o => { o.castShadow = false; }); c.gs = c.hold(gl, 'L'); bl.position.set(0, -.05, .03); c.bs = c.hold(bl, 'R');
     for (const k of ['white', 'gold', 'hot']) { const m = D3.ball(k === 'hot' ? 'orange' : k, .075); m.visible = false; bl.add(m); bl[k] = m; }
     c.ball = k => { for (const n of ['white', 'gold', 'hot']) bl[n].visible = n === k; };
     c.act = (n, p = 0, o) => {

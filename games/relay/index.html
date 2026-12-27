@@ -23,7 +23,12 @@ html, body { overscroll-behavior:none; touch-action:none; }
 .ry-w #pzScr { overflow:visible; border-radius:0; box-shadow:none; } .ry-w #pzStage { background:none; } .ry-w .ry-bg { display:none; }
 .ry-w .pz-bg { display:block; inset:auto; left:-640px; top:-60px; width:1640px; height:760px; transform:none; background:#0a1440 center/100% 100% no-repeat; background-image:url(assets/wide.webp) !important; }
 .ry-w .pz-bg::after { background:radial-gradient(ellipse 62% 90% at 50% 52%,#04071a00 55%,#04071a77 100%), linear-gradient(180deg,#04071aaa 60px,#04071a40 200px,#04071a00 290px); }
+/* 긴 폰의 2D 첫 화면: 그림 위쪽이 화면 끝까지 자연스럽게 어두워지게 */
+html:not(.d3):not(.ry-w) .pz-title::before { content:""; position:absolute; left:0; right:0; top:calc(-1 * var(--vt,0px)); bottom:calc(-1 * var(--vt,0px)); z-index:-1; background:#04071a; }
+html.ry-t:not(.d3) .pz-title .key::after { background:linear-gradient(180deg,#04071a 0%,#04071a00 26%,#04071a00 60%,#04071a 100%); }
 .ry-w .pz-title { border-radius:22px; overflow:hidden; box-shadow:0 0 0 2px #ffffff30, 0 24px 70px #000d; }
+.pz-top::before { content:""; position:absolute; left:0; right:0; bottom:100%; height:var(--vt,0px); background:linear-gradient(0deg,#05081ef2,#05081e73); }      /* 긴 폰: 위에 더 보이는 하늘까지 이어지게 */
+.ry-w .pz-top::before { display:none; }
 .ry-w .pz-top { background:#0a1034c0; border-radius:0 0 18px 18px; box-shadow:0 6px 24px #0006, inset 0 0 0 1px #ffffff1f; }
 #ryBd { position:absolute; left:104px; top:118px; width:152px; height:63px; z-index:1; background:#03060f; box-shadow:0 0 0 3px #0b0f1c, 0 0 22px #0009; transform-origin:50% 50%; }
 #ryCv { position:absolute; z-index:2; pointer-events:none; }
@@ -48,7 +53,7 @@ html, body { overscroll-behavior:none; touch-action:none; }
 @keyframes ryLow { 50% { background:#5a0f1ff2; } }
 
 /* 이름표 */
-.ry-tag { position:absolute; left:0; top:0; z-index:6; margin:0; transform:translate(-50%,0); padding:2px 9px 3px; border-radius:11px; font-size:15px; line-height:1.15; white-space:nowrap; background:#060a24d9; box-shadow:inset 0 0 0 2px var(--c,#fff), 0 2px 6px #0009; pointer-events:none; transition:box-shadow .15s, font-size .12s; }
+.ry-tag { position:absolute; left:-999px; top:0; z-index:6; margin:0; transform:translate(-50%,0); padding:2px 9px 3px; border-radius:11px; font-size:15px; line-height:1.15; white-space:nowrap; background:#060a24d9; box-shadow:inset 0 0 0 2px var(--c,#fff), 0 2px 6px #0009; pointer-events:none; transition:box-shadow .15s, font-size .12s; }
 .ry-tag em { font-style:normal; font-size:12px; margin-right:3px; }
 .ry-tag.near { font-size:16.5px; }
 .ry-tag.aim { background:var(--c); color:#0a1030; box-shadow:0 0 0 3px #fff, 0 0 22px var(--c); font-size:19px; z-index:9; }
@@ -97,17 +102,18 @@ html, body { overscroll-behavior:none; touch-action:none; }
 .ry-hearts { letter-spacing:.5px; font-size:13px !important; }
 .ry-top3 { display:flex; align-items:center; gap:3px; }
 .ry-prog { position:absolute; left:0; bottom:-2px; height:3px; width:100%; background:#ffffff1f; } .ry-prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--cy),var(--ok)); transition:width .25s; }
-.ry-stars { font-size:34px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 14px #ffd23f88; line-height:1.1; }
+.pz-card:has(.ry-res) .row { position:sticky; bottom:-14px; z-index:2; margin:4px -14px -14px; padding:10px 14px 14px; border-radius:0 0 20px 20px; background:linear-gradient(180deg,#0c123400,#0c1234f5 32%); }      /* 결과 창이 화면보다 길어도 단추는 늘 보이게 */
+.ry-stars { font-size:32px; color:var(--gold); letter-spacing:4px; text-shadow:0 0 14px #ffd23f88; line-height:1.1; }
 .ry-res { display:flex; gap:6px; justify-content:center; margin:6px 0; }
 .ry-res div { flex:1; padding:6px 3px; border-radius:12px; background:#ffffff12; } .ry-res small { display:block; font-size:11.5px; color:var(--sub); } .ry-res b { display:block; font:16px var(--tf); font-weight:normal; margin-top:2px; }
-.ry-aw { display:grid; gap:5px; margin-top:8px; text-align:left; } .ry-aw div { display:flex; align-items:center; gap:9px; padding:5px 10px; border-radius:12px; background:#ffffff12; font-size:15px; }
-.ry-aw i { width:34px; height:34px; border-radius:50%; background:#ffffff1c center/contain no-repeat; box-shadow:0 0 0 2px var(--c,#fff); flex:none; } .ry-aw span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ry-aw em { font-style:normal; color:var(--gold); white-space:nowrap; }
+.ry-aw { display:grid; gap:5px; margin-top:8px; text-align:left; } .ry-aw div { display:flex; align-items:center; gap:9px; padding:3px 10px; border-radius:12px; background:#ffffff12; font-size:15px; }
+.ry-aw i { width:32px; height:32px; border-radius:50%; background:#ffffff1c center/contain no-repeat; box-shadow:0 0 0 2px var(--c,#fff); flex:none; } .ry-aw span { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .ry-aw em { font-style:normal; color:var(--gold); white-space:nowrap; }
 @media (hover:none) { .ry-tag kbd { display:none; } }
 @media (prefers-reduced-motion:reduce) { .ry-fire.on, .ry-cue.low, .ry-here::before, .ry-rac::after { animation:none; } }
 </style>
 </head>
 <body>
-<script src="../rank.js?v=4"></script>
+<script src="../rank.js?v=5"></script>
 <script src="../net.js?v=1"></script>
 <script src="../pzkit/pzkit.js?v=3"></script>
 <script src="assets/atlas.js?v=1"></script>

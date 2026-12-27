@@ -193,7 +193,8 @@
     const on = hitPerson(PT.x, PT.y); if (on && on !== hitPerson(PT.x0, PT.y0)) return on;                       // 그 사람 위까지 끌고 갔으면 그 사람
     const a = near(PT.x0, Math.max(PT.y0, 500), dx, dy), b = near(194, 505, dx, dy), h = hold(); return h && b === h.to ? b : a;
   }
-  function hitPerson(x, y) { let best = '', bd = 1; for (const id of other()) { const s = SEAT[seatNo(id)], p = P(s.x, .55, s.z), u = P(s.x, 0, s.z).y - P(s.x, 1, s.z).y, d = Math.max(Math.abs(x - p.x) / (u * .52), Math.abs(y - p.y) / (u * .72)); if (d < bd) { bd = d; best = id; } } return best; }
+  // 그 자리에 있는 사람: 이름표 위면 그 이름표 주인, 아니면 몸 가운데에서 가장 가까운 사람
+  function hitPerson(x, y) { for (const g of TG) if (Math.abs(x - g.x) < 36 && Math.abs(y - g.y - 10) < 15) return g.id; let best = '', bd = 1; for (const id of other()) { const s = SEAT[seatNo(id)], p = P(s.x, .55, s.z), u = P(s.x, 0, s.z).y - P(s.x, 1, s.z).y, d = Math.max(Math.abs(x - p.x) / (u * .46), Math.abs(y - p.y) / (u * .72)); if (d < bd) { bd = d; best = id; } } return best; }
   const OUT = 'button,a,input,select,textarea,#dynet,#dyrank,.pz-coach .say,.sw3d';
   addEventListener('pointerdown', e => {
     if (G && !G.solo && !G.over && G.away[G.me]) toHost('aw', { v: 0 });
@@ -416,7 +417,7 @@
   // 창 크기: 길쭉한 폰은 위아래로, 태블릿 가로는 옆으로 구장이 더 보임. 넓으면 옆 친구들을 벌려 세움
   function vars() {
     const sc = PZ.scale || 1, vw = innerWidth / sc, vh = innerHeight / sc, R = document.documentElement; WD.hx = Math.max(0, (vw - 360) / 2); WD.vt = Math.max(0, (vh - 640) / 2); const k = WD.k = cl((vw - 400) / 300, 0, 1);
-    SEAT[4].x = .89 + .56 * k; SEAT[1].x = -SEAT[4].x; SEAT[3].x = .55 + .36 * k; SEAT[2].x = -SEAT[3].x; R.classList.toggle('ry-w', WD.hx > 1.5);
+    SEAT[4].x = .89 + .56 * k; SEAT[1].x = -SEAT[4].x; SEAT[3].x = .55 + .36 * k; SEAT[2].x = -SEAT[3].x; R.classList.toggle('ry-w', WD.hx > 1.5); R.classList.toggle('ry-t', WD.vt > 8);
     const v = { '--vt': WD.vt + 'px', '--hx': WD.hx + 'px', '--ps': sc, '--chx': (WD.hx > 90 ? Math.min(WD.hx - 26, 340) : 0) + 'px' }; for (const n in v) ST.style.setProperty(n, v[n]); FX.size(); sizeCv();
   }
   addEventListener('resize', vars); vars();
@@ -488,7 +489,7 @@
       if (md === 'c') { const g = RL.glove ? RL.glove() : null, w = hand(G.me, 1), p = g || P(w.x, w.y, w.z), e = (t - c2.t0) / c2.F, k = Math.max(0, 1 - e); set(R, p.x, p.y); const o = R.querySelector('.o'); o.setAttribute('r', (34 * (1 + k * 1.9)).toFixed(1)); R.classList.toggle('ok', !!c2.arm || Math.abs(t - c2.t0 - c2.F) < WIN.early); o.style.opacity = e > 1.2 ? .4 : 1; }
       else if (md === 'h') { const g = RL.hand ? RL.hand() : null, w = hand(G.me), p = g || P(w.x, w.y, w.z), k = cl(1 - (t - m2.t0) / m2.T, 0, 1), o = R.querySelector('.t'); set(R, p.x, p.y); o.setAttribute('stroke-dasharray', `${(213.6 * (G.tut ? 1 : k)).toFixed(1)} 300`); o.style.stroke = k < .3 && !G.tut ? '#ff4a5f' : '#ffd23f'; } }
     // 이름표
-    const hint = HT.id; for (const g of TG) { const s = spot(g.id), n = seatNo(g.id), p = P(s.x, 0, s.z), x = Math.round(p.x * 2) / 2, y = Math.round((p.y + (s.z < 6.5 ? -31 : 3)) * 2) / 2, k = 'ry-tag' + (s.z < 6.5 ? ' near' : '') + (aim === g.id ? ' aim' : hint === g.id ? ' hint' : ''); if (g.x !== x || g.y !== y) { g.x = x; g.y = y; g.el.style.left = cl(x, 34 - WD.hx, 326 + WD.hx) + 'px'; g.el.style.top = y + 'px'; } if (g.c !== k) { g.c = k; g.el.className = k; } if (g.n !== n) { g.n = n; g.k.textContent = n; } }
+    const hint = HT.id; for (const g of TG) { const s = spot(g.id), n = seatNo(g.id), p = P(s.x, 0, s.z), x = Math.round(p.x * 2) / 2, y = Math.round((p.y + (s.z < 6.5 ? -31 : 3)) * 2) / 2, k = 'ry-tag' + (s.z < 6.5 ? ' near' : '') + (aim === g.id ? ' aim' : hint === g.id ? ' hint' : ''); if (g.c !== k || g.n !== n) { g.c = k; g.el.className = k; g.n = n; g.k.textContent = n; g.w = g.el.offsetWidth / 2 + 3; g.x = 1e9; } if (g.x !== x || g.y !== y) { g.x = x; g.y = y; g.el.style.left = cl(x, g.w - WD.hx, 360 - g.w + WD.hx) + 'px'; g.el.style.top = y + 'px'; } }
     const hr = $('#ryHere'); if (hr) { const id = hint && !aim ? hint : ''; hr.classList.toggle('on', !!id); if (id) { const s = spot(id), p = P(s.x, G.P[id].kind === 'rabbit' ? 1.32 : 1.05, s.z); set(hr, p.x, p.y); hr.style.setProperty('--c', colOf(id)); } }
     // 겨누는 점선
     const ap = $('#ryAim'); if (ap) { let d = ''; if (aim && m) { const s = spot(aim), z = P(s.x, .55, s.z), w = hand(G.me), g = RL.hand ? RL.hand() : null, a = g || P(w.x, w.y, w.z); d = `M${a.x.toFixed(1)} ${a.y.toFixed(1)} Q${((a.x + z.x) / 2).toFixed(1)} ${((a.y + z.y) / 2 - 34).toFixed(1)} ${z.x.toFixed(1)} ${z.y.toFixed(1)}`; ap.parentNode.style.setProperty('--c', colOf(aim)); } if (ap.d !== d) { ap.d = d; ap.setAttribute('d', d); } }
