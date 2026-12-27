@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>주루 던전 · 대연초 야구부 게임</title>
+<meta name="theme-color" content="#060a1c">
+<link rel="icon" href="../../icons/favicon-48.png">
+<link rel="stylesheet" href="../pzkit/pzkit.css?v=15">
+<style>
+/* [D58-03] 주루 던전 — 한 칸씩 움직이는 턴제 로그라이크 (games/dungeon/)
+   시안 4탄(로그라이크 B)에서 완성. 규칙은 logic.js, 화면은 game.js(2D 캔버스) · view3d.js(3D) */
+html, body { touch-action:none; overscroll-behavior:none; }
+#gv { position:absolute; left:0; top:0; width:360px; height:640px; touch-action:none; }
+#game .pz-top { background:linear-gradient(180deg,#05081ef2,#05081ecc 70%,#05081e00); }
+/* 윗줄: 베이스 길 · 아웃 · 걸음 */
+.d-info { position:absolute; left:8px; right:8px; top:54px; height:26px; display:flex; align-items:center; justify-content:space-between; gap:5px; z-index:18; pointer-events:none; }
+.d-info > * { height:26px; display:flex; align-items:center; border-radius:9px; padding:0 8px; background:#000b; box-shadow:inset 0 0 0 1.5px #ffffff24; font:13.5px var(--uf); color:#dfe6ff; white-space:nowrap; }
+.d-road { gap:3px; }
+.d-road i { font-style:normal; width:11px; height:11px; margin:0 2px; transform:rotate(45deg); border-radius:3px; background:#ffffff1c; box-shadow:inset 0 0 0 1.5px #ffffff66; }
+.d-road i.on { background:linear-gradient(135deg,#fff3b0,#ffc21f); box-shadow:0 0 8px #ffd23f99; }
+.d-road i.now { box-shadow:inset 0 0 0 2px var(--gold), 0 0 9px #ffd23faa; animation:dNow 1s ease-in-out infinite alternate; }
+.d-road u { text-decoration:none; width:5px; height:2px; background:#ffffff3a; }
+.d-road b { font:14.5px var(--tf); font-weight:normal; color:var(--gold); margin-left:4px; }
+@keyframes dNow { to { background:#ffd23f77; } }
+.d-outs { gap:4px; }
+.d-outs i { width:12px; height:12px; border-radius:50%; background:#ffffff1a; box-shadow:inset 0 0 0 1.5px #ffffff50; }
+.d-outs i.on { background:radial-gradient(circle at 35% 30%,#ff9aa8,#ff2f4d 60%,#b80d28); box-shadow:0 0 8px #ff3b6bbb; }
+.d-step b { font:16px var(--nf); font-weight:normal; color:var(--gold); margin:0 2px 0 5px; } .d-step small { font-size:12px; color:var(--sub); }
+.d-step.over b { color:#ff8fa0; }
+/* 도구 */
+.d-tools { position:absolute; left:8px; right:8px; top:584px; height:52px; display:flex; gap:6px; z-index:18; }
+.d-tool { flex:1; position:relative; border:0; border-radius:15px; padding:0 2px 5px; display:flex; flex-direction:column; align-items:center; justify-content:flex-end; gap:0; background:linear-gradient(180deg,#2b3a86,#18225c); box-shadow:inset 0 1.5px 0 #ffffff3a, inset 0 0 0 1.5px #ffffff22, inset 0 -4px 0 #0004, 0 3px 0 #0008; font:13.5px/1.05 var(--tf); color:#fff; white-space:nowrap; text-shadow:0 1px 0 #0008; transition:transform .08s, filter .2s; }
+.d-tool:active { transform:translateY(2px); }
+.d-tool .ic { width:35px; height:35px; flex:none; margin-bottom:-3px; filter:drop-shadow(0 2px 2px #0007); }
+.d-tool em { position:absolute; right:-2px; top:-7px; min-width:21px; height:21px; padding:0 5px; border-radius:11px; background:var(--gold); color:#2a1600; font:13px/21px var(--nf); text-shadow:none; box-shadow:0 2px 0 #0006; }
+.d-tool.no { filter:grayscale(.9) brightness(.62); } .d-tool.no em { background:#8892b8; }
+.d-tool.on { background:linear-gradient(180deg,#ffe27a,#ffb21f); color:#3a1d00; text-shadow:0 1px 0 #fff8; box-shadow:0 0 0 3px #fff, 0 0 22px #ffd23f; }
+.d-tool.wt { background:linear-gradient(180deg,#2a7f86,#155059); }
+.ic { display:inline-block; background:url(assets/icons.webp) 0 0/800% 200% no-repeat; }
+.d-tip { position:absolute; left:50%; top:552px; transform:translateX(-50%); z-index:18; padding:4px 13px; border-radius:13px; background:#000c; box-shadow:inset 0 0 0 1.5px #ffffff26; font:14px var(--uf); color:#e6ebff; white-space:nowrap; pointer-events:none; opacity:0; transition:opacity .25s; }
+.d-tip.on { opacity:1; } .d-tip b { color:var(--gold); font-weight:normal; }
+/* 수비수를 누르면 나오는 설명 */
+.d-who { position:absolute; z-index:40; width:206px; padding:8px 11px; border-radius:14px; background:#fff; color:#15204f; font:13.5px/1.35 var(--uf); box-shadow:0 6px 18px #000a; pointer-events:none; opacity:0; transform:translate(-50%,-94%) scale(.9); transition:opacity .15s, transform .2s var(--spring); }
+.d-who.on { opacity:1; transform:translate(-50%,-100%); } .d-who b { display:block; font:16px var(--tf); font-weight:normal; color:#e0284f; }
+/* 대결: 윗줄 자리에 친구 막대 */
+.net .d-info { top:97px; } .net .d-tip { top:556px; }
+/* 창 공통 */
+.pz-card.d-m { padding:15px 13px 13px; }
+.sp { display:block; flex:none; background-image:url(assets/chars.webp); background-repeat:no-repeat; }
+/* 오늘의 상대 */
+.d-vs h2 { margin:2px 0 2px; } .d-vs h2 small { display:block; font:12px var(--nf); letter-spacing:3px; color:var(--cy); -webkit-text-fill-color:var(--cy); margin-bottom:3px; }
+.d-foes { display:flex; flex-direction:column; gap:7px; margin-top:9px; }
+.d-foe { display:flex; align-items:center; gap:9px; text-align:left; border-radius:14px; padding:5px 10px 5px 6px; background:#ffffff10; position:relative; }
+.d-foe .pic { width:52px; height:54px; flex:none; display:grid; place-items:end center; border-radius:11px; background:radial-gradient(circle at 50% 80%,#c98a52,#7a4a28); overflow:hidden; }
+.d-foe b { display:block; font:17px var(--tf); font-weight:normal; color:#fff; } .d-foe b em { font:11px var(--nf); font-style:normal; color:#2a1c00; background:var(--gold); border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
+.d-foe span { display:block; font-size:13.5px; line-height:1.32; color:#c8d6ff; margin-top:1px; }
+.d-foe .n { position:absolute; right:9px; top:7px; font:14px var(--nf); color:var(--gold); }
+.d-hot { width:100%; margin-top:10px; border:0; border-radius:15px; padding:8px 12px; display:flex; align-items:center; gap:9px; text-align:left; background:linear-gradient(180deg,#8c1530,#4b0a22); box-shadow:inset 0 0 0 2px #ff7a5a, 0 0 20px #ff3b2b44, 0 3px 0 #0007; }
+.d-hot .ic { width:40px; height:40px; } .d-hot b { display:block; font:18px var(--tf); font-weight:normal; color:#ffd9b0; } .d-hot span { display:block; font-size:12.5px; color:#ffc9c0; margin-top:1px; }
+.d-hot:active { transform:translateY(2px); }
+/* 경기 결과 + 능력 카드 */
+.d-tally { display:flex; gap:5px; margin:7px 0 2px; } .d-tally div { flex:1; padding:5px 2px; border-radius:11px; background:#ffffff12; }
+.d-tally small { display:block; font-size:11.5px; color:var(--sub); } .d-tally b { display:block; font:15px var(--tf); font-weight:normal; margin-top:1px; color:#fff; } .d-tally b.g { color:var(--gold); }
+.d-stars { height:38px; display:flex; justify-content:center; gap:3px; margin:0 0 2px; } .d-stars i { width:38px; height:38px; } .d-stars i.off { filter:grayscale(1) brightness(.38); }
+.d-cards { display:flex; flex-direction:column; gap:9px; margin-top:9px; }
+.d-card { display:flex; align-items:center; gap:11px; text-align:left; border:0; border-radius:16px; padding:8px 11px 8px 8px; background:linear-gradient(180deg,#26357e,#172259); box-shadow:inset 0 0 0 2.5px #3e58b8, 0 4px 0 #0008; transition:transform .1s; }
+.d-card:active { transform:scale(.97); } .d-card.up { box-shadow:inset 0 0 0 2.5px var(--gold), 0 0 18px #ffd23f55, 0 4px 0 #0008; }
+.d-card .ic { width:58px; height:58px; flex:none; border-radius:14px; background-color:#0006; }
+.d-card b { display:block; font:19px var(--tf); font-weight:normal; color:#fff; } .d-card b em { font:12px var(--nf); font-style:normal; color:#2a1c00; background:var(--gold); border-radius:6px; padding:1px 5px; margin-left:4px; vertical-align:2px; }
+.d-card span { display:block; font-size:14px; color:#c8d6ff; line-height:1.33; margin-top:2px; } .d-card s { display:block; text-decoration:none; font-size:10px; color:var(--gold); letter-spacing:2px; margin-top:2px; }
+.d-abs { display:flex; flex-wrap:wrap; justify-content:center; gap:5px; margin:8px 0 2px; } .d-abs span { display:flex; align-items:center; gap:3px; font-size:12.5px; padding:2px 8px 2px 4px; border-radius:9px; background:#ffffff14; } .d-abs .ic { width:22px; height:22px; } .d-abs b { color:var(--gold); font-weight:normal; }
+/* 시즌 고르기 */
+.d-pick { display:flex; flex-direction:column; gap:10px; margin-top:12px; }
+.d-pick button { border:0; border-radius:17px; padding:12px 14px; text-align:left; background:linear-gradient(180deg,#26357e,#172259); box-shadow:inset 0 0 0 2.5px #3e58b8, 0 4px 0 #0008; }
+.d-pick button.go { background:linear-gradient(180deg,#ff7a9a,#e02a58); box-shadow:inset 0 0 0 2.5px #ffc2d0, 0 4px 0 #0008; } .d-pick button.re { background:linear-gradient(180deg,#2aa6c8,#15678c); box-shadow:inset 0 0 0 2.5px #9fefff, 0 4px 0 #0008; }
+.d-pick b { display:block; font:21px var(--tf); font-weight:normal; } .d-pick span { display:block; font-size:13.5px; color:#e6ebff; margin-top:2px; }
+/* 첫 연습 말풍선 위에서 밀어도 움직이게 (단추만 눌림) */
+.pz-coach .say { pointer-events:none; } .pz-coach.on .say button { pointer-events:auto; }
+/* 넘어가는 막 */
+.d-veil { position:absolute; inset:0; z-index:17; pointer-events:none; opacity:0; transition:opacity .22s; background:#04071a; } .d-veil.on { opacity:1; }
+.d-stamp { position:absolute; left:50%; top:46%; z-index:77; pointer-events:none; font:72px/1 var(--tf); letter-spacing:2px; white-space:nowrap; transform:translate(-50%,-50%) scale(2.4) rotate(-9deg); opacity:0; color:#fff; -webkit-text-stroke:3px #0007; paint-order:stroke fill; text-shadow:0 5px 0 #0008, 0 0 30px currentColor; }
+.d-stamp.on { animation:dStamp .85s var(--ease) forwards; } .d-stamp.safe { color:#5dffa0; } .d-stamp.out { color:#ff5468; } .d-stamp.home { color:#ffd23f; }
+@keyframes dStamp { 0% { opacity:0; transform:translate(-50%,-50%) scale(2.4) rotate(-9deg); } 22% { opacity:1; transform:translate(-50%,-50%) scale(1) rotate(-9deg); } 74% { opacity:1; transform:translate(-50%,-50%) scale(1.03) rotate(-9deg); } 100% { opacity:0; transform:translate(-50%,-50%) scale(1.12) rotate(-9deg); } }
+@media (prefers-reduced-motion: reduce) { .d-road i.now { animation:none; } }
+</style>
+</head>
+<body>
+<script src="../rank.js?v=5"></script>
+<script src="../net.js?v=1"></script>
+<script src="../pzkit/pzkit.js?v=3"></script>
+<script src="atlas.js?v=1"></script>
+<script src="logic.js?v=1"></script>
+<script src="game.js?v=1"></script>
+<script src="../sw3d.js?v=2"></script>
+<script src="../d3x/boot.js?v=3" data-view="view3d.js?v=1" data-chars="raccoon dog cat rabbit"></script>
+</body>
+</html>
