@@ -200,22 +200,23 @@
   const VX = 'attribute vec4 aPt;attribute vec4 aC0;attribute vec4 aC1;attribute vec4 aC2;attribute vec4 aC3;varying vec4 vPt;varying vec3 vK0;varying vec3 vK1;varying vec3 vK2;varying vec3 vK3;varying vec4 vPa;varying vec3 vBd;varying vec3 vBn;\nvec3 s2l(vec3 c){return c*(c*(c*.305306011+.682171111)+.012522878);}\n';
   const VM = 'vPt=aPt;vK0=s2l(aC0.rgb);vK1=s2l(aC1.rgb);vK2=s2l(aC2.rgb);vK3=s2l(aC3.rgb);vPa=vec4(aC0.a,aC1.a,aC2.a,aC3.a);vBd=position;vBn=normal;\n';
   const FX_ = 'varying vec4 vPt;varying vec3 vK0;varying vec3 vK1;varying vec3 vK2;varying vec3 vK3;varying vec4 vPa;varying vec3 vBd;varying vec3 vBn;uniform sampler2D uWv;uniform vec3 uTint;\nfloat pst(float d){float w=max(fwidth(d)*.75,.012);return 1.-smoothstep(-w,w,d);}\n';
+  // 아주 얇게 보이는 모서리 화소는 varying 이 삼각형 밖까지 늘어나 음수 · 큰 값이 될 수 있음 → 쓰기 전에 0~1 로 (pA · kc)
   D3.charMat = metal => D3.geo('c_uber' + (D3.Q > 0) + (metal || ''), () => {
     const m = D3.Q > 0 ? new T.MeshPhysicalMaterial({ clearcoat: 1, clearcoatRoughness: .1, roughness: .5, metalness: metal || 0 }) : new T.MeshStandardMaterial({ roughness: .5, metalness: metal || 0 });
     m.onBeforeCompile = s => {
       s.uniforms.uWv = { value: weave() }; s.uniforms.uTint = { value: new T.Color(1, 1, 1) };
       s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\n' + VX).replace('#include <begin_vertex>', '#include <begin_vertex>\n' + VM);
       s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\n' + FX_)
-        .replace('#include <color_fragment>', 'vec3 kc=mix(vK0,vK1,pst(vPt.x));float mth=pst(vPt.z);kc=mix(kc,vec3(1.,.30,.40),clamp(vPt.w*.5+.5,0.,1.)*.85);kc=mix(kc,vK2,pst(vPt.y));kc=mix(kc,vK3,mth);diffuseColor.rgb=kc*uTint;float cAO=vPa.w;float cSi=1.-.5*smoothstep(.40,.46,vBd.y);')
+        .replace('#include <color_fragment>', 'vec4 pA=clamp(vPa,0.,1.);vec3 kc=mix(vK0,vK1,pst(vPt.x));float mth=pst(vPt.z);kc=mix(kc,vec3(1.,.30,.40),clamp(vPt.w*.5+.5,0.,1.)*.85);kc=mix(kc,vK2,pst(vPt.y));kc=mix(kc,vK3,mth);diffuseColor.rgb=clamp(kc,0.,1.)*uTint;float cAO=pA.w;float cSi=1.-.5*smoothstep(.40,.46,vBd.y);')
         .replace('#include <lights_fragment_begin>', LFB('cSi'))
-        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(vPa.x,.5,mth);')
-        .replace('#include <normal_fragment_maps>', `if(vPa.z>.05){vec3 wn=abs(vBn);vec2 wu=(wn.y>max(wn.x,wn.z)*1.25?vBd.xz:wn.z>wn.x?vBd.xy:vBd.zy)*15.;vec2 dx=dFdx(wu),dy=dFdy(wu);float wfd=1.-smoothstep(.3,.75,max(length(dx),length(dy))*11.);if(wfd>.01){float h0=texture2D(uWv,wu).r;vec2 dH=vec2(texture2D(uWv,wu+dx).r-h0,texture2D(uWv,wu+dy).r-h0)*vPa.z*.0085*wfd;vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition);vec3 R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1)*faceDirection;vec3 gd=sign(dt)*(dH.x*R1+dH.y*R2);normal=normalize(abs(dt)*normal-gd*(length(sX)/max(length(dFdx(vBd)),1e-7)));}}`)
-        .replace('#include <lights_physical_fragment>', T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;', 'material.clearcoat = mix(vPa.y,.35,mth);').replace('material.clearcoatRoughness = clearcoatRoughness;', 'material.clearcoatRoughness = mix(.32,.1,smoothstep(.65,.95,material.clearcoat));'))
+        .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=mix(pA.x,.5,mth);')
+        .replace('#include <normal_fragment_maps>', `if(pA.z>.05){vec3 wn=abs(vBn);vec2 wu=(wn.y>max(wn.x,wn.z)*1.25?vBd.xz:wn.z>wn.x?vBd.xy:vBd.zy)*15.;vec2 dx=dFdx(wu),dy=dFdy(wu);float wfd=1.-smoothstep(.3,.75,max(length(dx),length(dy))*11.);if(wfd>.01){float h0=texture2D(uWv,wu).r;vec2 dH=vec2(texture2D(uWv,wu+dx).r-h0,texture2D(uWv,wu+dy).r-h0)*pA.z*.0085*wfd;vec3 sX=dFdx(-vViewPosition),sY=dFdy(-vViewPosition);vec3 R1=cross(sY,normal),R2=cross(normal,sX);float dt=dot(sX,R1)*faceDirection;vec3 gd=sign(dt)*(dH.x*R1+dH.y*R2);vec3 nX=abs(dt)*normal-gd*(length(sX)/max(length(dFdx(vBd)),1e-7));float nL=dot(nX,nX);if(nL>1e-24&&nL<1e24)normal=nX/sqrt(nL);}}`)   // 길이 0 을 그대로 normalize 하면 NaN → 번짐(블룸)을 타고 까만 네모로 보임
+        .replace('#include <lights_physical_fragment>', T.ShaderChunk.lights_physical_fragment.replace('material.clearcoat = clearcoat;', 'material.clearcoat = mix(pA.y,.35,mth);').replace('material.clearcoatRoughness = clearcoatRoughness;', 'material.clearcoatRoughness = mix(.32,.1,smoothstep(.65,.95,material.clearcoat));'))
         .replace('#include <aomap_fragment>', `${TONE}float cA=mix(cAO,1.,.0);vec3 cAc=pow(vec3(cA),1.-.45*diffuseColor.rgb);reflectedLight.indirectDiffuse*=cAc;reflectedLight.directDiffuse*=mix(vec3(1.),cAc,.35);float cSo=clamp(cA*1.25-.12,0.,1.);reflectedLight.indirectSpecular*=cSo;
           #ifdef USE_CLEARCOAT
           clearcoatSpecularIndirect=mix(clearcoatSpecularIndirect,vec3(dot(clearcoatSpecularIndirect,cLw)),.6)*cSo;
           #endif
-          float cNv=saturate(dot(geometryNormal,geometryViewDir));float cFz=pow(1.-cNv,3.);reflectedLight.indirectDiffuse*=1.+cFz*(vPa.z*1.1+.35);`);
+          float cNv=saturate(dot(geometryNormal,geometryViewDir));float cFz=pow(1.-cNv,3.);reflectedLight.indirectDiffuse*=1.+cFz*(pA.z*1.1+.35);`);
       
     };
     m.customProgramCacheKey = () => 'uber' + (D3.Q > 0); return m;
@@ -296,7 +297,7 @@
       if (K.chest) flat(W.chest, 'chest' + wk, decal('tx' + wk + K.chest.join(), wk ? (K.chest[0].split('').every(c => GLY[c]) ? uniTex(...K.chest, 376) : textTex(...K.chest, 0, 376)) : textTex(...K.chest), { roughness: .72 })); if (K.back) flat(W.back, 'back' + wk, decal('tx' + K.back.join(), textTex(...K.back), { roughness: .72 }));
       g.ok = true; if (g.onready) g.onready(); D3.wake && D3.wake(.5);
     };
-    const nd = need(K, lo); g.ready = nd.every(got) ? (make(), Promise.resolve(g)) : Promise.all(nd.map(pk)).then(() => { make(); return g; });
+    const nd = need(K, lo); g.ready = nd.every(got) ? (make(), Promise.resolve(g)) : (roll.visible = false, Promise.all(nd.map(pk)).then(() => { make(); roll.visible = true; return g; }));   // 몸 모양을 받는 동안은 손에 든 글러브 · 배트도 숨김 (글러브만 떠 있던 것)
     let cur = 'idle', opt = {}, tm = Math.random() * 6, face = '', st = null, blink = 2 + Math.random() * 3, t2 = 0;
     const setEye = e => { if (e === bn) return; bn = e; if (eyes) eyes.material = eyeMat(K, e); };
     g.face = (e, m) => { const k = e + '|' + (m || ''); if (k === face) return g; face = k; eN = e; bn = ''; setEye(e); if (m) { mN = m; if (mouth) { mouth.visible = m !== 'smile'; if (m !== 'smile') mouth.material = mouMat(K, m); } } g.eye = e; return g; };

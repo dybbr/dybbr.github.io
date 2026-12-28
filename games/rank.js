@@ -1,4 +1,4 @@
-// [D16-01] 게임 순위 공통 모듈 — 아홉 게임이 함께 씀 (games/rank.js)
+// [D16-01] 게임 순위 공통 모듈 — 모든 게임이 함께 씀 (games/rank.js)
 //   · 팀 순위: 게임이 끝나면 한 번만 서버(구글 시트 「게임기록」 · 「게임순위」 탭)에 보냄 → 답에 그 게임 순위가 같이 옴
 //   · 내 기기 순위: 이 기기에만 저장 (로그인 안 해도 됨)
 //   · 이름: 로그인한 선수 이름을 기본으로 채우고 바꿀 수 있음 (학부모 · 선수 구분이 안 되므로) — 바꾼 이름은 이 기기에 기억
@@ -88,7 +88,7 @@
 
   // ---------- 상태 ----------
   const THEME = 'A';   // 하코가 고른 시안 (A 띠 · B 오락실 · C 시상대)
-  const S = { game: '', modes: {}, unit: '점', theme: THEME, last: null, pend: null, timer: 0, el: null, tab: 'team', mode: '', team: null };
+  const S = { game: '', modes: {}, unit: '점', theme: THEME, last: null, pend: null, timer: 0, el: null, tab: 'team', mode: '', team: null, spot: '', btns: [], watch: 0, gone: 0 };
   const keyOf = (g, m) => g + '|' + (m || 'main');
   const local = (g, m) => LS.get('l.' + keyOf(g, m), []);
   function addLocal(g, m, n, s) {
@@ -135,7 +135,7 @@
     el.addEventListener('keydown', e => e.stopPropagation());
     S.el = el; return el;
   }
-  function close() { if (!S.el) return; S.el.hidden = true; S.view = ''; room(); flush(); if (typeof S.onClose === 'function') S.onClose(); }
+  function close() { if (!S.el) return; S.el.hidden = true; S.view = ''; clearInterval(S.watch); S.btns = []; room(); flush(); if (typeof S.onClose === 'function') S.onClose(); }
   function saveName(v) {
     const n = setName(v); S.edit = false;
     if (!n) { S.edit = true; render(); return; }
@@ -229,7 +229,7 @@
   function boardHtml() {
     const g = GAMES[S.game] || { ko: '게임', icon: '🎮' }, ms = Object.keys(S.modes);
     const tabs = [['team', S.theme === 'B' ? 'TEAM' : '이 게임 팀 순위', '팀 순위'], ['all', S.theme === 'B' ? 'ALL GAMES' : '전체 순위', '전체'], ['device', S.theme === 'B' ? 'MY DEVICE' : '내 기기', '내 기기']];
-    return '<div class="dyr-box"><header><div class="h"><small>' + (S.theme === 'B' ? 'HIGH SCORE' : 'RANKING') + '</small><h3>' + (S.tab === 'all' ? '🏆 아홉 게임 전체 순위' : g.icon + ' ' + esc(g.ko)) + '</h3></div><button class="dyr-c" data-a="close" aria-label="닫기">✕</button></header>'
+    return '<div class="dyr-box"><header><div class="h"><small>' + (S.theme === 'B' ? 'HIGH SCORE' : 'RANKING') + '</small><h3>' + (S.tab === 'all' ? '🏆 모든 게임 전체 순위' : g.icon + ' ' + esc(g.ko)) + '</h3></div><button class="dyr-c" data-a="close" aria-label="닫기">✕</button></header>'
       + '<nav class="dyr-tabs">' + tabs.map(t => '<button data-a="tab" data-v="' + t[0] + '" class="' + (S.tab === t[0] ? 'on' : '') + '"><span class="l">' + t[1] + '</span><span class="s">' + t[2] + '</span></button>').join('') + '</nav>'
       + (S.tab !== 'all' && ms.length > 1 ? '<div class="dyr-modes">' + ms.map(m => '<button data-a="mode" data-v="' + m + '" class="' + (S.mode === m ? 'on' : '') + '">' + esc(S.modes[m]) + '</button>').join('') + '</div>' : '')
       + nameBar() + '<div class="dyr-body">' + boardBody() + adminHtml() + '</div></div>';
@@ -262,7 +262,8 @@
         + '<div class="rk">' + (tr ? '<small>팀 순위</small><b>' + tr + '<u>위</u></b><span>/ ' + t.my.of + '명</span>' : '<small>기기 순위</small><b>' + (L.dev.rank || '-') + '<u>위</u></b><span>이 기기</span>') + '</div>'
         + '<div class="tx"><p class="sc">' + (nb && tr ? '🎉 최고 기록! ' : '') + fmt(L.s) + u + '</p>'
         + (team ? '<p class="st">' + team + '</p>' : '<p class="st">팀 ' + t.my.of + '명 중 ' + tr + '등 · 내 기기 ' + (L.dev.rank || '-') + '등</p>') + '</div>'
-        + '<button class="go" data-a="board">🏆 순위</button><button class="dyr-c" data-a="close" aria-label="닫기">✕</button></div>' + (S.edit || !n ? nameBar() : '<div class="dyr-name sm"><span>이름 <b>' + esc(n) + '</b></span><button data-a="edit">✎ 다른 사람이에요</button></div>') + '</div>';
+        + '<button class="go" data-a="board">🏆 순위</button><button class="dyr-c" data-a="close" aria-label="닫기">✕</button></div>' + (S.edit || !n ? nameBar() : '<div class="dyr-name sm"><span>이름 <b>' + esc(n) + '</b></span><button data-a="edit">✎ 다른 사람이에요</button></div>')
+        + '<div class="dyr-mini"><b>' + (tr ? '팀 ' + tr : '기기 ' + (L.dev.rank || '-')) + '위</b><span>' + miniText(t, n, tr) + '</span><button data-a="board" aria-label="순위 보기">🏆</button><button data-a="edit" aria-label="다른 사람이에요 (이름 바꾸기)">✎</button><button class="dyr-c" data-a="close" aria-label="닫기">✕</button></div></div>';
     }
     const top = (t.top || []).slice(0, S.theme === 'C' ? 5 : 5);
     const val = x => fmt(x.s) + '<small>' + u + '</small>';
@@ -274,19 +275,92 @@
       + (top.length ? (S.theme === 'C' && top.length >= 3 ? '<div class="dyr-pw">' + podium(top, val) + '</div>' : '<ol class="dyr-list">' + top.map((x, i) => rowHtml(x, i, val(x))).join('') + '</ol>') : '')
       + '<div class="dyr-btns"><button class="sub" data-a="board">🏆 전체 순위 보기</button><button class="go" data-a="close">계속 ▶</button></div></div>';
   }
+  // 한 줄로 줄였을 때의 짧은 글
+  function miniText(t, n, tr) {
+    const me = '<u>' + esc(n) + '</u>';
+    return t.skip || t.off ? '기기 순위만 남아요' : S.pend ? me + ' · 곧 올라가요' : t.busy ? me + ' · 올리는 중…' : t.auth ? '로그인하면 팀 순위도' : t.soon ? '팀 순위는 곧 열려요' : t.err ? '다음에 같이 올릴게요'
+      : t.hidden ? '순위에 안 보이는 이름' : tr ? (t.nb ? '🎉 ' : '') + me + ' · ' + t.my.of + '명 중' : me;
+  }
   const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'ST' : n % 10 === 2 && n % 100 !== 12 ? 'ND' : n % 10 === 3 && n % 100 !== 13 ? 'RD' : 'TH');
   function render() {
     if (!S.el || S.el.hidden) return;
     const act = S.root.activeElement || document.activeElement, f = act && act.classList.contains('dyr-in') ? act.value : null;   // 순위 창 안에서 누른 칸은 S.root 가 알려 줌
     S.el.innerHTML = S.view === 'board' ? boardHtml() : resultHtml();
     if (f != null) { const i = S.el.querySelector('.dyr-in'); if (i) { i.value = f; i.focus(); } }
-    room();
+    place(); room();
   }
-  // 결과 띠가 떠 있는 동안 그 높이를 --dyrank-h 로 알려 줌 → 게임 결과 화면이 아래를 비워 두면 단추가 안 가려짐 (쓰는 곳: 베이스 대시)
+  // 결과 띠가 아래 가운데에 떠 있는 동안 그 높이를 --dyrank-h 로 알려 줌 → 게임 결과 화면이 아래를 비워 두면 단추가 안 가려짐 (쓰는 곳: 베이스 대시)
   function room() {
-    const b = S.view === 'result' && !S.el.hidden && S.el.querySelector('.dyr-box'), st = document.documentElement.style;
+    const b = S.view === 'result' && !S.el.hidden && !/at-/.test(S.spot) && S.el.querySelector('.dyr-box'), st = document.documentElement.style;
     if (b) st.setProperty('--dyrank-h', b.offsetHeight + 10 + 'px'); else st.removeProperty('--dyrank-h');
   }
+
+  // ---------- 띠 자리 고르기 · 저절로 닫기 (12-28) ----------
+  //   · 게임 결과 화면의 단추(다시 하기 · 처음 화면 …)를 덮지 않는 자리를 스스로 고름
+  //     아래 가운데 → 왼쪽 아래 → 오른쪽 아래 (넓은 화면만) → 한 줄로 줄여 아래 → 한 줄로 줄여 위
+  //   · 다음 판을 시작하거나 처음 화면으로 가서 결과 단추가 사라지면 띠도 닫힘 (전에는 ✕ 를 눌러야만 닫혀서 놀이 화면 아래를 계속 덮었음)
+  const SPOTS = ['', 'at-l', 'at-r', 'mini', 'mini at-t'];
+  const BTN = 'button,a[href],input,select,summary,[role=button],[onclick],[data-act],[data-a]';
+  // 지금 눈에 보이고 누를 수 있는 게임 단추인가 (다른 창 밑에 깔린 단추는 아님)
+  function seen(e) {
+    if (!e.isConnected) return null;
+    const r = e.getBoundingClientRect(), W = innerWidth, H = innerHeight;
+    if (r.width < 8 || r.height < 8 || r.right < 4 || r.left > W - 4 || r.bottom < 4 || r.top > H - 4) return null;
+    const x = Math.min(W - 2, Math.max(1, r.left + r.width / 2)), m = Math.min(8, r.height / 3);
+    return [r.top + r.height / 2, r.top + m, r.bottom - m].some(y => {   // 넘겨 보는 창 끝에 걸쳐 반만 보이는 단추도 셈
+      const t = y > 0 && y < H && document.elementsFromPoint(x, y).find(n => n.id !== 'dyrank');
+      return t && e.contains(t);
+    }) ? r : null;
+  }
+  function gameBtns() { return [...document.querySelectorAll(BTN)].filter(seen); }
+  // 아래로 더 넘겨야 단추가 나오는 결과 창들 (끝까지 넘기면 단추가 맨 아래에 오므로 아래쪽 띠와 겹침)
+  function scrollers() {
+    const out = [];
+    document.querySelectorAll(BTN).forEach(e => {
+      if (!e.getClientRects().length || seen(e)) return;
+      for (let x = e.parentElement; x; x = x.parentElement) {
+        if (x.clientHeight < 80 || x.scrollHeight < x.clientHeight + 8 || !/auto|scroll/.test(getComputedStyle(x).overflowY)) continue;
+        const r = x.getBoundingClientRect(), t = document.elementsFromPoint(r.left + r.width / 2, Math.min(innerHeight, r.bottom) / 2 + Math.max(0, r.top) / 2).find(n => n.id !== 'dyrank');
+        if (t && x.contains(t) && !out.includes(x)) out.push(x);
+        break;
+      }
+    });
+    return out;
+  }
+  const cross = (e, b) => { const r = e.getBoundingClientRect(); return Math.min(r.right, b.right) - Math.max(r.left, b.left) > 2 && Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top) > 2; };
+  function setSpot(c) { const l = S.el.classList; l.remove('at-l', 'at-r', 'at-t', 'mini'); c.split(' ').forEach(k => k && l.add(k)); S.spot = c; }
+  function place() {
+    if (S.view !== 'result' || S.theme !== 'A' || !S.el || S.el.hidden) return;
+    const bx = S.el.querySelector('.dyr-box'), now = S.spot, edit = S.edit || !myName();
+    const can = SPOTS.filter(c => !(edit && /mini/.test(c)) && !(innerWidth < 720 && /at-[lr]/.test(c)));   // 이름을 적는 중에는 줄이지 않음
+    let best = '', low = 1e9;
+    S.el.classList.add('still');
+    for (const c of can.includes(now) ? [now].concat(can) : can) {
+      setSpot(c); room(); S.btns = gameBtns();
+      const b = bx.getBoundingClientRect(), sc = scrollers(), n = S.btns.concat(/at-t/.test(c) ? [] : sc).filter(e => cross(e, b)).length;
+      const v = n * 100 - S.btns.length;   // 덮는 단추가 적은 자리 → 그중 단추가 많이 보이는 자리
+      if (v < low) { low = v; best = c; }
+      if (!n && !sc.length) break;
+    }
+    setSpot(best); room(); S.el.classList.remove('still');
+  }
+  // 결과 창이 띠보다 늦게 뜨는 게임도 있어서 자리를 두 번 더 확인한 뒤, 결과 단추가 사라지는지 지켜봄
+  function watch() {
+    clearInterval(S.watch); S.gone = 0; let n = 0;
+    S.watch = setInterval(() => {
+      if (S.view !== 'result') return;
+      if (++n <= 2) { place(); return; }
+      if (S.edit || !S.btns.length) return;
+      S.gone = S.btns.filter(e => !seen(e)).length > S.btns.length / 2 ? S.gone + 1 : 0;
+      if (S.gone > 1) close();
+    }, 450);
+  }
+  addEventListener('click', e => {
+    if (S.view !== 'result' || !e.target.closest || e.target.id === 'dyrank') return;
+    const b = e.target.closest(BTN); if (!b) return;
+    setTimeout(() => { if (S.view === 'result' && !seen(b)) close(); }, 260);
+  }, true);
+  addEventListener('resize', () => { if (S.view === 'result' && !S.edit) place(); });
 
   // ---------- 바깥에서 부르는 것 ----------
   const DY = {
@@ -305,7 +379,7 @@
       if (why) { S.pend = null; S.team = { skip: why }; }
       else if (!token() && !DY.mock) { S.pend = null; S.team = { auth: 1 }; }
       else { clearTimeout(S.timer); S.timer = setTimeout(() => { if (!S.edit) flush(); }, SEND_WAIT); }
-      if (o.show !== false) { host(); S.view = 'result'; S.el.hidden = false; S.el.className = 'dyr dyr-' + S.theme + ' is-result'; render(); }
+      if (o.show !== false) { host(); S.view = 'result'; S.spot = ''; S.el.hidden = false; S.el.className = 'dyr dyr-' + S.theme + ' is-result'; render(); S.el.classList.add('in'); setTimeout(() => S.el.classList.remove('in'), 450); watch(); }
       return S.last;
     },
     open(o) { if (o && o.mode) S.mode = o.mode; openBoard(o && o.tab); },
@@ -397,7 +471,23 @@
 .dyr-pod .p.me b{color:#ffd23f}
 /* ---- A: 아래에서 올라오는 띠 (게임 결과 화면을 가리지 않음) ---- */
 .dyr-A.is-result{inset:auto 0 0 0;pointer-events:none}
-.dyr-A.is-result .dyr-box{position:relative;pointer-events:auto;margin:0 auto 10px;width:min(560px,calc(100% - 20px));border-radius:18px;background:rgba(14,20,44,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 40px rgba(0,0,0,.5);padding-top:10px;animation:dyrUp .35s ease-out}
+.dyr-A.is-result .dyr-box{position:relative;pointer-events:auto;margin:0 auto 10px;width:min(560px,calc(100% - 20px));border-radius:18px;background:rgba(14,20,44,.96);border:1px solid rgba(255,255,255,.16);box-shadow:0 10px 40px rgba(0,0,0,.5);padding-top:10px}
+.dyr-A.is-result.in .dyr-box{animation:dyrUp .35s ease-out}
+.dyr-A.is-result.still .dyr-box{animation:none}
+.dyr-A.at-l .dyr-box,.dyr-A.at-r .dyr-box{width:clamp(260px,27vw,400px);margin:0 0 12px 12px}
+.dyr-A.at-r .dyr-box{margin:0 12px 12px auto}
+.dyr-A .dyr-mini{display:none}
+.dyr-A.mini .dyr-box{width:min(420px,calc(100% - 20px));padding:5px 6px;border-radius:16px}
+.dyr-A.mini .dyr-strip,.dyr-A.mini .dyr-name{display:none}
+.dyr-A.mini .dyr-mini{display:flex;align-items:center;gap:6px}
+.dyr-A .dyr-mini b{flex:none;padding:0 9px;border-radius:10px;background:linear-gradient(#ffd23f,#ff9f1a);color:#2b1700;font-size:14px;font-weight:900;line-height:32px;white-space:nowrap}
+.dyr-A .dyr-mini span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:700}
+.dyr-A .dyr-mini u{text-decoration:none;color:#ffd23f;font-weight:900}
+.dyr-A .dyr-mini button{flex:none;width:36px;height:34px;border-radius:10px;background:rgba(255,255,255,.14);font-size:15px;line-height:1}
+.dyr-A .dyr-mini .dyr-c{width:34px;border-radius:50%;font-size:13px}
+.dyr-A.is-result.at-t{inset:0 0 auto 0}
+.dyr-A.at-t .dyr-box{margin:calc(6px + env(safe-area-inset-top,0px)) auto 0}
+.dyr-A.is-result.at-t.in .dyr-box{animation:dyrDown .35s ease-out}
 .dyr-A .dyr-strip{display:flex;align-items:center;gap:10px;padding:0 10px 8px 12px}
 .dyr-A .dyr-strip .rk{flex:none;width:72px;text-align:center;border-radius:12px;background:linear-gradient(#ffd23f,#ff9f1a);color:#2b1700;padding:6px 0}
 .dyr-A .dyr-strip .rk small{display:block;font-size:10px;font-weight:900}
@@ -410,6 +500,7 @@
 .dyr-A .dyr-strip .go{flex:none;padding:10px 12px;border-radius:12px;background:#ffd23f;color:#1a1300;font-weight:900;font-size:14px}
 .dyr-A .dyr-strip .dyr-c{width:30px;height:30px;font-size:13px}
 .dyr-A .dyr-name.sm{margin-bottom:10px;padding:5px 6px 5px 12px;font-size:13px}
+@media (max-width:1180px){.dyr-A.at-l .dyr-strip,.dyr-A.at-r .dyr-strip{flex-wrap:wrap}.dyr-A.at-l .dyr-strip .go,.dyr-A.at-r .dyr-strip .go{order:5;flex:1 0 100%;padding:8px}}
 .dyr-A.is-board{background:rgba(0,0,0,.55);animation:dyrFade .2s}
 .dyr-A.is-board .dyr-box{left:0;right:0;bottom:0;max-height:86%;height:86%;margin:0 auto;width:min(640px,100%);border-radius:22px 22px 0 0;background:#10173a;border-top:1px solid rgba(255,255,255,.18);animation:dyrUp .3s ease-out}
 .dyr-A.is-board .dyr-box:before{content:'';display:block;width:44px;height:5px;border-radius:9px;background:rgba(255,255,255,.3);margin:8px auto 0}
@@ -446,6 +537,7 @@
 .dyr-C .dyr-hero .big.wait{background:rgba(255,255,255,.08);color:#fff}
 .dyr-C .dyr-list li{background:rgba(255,255,255,.08)}
 @keyframes dyrUp{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+@keyframes dyrDown{from{transform:translateY(-30px);opacity:0}to{transform:none;opacity:1}}
 @keyframes dyrFade{from{opacity:0}to{opacity:1}}
 @keyframes dyrPop{from{transform:translate(-50%,-46%) scale(.92);opacity:0}to{transform:translate(-50%,-50%);opacity:1}}
 @keyframes dyrBlink{50%{opacity:.35}}

@@ -28,7 +28,6 @@
     const key = (no, name) => (Number(no) > 0 ? 'n' + Number(no) : 'm' + name);
     const kidsOf = () => { try { const u = getActiveUser(); return (u && Array.isArray(u.children)) ? u.children.filter(c => c && (c.name || c.no)) : []; } catch (e) { return []; } };
     const getJ = params => fetch(apiGetUrl(params), { cache: 'no-store' }).then(r => r.json());
-    const wait = ms => new Promise(r => setTimeout(r, ms));
     const catIco = (io, c) => ((io === 'in' ? CAT_IN : CAT_OUT).find(x => x[0] === c) || ['', io === 'in' ? '➕' : '➖'])[1];
     const gradesText = g => { if (!g || g === '전체') return '전체 학년'; const a = String(g).split(',').sort(), y = a.filter(x => x !== '7'); return (y.length ? y.join('·') + '학년' : '') + (y.length < a.length ? (y.length ? ' · ' : '') + '졸업생' : ''); };   // v2.236.5: 「7」= 새 학년도로 넘긴 뒤의 졸업생
     function today() { return (D && D.today) || ymd(new Date()); }
@@ -39,20 +38,24 @@
     }
 
     // ---------- 데이터 ----------
-    let D = null, at = 0, busy = null, oldServer = false;
+    let D = null, at = 0, busy = null, oldServer = false, bad = '';   // bad = 못 불러온 까닭 (불러왔으면 빈칸)
     function canUse() { try { return canViewSchedule() && (isMoney() || kidsOf().length > 0); } catch (e) { return false; } }
     function fetchFee(force) {
         if (oldServer || !canUse()) return Promise.resolve(D);
         if (busy) return busy;
         if (!force && D && Date.now() - at < 120000) return Promise.resolve(D);
         busy = getJ('action=fee').then(rj => {
-            busy = null; at = Date.now();
-            if (!rj || rj.result !== 'success' || !Array.isArray(rj.charges)) { if (!rj || !rj.message) oldServer = true; return D; }
+            busy = null; at = Date.now(); bad = '';
+            if (!rj || rj.result !== 'success' || !Array.isArray(rj.charges)) { if (!rj || !rj.message) oldServer = true; else bad = rj.message; if (!D) redraw(); return D; }
             D = rj; rerender(); return D;
-        }).catch(() => { busy = null; at = Date.now(); return D; });
+        }).catch(e => { busy = null; at = Date.now(); bad = netMsg(e); if (!D) redraw(); return D; });
         return busy;
     }
-    function rerender() { try { if (window.TD) TD.render(); } catch (e) {} if (admOpen()) drawAdm(); if (mineOpen()) drawMine(); }
+    async function reload() { if (busy) await busy; at = 0; await fetchFee(true); return !bad; }   // 저장한 뒤: 저장 전에 떠난 요청의 답이 아니라 새 답으로 확인
+    function retry() { bad = ''; redraw(); fetchFee(true); }
+    function redraw() { if (admOpen()) drawAdm(); if (mineOpen()) drawMine(); }
+    // 뒤늦게 온 답으로 다시 그리기 — 금액 · 항목을 적는 중이면 그대로 둠 (쓰던 칸 · 키보드가 사라지지 않게)
+    function rerender() { try { if (window.TD) TD.render(); } catch (e) {} if (admOpen() && !ED && !EE && !typingIn('feAdm')) drawAdm(); if (mineOpen()) drawMine(); }
     const chById = id => ((D && D.charges) || []).find(x => x.id === id) || null;
     function chStat(c) {
         const ks = c.kids || [], ok = ks.filter(k => k.st === 'ok' || k.st === 'ex').length, no = ks.filter(k => k.st === 'no' || k.st === 'part').length;
@@ -132,7 +135,7 @@
     function drawMine() {
         const el = document.getElementById('feMine'); if (!el) return;
         let body;
-        if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
+        if (!D) body = bad ? netFailHtml('회비를 못 불러왔캉…', bad, 'FEE.retry()') : '<p class="rl-empty">불러오는 중…</p>';
         else {
             const t = today();
             const dues = (D.charges || []).map(c => `<div class="fe-mc"><div class="fe-mct"><b>${esc(c.title)}</b><span>${won(c.amt)}${c.due ? ' · ' + esc(dueText(c.due)) : ''}</span></div>${c.memo ? `<p class="fe-tip">${esc(c.memo)}</p>` : ''}${(c.kids || []).map(k => `<div class="fe-mk st-${k.st}"><span>${esc(k.name)}</span><b>${ST[k.st][1]} ${ST[k.st][0]}</b><small>${k.st === 'ok' ? esc(md(k.d)) + ' · ' + won(k.amt) : k.st === 'part' ? `${won(k.amt)} 냄 · 남은 ${won(k.owe - k.amt)}` : k.st === 'ex' ? '' : won(k.owe)}</small></div>`).join('')}</div>`).join('') || '<p class="rl-empty">아직 걷는 회비가 없어요.</p>';
@@ -277,7 +280,7 @@
         const el = document.getElementById('feAdm'); if (!el) return;
         let body;
         if (oldServer) body = '<p class="rl-empty">회비 · 장부는 서버 업데이트(v2.74.0) 뒤에 열려요.</p>';
-        else if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
+        else if (!D) body = bad ? netFailHtml('회비 · 장부를 못 불러왔캉…', bad, 'FEE.retry()') : '<p class="rl-empty">불러오는 중…</p>';
         else if (!D.full) body = '<p class="rl-empty">회비 · 장부는 총무님 · 대표님 · 개발자만 볼 수 있어요.</p>';
         else body = TAB === 'book' ? bookTab() : TAB === 'cfg' ? cfgTab() : duesTab();
         const sy = el.querySelector('.rl-list') ? el.querySelector('.rl-list').scrollTop : 0;
@@ -304,7 +307,7 @@
             if (c && rj.kid) { const i = c.kids.findIndex(x => key(x.no, x.name) === kk); if (i !== -1) c.kids[i] = rj.kid; }
             if (KE && KE.k === kk) KE = null;
             drawAdm(); softRefresh();
-        }).catch(e => { delete kbusy[bk]; drawAdm(); note('fail', '저장하지 못했캉', e.message || '인터넷을 확인해 주세요'); at = 0; fetchFee(true); });
+        }).catch(e => { delete kbusy[bk]; drawAdm(); note('fail', '저장하지 못했캉', netMsg(e)); at = 0; fetchFee(true); });
     }
     let lastHow = '계좌';
     function missText(c) {
@@ -352,7 +355,8 @@
             if ((c.kids || []).some(k => k.amt > 0)) { note('info', '낸 돈이 있어서 못 지우캉', '잘못 만든 거면 아이 줄 「⋯ → 미납으로」를 먼저 해 주세요'); return; }
             let yes = true; try { yes = await bkConfirm('이 회비를 지울까캉?', { sub: `「${c.title}」 · 학부모 화면에서도 사라져요`, ok: '지우기', danger: true }); } catch (er) {}
             if (!yes) return;
-            await postApi({ action: 'saveFee', delCharge: v }); await wait(900); at = 0; await fetchFee(true);
+            const why = await saveThenRead({ action: 'saveFee', delCharge: v }, reload);
+            if (why) { saveWhyNote(why); return; }
             if (chById(v)) note('fail', '지우지 못했캉', '잠시 후 다시 해 주세요'); else { note('done', '회비를 지웠캉'); CH = ''; }
             drawAdm(); return;
         }
@@ -366,8 +370,9 @@
                 if (!amt) { note('info', '금액을 적어 주캉'); return; }
                 const charge = { id: ED.id, title, amt, due: ED.due || '', grades: ED.grades.length ? ED.grades.slice().sort().reverse().join(',') : '전체', memo: String(ED.memo || '').trim() };
                 ED.busy = true; drawAdm();
-                await postApi({ action: 'saveFee', charge }); await wait(900); at = 0; await fetchFee(true);
-                const hit = ((D && D.charges) || []).find(x => (charge.id ? x.id === charge.id : true) && x.title === title && x.amt === amt);
+                const why = await saveThenRead({ action: 'saveFee', charge }, reload);
+                if (why) { if (ED) ED.busy = false; saveWhyNote(why); drawAdm(); return; }
+                const hit = ((D && D.charges) || []).find(x => (charge.id ? x.id === charge.id : true) && x.title === srvText(title, 40) && x.amt === amt);
                 if (!hit) { if (ED) ED.busy = false; note('fail', '저장하지 못했캉', '인터넷을 확인하고 다시 눌러 주세요'); drawAdm(); return; }
                 ED = null; CH = hit.id; FIL = 'all';
                 note('done', charge.id ? '회비를 고쳤캉' : '회비를 걷기 시작했캉! 💰', charge.id ? '' : '「입금 안내 글 복사」로 단톡방에도 알려 주세요', { ms: 3200 });
@@ -384,7 +389,8 @@
             if (a === 'edel') {
                 let yes = true; try { yes = await bkConfirm('이 줄을 지울까캉?', { sub: `${md(EE.d)} ${EE.text || EE.cat} ${won(digits(EE.amt))}`, ok: '지우기', danger: true }); } catch (er) {}
                 if (!yes) return;
-                await postApi({ action: 'saveFee', delEntry: v }); await wait(900); at = 0; await fetchFee(true);
+                const why = await saveThenRead({ action: 'saveFee', delEntry: v }, reload);
+                if (why) { saveWhyNote(why); return; }
                 if ((D.book || []).some(x => x.id === v)) note('fail', '지우지 못했캉', '잠시 후 다시 해 주세요'); else { note('done', '장부 줄을 지웠캉'); EE = null; }
                 drawAdm(); return;
             }
@@ -394,10 +400,11 @@
                 if (!amt) { note('info', '금액을 적어 주캉'); return; }
                 const entry = { id: EE.id, d: EE.d, io: EE.io, cat: EE.cat, text, amt, pub: !!EE.pub };
                 EE.busy = true; drawAdm();
-                await postApi({ action: 'saveFee', entry }); await wait(900); at = 0; await fetchFee(true);
-                const hit = ((D && D.book) || []).find(x => (entry.id ? x.id === entry.id : true) && x.d === entry.d && x.amt === amt && x.text === text && x.io === entry.io);
+                const why = await saveThenRead({ action: 'saveFee', entry }, reload);
+                if (why) { if (EE) EE.busy = false; saveWhyNote(why); drawAdm(); return; }
+                const hit = ((D && D.book) || []).find(x => (entry.id ? x.id === entry.id : true) && x.d === entry.d && x.amt === amt && x.text === srvText(text, 60) && x.io === entry.io);
                 if (!hit) { if (EE) EE.busy = false; note('fail', '저장하지 못했캉', '인터넷을 확인하고 다시 눌러 주세요'); drawAdm(); return; }
-                const io = EE.io; EE = null; BM = '';
+                const io = entry.io; EE = null; BM = '';
                 note('done', io === 'in' ? '수입을 적었캉 ➕' : '지출을 적었캉 ➖', `${won(amt)}${entry.pub ? '' : ' · 🔒 운영진만'}`);
                 drawAdm(); return;
             }
@@ -407,7 +414,8 @@
         if (a === 'cfsave' && CF) {
             const cfg = { bank: String(CF.bank || '').trim(), acct: String(CF.acct || '').replace(/[^0-9\- ]/g, '').trim(), holder: String(CF.holder || '').trim(), note: String(CF.note || '').trim(), showBal: !!CF.showBal };
             CF.busy = true; drawAdm();
-            await postApi({ action: 'saveFee', cfg }); await wait(900); at = 0; await fetchFee(true);
+            const why = await saveThenRead({ action: 'saveFee', cfg }, reload);
+            if (why) { if (CF) CF.busy = false; saveWhyNote(why); drawAdm(); return; }
             const c = (D && D.cfg) || {};
             if (c.acct !== cfg.acct || c.bank !== cfg.bank || !!c.showBal !== cfg.showBal) { if (CF) CF.busy = false; note('fail', '저장하지 못했캉', '인터넷을 확인하고 다시 눌러 주세요'); drawAdm(); return; }
             CF = null; note('done', '계좌를 저장했캉 🏦', cfg.showBal ? '학부모도 잔액을 봐요' : '잔액은 운영진만 봐요'); drawAdm();
@@ -421,5 +429,5 @@
     }
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
     document.addEventListener('click', e => { if (e.target.closest && e.target.closest('#todaySection .fe-card')) cardClick(e); });
-    window.FEE = { openAdm, closeAdm, admOpen, openMine, closeMine, mineOpen, isOpen: () => admOpen() || mineOpen(), closeTop, refresh: () => { at = 0; return fetchFee(true); }, todayRows, _d: () => D };
+    window.FEE = { retry, openAdm, closeAdm, admOpen, openMine, closeMine, mineOpen, isOpen: () => admOpen() || mineOpen(), closeTop, refresh: () => { at = 0; return fetchFee(true); }, todayRows, _d: () => D };
 })();

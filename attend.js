@@ -46,7 +46,7 @@
     const evOf = id => (typeof schedEvents !== 'undefined' ? schedEvents : []).find(x => x.id === id);
     function targets(ev) {   // 이 일정 대상 선수 (학년)
         const g = String(ev.grades || '전체');
-        const list = pl().filter(p => p && p.name && p.visible !== false);
+        const list = pl().filter(p => p && p.name && p.visible !== false && !/감독|코치|지도자/.test(String(p.grade || '')));   // 감독 · 코치는 응답 대상이 아님 (「대상 N명」 · 미응답 알림 글에 섞이던 것)
         if (g.indexOf('전체') !== -1 || !g.trim()) return list;
         const gs = g.split(',').map(s => s.trim()).filter(Boolean);
         return list.filter(p => gs.indexOf(String(p.grade).trim()) !== -1);
@@ -92,9 +92,11 @@
         if (!applies(ev)) return;
         const sib = siblings(ev);
         S = { ids: sib.map(x => x.id), cur: ev.id, data: {}, draft: {}, extra: [], dirTab: 'go', pick: null, plan: {}, busy: false, err: '', same: sib.length > 1 };
+        const me = S;
         widen();
-        try { S.data = await fetchData(S.ids); }
-        catch (e) { S.err = e.message || '불러오지 못했어요'; }
+        try { me.data = await fetchData(me.ids); }
+        catch (e) { me.err = netMsg(e); }
+        if (S !== me) return;   // 답이 오기 전에 다른 일정을 열었음 (빈 응답으로 그려지지 않게)
         S.ids.forEach(id => { try { const p = S.data[id] && S.data[id].plan ? JSON.parse(S.data[id].plan) : null; if (p) S.plan[id] = p; } catch (e) {} });
         render();
     }
@@ -251,19 +253,19 @@
         for (const kid of kids) {
             const d = draftFor(S.cur, kid);
             if (!d.st) continue;
-            if (isGame(ev) && d.st !== 'no' && !d.mv) { note('warn', `${kid.name}: 이동 방법을 골라 주세요`, '제 차로 · 태워 주세요 · 따로 가요'); return; }
+            if (isGame(ev) && d.st !== 'no' && !d.mv) { note('info', `${kid.name}: 이동 방법을 골라 주세요`, '제 차로 · 태워 주세요 · 따로 가요'); return; }
             ids.forEach(id => items.push({ ev: id, no: kid.no, name: kid.name, st: d.st, memo: d.memo, mv: d.mv, seats: d.seats, dir: d.dir, bag: d.bag }));
         }
-        if (!items.length) { note('warn', '참석 · 늦게 · 불참 중 하나를 눌러 주세요'); return; }
+        if (!items.length) { note('info', '참석 · 늦게 · 불참 중 하나를 눌러 주세요'); return; }
         S.busy = true; render();
         try {
             await postApi({ action: 'saveAttend', items: items });
             const got = await fetchData(ids, true);
             const ok = items.every(it => ((got[it.ev] || {}).rows || []).some(r => key(r.no, r.name) === key(it.no, it.name) && r.st === it.st));
             ids.forEach(id => { if (id !== S.cur) delete S.draft[id]; S.data[id] = got[id]; if (S.draft[id]) Object.keys(S.draft[id]).forEach(k => { const r = rowFor(id, k); if (r) S.draft[id][k].saved = r.at; }); });
-            note(ok ? 'ok' : 'warn', ok ? '응답 저장했캉! 🙋' : '저장이 확인되지 않았어요', ok ? (ids.length > 1 ? `${ids.length}일 모두 저장` : '') : '잠시 뒤 다시 눌러 주세요');
+            note(ok ? 'done' : 'fail', ok ? '응답 저장했캉! 🙋' : '저장이 확인되지 않았어요', ok ? (ids.length > 1 ? `${ids.length}일 모두 저장` : '') : '잠시 뒤 다시 눌러 주세요');
             try { if (window.TD) TD.refresh(); } catch (e) {}   // 🏠 v2.226.0: 오늘 탭 할 일도 바로
-        } catch (e) { note('warn', '저장하지 못했어요', e.message || '인터넷 연결을 확인해 주세요'); }
+        } catch (e) { note('fail', '저장하지 못했어요', netMsg(e)); }
         S.busy = false; render();
     }
     function auto() { S.plan[S.cur] = autoPlan(S.cur); S.pick = null; render(); }
@@ -271,13 +273,17 @@
     function drop(ci) {
         if (!S.pick) return;
         const p = S.plan[S.cur], dir = S.dirTab, cars = p[dir] || [];
-        let kid = null;
-        cars.forEach(c => { const i = c.kids.findIndex(x => key(x.no, x.name) === S.pick); if (i >= 0) kid = c.kids.splice(i, 1)[0]; });
+        let kid = null, from = null, at = 0;
+        cars.forEach(c => { const i = c.kids.findIndex(x => key(x.no, x.name) === S.pick); if (i >= 0) { kid = c.kids.splice(i, 1)[0]; from = c; at = i; } });
         if (!kid) { const r = riders(S.cur).find(x => key(x.no, x.name) === S.pick); if (r) kid = { no: r.no, name: r.name }; }
         if (kid && ci >= 0) {
             const c = cars[ci];
-            if (c.kids.length >= c.seats) { note('warn', `${c.dn}네 차는 자리가 꽉 찼어요`); const back = cars.find(x => x.kids.length < x.seats); (back || c).kids.push(kid); }
-            else c.kids.push(kid);
+            if (c.kids.length >= c.seats) {   // 꽉 찬 차면 타고 있던 차(없으면 「아직 차 없음」)에 그대로 — 전에는 아무 빈 차나, 빈 차가 없으면 정원을 넘겨 태웠음
+                if (from) from.kids.splice(at, 0, kid);
+                note('info', `${c.dn}네 차는 자리가 꽉 찼어요`, from ? `${kid.name} 선수는 ${from.dn}네 차에 그대로 뒀어요` : '');
+                S.pick = null; render(); return;
+            }
+            c.kids.push(kid);
         }
         S.pick = null; p.done = false; render();
     }
@@ -290,9 +296,9 @@
             const got = await fetchData([S.cur], true);
             S.data[S.cur] = got[S.cur];
             const ok = got[S.cur] && got[S.cur].plan === body;
-            note(ok ? 'ok' : 'warn', ok ? '차량 배정 확정했캉! 🚗' : '저장이 확인되지 않았어요', ok ? '학부모 화면에 우리 아이 차가 보여요' : '잠시 뒤 다시 눌러 주세요');
+            note(ok ? 'done' : 'fail', ok ? '차량 배정 확정했캉! 🚗' : '저장이 확인되지 않았어요', ok ? '학부모 화면에 우리 아이 차가 보여요' : '잠시 뒤 다시 눌러 주세요');
             try { if (window.TD) TD.refresh(); } catch (e) {}
-        } catch (e) { p.done = false; note('warn', '저장하지 못했어요', e.message || ''); }
+        } catch (e) { p.done = false; note('fail', '저장하지 못했어요', netMsg(e)); }
         S.busy = false; render();
     }
     function evTitle(ev) { return `${md(ev.date)} ${ev.title || ev.type}${ev.opponent ? ' vs ' + ev.opponent : ''}`; }

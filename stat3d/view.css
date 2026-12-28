@@ -37,8 +37,8 @@
 .s3-kp { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin: 0 0 9px; }
 .s3-kp.c3 { grid-template-columns: repeat(3, 1fr); }
 .s3-kp.c5 { grid-template-columns: repeat(5, 1fr); }
-.s3-kp > * { background: rgba(255, 255, 255, .075) !important; border-radius: 12px; padding: 8px 4px 7px !important; text-align: center; min-width: 0; }
-.s3-kp b { display: block; font-size: 1.32em; font-weight: 800; line-height: 1.12; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.s3-kp > * { background: rgba(255, 255, 255, .075) !important; border-radius: 12px; padding: 8px 4px 7px !important; text-align: center; min-width: 0; container-type: inline-size; }
+.s3-kp b { display: block; font-size: 1.32em; font-size: min(1.32em, calc(98cqw / var(--w, 1))); font-weight: 800; line-height: 1.12; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .s3-kp small { display: block; font-size: .76em; color: #b9c5de; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .s3-kp .hi b { color: #ffd23f; }
 .s3-kp button.on { background: rgba(255, 210, 63, .22) !important; box-shadow: inset 0 0 0 1.5px #ffd23f; }
@@ -63,8 +63,10 @@
 .s3-nav > button { flex: none; width: 48px; min-height: 46px; border-radius: 12px; background: rgba(255, 255, 255, .1); font-size: 1.1em; }
 .s3-nav > button[disabled] { opacity: .3; }
 .s3-nav > div { flex: 1; min-width: 0; background: rgba(255, 210, 63, .12); border: 1px solid rgba(255, 210, 63, .42); border-radius: 12px; padding: 6px 11px; }
-.s3-nav b { display: block; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.s3-nav small { display: block; font-size: .85em; color: #c9d3e8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* 길면 두 줄까지 (한 줄로 자르면 「기둥 하나 = 경기 하나 …」 같은 읽는 법이 끝까지 안 보였음) */
+.s3-nav b, .s3-nav small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.32; }
+.s3-nav b { font-weight: 800; }
+.s3-nav small { font-size: .85em; color: #c9d3e8; }
 .s3-note { font-size: .8em; color: #a3b0cc; margin: 0 0 4px; }
 .s3-list { list-style: none; margin: 0 0 8px; padding: 0; }
 .s3-list li { display: flex; align-items: center; gap: 9px; padding: 8px 2px; border-top: 1px solid rgba(255, 255, 255, .09); font-size: .93em; min-width: 0; }
@@ -73,7 +75,7 @@
 .s3-list li > b { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .s3-list li > small { color: #a9b6d0; white-space: nowrap; }
 .s3-list button { flex: 1; min-width: 0; text-align: left; display: flex; gap: 9px; align-items: center; min-height: 30px; }
-.s3-list button span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.s3-list button span { flex: 1; min-width: 0; overflow: hidden; word-break: keep-all; overflow-wrap: anywhere; line-height: 1.32; }
 .s3-list li.on { color: #ffd23f; }
 .s3-dot { width: 11px; height: 11px; border-radius: 50%; flex: none; display: inline-block; }
 .s3-ops { display: flex; gap: 8px; margin: 4px 0 9px; }

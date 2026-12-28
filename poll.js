@@ -39,25 +39,28 @@
         if (ms <= 0) return '마감';
         if (ms < 3600e3) return `${Math.max(1, Math.round(ms / 60e3))}분 남음`;
         if (ms < 24 * 3600e3) return `${Math.round(ms / 3600e3)}시간 남음`;
-        return `D-${Math.ceil(ms / 864e5)}`;
+        return `D-${Math.max(1, Math.round((dOf(p.until.split(' ')[0]) - dOf(ymd(new Date()))) / 864e5))}`;   // 달력 날짜로 셈 (내일 밤 9시 마감인데 「D-2」로 나오던 것)
     }
     const gradesText = g => { if (!g || g === '전체') return '전체 학년'; const a = String(g).split(',').sort(), y = a.filter(x => x !== '7'); return (y.length ? y.join('·') + '학년' : '') + (y.length < a.length ? (y.length ? ' · ' : '') + '졸업생' : ''); };   // v2.236.5: 「7」= 새 학년도로 넘긴 뒤의 졸업생
     const vArr = s => String(s == null ? '' : s).split(',').filter(String).map(Number);
 
     // ---------- 데이터 ----------
-    let D = null, at = 0, busy = null, oldServer = false;
+    let D = null, at = 0, busy = null, oldServer = false, bad = '';   // bad = 못 불러온 까닭 (불러왔으면 빈칸)
     function fetchPolls(force) {
         if (oldServer || !canUse()) return Promise.resolve(D);
         if (busy) return busy;
         if (!force && D && Date.now() - at < 120000) return Promise.resolve(D);
         busy = getJ('action=polls').then(rj => {
-            busy = null; at = Date.now();
-            if (!rj || rj.result !== 'success' || !Array.isArray(rj.polls)) { if (!rj || !rj.message) oldServer = true; return D; }
+            busy = null; at = Date.now(); bad = '';
+            if (!rj || rj.result !== 'success' || !Array.isArray(rj.polls)) { if (!rj || !rj.message) oldServer = true; else bad = rj.message; if (!D && admOpen()) drawAdm(); return D; }
             D = rj; rerender(); return D;
-        }).catch(() => { busy = null; at = Date.now(); return D; });
+        }).catch(e => { busy = null; at = Date.now(); bad = netMsg(e); if (!D && admOpen()) drawAdm(); return D; });
         return busy;
     }
-    function rerender() { render(); try { if (window.TD) TD.render(); } catch (e) {} if (admOpen()) drawAdm(); }
+    async function reload() { if (busy) await busy; at = 0; await fetchPolls(true); return !bad; }   // 저장한 뒤: 저장 전에 떠난 요청의 답이 아니라 새 답으로 확인
+    function retry() { bad = ''; drawAdm(); fetchPolls(true); }
+    // 뒤늦게 온 답으로 다시 그리기 — 고치는 중이거나 한마디를 쓰는 중이면 그 자리는 그대로 둠 (쓰던 칸 · 키보드가 사라지지 않게)
+    function rerender() { if (!typingIn('pollBox')) render(); try { if (window.TD) TD.render(); } catch (e) {} if (admOpen() && !ED) drawAdm(); }
     const byId = id => ((D && D.polls) || []).find(x => x.id === id) || null;
     function putPoll(p) { if (!D || !p) return; const i = D.polls.findIndex(x => x.id === p.id); if (i === -1) D.polls.unshift(p); else D.polls[i] = p; }
     function targetsOf(p) {   // 대상 학년 선수 (코치 · 숨김 빼고)
@@ -125,7 +128,7 @@
             putPoll(rj.poll); delete SEL[id];
             note('done', again ? '응답을 바꿨캉! 🗳' : '투표했캉! 🗳', rj.poll.cnt ? '결과도 바로 볼 수 있어요' : '마감 전에는 언제든 바꿀 수 있어요', { ms: 2600 });
             rerender();
-        }).catch(e => { s.busy = false; render(); note('fail', '투표를 보내지 못했캉', e.message || '인터넷을 확인해 주세요'); at = 0; fetchPolls(true); });
+        }).catch(e => { s.busy = false; render(); note('fail', '투표를 보내지 못했캉', netMsg(e)); at = 0; fetchPolls(true); });
     }
     function boxClick(e) {
         const o = e.target.closest('[data-vt-o]');
@@ -278,7 +281,7 @@
         let body, sub = '운영진만 만들 수 있어요';
         if (oldServer) body = '<p class="rl-empty">투표는 서버 업데이트(v2.73.0) 뒤에 열려요.</p>';
         else if (ED) body = editorHtml();
-        else if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
+        else if (!D) body = bad ? netFailHtml('투표를 못 불러왔캉…', bad, 'VT.retry()') : '<p class="rl-empty">불러오는 중…</p>';
         else if (DET) { const p = byId(DET); body = p ? detailHtml(p) : '<p class="rl-empty">투표를 찾지 못했어요.</p>'; sub = '누가 무엇을 골랐는지는 운영진만 봐요'; }
         else body = `<p class="rl-tip">투표를 올리면 대상 학년 학부모의 📢 공지 탭 맨 위와 🏠 오늘 탭에 떠요. 한 가정에 한 표예요.</p>
             ${(D.polls || []).map(p => `<button type="button" class="vt-li${p.open ? ' live' : ''}" data-vt-a="det:${esc(p.id)}"><b>${esc(p.title)}</b><span>${p.open ? '🟢 ' + esc(leftText(p) || '투표 중') : '⏹ 마감'} · 응답 ${p.n}가정 · ${esc(gradesText(p.grades))}</span></button>`).join('') || '<p class="rl-empty">아직 만든 투표가 없어요.</p>'}
@@ -290,7 +293,6 @@
         const [f, i] = t.dataset.vtF.split(':');
         if (f === 'o') ED.opts[+i] = t.value; else ED[f] = t.value;
     }
-    const wait = ms => new Promise(r => setTimeout(r, ms));
     async function admClick(e) {
         const b = e.target.closest('[data-vt-a]'); if (!b) return;
         const s = b.dataset.vtA, ix = s.indexOf(':'), a = ix === -1 ? s : s.slice(0, ix), v = ix === -1 ? '' : s.slice(ix + 1);
@@ -316,8 +318,8 @@
                 if (!ok) return;
             }
             const body = { action: 'savePoll' }; body[a] = v;
-            await postApi(body);
-            await wait(900); at = 0; await fetchPolls(true);
+            const why = await saveThenRead(body, reload);
+            if (why) { saveWhyNote(why); return; }
             const q = byId(v);
             const ok = a === 'del' ? !q : q && (a === 'close' ? q.closed : !q.closed);
             if (!ok) note('fail', '바꾸지 못했캉', '잠시 후 다시 해 주세요');
@@ -340,9 +342,10 @@
             if (until && tOf(until) <= Date.now() && !ED.id) { note('info', '마감 시각이 이미 지났캉', '날짜를 확인해 주세요'); return; }
             const poll = { id: ED.id, title, desc: String(ED.desc || '').trim(), opts, multi: !!ED.multi, until, grades: ED.grades.length ? ED.grades.slice().sort().reverse().join(',') : '전체', pub: !!ED.pub };
             ED.busy = true; drawAdm();
-            await postApi({ action: 'savePoll', poll });
-            await wait(900); at = 0; await fetchPolls(true);
-            const hit = (D && D.polls || []).find(x => (poll.id ? x.id === poll.id : true) && x.title === title && x.opts.length === opts.length);
+            const why = await saveThenRead({ action: 'savePoll', poll }, reload);
+            if (why) { if (ED) ED.busy = false; saveWhyNote(why); drawAdm(); return; }
+            const nOpt = opts.filter(o => srvText(o, 40)).length;
+            const hit = (D && D.polls || []).find(x => (poll.id ? x.id === poll.id : true) && x.title === srvText(title, 60) && x.opts.length === nOpt);
             if (!hit) { if (ED) ED.busy = false; note('fail', '투표를 저장하지 못했캉', '인터넷을 확인하고 다시 눌러 주세요'); drawAdm(); return; }
             ED = null; DET = hit.id;
             note('done', poll.id ? '투표를 고쳤캉' : '투표를 올렸캉! 🗳', poll.id ? '' : '「안내 글 복사」로 단톡방에도 알려 주세요', { ms: 3200 });
@@ -357,5 +360,5 @@
         return ok;
     }
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
-    window.VT = { render, refresh: () => { at = 0; return fetchPolls(true); }, openAdm, closeAdm, closeTop, admOpen, todayRows, _d: () => D };
+    window.VT = { render, retry, refresh: () => { at = 0; return fetchPolls(true); }, openAdm, closeAdm, closeTop, admOpen, todayRows, _d: () => D };
 })();

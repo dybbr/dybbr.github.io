@@ -565,6 +565,17 @@
     function wakeOn() { try { if (!wlock && navigator.wakeLock && document.visibilityState === 'visible' && recording()) navigator.wakeLock.request('screen').then(l => { wlock = l; l.addEventListener('release', () => { wlock = null; }); }).catch(() => {}); } catch (e) {} }
     function wakeOff() { try { if (wlock) wlock.release(); } catch (e) {} wlock = null; }
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') wakeOn(); });
+    // ⬅️ 뒤로 가기 (index.html 의 closeTopLayer 가 부름): 작은 창 → 기록 화면. 기록하는 중에는 실수로 닫히지 않게 한 번 더 눌러야 닫힘 (기록은 그때그때 이 기기에 저장됨)
+    const isOpen = () => { const r = document.getElementById('sbRoot'); return !!r && r.style.display === 'block'; };
+    const topBtn = () => { const L = document.querySelectorAll('#sbRoot .sb-over button[data-a="panel-x"], #sbRoot button[data-a="imgx"]'); return L.length ? L[L.length - 1] : null; };
+    let armed = 0;
+    const layers = () => isOpen() ? (topBtn() ? 1 : 0) + (recording() ? 2 : 1) : 0;
+    function closeTop() {
+        if (!isOpen()) return false;
+        const b = topBtn(); if (b) { b.click(); return true; }
+        if (recording() && Date.now() - armed > 3000) { armed = Date.now(); note('info', '뒤로가기를 한 번 더 누르면 기록 화면을 닫아캉', '지금까지 적은 건 저장돼 있어요'); return true; }
+        armed = 0; act('close', null); return true;
+    }
     function close() { const r = document.getElementById('sbRoot'); if (r) { r.style.display = 'none'; r.innerHTML = ''; } document.documentElement.classList.remove('sb-open'); G = null; holdAt = 0; wakeOff(); try { if (window.dyLockIfDue) setTimeout(window.dyLockIfDue, 0); } catch (e) {} try { if (typeof renderSchedule === 'function') renderSchedule(); } catch (e) {} band(); }
     function draw() {
         const r = root(); r.style.display = 'block'; document.documentElement.classList.add('sb-open');
@@ -946,9 +957,9 @@
         r.addEventListener('pointerup', end); r.addEventListener('pointercancel', end);
     }
     function act(a, el) {
-        const d = el.dataset;
         if (a === 'close') { if (ui.sending) return; if (G && ui.screen !== 'view') save(); close(); return; }
         if (!G) return;
+        const d = el.dataset;
         if (a === 'k' && d.k === 'K' && NEW === 'B') { ui.panel = 'kpick'; draw(); return; }
         if (a === 'k2') { ui.panel = ''; record(d.k); return; }
         if (a === 'bpick') { ui.panel = 'bpick'; draw(); return; }
@@ -987,7 +998,7 @@
         if (a === 'uepick') { const id = ui.panel === 'ue' ? ui.ueFor : ui.eask && ui.eask.id, e = G.log.find(x => x.id === id); if (e) { e.ue = +d.v; ui.msg = '⚾ ' + e.i + '회 점수 · ' + (e.ue ? '비자책' : '자책'); } ui.panel = ''; ui.ueFor = null; ui.eask = null; save(); draw(); return; }
         if (a === 'uetog') { const e = G.log.find(x => x.id === +d.id); if (e) e.ue = isUE(e) ? 0 : 1; save(); draw(); return; }
         if (a === 'ueI') { G.ueI = G.ueI || {}; const i = +d.i, v = Math.max(0, ((G.ueI[i]) || 0) + (+d.n)); const lim = Math.max(0, runs('them', i) - G.log.filter(x => x.y === 'run' && x.t === 'them' && x.i === i).length); if (v > lim) { ui.msg = i + '회 실점(' + lim + ')보다 많이 넣을 수 없어요'; draw(); return; } G.ueI[i] = v; save(); draw(); return; }
-        if (a === 'adj2') return adj(d.t, d.k, +d.n);
+        if (a === 'adj2') { if (stat(d.t)[d.k] + +d.n >= 0) adj(d.t, d.k, +d.n); return; }   // 안타 · 실책 · 4사구가 0 밑으로 내려가지 않게
         if (a === 'board' || a === 'menu' || a === 'sheet' || a === 'finish') { if (a === 'finish') { G.done = true; save(); } ui.panel = a; draw(); return; }
         if (a === 'mode') { lsSet(LSM, d.m); ui.panel = ''; ui.pick = null; draw(); return; }
         if (a === 'togthem') { G.recThem = !G.recThem; if (G.recThem && !G.tm.them.ln.length) G.tm.them.ln = Array.from({ length: 9 }, () => ({ ps: [{ no: '', name: '', pos: '' }] })); ui.panel = ''; save(); draw(); return; }
@@ -1139,7 +1150,7 @@
             if (canRecord()) { adopt(rj.json); ui.canEdit = true; }
             else { G = JSON.parse(rj.json); G.sentAt = G.sentAt || 1; G.sentSig = sig(rj.json); G.begun = true; }
             note('done', '기록표 가져왔캉! ✓'); draw();
-        } catch (err) { note('fail', null, err.message); G = null; }
+        } catch (err) { note('fail', '기록표를 못 가져왔캉…', typeof netMsg === 'function' ? netMsg(err) : err.message); G = null; }
     }
     function hasRecord(evId) { const l = localFor(evId); return !!(l && l.bg && paCount(load(l.id)) > 0) || recIds.indexOf(evId) !== -1 || (Array.isArray(window.SB_REC_IDS) && window.SB_REC_IDS.indexOf(evId) !== -1); }
     // 일정 상세 안 버튼
@@ -1172,5 +1183,5 @@
     }
     function setRecIds(a) { if (Array.isArray(a)) recIds = a.slice(); }
 
-    window.SB = { open, view, band, detailHtml, hasRecord, setRecIds, canRecord, _state: () => G };
+    window.SB = { open, view, layers, closeTop, band, detailHtml, hasRecord, setRecIds, canRecord, _state: () => G };
 })();

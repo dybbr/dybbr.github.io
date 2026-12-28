@@ -144,15 +144,16 @@
         const o = ov();
         S = { cfg: CFG, days: [], rows: [], now: nowLocal(), phase: 'off', admin: isAdmin(), edit: canEdit(), kids: [], kid: null, sel: null, tab: tab || 'board', pop: null, busy: false, loading: true, form: null };
         S.kids = myKids(CFG || {}); S.kid = S.kids[0] || null;
+        const me = S;
         o.style.display = 'block';
         document.documentElement.classList.add('ml-lock');
-        try { history.pushState({ mealOv: 1 }, ''); } catch (e) {}
         render();
         if (lastBoard && Date.now() - lastAt < 30000) apply(lastBoard);
         try {
             const r = await apiGetJson('action=mealBoard');
             if (r && r.result === 'success') apply(r); else throw new Error((r && r.message) || '못 불러왔어요');
-        } catch (e) { if (!lastBoard) { S.err = String(e.message || e); } }
+        } catch (e) { if (!lastBoard && S === me) S.err = typeof netMsg === 'function' ? netMsg(e) : String(e.message || e); }
+        if (S !== me) return;   // 답이 오기 전에 창을 닫았음
         S.loading = false;
         if (S.tab === 'set' && !S.form) S.form = formFrom(S.cfg);
         render();
@@ -162,7 +163,9 @@
         document.documentElement.classList.remove('ml-lock');
         S = null;
     }
-    window.addEventListener('popstate', () => { if (S) close(); });
+    // ⬅️ 뒤로 가기는 index.html 의 closeTopLayer 가 부름: 작은 창 → 화면 (전에는 여기서 따로 처리해 「앱이 닫혀캉」 알림이 같이 떴음)
+    const layers = () => S ? (S.pop ? 2 : 1) : 0;
+    function closeTop() { if (!S) return false; if (S.pop) { S.pop = null; render(); } else close(); return true; }
     function apply(r) {
         lastBoard = r; lastAt = Date.now();
         if (!S) return;
@@ -197,7 +200,7 @@
         const tabs = S.admin ? `<div class="ml-tabs">${[['board', '🎟 좌석표'], ['stat', '📊 현황판']].concat(S.edit ? [['set', '⚙ 기간 · 설정']] : []).map(([k, t]) => `<button type="button" data-act="tab" data-v="${k}" class="${S.tab === k ? 'on' : ''}">${t}</button>`).join('')}</div>` : '';
         let body = '';
         if (S.loading && !lastBoard) body = `<div class="ml-card ml-msg">급식당번 칸을 불러오는 중…</div>`;
-        else if (S.err && !c) body = `<div class="ml-card ml-msg">못 불러왔어요. 잠시 뒤 다시 열어 주세요.<br><small>${esc(S.err)}</small></div>`;
+        else if (S.err && (!c || !S.days.length)) body = `<div class="ml-card ml-msg">급식당번 칸을 못 불러왔어요.<br><small>${esc(S.err)}</small><br><button type="button" class="ml-btn o" data-act="retry" style="margin-top:12px">다시 불러오기</button></div>`;
         else if (S.tab === 'set' && S.edit) body = viewSet();
         else if (!c) body = `<div class="ml-card ml-msg">아직 급식당번 신청이 없어요.${S.edit ? '<br><button type="button" class="ml-btn o" data-act="tab" data-v="set" style="margin-top:12px">⚙ 신청 만들기</button>' : ''}</div>`;
         else if (S.tab === 'stat' && S.admin) body = hero() + viewStat();
@@ -386,9 +389,9 @@
         try {
             const r = await apiGetJson('action=mealCfg&cfg=' + encodeURIComponent(JSON.stringify(body)));
             if (!r || r.result !== 'success') throw new Error((r && r.message) || '저장하지 못했어요');
-            apply(r); S.form = formFrom(S.cfg); S.tab = 'board';
+            apply(r); if (S) { S.form = formFrom(S.cfg); S.tab = 'board'; }
             note('success', '급식당번 설정을 저장했어요', '학부모 화면 일정 탭 맨 위에 보여요');
-        } catch (e) { note('error', '저장하지 못했어요', String(e.message || e)); }
+        } catch (e) { note('error', '저장하지 못했어요', typeof netMsg === 'function' ? netMsg(e) : String(e.message || e)); }
         if (S) { S.busy = false; render(); }
     }
 
@@ -438,23 +441,23 @@
             const r = await apiGetJson(`action=mealApply&d=${encodeURIComponent(x.d)}&s=${encodeURIComponent(x.s)}&no=${encodeURIComponent(k.no || 0)}&name=${encodeURIComponent(k.name)}`);
             if (r && r.days) apply(r);
             if (r && r.result === 'success') {
-                S.sel = null; S.pop = null;
-                note('success', `${mdw(x.d)} ${x.s === HOO ? '후보' : '급식당번'} 신청 완료`, `${k.name} 학부모님${S.cfg && S.cfg.gather ? ' · ' + S.cfg.gather + ' 집합' : ''}`);
+                if (S) { S.sel = null; S.pop = null; }
+                note('success', `${mdw(x.d)} ${x.s === HOO ? '후보' : '급식당번'} 신청 완료`, `${k.name} 학부모님${CFG && CFG.gather ? ' · ' + CFG.gather + ' 집합' : ''}`);
             } else if (r && r.result === 'taken') {
-                S.sel = null; racePop(x);
+                if (S) { S.sel = null; racePop(x, who && who.name ? k : null); }
             } else throw new Error((r && r.message) || '신청하지 못했어요');
-        } catch (e) { note('error', '신청하지 못했어요', String(e.message || e)); }
+        } catch (e) { note('error', '신청하지 못했어요', typeof netMsg === 'function' ? netMsg(e) : String(e.message || e)); }
         if (S) { S.busy = false; render(); }
     }
-    function racePop(x) {
-        const alts = nearEmpty(x.d, x.s === HOO);
+    function racePop(x, who) {   // who: 운영진이 고른 선수 (없으면 우리 집)
+        const alts = nearEmpty(x.d, x.s === HOO, who);
         S.pop = { html: `<div class="ml-ic">😅</div><div class="ml-pt">방금 다른 가족이 먼저 신청했어요</div>
             <div class="ml-ds">${mdw(x.d)} ${x.s === HOO ? '후보 칸' : '칸'}이 찼어요. 좌석표를 새로 고쳤어요.${alts.length ? '<br>가까운 빈 칸으로 바로 신청할 수 있어요.' : ''}</div>
-            ${alts.length ? `<div class="ml-alt">${alts.map((a, i) => `<button type="button" data-act="alt" data-d="${a.d}" data-s="${esc(a.s)}" class="${i ? '' : 'best'}"><b>${mdw(a.d)}</b><span>${a.left}자리 남음</span></button>`).join('')}</div>` : '<div class="ml-ds">남은 빈 칸이 없어요.</div>'}
+            ${alts.length ? `<div class="ml-alt">${alts.map((a, i) => `<button type="button" data-act="alt" data-d="${a.d}" data-s="${esc(a.s)}"${who ? ` data-no="${esc(who.no || 0)}" data-name="${esc(who.name)}"` : ''} class="${i ? '' : 'best'}"><b>${mdw(a.d)}</b><span>${a.left}자리 남음</span></button>`).join('')}</div>` : '<div class="ml-ds">남은 빈 칸이 없어요.</div>'}
             <div class="ml-btns"><button type="button" class="ml-btn g" data-act="popx">좌석표 다시 보기</button></div>` };
     }
-    function nearEmpty(d, hoo) {
-        const k = S.kid;
+    function nearEmpty(d, hoo, who) {
+        const k = who || S.kid;
         return S.days.filter(x => x !== d && x >= todayStr() && !(k && S.rows.some(r => r.d === x && same(k, r))))
             .map(x => { const sl = slotsOf(x), arr = hoo ? sl.hoo : sl.main, free = arr.find(y => !y.r); return free ? { d: x, s: free.s, left: arr.filter(y => !y.r).length, dist: Math.abs(dOf(x) - dOf(d)) } : null; })
             .filter(Boolean).sort((a, b) => a.dist - b.dist).slice(0, 3);
@@ -467,7 +470,7 @@
             if (r && r.days) apply(r);
             if (!r || r.result !== 'success') throw new Error((r && r.message) || '취소하지 못했어요');
             note('success', `${mdw(d)} 칸을 비웠어요`, r.promoted ? `후보 ${r.promoted.name} 학부모님이 그 칸으로 올라갔어요` : '');
-        } catch (e) { note('error', '취소하지 못했어요', String(e.message || e)); }
+        } catch (e) { note('error', '취소하지 못했어요', typeof netMsg === 'function' ? netMsg(e) : String(e.message || e)); }
         if (S) { S.busy = false; render(); }
     }
 
@@ -475,7 +478,8 @@
     function onClick(ev) {
         const b = ev.target.closest('[data-act]'); if (!b || !S) return;
         const a = b.dataset.act, v = b.dataset.v;
-        if (a === 'close') { try { history.back(); } catch (e) { close(); } setTimeout(() => { if (S) close(); }, 300); return; }
+        if (a === 'close') { close(); return; }
+        if (a === 'retry') { open(S.tab); return; }
         if (a === 'tab') { S.tab = v; S.sel = null; if (v === 'set' && !S.form) S.form = formFrom(S.cfg); render(); return; }
         if (a === 'kid') { S.kid = S.kids[Number(v)] || S.kid; S.sel = null; render(); return; }
         if (a === 'seat') {
@@ -484,7 +488,7 @@
             onSeat(b.dataset.d, b.dataset.s); return;
         }
         if (a === 'apply') { doApply(); return; }
-        if (a === 'alt') { S.pop = null; S.sel = { d: b.dataset.d, s: b.dataset.s }; doApply(); return; }
+        if (a === 'alt') { S.pop = null; S.sel = { d: b.dataset.d, s: b.dataset.s }; doApply(b.dataset.name ? { no: Number(b.dataset.no) || 0, name: b.dataset.name } : null); return; }
         if (a === 'popx') { S.pop = null; render(); return; }
         if (a === 'assign') { S.pop = null; S.sel = { d: b.dataset.d, s: b.dataset.s }; doApply({ no: Number(b.dataset.no) || 0, name: b.dataset.name }); return; }
         if (a === 'cancel') { doCancel(b.dataset.d, b.dataset.s, Number(b.dataset.no) || 0, b.dataset.name); return; }
@@ -512,7 +516,7 @@
     }
     document.addEventListener('input', e => { if (e.target && e.target.classList && e.target.classList.contains('ml-in')) readInputs(); });
 
-    window.MEAL = { setCfg, open, close, refresh: () => { renderBanner(); renderAdminGroup(); } };
+    window.MEAL = { setCfg, open, close, layers, closeTop, refresh: () => { renderBanner(); renderAdminGroup(); } };
     // 이 파일이 bootstrap 보다 늦게 열렸으면 저장본에서 설정을 꺼내 그림
     try { if (window.MEAL_CFG_EARLY !== undefined) setCfg(window.MEAL_CFG_EARLY); } catch (e) {}
 })();

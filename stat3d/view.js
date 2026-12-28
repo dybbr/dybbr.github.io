@@ -9,11 +9,13 @@
     const LOOK = [['night', '🌙', '밤'], ['dusk', '🌇', '노을'], ['day', '☀️', '낮']];
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; };
 
+    // 글자 폭 어림(em) — 큰 금액처럼 긴 숫자를 칸에 맞춰 줄일 때 씀 (view.css 의 .s3-kp b)
+    const wide = v => Math.max(1, [...String(v == null ? '' : v)].reduce((a, c) => a + (/[ -~]/.test(c) ? (/[.,:;'|! ]/.test(c) ? .32 : /[%mwMW@]/.test(c) ? .95 : .64) : 1), 0)).toFixed(2);
     // 설명판 조각
     const H = {
         esc,
         head: (t, s, r) => `<div class="s3-h"><b>${esc(t)}</b>${s ? `<span>${esc(s)}</span>` : ''}${r ? `<em>${esc(r)}</em>` : ''}</div>`,
-        kp: (L, c) => `<div class="s3-kp${c ? ' c' + c : ''}">${L.map(([l, v, hi, a]) => a ? `<button type="button" data-a="${a[0]}" data-v="${esc(a[1])}" class="${a[2] ? 'on' : ''}${hi ? ' hi' : ''}"><b>${esc(v)}</b><small>${esc(l)}</small></button>` : `<div${hi ? ' class="hi"' : ''}><b>${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>`,
+        kp: (L, c) => `<div class="s3-kp${c ? ' c' + c : ''}">${L.map(([l, v, hi, a]) => a ? `<button type="button" data-a="${a[0]}" data-v="${esc(a[1])}" class="${a[2] ? 'on' : ''}${hi ? ' hi' : ''}"><b style="--w:${wide(v)}">${esc(v)}</b><small>${esc(l)}</small></button>` : `<div${hi ? ' class="hi"' : ''}><b style="--w:${wide(v)}">${esc(v)}</b><small>${esc(l)}</small></div>`).join('')}</div>`,
         chips: (a, L, wrap) => `<div class="s3-ch${wrap ? ' wrap' : ''}">${L.map(q => `<button type="button" data-a="${q.a || a}" data-v="${esc(q.v)}"${q.on ? ' class="on" aria-pressed="true"' : q.go ? ' class="go"' : ''}${q.off ? ' disabled' : ''}>${q.c ? `<i style="background:${q.c}"${q.sq ? ' class="sq"' : ''}></i>` : ''}${esc(q.t)}${q.n != null ? ` <em>${esc(q.n)}</em>` : ''}</button>`).join('')}</div>`,
         sel: h => `<div class="s3-sel" role="status">${h}</div>`,
         nav: (t, s, a, b) => `<div class="s3-nav"><button type="button" data-a="step" data-v="-1" aria-label="이전"${a ? '' : ' disabled'}>◀</button><div role="status"><b>${esc(t)}</b><small>${esc(s)}</small></div><button type="button" data-a="step" data-v="1" aria-label="다음"${b ? '' : ' disabled'}>▶</button></div>`,
