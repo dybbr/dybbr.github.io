@@ -61,6 +61,11 @@
     const resOf = ev => { try { return parseResult(ev); } catch (e) { return null; } };
     const evEnded = ev => { const t = ymd(today0()); if (ev.date < t) return true; if (ev.date > t) return false; const e = ev.end || ev.start; return !!(e && e < nowHM()); };
 
+    // ☔ v2.258.0: 취소된 일정 — 달력에는 줄이 그어져 있는데 비서는 「10시, 장소는 …이에요」라고 있는 경기처럼 답하던 것
+    const evCx = ev => !!ev && (ev.cancel === 'Y' || ev.cancel === true);
+    const pick1 = L => L.find(ev => !evCx(ev)) || L[0] || null;   // 하나만 고를 때는 그대로 하는 일정 먼저
+    const evNm = ev => (ev.title && ev.title !== ev.type) ? ev.title : ev.type;
+
     // ---------- 날짜 말 알아듣기 ----------
     function when(t) {
         const T = today0(), dow = T.getDay();
@@ -228,7 +233,8 @@
     }
     function findVenueIn(t) {
         let best = null, bl = 0;
-        D.venues().forEach(v => venueKeys(v).forEach(k => { if (t.indexOf(k) >= 0 && k.length > bl) { bl = k.length; best = v; } }));
+        const has = k => { for (let i = t.indexOf(k); i >= 0; i = t.indexOf(k, i + 1)) if (!(k.slice(0, 2) === '기장' && t[i - 1] === '경')) return true; return false; };   // v2.258.0: 「경기장 어디야」에 기장 구장을 답하던 것
+        D.venues().forEach(v => venueKeys(v).forEach(k => { if (k.length > bl && has(k)) { bl = k.length; best = v; } }));
         if (!best && /어디|길|주소|지도|위치|구장|야구장|운동장|네비|내비/.test(t)) { const fz = fuzzyBest(rareOf(t), D.venues(), venueKeys); if (fz.length === 1) best = fz[0].x; }
         return best;
     }
@@ -247,16 +253,20 @@
         const names = out.map(ev => C(ev.opponent));   // 그 팀과 한 다른 일정도 함께
         return list.filter(ev => ev.opponent && names.indexOf(C(ev.opponent)) >= 0);
     }
-    function evMatches(t, list) {   // 상대 팀 · 장소 · 제목 낱말이 들어 있는 일정
+    const noJang = t => t.replace(/(경기|시합|훈련|연습)장/g, '$1');   // v2.258.0: 「다음 경기장 어디야」 = 다음 경기 (「경기장」 속의 「기장」을 기장리틀로 듣던 것)
+    const VSW = /랑|하고(?!싶|나서|있)|와|과|상대|vs/i;
+    function evMatches(t0, list) {   // 상대 팀 · 장소 · 제목 낱말이 들어 있는 일정
+        const t = noJang(t0), at = list.filter(ev => ev.place && /(경기|훈련|연습)장/.test(ev.place) && t0.indexOf(C(vLabel(ev.place))) >= 0); if (at.length) return at;
         const hit = list.filter(ev => (ev.opponent ? oppKeys(ev) : []).concat(titleKeys(ev), ev.place ? [C(vLabel(ev.place))] : []).some(k => k.length >= 2 && t.indexOf(k) >= 0));
         if (hit.length) return hit;
         const ws = rareOf(t).split(' ').map(w => w.replace(/(이야|이에요|예요|은|는|이|가|을|를|에|의|도|야)$/, '')).filter(w => w.length >= 3).concat(t.match(/예선|본선|준결승|결승|개막전|\d+차전/g) || []);
         const part = ws.length ? list.filter(ev => ev.title && ev.title !== ev.type && ws.some(w => C(ev.title).indexOf(w) >= 0)) : [];
-        return part.length ? part : /랑|하고|와|과|상대|vs|대회|경기|시합/i.test(t) ? oppFuzzy(t, list) : [];
+        return part.length ? part : VSW.test(t) || /대회|경기|시합/.test(t) ? oppFuzzy(t, list) : [];
     }
     function oppOf(t, list) {   // 말 속 상대 팀 이름 하나 (「수영리틀이랑 전적」)
+        t = noJang(t);
         const hit = list.filter(ev => ev.opponent && oppKeys(ev).some(k => k.length >= 2 && t.indexOf(k) >= 0));
-        const L = hit.length ? hit : /랑|하고|와|과|상대|vs/i.test(t) ? oppFuzzy(t, list) : [];
+        const L = hit.length ? hit : VSW.test(t) ? oppFuzzy(t, list) : [];
         return L.length ? L[L.length - 1].opponent : '';
     }
     function typeFilter(t) {
@@ -274,9 +284,9 @@
         const mt = evMatches(t, list); if (mt.length) list = mt;
         const w = when(t);
         if (w) { list = list.filter(ev => ev.date >= w.from && ev.date <= w.to); return { evs: list, label: w.label, range: true }; }
-        if (/지난|저번|최근|마지막|아까/.test(t)) { list = list.filter(ev => evEnded(ev)).reverse(); return { evs: list, label: '지난', past: true }; }
-        list = list.filter(ev => !evEnded(ev));
-        return { evs: list, label: '다가오는' };
+        const live = L => { const a = L.filter(ev => !evCx(ev)); return a.length || !mt.length ? a : L; };   // 날짜를 말하지 않았으면 취소된 것은 빼고 (그 이름의 일정이 모두 취소됐으면 취소됐다고 알려 줌)
+        if (/지난|저번|최근|마지막|아까/.test(t)) return { evs: live(list.filter(ev => evEnded(ev))).reverse(), label: '지난', past: true };
+        return { evs: live(list.filter(ev => !evEnded(ev))), label: '다가오는' };
     }
 
     function myKids() {   // 로그인한 보호자의 아이들 (명단에 있는 선수)
@@ -296,7 +306,9 @@
         const vo = venueOfEvent(ev); if (vo) ctx.venue = vo;
         const h = (function () { try { return eventHeadline(ev); } catch (e) { return { title: ev.title || '', vs: ev.opponent ? 'VS ' + ev.opponent : '' }; } })();
         const r = resOf(ev);
-        const l = [`${typeIcon(ev.type)} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`];
+        const l = [`${typeIcon(ev.type)} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`], cx = evCx(ev);
+        if (cx) l.unshift('☔ 취소됐어요' + (ev.cancelWhy ? ' · ' + ev.cancelWhy : ''));
+        else { const cg = window.TDX && TDX.chgText ? TDX.chgText(ev) : ''; if (cg) l.push('🔔 바뀐 일정 · ' + cg); }
         if (ev.place) l.push('📍 ' + vLabel(ev.place) + (ev.meet ? ' · ' + ev.meet : ''));
         else if (ev.meet) l.push('🕘 ' + ev.meet);
         if (ev.dress) l.push('👕 ' + ev.dress);
@@ -304,14 +316,15 @@
         let target = ''; try { target = targetText(ev); } catch (e) {}
         if (target && target !== '전체') l.push('👥 ' + target);
         const btns = [{ t: '📅 일정 보기', pri: 1, close: 1, fn: () => { showMainTab('schedule'); openEventDetail(ev.id); } }];
-        if (vo) btns.push({ t: '🗺 길찾기', fn: () => routeCard(vo) });
-        if (!evEnded(ev)) btns.push({ t: '📆 캘린더에 담기', fn: () => { icsSaveEvent(ev.id); return { h: '캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: '캘린더 파일을 만들었어요.' }; } });
+        if (vo && !cx) btns.push({ t: '🗺 길찾기', fn: () => routeCard(vo) });
+        if (!evEnded(ev) && !cx) btns.push({ t: '📆 캘린더에 담기', fn: () => { icsSaveEvent(ev.id); return { h: '캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: '캘린더 파일을 만들었어요.' }; } });
         if (r) btns.push({ t: '📤 결과 공유', fn: () => { gcShare(ev.id); } });
         const time = ev.start ? hmKo(ev.start) : '';
         let say = `${mdKo(ev.date)}${time ? ' ' + time : ''}, ${h.title || ev.type}${ev.opponent ? ', ' + jo(ev.opponent, '과', '와') + ' 경기' : ''}${ev.place ? ', 장소는 ' + vLabel(ev.place) : ''}이에요.`;
         if (q === 'dress') say = ev.dress ? `${mdKo(ev.date)} 복장은 ${ev.dress}이에요.` : `${mdKo(ev.date)} 일정엔 복장이 안 적혀 있어요.`;
         if (q === 'meet') say = ev.meet ? `${mdKo(ev.date)}, ${ev.meet}이에요.` : (ev.start ? `${mdKo(ev.date)} ${hmKo(ev.start)} 시작이에요. 모이는 시간은 따로 안 적혀 있어요.` : '모이는 시간이 안 적혀 있어요.');
         if (r) say = `${mdKo(ev.date)} ${ev.opponent || ''} 경기는 ${r.label === '승' ? '이겼어요' : r.label === '패' ? '아쉽게 졌어요' : '비겼어요'}${r.score ? ', ' + r.score.replace(':', ' 대 ') : ''}.`;
+        if (cx) say = `${mdKo(ev.date)}${time ? ' ' + time : ''} ${ev.opponent ? jo(ev.opponent, '과', '와') + ' 하기로 한 경기는' : jo(h.title || ev.type, '은', '는')} 취소됐어요.${ev.cancelWhy ? ' 까닭은 ' + jo(ev.cancelWhy, '이에요', '예요') + '.' : ''}`;
         return { h: `${mdShort(ev.date)} ${ev.start ? ev.start + (ev.end ? '~' + ev.end : '') : '종일'}`, dd: ddOf(ev.date), l, btns, say };
     }
     function evList(evs, title, sayHead, off) {
@@ -321,10 +334,11 @@
         const shown = evs.slice(off, off + 8);
         const items = shown.map(ev => {
             const h = (function () { try { return eventHeadline(ev); } catch (e) { return { title: ev.title || '', vs: '' }; } })();
-            return { h: `${mdShort(ev.date)} ${ev.start || ''} ${typeIcon(ev.type)} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`, s: ev.place ? '📍 ' + vLabel(ev.place) : '', fn: () => evCard(ev) };
+            return { h: `${mdShort(ev.date)} ${ev.start || ''} ${evCx(ev) ? '☔ 취소 · ' : typeIcon(ev.type) + ' '}${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`, s: evCx(ev) ? (ev.cancelWhy || '') : ev.place ? '📍 ' + vLabel(ev.place) : '', fn: () => evCard(ev) };
         });
-        const first = evs.slice(0, 3).map(ev => `${mdKo(ev.date)} ${(ev.title && ev.title !== ev.type) ? ev.title : ev.type}`).join(', ');
-        return { h: title, l: evs.length > 8 ? [`${evs.length}개 중 ${off + 1}~${off + shown.length}번째예요${off + 8 < evs.length ? ' · 「더 보여 줘」라고 하면 이어서 보여 드려요' : ''}`] : [], items, btns: [{ t: '📅 일정 탭 열기', close: 1, fn: () => { showMainTab('schedule'); try { setCalView('list'); } catch (e) {} } }], say: `${sayHead} ${evs.length}개예요. ${first}${evs.length > 3 ? ' 등이에요.' : '.'}` };
+        const cxN = /취소/.test(title) ? 0 : evs.filter(evCx).length, on = cxN && cxN < evs.length ? evs.filter(ev => !evCx(ev)) : evs;   // 소리로는 그대로 하는 것만
+        const first = on.slice(0, 3).map(ev => `${mdKo(ev.date)} ${evNm(ev)}`).join(', ');
+        return { h: title, l: evs.length > 8 ? [`${evs.length}개 중 ${off + 1}~${off + shown.length}번째예요${off + 8 < evs.length ? ' · 「더 보여 줘」라고 하면 이어서 보여 드려요' : ''}`] : [], items, btns: [{ t: '📅 일정 탭 열기', close: 1, fn: () => { showMainTab('schedule'); try { setCalView('list'); } catch (e) {} } }], say: cxN === evs.length && cxN ? `${sayHead} ${evs.length}개인데, ${evs.length > 1 ? '모두 ' : ''}취소됐어요.` : `${sayHead} ${evs.length}개예요. ${cxN ? `그중 ${cxN}개는 취소됐고, ` : ''}${first}${on.length > 3 ? ' 등이에요.' : '.'}` };
     }
     function routeCard(vo) {
         ctx.venue = vo;
@@ -410,6 +424,7 @@
         if (ctx.game) { const g = gameTurn(s, t); if (g) return g; }   // 놀이 중이면 놀이가 먼저
         const qk = quick(s, t); if (qk) return qk;                     // 그만 · 중지 · 취소 · 잘 가 · 고마워 · 하나 더 · 그게 아니야
         const ap = appTalk(s, t); if (ap) return ap;                   // 회비 · 투표 · 숙제 · 급식 · 참석 · 순위 …
+        const cg = /공지|기억|라고하면/.test(t) ? null : chgAns(t); if (cg) return cg;   // ☔ 취소 · 바뀐 일정
         if (/준비하기|처음준비|다시준비/.test(t) && /부캉|준비/.test(t)) return prepCard();
         if (/(두뇌|두네|너네|뜻두뇌)(고르|골라|바꾸|바꿔|선택|받기|받아|단계|업그레이드|키워)|더똑똑해|똑똑한두뇌|두뇌크기/.test(t) || /^(아기|어린이|어른)(부캉이?)?(두뇌)?(로|으로)?(바꿔|바꿔줘|해줘|받아|받아줘|골라|할래)?$/.test(t)) {   // v2.128.0
             if (/어른/.test(t) && !/아기|어린이/.test(t)) return semPick('🦅 어른 부캉이는 크기(343MB)에 비해 나아지는 게 적어서 뺐어요. 🦉 어린이 부캉이가 가장 똑똑해요.');   // v2.133.1
@@ -431,11 +446,11 @@
         if (!ctx.list && /^(더보여|더알려|나머지|계속보여|다음페이지|더있어)/.test(t)) return { h: '더 보여 드릴 게 없어요', l: ['「이번 달 일정」처럼 물어보면 여러 개를 보여 드려요'], say: '더 보여 드릴 게 없어요.' };
         if (ctx.ev && /^(그다음|다음거|다음건|그다음은|그뒤|그뒤에|그다음꺼|그담|담에는|그다음일정|그다음경기|그다음엔|다음은)/.test(t)) {
             const game = /경기|시합/.test(t) || isGame(ctx.ev);
-            const list = D.events().filter(ev => (ev.date > ctx.ev.date || (ev.date === ctx.ev.date && String(ev.start || '') > String(ctx.ev.start || ''))) && (!game || isGame(ev) || /일정/.test(t)));
+            const list = D.events().filter(ev => (ev.date > ctx.ev.date || (ev.date === ctx.ev.date && String(ev.start || '') > String(ctx.ev.start || ''))) && !evCx(ev) && (!game || isGame(ev) || /일정/.test(t)));
             return list.length ? evCard(list[0]) : { h: '그다음 일정은 아직 없어요', say: '그다음 일정은 아직 없어요.' };
         }
         if (ctx.ev && /^(그전|그전에|이전거|그앞|그앞에|전에는|그전은|그전꺼)/.test(t)) {
-            const list = D.events().filter(ev => ev.date < ctx.ev.date || (ev.date === ctx.ev.date && String(ev.start || '') < String(ctx.ev.start || ''))).reverse();
+            const list = D.events().filter(ev => !evCx(ev) && (ev.date < ctx.ev.date || (ev.date === ctx.ev.date && String(ev.start || '') < String(ctx.ev.start || '')))).reverse();
             return list.length ? evCard(list[0]) : { h: '그전 일정은 없어요', say: '그전 일정은 없어요.' };
         }
 
@@ -555,7 +570,7 @@
         }
 
         // 8) 유니폼 접수
-        if (/유니폼/.test(t) && /주문|신청|접수|사이즈|치수|구매|살래/.test(t)) return { h: '👕 유니폼 신청 창을 열게요', say: '유니폼 신청 창을 열게요.', run: () => { close(); openUniformModal(); } };
+        if (/유니폼/.test(t) && /주문|신청|접수|사이즈|치수|구매|살래/.test(t) || /^주문(을|서)?(취소|변경|수정|확인|했|하고싶|할래|접수|내역)/.test(t)) return { h: '👕 유니폼 신청 창을 열게요', say: '유니폼 신청 창을 열게요.', run: () => { close(); openUniformModal(); } };
 
         // 8-1) v2.129.1: 「여기 · 여기 위치 · 이 위치 · 요기」 = 「현재 위치」 (하코: 「여기 위치」를 못 알아들음 → 다음 경기 구장으로 가던 것)
         if (HERE.test(t) && !/여기까지|여기있|여기봐|여기서멈|여기서그만/.test(t) && !findVenueIn(t.replace(/어디|위치/g, '')) && !/일정|경기|시합|훈련|대회|연습|선수|노래|주제곡|공지|당번|유니폼/.test(t)) {
@@ -571,22 +586,22 @@
 
         // 9-0) 다음 경기 상대 (v2.258.0): 「다음 상대 누구야」에 훈련 일정을, 「상대 팀 어디야」에 훈련 장소를 답하던 것
         if (/상대/.test(t) && !/전적|성적|승|패|이겼|이긴|졌|결과|점수|분석|전망|길|주소|상대로|상대편|몇|추가|등록/.test(t) || /(누구|어디|어느팀)(이)?랑(해|하|붙|경기|시합|만나)/.test(t)) {
-            const w = when(t), g = D.events().filter(ev => isGame(ev) && !evEnded(ev) && (!w || (ev.date >= w.from && ev.date <= w.to)))[0];
+            const w = when(t), g = pick1(D.events().filter(ev => isGame(ev) && !evEnded(ev) && (w ? ev.date >= w.from && ev.date <= w.to : !evCx(ev))));
             if (!g) return { h: `${w ? w.label + '에는' : '다가오는'} 경기가 없어요`, say: '다가오는 경기가 없어요.' };
             const c = evCard(g); c.l = [`${c.h}${c.dd ? ' · ' + c.dd : ''}`].concat(c.l); c.h = g.opponent ? `⚔️ ${g.opponent}` : '⚔️ 상대 팀이 아직 안 적혀 있어요'; c.dd = '';
-            if (g.opponent) c.say = `${mdKo(g.date)} 상대는 ${jo(g.opponent, '이에요', '예요')}.`;
+            if (g.opponent && !evCx(g)) c.say = `${mdKo(g.date)} 상대는 ${jo(g.opponent, '이에요', '예요')}.`;
             return c;
         }
         // 9-1) 경기 결과 · 전적 · 수훈
         if (/전적|성적|몇승|승률|시즌기록|올해기록/.test(t)) {
             // v2.258.0: 상대 팀을 말하면 그 팀과 한 경기만(해를 말하지 않으면 지금까지 모두), 작년 · 2025년이면 그해 것만 — 전에는 늘 올해 전체를 답함
             const yr = String(new Date().getFullYear()), done = D.allEvents().filter(ev => isGame(ev) && resOf(ev)).sort((a, b) => a.date < b.date ? -1 : 1);
-            const op = oppOf(t, done), w = when(t), lb = w ? w.label : op ? '지금까지' : '올해';
-            const games = done.filter(ev => (!op || C(ev.opponent) === C(op)) && (w ? ev.date >= w.from && ev.date <= w.to : op ? true : String(ev.date).slice(0, 4) === yr));
+            const Y = resYear(done), op = oppOf(t, done), w = when(t), lb = w ? w.label : op ? '지금까지' : Y === yr ? '올해' : Y + '년';
+            const games = done.filter(ev => (!op || C(ev.opponent) === C(op)) && (w ? ev.date >= w.from && ev.date <= w.to : op ? true : String(ev.date).slice(0, 4) === Y));
             const tl = (function () { try { return gcTally(games); } catch (e) { return { n: games.length, text: '' }; } })();
             if (!games.length) return { h: `${lb} ${op ? jo(op, '과', '와') + ' 한 ' : ''}경기 결과가 ${w ? '' : '아직 '}없어요`, say: `${lb} 경기 결과가 ${w ? '' : '아직 '}없어요.` };
             const recent = games.slice().sort((a, b) => a.date < b.date ? 1 : -1);
-            return { h: `🏆 ${op ? 'VS ' + op + ' · ' : ''}${lb} ${tl.n}경기 ${tl.text}`, items: recent.slice(0, 5).map(ev => { const r = resOf(ev); return { h: `${mdShort(ev.date)} ${r.label}${r.score ? ' ' + r.score : ''} VS ${ev.opponent || ''}`, s: (ev.title && ev.title !== ev.type) ? ev.title : ev.type, fn: () => evCard(ev) }; }),
+            return { h: `🏆 ${op ? 'VS ' + op + ' · ' : ''}${lb} ${tl.n}경기 ${tl.text}`, l: !w && !op && Y !== yr ? ['올해는 아직 경기 결과가 없어서 지난 시즌을 보여 드려요'] : [], items: recent.slice(0, 5).map(ev => { const r = resOf(ev); return { h: `${mdShort(ev.date)} ${r.label}${r.score ? ' ' + r.score : ''} VS ${ev.opponent || ''}`, s: (ev.title && ev.title !== ev.type) ? ev.title : ev.type, fn: () => evCard(ev) }; }),
                 btns: [{ t: '📅 일정 탭에서 보기', close: 1, fn: () => showMainTab('schedule') }], say: `${op ? jo(op, '과', '와') + '는 ' : ''}${lb} ${tl.n}경기, ${tl.text}예요.` };
         }
         if (/결과|이겼|이긴|졌|비긴|비겼|(진|패한|패배한)(경기|시합|게임|날)|몇대몇|스코어|점수|최다득점|많이(득점|낸경기)|mvp|수훈/i.test(t)) {
@@ -618,8 +633,9 @@
                 return { h: `🏟 구장 ${vs.length}곳`, items: vs.slice(0, 20).map(v => ({ h: vLabel(v.name), s: v.addr || '', fn: () => routeCard({ name: v.name, v }) })), btns: [{ t: '🏟 구장 탭 열기', close: 1, fn: () => showMainTab('venue') }], say: `구장 ${vs.length}곳이에요.` };
             }
             const plain = !when(t) && !typeFilter(t) && !evMatches(t, D.events()).length;
-            const q = schedQuery(t), ev = ((/거기|그경기|그날|그일정/.test(t) || (fresh && plain)) && ctx.ev) ? ctx.ev : (q.evs[0] || null);
+            const q = schedQuery(t), ev = ((/거기|그경기|그날|그일정/.test(t) || (fresh && plain)) && ctx.ev) ? ctx.ev : pick1(q.evs);
             if (ev) {
+                if (evCx(ev)) return evCard(ev);
                 const vo = venueOfEvent(ev);
                 if (vo) { const c = routeCard(vo); c.l.unshift(`${mdShort(ev.date)} ${ev.start || ''} ${(ev.title && ev.title !== ev.type) ? ev.title : ev.type}`); c.say = `${mdKo(ev.date)} 일정은 ${vLabel(ev.place)}에서 해요. ` + c.say; ctx.ev = ev; return c; }
                 if (ev.place) return { h: '📍 ' + ev.place, l: ['이 장소는 구장 목록에 없어 지도를 바로 못 열어요'], say: `${ev.place}이에요.` };
@@ -630,11 +646,17 @@
 
         // 9-3) 캘린더에 담기 · 달력 보기
         if (/캘린더|달력/.test(t) && /넣|저장|담|추가|등록/.test(t)) {
-            if (!/다가오는|전부|모두|한꺼번|몽땅|싹다|전체/.test(t) && /다음|이번|첫/.test(t) && /경기|시합|대회|훈련|일정|연습/.test(t) && !/그거|그일정|그경기|이거|거기/.test(t)) {
-                const one = schedQuery(t).evs[0];
-                if (one) { ctx.ev = one; ctx.evTurn = ctx.turn; const vo = venueOfEvent(one); if (vo) ctx.venue = vo; return { h: '📆 ' + mdShort(one.date) + ' ' + ((one.title && one.title !== one.type) ? one.title : one.type) + ' 캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: `${mdKo(one.date)} 일정을 캘린더 파일로 만들었어요.`, run: () => icsSaveEvent(one.id) }; }
+            if (!D.canSched()) return deny();
+            const w = when(t), L0 = D.events();
+            if (!/다가오는|전부|모두|한꺼번|몽땅|싹다/.test(t) && (w || /다음|이번|첫/.test(t) || evMatches(t, L0).length) && !/그거|그일정|그경기|이거|거기/.test(t)) {
+                const q = schedQuery(t), L = q.evs.filter(ev => ev.type !== '휴식' && !evCx(ev) && !evEnded(ev)), one = L[0];
+                if (!one) return q.evs.length && evCx(q.evs[0]) ? evCard(q.evs[0]) : { h: `${w ? w.label + '에는' : '지금은'} 캘린더에 담을 일정이 없어요`, say: '캘린더에 담을 일정이 없어요.' };
+                ctx.ev = one; ctx.evTurn = ctx.turn; const vo = venueOfEvent(one); if (vo) ctx.venue = vo;
+                if (w && L.length > 1) return { h: `📆 ${w.label} 일정 ${L.length}개를 캘린더 파일로 만들었어요`, l: L.slice(0, 5).map(ev => mdShort(ev.date) + ' ' + (ev.start ? ev.start + ' ' : '') + evNm(ev)).concat(['열면 휴대폰 캘린더에 한꺼번에 들어가요']), say: `${w.label} 일정 ${L.length}개를 캘린더 파일로 만들었어요.`, run: () => icsDownload(L, `daeyeon-baseball-${w.from}.ics`) };
+                return { h: '📆 ' + mdShort(one.date) + ' ' + evNm(one) + ' 캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: `${mdKo(one.date)} 일정을 캘린더 파일로 만들었어요.`, run: () => icsSaveEvent(one.id) };
             }
-            if ((/그거|그일정|그경기|이거|거기/.test(t) || (fresh && !when(t))) && ctx.ev) return { h: '📆 캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: '캘린더 파일을 만들었어요.', run: () => icsSaveEvent(ctx.ev.id) };
+            if ((/그거|그일정|그경기|이거|거기/.test(t) || (fresh && !when(t))) && ctx.ev) return evCx(ctx.ev) ? evCard(ctx.ev) : { h: '📆 캘린더 파일을 만들었어요', l: ['열면 휴대폰 캘린더에 들어가요'], say: '캘린더 파일을 만들었어요.', run: () => icsSaveEvent(ctx.ev.id) };
+            if (!L0.some(ev => !evCx(ev) && !evEnded(ev))) return { h: '캘린더에 담을 일정이 없어요', say: '캘린더에 담을 일정이 없어요.' };
             return { h: '📆 다가오는 일정을 캘린더 파일로 만들었어요', l: ['열면 휴대폰 캘린더에 한꺼번에 들어가요'], say: '다가오는 일정을 캘린더 파일로 만들었어요.', run: () => icsSaveUpcoming() };
         }
         if (/달력으로|달력보|월간|한달/.test(t)) return { h: '📅 달력을 열었어요', run: () => { close(); showMainTab('schedule'); setCalView('month'); } };
@@ -678,7 +700,7 @@
                 return { h: `${lb} ${typeFilter(t) ? '해당' : ''} 일정이 없어요`.replace(/\s+/g, ' '), btns: [{ t: '📅 일정 탭 열기', close: 1, fn: () => showMainTab('schedule') }], say: `${lb} 일정이 없어요.` };
             }
             const single = want || (!q.range && /다음|언제|몇시|가장가까운|제일가까운|곧/.test(t)) || q.evs.length === 1 || (q.past && !/일정들|목록/.test(t));
-            if (single) return evCard(q.evs[0], want);
+            if (single) return evCard(pick1(q.evs), want);
             return evList(q.evs, `📅 ${q.range ? q.label : q.past ? '지난' : '다가오는'} 일정 ${q.evs.length}개`, `${q.range ? q.label : q.past ? '지난' : '다가오는'} 일정은`);
         }
 
@@ -730,7 +752,7 @@
         if (!canEdit()) return { h: '대표님 · 총무님만 할 수 있어요', l: ['일정 · 공지 · 결과 바꾸기는 운영진 로그인에서만 돼요'], say: '운영진만 할 수 있어요.' };
         if (resAdd) {
             let ev = fresh ? ctx.ev : null;
-            if (!ev) { const games = D.allEvents().filter(e => isGame(e) && evEnded(e)).sort((a, b) => a.date < b.date ? 1 : -1); const mt = evMatches(t, games); const w = when(t); ev = (mt.length ? mt : w ? games.filter(e => e.date >= w.from && e.date <= w.to) : games.filter(e => !resOf(e)).concat(games))[0] || null; }
+            if (!ev) { const games = D.allEvents().filter(e => isGame(e) && evEnded(e) && !evCx(e)).sort((a, b) => a.date < b.date ? 1 : -1); const mt = evMatches(t, games); const w = when(t); ev = (mt.length ? mt : w ? games.filter(e => e.date >= w.from && e.date <= w.to) : games.filter(e => !resOf(e)).concat(games))[0] || null; }
             if (!ev) return { h: '결과를 넣을 경기를 못 찾았어요', l: ['「모의초 경기 결과 7대 3 승리 입력」처럼 말해 주세요'] };
             const sc = /(\d{1,2})\s*(?:대|:|-|对)\s*(\d{1,2})/.exec(s);
             let lab = /이겼|승리|승\b|이김/.test(s) ? '승' : /졌|패배|패\b|짐/.test(s) ? '패' : /비겼|무승부|무\b/.test(s) ? '무' : '';
@@ -781,7 +803,7 @@
         if (/출석|결석한|지각한/.test(t)) return staffNow() ? rollAns() : growAns(t);
         if (/참석|불참|못(가|갈|간|나가|나갈)|결석(할|해|이|하)|빠질(게|거|것)/.test(t) && !/화장실|왜/.test(t)) return joinAns(t);
         const rk = [['hrAll', /홈런/], ['rbi', /타점/], ['sb', /도루/], ['obp', /출루/], ['ops', /ops|오피에스/i], ['r', /득점/], ['h', /안타/], ['avg', /타율|타격/]].find(x => x[1].test(t));
-        if (!/게임|뭐야|뭐예요|뭐지|무슨|뜻|의미|설명|이란|전광판|평균|경기|시합|대회|리그/.test(t) && ((rk && /1위|일위|1등|일등|왕(이|은|누|$)|순위|랭킹|많이(친|한|낸)|제일|가장|최고|누가/.test(t)) || /선수순위|순위(판|보드|표)|기록순위|누가(제일|가장)잘(쳐|치|해)|(최고|제일잘하는|가장잘하는)선수/.test(t))) return rankAns(rk ? rk[0] : '');
+        if (!/게임|뭐야|뭐예요|뭐지|무슨|뜻|의미|설명|이란|전광판|평균|경기|시합|대회|리그/.test(t) && ((rk && /1위|일위|1등|일등|왕(이|은|누|$)|순위|랭킹|많이(친|한|낸)|제일|가장|최고|누가/.test(t)) || /선수순위|순위(판|보드|표)|기록순위|누가(제일|가장)잘(쳐|치|해)|(최고|제일잘하는|가장잘하는)선수/.test(t))) return rankAns(rk ? rk[0] : '', t);
         return null;
     }
     function feeAns() {
@@ -853,15 +875,54 @@
         c.l.push('「일정 보기」를 누르면 그 안에 참석 · 불참이 있어요'); c.say = `${mdKo(L[0].date)} 일정을 열고 참석이나 불참을 눌러 주세요.`;
         return c;
     }
-    function rankAns(cat) {
+    // ☔ v2.258.0: 「내일 경기 취소됐어?」 「취소된 일정 있어?」 「비 오면 취소돼?」 「일정 바뀐 거 있어?」
+    function chgAns(t) {
+        const cx = /취소/.test(t), ch = !cx && /바뀐|바뀌었|바꼈|변경된|변경됐|변경있|변경사항|미뤄졌|미뤄진|연기됐|연기된|옮겨졌/.test(t) && /일정|경기|시합|훈련|연습|대회|행사|시간|장소|날짜|집합/.test(t);
+        if (!cx && !ch || /주문|신청|당번|청소|노래|투표|차량|회비|숙제|알림|예약|유니폼|급식|전화|사진|앱|게임/.test(t)) return null;
+        if (!D.canSched()) return deny();
+        const w = when(t), tf = typeFilter(t), that = /그경기|그일정|그날|그거|그훈련/.test(t) && ctx.ev;
+        let L = that ? [ctx.ev] : D.events().filter(ev => ev.type !== '휴식' && (!tf || tf(ev)) && (w ? ev.date >= w.from && ev.date <= w.to : !evEnded(ev)));
+        const mt = that ? L : evMatches(t, L); if (mt.length) L = mt;
+        const on = L.filter(ev => !evCx(ev)), off = L.filter(evCx), one = that || w || mt.length || tf, open = { t: '📅 일정 탭 열기', close: 1, fn: () => showMainTab('schedule') };
+        const okCard = (h, say) => { const c = evCard(on[0]); c.l = [`${c.h}${c.dd ? ' · ' + c.dd : ''}`].concat(c.l); c.h = h; c.dd = ''; c.say = say; return c; };
+        if (cx && (/취소(해줘|해주|해라|해$|하자|할래|할게|시켜|처리|하기|하는|하려|하고싶|할수)/.test(t) || /방법|어떻게(해|하)/.test(t))) {   // 취소는 사람이 직접 — 그 일정의 수정 창만 열어 줌
+            if (!canEdit()) return { h: '☔ 일정 취소는 대표님 · 총무님만 할 수 있어요', l: ['취소되면 일정에 「취소」가 붙고, 오늘 탭에서도 알려 드려요'], btns: [open], say: '일정 취소는 대표님, 총무님만 할 수 있어요.' };
+            const nm = ev => `${mdShort(ev.date)} ${ev.start || ''} ${evNm(ev)}${ev.opponent ? ' VS ' + ev.opponent : ''}`, how = '「☔ 이 일정 취소」를 켜고 「저장」을 눌러 주세요';
+            const edit = ev => ({ h: '☔ 일정 취소하기', l: [nm(ev), '수정 창이 열려요 · ' + how], say: '수정 창을 열게요. 이 일정 취소를 켜고 저장을 눌러 주세요.', run: () => { close(); openEventEditor(ev.id); } });
+            if (!on.length && off.length) { const c = evCard(off[0]); c.l = [`${c.h}${c.dd ? ' · ' + c.dd : ''}`].concat(c.l); c.h = '☔ 이미 취소된 일정이에요'; c.dd = ''; return c; }
+            if (!on.length) return { h: '취소할 일정을 못 찾았어요', l: ['「토요일 경기 취소해 줘」처럼 날짜를 함께 말해 주세요'], btns: [open], say: '취소할 일정을 못 찾았어요.' };
+            if (/방법|어떻게|하는법/.test(t) || !one || on.length > 1) return { h: /방법|어떻게|하는법/.test(t) ? '☔ 일정 취소하는 방법' : '☔ 어느 일정을 취소할까요?', l: ['일정을 누르고 「✏️ 수정」 → ' + how], items: on.slice(0, 6).map(ev => ({ h: nm(ev), s: '', fn: () => edit(ev) })), btns: [open], say: '취소할 일정을 골라 주세요.' };
+            return edit(on[0]);
+        }
+        if (cx && /우천|비(가)?(오|와|올)/.test(t) && !/취소됐|취소된/.test(t)) {
+            const a = on[0], b = off[0], c = { h: '☔ 취소는 대표님 · 총무님이 정해요', l: ['취소되면 일정에 「취소」가 붙고, 오늘 탭에서도 알려 드려요'], btns: [open], say: '취소되면 일정에 취소가 붙고, 오늘 탭에서도 알려 드려요.' };
+            if (b) { c.l.push(`${mdShort(b.date)} ${evNm(b)}: 취소됐어요`); c.say += ` ${mdKo(b.date)} ${jo(evNm(b), '은', '는')} 취소됐어요.`; }
+            if (a) { c.l.push(`${mdShort(a.date)} ${evNm(a)}: 아직 취소 소식이 없어요`); if (!b) c.say += ` ${mdKo(a.date)} ${jo(evNm(a), '은', '는')} 아직 취소 소식이 없어요.`; ctx.ev = a; ctx.evTurn = ctx.turn; c.btns.unshift({ t: '🌤 그날 날씨', fn: () => { ctx.ev = a; return weather('그 경기 날씨', '그경기날씨'); } }); }
+            return c;
+        }
+        if (!L.length) return { h: `${w ? w.label + '에는' : '다가오는'} 일정이 없어요`, btns: [open], say: `${w ? w.label + '에는' : '다가오는'} 일정이 없어요.` };
+        if (ch) {
+            const X = L.filter(ev => evCx(ev) || (window.TDX && TDX.chgText && TDX.chgText(ev)));
+            if (!X.length) return one && on.length === 1 ? okCard('✅ 바뀐 것이 없어요', `${mdKo(on[0].date)} 일정은 바뀐 것이 없어요.`) : { h: '✅ 요즘 바뀐 일정이 없어요', l: ['날짜 · 시간 · 장소가 바뀌면 일주일 동안 「바뀜」 표시가 붙어요'], btns: [open], say: '요즘 바뀐 일정이 없어요.' };
+            return X.length === 1 ? evCard(X[0]) : { h: `🔔 바뀐 일정 ${X.length}개`, items: X.slice(0, 8).map(ev => ({ h: `${mdShort(ev.date)} ${evNm(ev)}${ev.opponent ? ' VS ' + ev.opponent : ''}`, s: evCx(ev) ? '☔ 취소됐어요' + (ev.cancelWhy ? ' · ' + ev.cancelWhy : '') : TDX.chgText(ev), fn: () => evCard(ev) })), btns: [open], say: `바뀐 일정은 ${X.length}개예요. ${X.slice(0, 3).map(ev => mdKo(ev.date) + ' ' + evNm(ev) + (evCx(ev) ? ' 취소' : '')).join(', ')}.` };
+        }
+        if (!off.length) return one ? okCard('✅ 취소되지 않았어요', `${mdKo(on[0].date)} ${jo(evNm(on[0]), '은', '는')} 취소되지 않았어요.`) : { h: '✅ 취소된 일정이 없어요', l: ['다가오는 일정은 모두 그대로예요'], btns: [open], say: '취소된 일정이 없어요.' };
+        const a = off.length === 1 ? evCard(off[0]) : evList(off, `☔ 취소된 일정 ${off.length}개`, '취소된 일정은');
+        if (one && on.length) a.l = (a.l || []).concat([`그대로 하는 일정: ${on.slice(0, 2).map(ev => mdShort(ev.date) + ' ' + (ev.start ? ev.start + ' ' : '') + evNm(ev)).join(', ')}${on.length > 2 ? ` 외 ${on.length - 2}개` : ''}`]);
+        return a;
+    }
+    function rankAns(cat, t) {
         if (!D.canSched()) return deny();
         if (!window.PS || !PS.openBoard) return null;
+        const w = when(t || ''), y = w && /^\d{4}년$/.test(w.label) ? w.label.slice(0, 4) : '', Ys = PS.years ? PS.years() : [];   // 「작년 홈런왕」 — 그해 순위로
+        if (y && Ys.length && Ys.indexOf(y) < 0) return { h: `🏅 ${y}년 선수 기록은 없어요`, l: [`${Ys.join(' · ')}년 기록이 있어요`], say: `${y}년 선수 기록은 없어요.` };
         const P = PS._k.pub(), staff = staffNow();
         if (!P.on || !P.cats.length) return staff ? { h: '📊 선수 기록을 열게요', say: '선수 기록을 열게요.', run: () => { close(); PS.openRank(); } } : { h: '🏅 선수 순위는 지금 공개하지 않아요', say: '선수 순위는 지금 공개하지 않아요.' };
         const k = P.cats.indexOf(cat) >= 0 ? cat : P.cats[0];
-        return { h: '🏅 이번 시즌 순위를 열게요', say: '이번 시즌 순위를 열게요.', run: () => {
+        const lb = y ? y + '년' : Ys.length && Ys[Ys.length - 1] !== String(new Date().getFullYear()) ? Ys[Ys.length - 1] + ' 시즌' : '이번 시즌';
+        return { h: `🏅 ${lb} 순위를 열게요`, say: `${lb} 순위를 열게요.`, run: () => {
             close(); showMainTab('roster');
-            let n = 0; const go = () => { try { PS.openBoard(k); } catch (e) {} if (!$('rkBoard') && n++ < 12) setTimeout(go, 200); };   // 명단 탭이 기록을 받아 오는 동안 잠깐 기다림
+            let n = 0; const go = () => { try { PS.openBoard(k, y); } catch (e) {} if (!$('rkBoard') && n++ < 12) setTimeout(go, 200); };   // 명단 탭이 기록을 받아 오는 동안 잠깐 기다림
             go();
         } };
     }
@@ -870,13 +931,16 @@
         const items = [], says = [];
         if (D.canSched()) {
             const ev = D.events();
-            const td = ev.filter(e => e.date === T), tm = ev.filter(e => e.date === T1);
-            const nm = e => (e.title && e.title !== e.type) ? e.title : e.type;
-            td.forEach(e => items.push({ h: `오늘 ${e.start || ''} ${typeIcon(e.type)} ${nm(e)}${e.opponent ? ' VS ' + e.opponent : ''}`, s: e.place ? '📍 ' + vLabel(e.place) : '', fn: () => evCard(e) }));
-            tm.forEach(e => items.push({ h: `내일 ${e.start || ''} ${typeIcon(e.type)} ${nm(e)}${e.opponent ? ' VS ' + e.opponent : ''}`, s: e.place ? '📍 ' + vLabel(e.place) : '', fn: () => evCard(e) }));
-            says.push(td.length ? `오늘은 ${td.map(e => (e.start ? hmKo(e.start) + ' ' : '') + nm(e)).join(', ')}이 있어요.` : '오늘은 일정이 없어요.');
-            if (tm.length) says.push(`내일은 ${tm.map(e => (e.start ? hmKo(e.start) + ' ' : '') + nm(e)).join(', ')}이에요.`);
-            const ng = ev.find(e => isGame(e) && !evEnded(e) && e.date > T1);
+            const td = ev.filter(e => e.date === T), tm = ev.filter(e => e.date === T1), nm = evNm;
+            const row = (day, e) => items.push({ h: `${day} ${e.start || ''} ${evCx(e) ? '☔ 취소 · ' : typeIcon(e.type) + ' '}${nm(e)}${e.opponent ? ' VS ' + e.opponent : ''}`, s: evCx(e) ? (e.cancelWhy || '') : e.place ? '📍 ' + vLabel(e.place) : '', fn: () => evCard(e) });
+            td.forEach(e => row('오늘', e)); tm.forEach(e => row('내일', e));
+            const list = L => L.map(e => (e.start ? hmKo(e.start) + ' ' : '') + nm(e)).join(', '), onD = L => L.filter(e => !evCx(e)), offD = L => L.filter(evCx);
+            if (onD(td).length) says.push(`오늘은 ${jo(list(onD(td)), '이', '가')} 있어요.`);
+            else if (!td.length) says.push('오늘은 일정이 없어요.');
+            if (offD(td).length) says.push(`오늘 ${jo(offD(td).map(nm).join(', '), '은', '는')} 취소됐어요.`);
+            if (onD(tm).length) says.push(`내일은 ${jo(list(onD(tm)), '이에요', '예요')}.`);
+            if (offD(tm).length) says.push(`내일 ${jo(offD(tm).map(nm).join(', '), '은', '는')} 취소됐어요.`);
+            const ng = ev.find(e => isGame(e) && !evEnded(e) && !evCx(e) && e.date > T1);
             if (ng) { items.push({ h: `다음 경기 ${mdShort(ng.date)} ${ddOf(ng.date)} ${ng.opponent ? 'VS ' + ng.opponent : nm(ng)}`, s: ng.place ? '📍 ' + vLabel(ng.place) : '', fn: () => evCard(ng) }); says.push(`다음 경기는 ${ddOf(ng.date)}, ${mdKo(ng.date)}이에요.`); }
             try { const m = dutyMineNext(); if (m && Math.round((dOf(m.d) - today0()) / 864e5) <= 10) { items.push({ h: `🧹 우리 집 청소 ${dutyWhen(m)} ${dutyDdU(m)}`, s: '', fn: () => { close(); openDutyModal(); } }); says.push('우리 집 청소 당번이 곧 있어요.'); } } catch (e) {}
         }
@@ -903,8 +967,9 @@
         if (/며칠|몇일|디데이|dday|얼마나남|몇밤/i.test(t)) {
             if (!D.canSched()) return deny();
             const q = schedQuery(/경기|대회|훈련|시합|행사/.test(t) ? t : t + '경기');
-            const ev = q.evs[0];
-            if (!ev) return { h: '다가오는 일정이 없어요' };
+            const ev = pick1(q.evs);
+            if (!ev) return { h: '다가오는 일정이 없어요', say: '다가오는 일정이 없어요.' };
+            if (evCx(ev)) return evCard(ev);
             const n = Math.round((dOf(ev.date) - today0()) / 864e5);
             const c = evCard(ev); c.h = n === 0 ? '오늘이에요!' : `${n}일 남았어요 (D-${n})`; c.l.unshift(`${mdShort(ev.date)} ${ev.start || ''}`); c.say = n === 0 ? '오늘이에요!' : `${n}일 남았어요. ${mdKo(ev.date)}이에요.`; return c;
         }
@@ -917,8 +982,9 @@
                 return L.length ? evList(L, `⚾ ${lb} ${nm} ${L.length}번`, `${lb} ${nm}는`) : { h: `${lb} ${nm}가 ${w ? '' : '아직 '}없어요`, say: `${lb} ${nm}가 없어요.` };
             }
             const q = schedQuery(t.replace(/몇경기|경기몇개|경기몇번/, '경기'));
-            const evs = /경기|시합|대회/.test(t) ? q.evs.filter(isGame) : q.evs;
-            return evList(evs.length ? evs : [], `${q.range ? q.label : q.past ? '지난' : '남은'} ${/경기|시합|대회/.test(t) ? '경기' : '일정'} ${evs.length}개`, `${q.range ? q.label : q.past ? '지난' : '남은'} ${/경기|시합|대회/.test(t) ? '경기' : '일정'}는`);
+            const all = /경기|시합|대회/.test(t) ? q.evs.filter(isGame) : q.evs, evs = all.filter(ev => !evCx(ev));   // 취소된 것은 세지 않음
+            if (!evs.length && all.length) return all.length === 1 ? evCard(all[0]) : evList(all, `☔ 취소된 일정 ${all.length}개`, '취소된 일정은');
+            return evList(evs, `${q.range ? q.label : q.past ? '지난' : '남은'} ${/경기|시합|대회/.test(t) ? '경기' : '일정'} ${evs.length}개`, `${q.range ? q.label : q.past ? '지난' : '남은'} ${/경기|시합|대회/.test(t) ? '경기' : '일정'}는`);
         }
         if (/생일/.test(t)) {
             let today = [], soon = [];
@@ -950,6 +1016,7 @@
         return null;
     }
     const HOWTO = [
+        [/작년|지난시즌|지난해|시즌(별|고르|바꾸)/, '🗓 지난 시즌 기록 보기', ['선수 화면 · 순위 보드 · 선수 기록 위쪽 「시즌」 단추에서 해를 골라요 (두 해 기록이 쌓이면 보여요)', '부캉이에게 「작년 홈런왕 누구야」라고 해도 돼요']],
         [/설치|홈화면|바탕화면|앱으로/, '📲 앱 설치', ['로그인 화면이나 공지 탭의 「앱 설치」 안내를 따라 하면 돼요', '안드로이드는 앱(APK)도 있어요'], { t: '📲 설치 안내 열기', fn: () => { try { bkInstallNow(); } catch (e) { apkGuideOpen(); } } }],
         [/사진/, '📷 우리 아이 사진 바꾸기', ['명단에서 우리 아이 카드 → 「📷 사진」 버튼', '보호자 휴대폰 번호로 로그인해야 보여요']],
         [/정보|키|몸무게|생일|생년/, '✏️ 우리 아이 정보 고치기', ['명단에서 우리 아이 카드 → 「✏️ 정보 수정」', '키 · 몸무게 · 생일 공개 여부도 거기서 정해요']],
@@ -1099,7 +1166,7 @@
     function topicAns(t) {
         const m = TOPIC.exec(t); if (!m || !/언제|며칠|몇일|남았|디데이|dday|몇밤|날짜|몇월/i.test(t)) return null;
         if (!D.canSched()) return deny();
-        const k = m[0], has = x => C(x).indexOf(k) >= 0, L = D.events().filter(ev => has((ev.title || '') + (ev.memo || '')) && !evEnded(ev));
+        const k = m[0], has = x => C(x).indexOf(k) >= 0, L0 = D.events().filter(ev => has((ev.title || '') + (ev.memo || '')) && !evEnded(ev)), on = L0.filter(ev => !evCx(ev)), L = on.length ? on : L0;
         if (L.length) return L.length === 1 ? evCard(L[0]) : evList(L, `📅 「${k}」 일정 ${L.length}개`, `${k} 일정은`);
         const N = D.canNotice() ? D.notices().filter(n => has((n.title || '') + (n.body || ''))) : [];
         if (N.length) { const c = noticeCard(N[0]); c.l = [`일정표에는 없고, 이 공지에 「${k}」 이야기가 있어요`].concat(c.l); c.say = `일정표에는 없지만, 공지에 ${k} 이야기가 있어요. ${N[0].title}.`; return c; }
@@ -1212,7 +1279,7 @@
         if (/여기|내위치|현재위치|지금위치|우리동네|이근처|이곳/.test(t)) loc = { geo: 1, label: '지금 있는 곳' };
         else if (vIn) loc = { v: vIn, label: vLabel(vIn.name) };
         else if (D.canSched() && (/경기|시합|대회|훈련|일정|연습/.test(t) || (/그날|그때|거기|그경기|그일정/.test(t) && ctx.ev))) {
-            ev = (/그날|그때|거기|그경기|그일정/.test(t) && ctx.ev) ? ctx.ev : (schedQuery(t).evs[0] || null);
+            ev = (/그날|그때|거기|그경기|그일정/.test(t) && ctx.ev) ? ctx.ev : pick1(schedQuery(t).evs);
             if (ev) { const vo = venueOfEvent(ev); loc = vo ? { v: vo.v, label: vLabel(ev.place) } : null; }
         }
         if (!loc) { const sv = D.venues().find(v => /대연초|학교/.test(v.name || '')); loc = sv ? { v: sv, label: vLabel(sv.name) } : { pos: SCHOOL, label: SCHOOL.label }; }
@@ -1268,8 +1335,9 @@
     }
 
     // ----- 경기 분석 · 승률 고찰 · 컨디션 -----
+    const resYear = L => { const y = String(new Date().getFullYear()), a = L.map(ev => String(ev.date).slice(0, 4)).filter(x => x <= y).sort(); return a[a.length - 1] || y; };   // 결과가 있는 가장 최근 해 (1월 1일이 되면 전적 · 분석이 「아직 없어요」가 되던 것)
     function seasonGames() {
-        const yr = String(new Date().getFullYear());
+        const yr = resYear(D.allEvents().filter(ev => isGame(ev) && resOf(ev)));
         return D.allEvents().filter(ev => String(ev.date).slice(0, 4) === yr && isGame(ev) && resOf(ev)).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.start || '') < String(b.start || '') ? -1 : 1)
             .map(ev => { const r = resOf(ev), m = /^(\d+):(\d+)$/.exec(r.score || ''); return { ev, k: r.k, us: m ? +m[1] : null, them: m ? +m[2] : null }; });
     }
@@ -1277,28 +1345,28 @@
     function analysis(s, t) {
         if (!/분석|고찰|통계|흐름|전망|이길수|이길까|이기겠|승산|요즘어때|분위기|승률|기대승률/.test(t) || /전적만|노래|주제곡/.test(t)) return null;
         if (!D.canSched()) return deny();
-        const gs = seasonGames();
+        const gs = seasonGames(), gy = gs.length ? String(gs[0].ev.date).slice(0, 4) : '', now = !gy || gy === String(new Date().getFullYear()), SY = now ? '올해' : gy + '년';
         // 다음(오늘) 경기 미리 보기
-        const nx = D.events().find(ev => isGame(ev) && !evEnded(ev));
+        const nx = D.events().find(ev => isGame(ev) && !evEnded(ev) && !evCx(ev));
         const wantNext = /다음경기|오늘경기|이번경기|현재경기|지금경기|내일경기|이길|승산|전망|상대/.test(t) && nx;
         if (wantNext) {
             ctx.ev = nx; ctx.evTurn = ctx.turn; const vo = venueOfEvent(nx); if (vo) ctx.venue = vo;
             const opp = nx.opponent || '', l = [`${mdShort(nx.date)} ${nx.start || ''} ${ddOf(nx.date)}${opp ? ' · VS ' + opp : ''}${nx.place ? ' · ' + vLabel(nx.place) : ''}`], says = [];
             const h2h = opp ? gs.filter(g => C(g.ev.opponent) === C(opp)) : [];
-            if (h2h.length) { const tl = tally(h2h), last = h2h[h2h.length - 1]; l.push(`${opp} 상대 올해 ${tl.txt} · 지난 만남 ${mdShort(last.ev.date)} ${resOf(last.ev).label}${last.us != null ? ' ' + last.us + ':' + last.them : ''}`); says.push(`${jo(opp, '과', '와')}는 올해 ${tl.txt}예요.`); }
-            else if (opp) { l.push(`${jo(opp, '과', '와')}는 올해 처음 만나요`); says.push(`${jo(opp, '과', '와')}는 올해 처음 만나요.`); }
+            if (h2h.length) { const tl = tally(h2h), last = h2h[h2h.length - 1]; l.push(`${opp} 상대 ${SY} ${tl.txt} · 지난 만남 ${mdShort(last.ev.date)} ${resOf(last.ev).label}${last.us != null ? ' ' + last.us + ':' + last.them : ''}`); says.push(`${jo(opp, '과', '와')}는 ${SY} ${tl.txt}예요.`); }
+            else if (opp) { const x = now ? '올해 처음 만나요' : `${SY}에는 만난 적이 없어요`; l.push(`${jo(opp, '과', '와')}는 ${x}`); says.push(`${jo(opp, '과', '와')}는 ${x}.`); }
             if (gs.length) {
                 const tl = tally(gs), rec = gs.slice(-5), form = rec.map(g => g.k === 'win' ? '승' : g.k === 'lose' ? '패' : '무').join(' ');
-                l.push(`올해 ${tl.txt} (승률 ${tl.rate}%) · 최근 ${rec.length}경기 ${form}`);
+                l.push(`${SY} ${tl.txt} (승률 ${tl.rate}%) · 최근 ${rec.length}경기 ${form}`);
                 const rw = rec.filter(g => g.k === 'win').length;
                 says.push(rw >= 4 ? '요즘 분위기가 아주 좋아요.' : rw >= 3 ? '최근 흐름이 좋은 편이에요.' : rw <= 1 && rec.length >= 3 ? '최근엔 조금 아쉬웠지만, 이번이 분위기를 바꿀 기회예요.' : '최근엔 이기고 지고를 반복하고 있어요.');
             }
             l.push('승부는 해 봐야 알아요. 부캉이는 대연초를 응원해요! 📣');
             says.push('승부는 해 봐야 알지만, 부캉이는 대연초를 응원해요!');
-            return { h: `🔎 ${ddOf(nx.date) === '오늘' ? '오늘' : '다음'} 경기 미리 보기`, l, btns: [{ t: '📅 일정 보기', pri: 1, close: 1, fn: () => { showMainTab('schedule'); openEventDetail(nx.id); } }, { t: '🌤 그날 날씨', fn: () => weather('그 경기 날씨', '그경기날씨') }, { t: '📊 올해 분석', fn: () => analysis('올해 분석', '올해분석') }], say: says.join(' ') };
+            return { h: `🔎 ${ddOf(nx.date) === '오늘' ? '오늘' : '다음'} 경기 미리 보기`, l, btns: [{ t: '📅 일정 보기', pri: 1, close: 1, fn: () => { showMainTab('schedule'); openEventDetail(nx.id); } }, { t: '🌤 그날 날씨', fn: () => weather('그 경기 날씨', '그경기날씨') }, { t: `📊 ${SY} 분석`, fn: () => analysis('올해 분석', '올해분석') }], say: says.join(' ') };
         }
         if (!gs.length) return { h: '올해 기록된 경기 결과가 아직 없어요', l: ['결과가 쌓이면 흐름과 승률을 분석해 드려요'], say: '올해 경기 결과가 아직 없어요.' };
-        const tl = tally(gs), sc = gs.filter(g => g.us != null), l = [], says = [`올해 ${tl.n}경기 ${tl.txt}, 승률 ${tl.rate}퍼센트예요.`];
+        const tl = tally(gs), sc = gs.filter(g => g.us != null), l = now ? [] : ['올해는 아직 경기 결과가 없어서 지난 시즌을 보여 드려요'], says = [`${SY} ${tl.n}경기 ${tl.txt}, 승률 ${tl.rate}퍼센트예요.`];
         l.push(`승률 ${tl.rate}% · 최근 ${Math.min(5, gs.length)}경기 ${gs.slice(-5).map(g => g.k === 'win' ? '승' : g.k === 'lose' ? '패' : '무').join(' ')}`);
         let st = 1; for (let i = gs.length - 2; i >= 0 && gs[i].k === gs[gs.length - 1].k; i--) st++;
         if (st >= 2 && gs[gs.length - 1].k !== 'draw') { l.push(`🔥 지금 ${st}연${gs[gs.length - 1].k === 'win' ? '승' : '패'} 중`); says.push(gs[gs.length - 1].k === 'win' ? `지금 ${st}연승 중이에요.` : `지금 ${st}연패지만, 다음 경기가 반등 기회예요.`); }
@@ -1319,12 +1387,12 @@
         }
         const kinds = {}; gs.forEach(g => { const k = g.ev.type || '경기'; (kinds[k] = kinds[k] || []).push(g); });
         const ks = Object.keys(kinds); if (ks.length > 1) l.push(ks.map(k => `${k} ${tally(kinds[k]).txt}`).join(' · '));
-        return { h: `📊 올해 ${tl.n}경기 ${tl.txt}`, l, btns: [{ t: '🏆 경기 결과 보기', fn: () => think1('올해 전적') }, { t: '🔎 다음 경기 미리 보기', fn: () => analysis('다음 경기 분석', '다음경기분석') }], say: says.join(' ') };
+        return { h: `📊 ${SY} ${tl.n}경기 ${tl.txt}`, l, btns: [{ t: '🏆 경기 결과 보기', fn: () => think1('올해 전적') }, { t: '🔎 다음 경기 미리 보기', fn: () => analysis('다음 경기 분석', '다음경기분석') }], say: says.join(' ') };
     }
     function condition(s, t) {
         if (!/컨디션|몸관리|몸상태|준비운동|스트레칭|뭐먹|잠은|푹자|체력|부상|안다치/.test(t) || /체력훈련/.test(t) && /언제|몇시|어디|일정|오늘|내일|이번|다음/.test(t)) return null;
         return withData(() => {
-            const c = DATA.cond, nx = D.canSched() ? D.events().find(ev => isGame(ev) && !evEnded(ev)) : null;
+            const c = DATA.cond, nx = D.canSched() ? D.events().find(ev => isGame(ev) && !evEnded(ev) && !evCx(ev)) : null;
             const n = nx ? Math.round((dOf(nx.date) - today0()) / 864e5) : 99, key = n === 0 ? 'd0' : n === 1 ? 'd1' : n <= 3 ? 'd3' : 'gen';
             const l = c[key].slice(0, 4), m = new Date().getMonth() + 1;
             if (m >= 11 || m <= 2) l.push('🧥 ' + c.cold); else if (m >= 6 && m <= 8) l.push('🥤 ' + c.hot);

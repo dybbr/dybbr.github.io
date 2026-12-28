@@ -8,8 +8,8 @@
     const D = S3DATA, P = S3P, C = D.COL, MEDAL = ['', '#ffc93c', '#c9d2e0', '#d58a4e'], K = () => PS._k;
     const inR = ctx => q => { const p = ctx.find(q); return !!p && p.visible !== false; };
     const gr = p => { const g = String((p && p.grade) || ''); return /^\d$/.test(g) ? g + '학년' : g; };
-    // 시즌(연도) 고르기 — 순위 보드와 같게 처음에는 저장된 기록 전부
-    const yearsOf = ctx => { ctx.TY = ctx.TY || D.years(ctx.recs); if (ctx.ty == null) ctx.ty = 'all'; return D.inYear(ctx.recs, ctx.ty); };
+    // 시즌(연도) 고르기 — 순위 보드와 같게 처음에는 기록이 있는 가장 최근 해 (v2.258.0: 전에는 저장된 기록 전부)
+    const yearsOf = ctx => { ctx.TY = ctx.TY || D.years(ctx.recs); if (ctx.ty == null) ctx.ty = ctx.TY[ctx.TY.length - 1] || 'all'; return D.inYear(ctx.recs, ctx.ty); };
     const chipsY = (H, ctx) => ctx.TY && ctx.TY.length > 1 ? H.chips('ty', [{ v: 'all', t: '전체', on: ctx.ty === 'all' }].concat(ctx.TY.slice().reverse().map(y => ({ v: y, t: y + '년', on: y === ctx.ty })))) : '';
     const nameY = ctx => ctx.ty === 'all' ? '전체 기록' : ctx.ty + '년';
     const fresh = p => { try { const g = String(p.grade || ''); return Object.assign({}, p, { grade: /^\d$/.test(g) ? g : g.replace(/\D/g, '') }); } catch (e) { return p; } };

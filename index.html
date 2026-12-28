@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.258.0 · 비서 답 · 어두운 화면 · 음악 고침";
+        const APP_VERSION = "v2.258.0 · 취소된 경기 · 새해 시즌 기록 · 비서 답 고침";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -164,15 +164,15 @@
     <link rel="stylesheet" href="bk-img.css?v=2.233.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
     <link rel="stylesheet" href="scorebook.css?v=2.257.0">
-    <script src="scorebook.js?v=2.257.0" defer></script>
+    <script src="scorebook.js?v=2.258.0" defer></script>
     <link rel="stylesheet" href="player-stats.css?v=2.258.0">
-    <script src="player-stats.js?v=2.246.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
+    <script src="player-stats.js?v=2.258.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
     <link rel="stylesheet" href="attend.css?v=2.258.0">
-    <script src="attend.js?v=2.257.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
+    <script src="attend.js?v=2.258.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
     <link rel="stylesheet" href="meal.css?v=2.258.0">
     <script src="meal.js?v=2.257.0" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
     <link rel="stylesheet" href="today.css?v=2.227.0">
-    <script src="today.js?v=2.257.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
+    <script src="today.js?v=2.258.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
     <link rel="stylesheet" href="growth.css?v=2.246.0">
     <script src="growth.js?v=2.246.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
@@ -181,7 +181,7 @@
     <script src="hw.js?v=2.257.0" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
     <link rel="stylesheet" href="jersey-no.css?v=2.239.1">
     <script src="jersey-no.js?v=2.257.0" defer></script>   <!-- 🔢 v2.238.0: 배번 관리 (서버 v2.78.0) · v2.239.0: openFor -->
-    <script defer src="stat3d/stat3d.js?v=2.257.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
+    <script defer src="stat3d/stat3d.js?v=2.258.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
     <link rel="stylesheet" href="fam-admin.css?v=2.239.0">
     <script src="fam-admin.js?v=2.257.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
     <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
@@ -193,7 +193,7 @@
     <link rel="stylesheet" href="poll.css?v=2.249.0">
     <script src="poll.js?v=2.257.0" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
-    <script src="fee.js?v=2.257.0" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
+    <script src="fee.js?v=2.258.0" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
     <link rel="stylesheet" href="tour.css?v=2.234.0">
     <script src="tour.js?v=2.246.0" defer></script>   <!-- 🦉 v2.234.0: 부캉이 둘러보기 (처음 기기에서 한 번 · 내 정보 메뉴에서 다시 보기) -->
 
@@ -3197,6 +3197,8 @@
        ③ PC · 가로 태블릿(1024px~): 달력 옆에 「선택한 날 · 다가오는 일정」
        ④ 🏆 시즌 경기 기록 · 📅 내 캘린더에 담기
        ========================================================== */
+    .cx-b { display: inline-block; padding: 0 5px; border-radius: 6px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 1.5; vertical-align: 1px; }   /* ☔ v2.258.0: 취소 표시 (달력 옆 목록 · 구장 탭 · 청소 바통) */
+    .csu-row .csu-t.cx, .vn-ev .t.cx { opacity: 0.72; }
     .cal-split { display: block; }
     .cal-side-up { display: none; }
     @media (min-width: 1024px) {
@@ -5601,6 +5603,15 @@
         return sa < sb ? -1 : sa > sb ? 1 : 0;
     }
     function visibleEvents() { return schedEvents.filter(ev => eventMatchesFilter(ev)).sort(sortEvents); }
+    // ☔ v2.258.0: 취소된 일정인지 · 끝난 일정인지 — 「다음 일정」 「오늘 경기」를 고르는 곳은 모두 이 두 가지로 봄 (취소된 경기를 「오늘 경기캉! 다 모여라!」라고 하던 것)
+    function evOff(ev) { return !!ev && (ev.cancel === 'Y' || ev.cancel === true); }
+    function evDone(ev) {   // 지난 날 · 결과가 적힌 오늘 경기 · 끝나는 시각에서 1시간이 지난 오늘 일정 (끝나는 시각이 없으면 그날은 계속 보임)
+        const now = new Date(), t = ymdOf(now);
+        if (ev.date !== t) return ev.date < t;
+        if (parseResult(ev)) return true;
+        const hm = v => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : -1; }, st = hm(ev.start), en = hm(ev.end);
+        return en > st && en > 0 && now.getHours() * 60 + now.getMinutes() >= en + 60;
+    }
     function eventsOn(ds, list) { return (list || visibleEvents()).filter(ev => ev.date === ds); }
 
     // ---------------- 데이터 로딩 ----------------
@@ -5857,9 +5868,8 @@
         if (!el) return;
         if (currentMainTab !== 'roster' || !canViewSchedule() || !schedLoaded) { el.style.display = 'none'; return; }
         if (!document.getElementById('kidCards').hidden) { el.style.display = 'none'; return; }   // 🃏 v2.187.0: 우리 아이 카드가 있으면 그 카드가 다음 경기를 알려 줌
-        const today = ymdOf(new Date());
-        // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌
-        const next = visibleEvents().find(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
+        // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌 (v2.258.0: 끝나고 1시간이 지난 훈련 · 행사도)
+        const next = visibleEvents().find(ev => ev.type !== '휴식' && !evOff(ev) && !evDone(ev));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
         if (!next) { el.style.display = 'none'; return; }
         const m = typeMeta(next.type), h = eventHeadline(next);
         const dd = ddayLabel(next.date);
@@ -5888,8 +5898,7 @@
     const D23_TAB = { today: '오늘', schedule: '일정', notice: '공지', roster: '명단', music: '음악', venue: '구장', admin: '관리' };
     function d23Next() {
         if (!canViewSchedule() || !schedLoaded) return [];
-        const today = ymdOf(new Date());
-        return visibleEvents().filter(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
+        return visibleEvents().filter(ev => ev.type !== '휴식' && !evOff(ev) && !evDone(ev));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
     }
     function renderSchedNext() {
         const el = document.getElementById('schedNext'); if (!el) return;
@@ -6570,7 +6579,7 @@
         const dates = Array.from(new Set(items.map(ev => ev.date).concat(dus.map(dk)))).sort();
         let html = '<div class="agenda">';
         if (!calShowPast) html += `<button type="button" class="agenda-past-toggle" onclick="calShowPast=true;renderSchedule()">▲ 지난 일정도 보기</button>`;
-        const upc = list.filter(ev => ev.date >= today);
+        const upc = list.filter(ev => !evOff(ev) && !evDone(ev));
         if (upc.length) html += `<div class="ics-all"><span>📅 다가오는 일정 <b>${upc.length}건</b> 한 번에</span><button type="button" onclick="icsSaveUpcoming()">휴대폰 캘린더에 담기</button></div>`;   // v2.95.0
         if (!items.length) html += bkState('empty bk-s-calendar', '예정된 일정이 없습니다', '푹 쉬는 중이캉~');
         dates.forEach(ds => {
@@ -6696,7 +6705,7 @@
     function icsHm(v) { const m = String(v || '').match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if (!m) return ''; const h = +m[1], mi = +(m[2] || 0); return (h < 24 && mi < 60) ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : ''; }
     function icsEvent(ev) {
         const m = typeMeta(ev.type), h = eventHeadline(ev);
-        const title = `${m.i} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`.trim();
+        const off = evOff(ev), title = `${off ? '[취소] ' : ''}${m.i} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`.trim();   // v2.258.0: 취소된 일정을 다시 담으면 제목이 [취소]로 바뀌고 알림은 없음
         const L = ['BEGIN:VEVENT', 'UID:' + String(ev.id || ev.date + '-' + title).replace(/[^\w.-]/g, '') + '@dybbr.github.io',
                    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')];
         const st = icsHm(ev.start);
@@ -6712,8 +6721,9 @@
         if (ev.place) { const v = findVenue(ev.place); L.push('LOCATION:' + icsEsc(ev.place + (v && v.addr ? ' (' + v.addr + ')' : ''))); }
         const desc = [`대상: ${targetText(ev)}`, ev.meet ? `집합: ${ev.meet}` : '', ev.dress ? `복장: ${ev.dress}` : '', ev.memo ? `메모: ${ev.memo}` : '', '대연초 야구부 https://dybbr.github.io/'].filter(Boolean).join('\n');
         L.push('DESCRIPTION:' + icsEsc(desc));
+        if (off) L.push('STATUS:CANCELLED');
         const meet = icsHm(ev.meet), alarmAt = (meet && (!st || meet <= st)) ? meet : st;
-        if (alarmAt) {
+        if (alarmAt && !off) {
             const t = alarmAt.split(':').map(Number), mins = t[0] * 60 + t[1] - 60;
             if (mins >= 0) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc((meet && alarmAt === meet ? '1시간 뒤 집합 · ' : '1시간 뒤 시작 · ') + title),
                                   'TRIGGER;VALUE=DATE-TIME:' + icsUtc(ev.date, String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')), 'END:VALARM');
@@ -6744,28 +6754,28 @@
     }
     function icsSaveUpcoming() {
         const today = ymdOf(new Date());
-        const evs = visibleEvents().filter(ev => ev.date >= today);
+        const evs = visibleEvents().filter(ev => !evOff(ev) && !evDone(ev));   // v2.258.0: 취소된 일정이 휴대폰 캘린더에 들어가 알림까지 울리던 것
         if (evs.length) icsDownload(evs, `daeyeon-baseball-${today}.ics`);
     }
 
     // 🖥️ v2.95.0: 넓은 화면 달력 옆 「다가오는 일정」 (지금 보이는 학년 기준 · 최대 6개)
     function calSideUpcoming(list) {
-        const today = ymdOf(new Date());
-        const up = list.filter(ev => ev.date >= today).slice(0, 6);
+        const up = list.filter(ev => !evDone(ev)).slice(0, 6);
         if (!up.length) return '';
         return '<div class="cal-side-up"><h4>다가오는 일정</h4>' + up.map(ev => {
             const m = typeMeta(ev.type), h = eventHeadline(ev), dd = ddayLabel(ev.date);
-            return `<button type="button" class="csu-row" style="--c:${m.c}" onclick="openEventDetail('${escapeHtml(ev.id)}')"><span class="csu-d">${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}</span><span class="csu-t">${m.i} ${escapeHtml(h.title || ev.type)}${h.vs ? ' ' + escapeHtml(h.vs) : ''}</span>${dd ? `<span class="csu-dd">${escapeHtml(dd)}</span>` : ''}</button>`;
+            return `<button type="button" class="csu-row" style="--c:${m.c}" onclick="openEventDetail('${escapeHtml(ev.id)}')"><span class="csu-d">${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}</span><span class="csu-t${evOff(ev) ? ' cx' : ''}">${evOff(ev) ? '<b class="cx-b">취소</b> ' : ''}${m.i} ${escapeHtml(h.title || ev.type)}${h.vs ? ' ' + escapeHtml(h.vs) : ''}</span>${dd ? `<span class="csu-dd">${escapeHtml(dd)}</span>` : ''}</button>`;
         }).join('') + '</div>';
     }
 
-    // 🏆 v2.95.0: 시즌 경기 기록 — 올해 경기 중 「결과」(승/패/무 + 점수)가 적힌 것만 모아 계산 (지금 보이는 학년 기준)
+    // 🏆 v2.95.0: 시즌 경기 기록 — 한 해 경기 중 「결과」(승/패/무 + 점수)가 적힌 것만 모아 계산 (지금 보이는 학년 기준 · 결과가 있는 가장 최근 해)
     let seasonRecOpen = false;
     function renderSeasonRecord() {
         const el = document.getElementById('seasonRec');
         if (!el) return;
-        const yr = String(new Date().getFullYear());
-        const games = (canViewSchedule() && schedLoaded) ? visibleEvents().filter(ev => String(ev.date).slice(0, 4) === yr && isGameEvent(ev) && parseResult(ev)) : [];
+        const done = (canViewSchedule() && schedLoaded) ? visibleEvents().filter(ev => isGameEvent(ev) && parseResult(ev)) : [], y4 = ev => String(ev.date).slice(0, 4);
+        const yr = done.reduce((y, ev) => y4(ev) > y ? y4(ev) : y, '');   // v2.258.0: 새해 첫 결과가 나오기 전까지는 지난 시즌 — 1월 1일이 되면 시즌 기록이 통째로 사라지던 것
+        const games = done.filter(ev => y4(ev) === yr);
         if (!games.length) { el.classList.remove('on'); el.innerHTML = ''; return; }
         let w = 0, l = 0, d = 0, rf = 0, ra = 0, scored = 0;
         games.forEach(ev => { const r = parseResult(ev); if (r.k === 'win') w++; else if (r.k === 'lose') l++; else d++;
@@ -7554,7 +7564,7 @@
     }
     function venueCardHtml(r, i, today) {
         const v = r.v, open = venueOpenName === v.name;
-        const next = r.evs.find(e => e.date >= today), nh = next ? eventHeadline(next) : null;
+        const next = r.evs.find(e => !evOff(e) && !evDone(e)), nh = next ? eventHeadline(next) : null;   // v2.258.0: 취소된 경기는 「다음」이 아님
         const fav = isFavVenue(v), ed = canEditVenues();   // v2.44.0: ⭐ 즐겨쓰는 구장 — 대표님이 누르면 켜고 끔, 다른 분은 표시만
         const star = ed ? `<button type="button" class="vn-fav${fav ? ' on' : ''}" onclick="toggleVenueFav(${i}, event)" aria-pressed="${fav}" aria-label="즐겨쓰는 구장 ${fav ? '빼기' : '표시'}">${fav ? '★' : '☆'}</button>` : (fav ? '<span class="vn-fav on ro" aria-label="즐겨쓰는 구장">★</span>' : '');
         return `<div class="vn-card${open ? ' open' : ''}${star ? ' has-fav' : ''}" id="vnCard${i}">${star}<button type="button" class="vn-sum" onclick="toggleVenue(${i})"><span class="vn-n">${i + 1}</span><div class="vn-main">` +
@@ -7571,8 +7581,8 @@
         if (v.phone) s += `<div class="vn-row"><span class="k">☎️ 전화</span><span class="v"><a href="tel:${escapeHtml(String(v.phone).replace(/[^\d+]/g, ''))}">${escapeHtml(v.phone)}</a></span></div>`;
         s += row('🗺️ 카카오맵', v.kname && venueNorm(v.kname) !== venueNorm(v.name) ? v.kname : '');
         s += row('다른 이름', venueNames(v).slice(1).join(', '));
-        const up = r.evs.filter(e => e.date >= today).slice(0, 3), past = r.evs.filter(e => e.date < today).slice(-2).reverse();
-        const evl = e => { const m = typeMeta(e.type), hh = eventHeadline(e); return `<div class="vn-ev${e.date < today ? ' past' : ''}" style="--ev:${m.c}" onclick="openEventDetail('${escapeHtml(e.id)}')"><span class="d">${fmtMD(e.date)}</span><span class="t">${m.i} ${escapeHtml(hh.title || e.type)} ${escapeHtml(hh.vs)}</span><span class="go">›</span></div>`; };
+        const upA = r.evs.filter(e => e.date >= today), third = upA.filter(e => !evOff(e))[2], up = upA.filter(e => !third || e.date <= third.date).slice(0, 5), past = r.evs.filter(e => e.date < today).slice(-2).reverse();
+        const evl = e => { const m = typeMeta(e.type), hh = eventHeadline(e); return `<div class="vn-ev${e.date < today ? ' past' : ''}" style="--ev:${m.c}" onclick="openEventDetail('${escapeHtml(e.id)}')"><span class="d">${fmtMD(e.date)}</span><span class="t${evOff(e) ? ' cx' : ''}">${evOff(e) ? '<b class="cx-b">취소</b> ' : ''}${m.i} ${escapeHtml(hh.title || e.type)} ${escapeHtml(hh.vs)}</span><span class="go">›</span></div>`; };
         const evs = up.concat(past);
         return `<div class="vn-body"><div class="vn-info">${s}</div>` +
             (evs.length ? `<div class="vn-evs"><div class="vn-sub">📅 이 구장 일정 <small>모두 ${r.evs.length}번 · 다가오는 일정 먼저</small></div>${evs.map(evl).join('')}</div>` : '') +
@@ -8889,7 +8899,7 @@
         const cell = (cls, lb, x) => `<div class="c ${cls}${x && !x.s && dutyIsMine(x) ? ' mine' : ''}"><div class="lb">${lb}</div><div class="wh">${x ? short(x) : ''}</div><div class="nm">${x ? (x.s ? '쉼' : escapeHtml(x.p.map(y => y.n).join(' · '))) : '-'}</div></div>`;
         const days = [u.d, u.e].filter(Boolean);
         const evs = (schedEvents || []).filter(e => days.indexOf(e.date) !== -1).sort((a, b) => (a.date + (a.start || '')) < (b.date + (b.start || '')) ? -1 : 1);
-        const evRows = evs.map(e => { const m = typeMeta(e.type); return `<div class="r"><span class="d">${fmtMD(e.date)}</span><span class="k" style="--c:${m.c};--bg:${m.bg}">${escapeHtml(e.type || '기타')}</span><span class="x">${escapeHtml([e.start, e.title || e.opponent, e.place].filter(Boolean).join(' · '))}</span></div>`; }).join('');
+        const evRows = evs.map(e => { const m = typeMeta(e.type); return `<div class="r"><span class="d">${fmtMD(e.date)}</span><span class="k" style="--c:${m.c};--bg:${m.bg}">${escapeHtml(e.type || '기타')}</span><span class="x">${evOff(e) ? '<b class="cx-b">취소</b> ' : ''}${escapeHtml([e.start, e.title || e.opponent, e.place].filter(Boolean).join(' · '))}</span></div>`; }).join('');
         let big, ev = '';
         if (u.s) {
             big = `<div class="wh">${dutyWhen(u)} · ${dutyDdU(u)}</div><div class="nm">이번 주말 부실 청소는 <em>쉬어요</em></div><div class="sb">${escapeHtml(u.m || '차례는 다음 회로 넘어가요')}</div>`;
@@ -10089,7 +10099,8 @@
         const r = parseResult(ev);
         return r ? `<span class="ev-result ${r.k}">${r.label === '승' ? '승리' : r.label === '패' ? '패배' : '무승부'}${r.score ? ' ' + escapeHtml(r.score) : ''}</span>` : '';
     }
-    function gamesOn(ds) { return schedEvents.filter(ev => ev.date === ds && isGameEvent(ev)).sort(sortEvents); }
+    function bkJosa(w, a, b) { const c = String(w || '').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }   // 받침이 있으면 a (「수영리틀이랑」)
+    function gamesOn(ds) { return schedEvents.filter(ev => ev.date === ds && isGameEvent(ev) && !evOff(ev)).sort(sortEvents); }   // v2.258.0: 취소된 경기는 빼고
     function gameWithResult(ds) { const g = gamesOn(ds).filter(ev => parseResult(ev)); return g.length ? g[g.length - 1] : null; }
     // 오늘 결과가 있으면 오늘 경기, 없으면 어제 경기 (어제 이긴 기쁨은 하루 더)
     function latestResultGame() {
@@ -10097,7 +10108,7 @@
         const t = ymdOf(bkNow()), y = ymdOf(new Date(bkNow().getTime() - 86400000));
         return gameWithResult(t) || gameWithResult(y);
     }
-    function nextGame() { const t = ymdOf(bkNow()); return schedLoaded ? (visibleEvents().find(ev => ev.date >= t && isGameEvent(ev)) || null) : null; }
+    function nextGame() { return schedLoaded ? (visibleEvents().find(ev => isGameEvent(ev) && !evOff(ev) && !evDone(ev)) || null) : null; }
 
     // ---- 2️⃣ 표정(무드): 승/패 > 경기 당일(응원) > 밤(졸림) > 겨울 > 기본
     function bkMood() {
@@ -10105,7 +10116,7 @@
         const rg = latestResultGame();
         if (rg) { const r = parseResult(rg); if (r.k === 'win') return 'win'; if (r.k === 'lose') return 'sad'; }
         if (bkWeather && bkWeather.rain && !bkWeather.snow) return 'rain';   // ☔ 비 오는 날은 우산 부캉이 (v2.37.0)
-        if (schedLoaded && gamesOn(ymdOf(bkNow())).length) return 'cheer';
+        if (schedLoaded && gamesOn(ymdOf(bkNow())).some(g => !evDone(g))) return 'cheer';
         if ((h >= 22 || h < 6) && !nyNight()) return 'sleep';
         if (bkSeason() === 'winter') return 'winter';
         if (bkSeason() === 'summer') return 'summer';   // ☀️ 6~8월은 부채·아이스크림 부캉이
@@ -10272,11 +10283,13 @@
             if (r.k === 'lose') return pick([`${vs}아쉽게 졌다캉… 다음엔 꼭 이긴다!`, '졌지만 잘 싸웠캉! 다음 경기 보자!']);
             return `${vs}비겼다캉! 다음엔 이기자!`;
         }
-        const todayGames = schedLoaded ? gamesOn(t) : [], ny = nyState(), nyBig = ny === 'eve' || (ny && now.getMonth() === 0 && now.getDate() === 1);   // 🌅 12월 31일 · 1월 1일은 새해 인사가 먼저
-        if (todayGames.length) { const g = todayGames[0]; return g.opponent ? `오늘 ${g.opponent}랑 경기캉! 다 모여라!` : '오늘 경기 있다캉! 다 모여라!'; }
+        const todayGames = schedLoaded ? gamesOn(t).filter(g => !evDone(g)) : [], ny = nyState(), nyBig = ny === 'eve' || (ny && now.getMonth() === 0 && now.getDate() === 1);   // 🌅 12월 31일 · 1월 1일은 새해 인사가 먼저
+        if (todayGames.length) { const g = todayGames[0]; return g.opponent ? `오늘 ${g.opponent}${bkJosa(g.opponent, '이랑', '랑')} 경기캉! 다 모여라!` : '오늘 경기 있다캉! 다 모여라!'; }
+        const offGame = schedLoaded ? visibleEvents().find(ev => ev.date === t && isGameEvent(ev) && evOff(ev)) : null;
+        if (offGame) return `오늘 ${offGame.opponent ? offGame.opponent + '전은' : '경기는'} 취소됐캉! ☔`;   // v2.258.0
         if (bkWeather && bkWeather.rain && !(nyBig && Math.random() < .5)) {
             const tomorrow = ymdOf(new Date(now.getTime() + 86400000));
-            const soon = schedLoaded && schedEvents.some(ev => (ev.date === t || ev.date === tomorrow) && ev.type !== '휴식');
+            const soon = schedLoaded && schedEvents.some(ev => (ev.date === t || ev.date === tomorrow) && ev.type !== '휴식' && !evOff(ev));
             if (bkWeather.snow) return soon ? '눈 온다캉… 일정 바뀌는지 확인했캉?' : '눈 온다캉! 미끄러지지 말캉!';
             return soon ? '비 온다캉… 우천 취소 확인했캉?' : '비 온다캉… 우산 챙겼캉?';
         }

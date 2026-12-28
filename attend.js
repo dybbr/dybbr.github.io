@@ -41,7 +41,7 @@
         let lo = i, hi = i;
         while (lo > 0 && dnum(same[lo].date) - dnum(same[lo - 1].date) <= 1) lo--;
         while (hi < same.length - 1 && dnum(same[hi + 1].date) - dnum(same[hi].date) <= 1) hi++;
-        return same.slice(lo, hi + 1).filter(x => x.date >= todayStr()).slice(0, 7);
+        return same.slice(lo, hi + 1).filter(x => x.date >= todayStr() && x.cancel !== 'Y').slice(0, 7);   // v2.258.0: 여러 날 대회에서 취소된 날은 응답 칸에서 뺌
     }
     const evOf = id => (typeof schedEvents !== 'undefined' ? schedEvents : []).find(x => x.id === id);
     function targets(ev) {   // 이 일정 대상 선수 (학년)

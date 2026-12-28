@@ -165,6 +165,7 @@ body.ps-open { overflow: hidden; }
   .rkb-pop .ps-lr.t1 { background: #2a2310; } .rkb-pop .ps-lr.t1 .bar i { background: #ff5a6e; } .rkb-pop .ps-lr.t1 .v { color: #ffd84a; }
   .rkb-pop .ps-lr .v { color: #f1f4f9; }
   .rkb-pop .ps-note, .rkb-pop .ps-empty { color: #97a3b7; }
+  .rkb-pop .ps-yr button:not(.on), #psBox .ps-yr button:not(.on) { background: #1f2b40; border-color: #3a4a66; color: #f1f4f9; } .rkb-pop .ps-yr span, #psBox .ps-yr span { color: #97a3b7; }   /* 🗓 v2.258.0 시즌 고르기 */
   .rka { color: #dde3ec; } .rka-on small, .rka-row > span, .rka-foot small { color: #97a3b7; }
   .rka-row button { background: #1f2b40; border-color: #3a4a66; color: #f1f4f9; } .rka-row button.on { background: #ffd84a; border-color: #ffd84a; color: #0f2147; }
   .rka-cats label { background: #1f2b40; color: #f1f4f9; }

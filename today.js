@@ -25,6 +25,7 @@
     const kkey = (no, name) => (Number(no) > 0 ? 'n' + Number(no) : 'm' + name);
     const isGame = ev => { try { return isGameEvent(ev); } catch (e) { return ev && (ev.type === '대회' || ev.type === '연습시합'); } };
     const cancelled = ev => !!(ev && (ev.cancel === 'Y' || ev.cancel === true));   // 🔔 v2.227.0 바뀐 일정 · 취소 (서버 v2.70.0 「취소」 칸)
+    const over = ev => { try { return evDone(ev); } catch (e) { return false; } };   // v2.258.0: 결과가 적혔거나 끝나고 1시간이 지난 오늘 일정 (밤에도 끝난 훈련을 「다음 일정」이라 하고 참석 응답을 하라던 것)
 
     // ---------- 다른 기능이 보태는 할 일 줄 ----------
     const sources = [];
@@ -121,7 +122,7 @@
     }
     function attEvents() {   // 앞으로 14일 · 휴식/취소 빼고 · 우리 아이 대상(운영진은 전부) · 최대 7개
         const t = today(), lim = plusDays(14);
-        return evs().filter(e => e && e.date >= t && e.date <= lim && e.type !== '휴식' && !cancelled(e) && (isAdmin() || myKidsIn(e).length)).sort(sortEv).slice(0, 7);
+        return evs().filter(e => e && e.date >= t && e.date <= lim && e.type !== '휴식' && !cancelled(e) && !over(e) && (isAdmin() || myKidsIn(e).length)).sort(sortEv).slice(0, 7);
     }
     function sortEv(a, b) { return a.date !== b.date ? (a.date < b.date ? -1 : 1) : String(a.start || '99') < String(b.start || '99') ? -1 : 1; }
     function attLoad(force) {
@@ -210,8 +211,7 @@
         const t = today();
         let L = [];
         try { L = visibleEvents(); } catch (e) { L = evs().slice().sort(sortEv); }
-        const parsed = ev => { try { return parseResult(ev); } catch (e) { return null; } };
-        return L.filter(ev => ev.date >= t && ev.type !== '휴식' && !(ev.date === t && parsed(ev)));
+        return L.filter(ev => ev.date >= t && ev.type !== '휴식' && !over(ev));
     }
     function dressShort(s) {
         return String(s || '').split('|').map(x => x.replace(/^[^:]*:/, '').trim()).filter(Boolean).join(' · ');
@@ -331,6 +331,11 @@
         if (o.x === -1) parts.unshift('✅ 취소됐던 일정이 다시 열렸어요');
         return parts.length ? `<div class="td-chg">${parts.join('<br>')}${who}</div>` : '';
     }
+    function chgText(ev) {   // v2.258.0: 비서가 읽어 줄 글 「시작 10:00 → 13:00」 (지난 일정 · 바뀐 것이 없으면 빈 글)
+        const o = ev && ev.date >= today() ? chgOf(ev) : null; if (!o) return '';
+        const L = Object.keys(o.f || {}).filter(k => FLD[k]).map(k => `${FLD[k].replace(/^\S+\s/, '')} ${vtxt(k, o.f[k][0])} → ${vtxt(k, o.f[k][1])}`);
+        return (o.x === -1 && !cancelled(ev) ? ['취소됐다가 다시 열렸어요'] : []).concat(L).join(' · ');
+    }
     function badges(ev) {
         if (!ev) return '';
         if (cancelled(ev)) return ' <span class="chg-b cx">취소</span>';
@@ -374,7 +379,7 @@
         if (u.nw.length) T.push({ k: 'new', p: 8, ico: '🆕', bg: '#e8f1ff', t: `새 일정 ${u.nw.length}건`, s: u.nw.slice(0, 2).map(e => fmtMD(e.date) + ' ' + short(e)).join(' · '), act: '보기', fn: () => { u.nw.forEach(markSeen); if (u.nw.length === 1) openEv(u.nw[0].id); else showMainTab('schedule'); } });
         return T;
     });
-    window.TDX = { chgOf, isNew, bandHtml, badges, chipCls, markSeen, wxLine, unseenChanges };
+    window.TDX = { chgOf, chgText, isNew, bandHtml, badges, chipCls, markSeen, wxLine, unseenChanges };
 
     window.TD = { render, refresh: () => { att.at = 0; render(); }, addSource, addCard, wxFor, wxChips, wxLabel, onWx, cancelled, todoItems: () => todoItems() };
 })();
