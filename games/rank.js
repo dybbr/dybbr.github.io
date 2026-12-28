@@ -30,6 +30,7 @@
     count: { ko: '볼카운트 지킴이', icon: '🚦' }, defense: { ko: '수비 판단왕', icon: '🧤' }, pixel: { ko: '픽셀 그림 퍼즐', icon: '🖼️' }, basket: { ko: '공 바구니 정리', icon: '🧺' },   // [D39] 12-14 시안 2탄 4종
     dstep: { ko: '다이아몬드 스텝', icon: '💎' }, zone9: { ko: '스윙 존 9', icon: '🎯' }, stepswing: { ko: '스텝 & 스윙', icon: '👟' },   // [D41] 12-14 리듬게임 3종 (모드 = 곡-난이도)
     glove: { ko: '글러브 서바이벌', icon: '🛡️' }, teamdef: { ko: '내 자리 지키기', icon: '🤝' },   // [D42] 12-14 로그라이크 · 팀 협동
+    relay: { ko: '릴레이 송구', icon: '🤾' },   // [D58-02] 12-28 팀 협동 2탄
     owner: { ko: '꼬마 구단주', icon: '🧢' }, readpitch: { ko: '노림수 대결', icon: '🃏' },   // [D43] 12-14 시안 4탄 (readpitch 모드 a 3이닝 · b 9이닝)
     roll: { ko: '데굴데굴 미트', icon: '🧤' }, doodle: { ko: '그림 사인 맞히기', icon: '✏️' },   // [D44] 12-14 시안 5탄 (roll = 3단계 기록 도전 점수)
     spot: { ko: '틀린 그림 찾기', icon: '🔍' },   // [D45] 12-14 (3장 기록 도전 점수)
