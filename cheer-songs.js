@@ -11,7 +11,7 @@
 //   (예전 형식 name 이 남은 곡도 그대로 됨 — 그때는 배번 + 이름이 둘 다 같아야 함)
 // 이 파일을 고치면 index.html · player.html 의 cheer-songs.js?v=… 숫자도 같이 올리기
 (function () {
-    let SONGS = [], loading = null, FILLED = new WeakMap();
+    let SONGS = [], loading = null, failed = null, FILLED = new WeakMap();
 
     const SECTION_NAMES = {
         'intro': '인트로', 'verse 1': '1절', 'verse 2': '2절', 'verse 3': '3절', 'verse': '절',
@@ -19,13 +19,13 @@
         'post-chorus': '후렴 뒤', 'final chorus': '후렴', 'instrumental break': '간주', 'inst': '간주'   // v2.144.0: 동생 곡에 있는 이름표
     };
 
-    // cheer-songs.json 받기 (한 화면에서 한 번만) — 끝나면 곡 수를 돌려줌 (실패해도 0)
+    // cheer-songs.json 받기 (한 화면에서 한 번만) — 끝나면 곡 수를 돌려줌 (실패하면 0 · v2.258.0: 다음에 부르면 다시 받음, 까닭은 cheerSongsFail())
     function loadCheerSongs() {
         if (!loading) {
             loading = fetch('cheer-songs.json', { cache: 'no-cache' })
                 .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-                .then(j => { SONGS = (j && Array.isArray(j.songs)) ? j.songs.filter(s => s && s.no && (s.nk || s.name) && s.src) : []; FILLED = new WeakMap(); return SONGS.length; })
-                .catch(e => { console.warn('주제곡 목록을 못 받음:', e); SONGS = []; return 0; });
+                .then(j => { SONGS = (j && Array.isArray(j.songs)) ? j.songs.filter(s => s && s.no && (s.nk || s.name) && s.src) : []; FILLED = new WeakMap(); failed = null; return SONGS.length; })
+                .catch(e => { console.warn('주제곡 목록을 못 받음:', e); SONGS = []; failed = e || new Error('songs'); loading = null; return 0; });
         }
         return loading;
     }
@@ -266,6 +266,7 @@
     window.cheerUseText = cheerUseText;
     window.cheerHiddenKeys = cheerHiddenKeys;
     window.loadCheerSongs = loadCheerSongs;
+    window.cheerSongsFail = () => failed;
     window.cheerVersions = cheerVersions;
     window.cheerFamFill = cheerFamFill;   // 🔒 v2.217.0
     window.cheerSongFor = cheerSongFor;

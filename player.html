@@ -28,9 +28,9 @@
         }
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <script src="cheer-songs.js?v=2.237.0"></script>
+    <script src="cheer-songs.js?v=2.258.0"></script>
     <script src="song-stat.js?v=2.194.0"></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.246.0">
+    <link rel="stylesheet" href="player-stats.css?v=2.258.0">
     <link rel="stylesheet" href="growth.css?v=2.246.0">
     <script src="player-stats.js?v=2.246.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
     <script src="growth.js?v=2.246.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
@@ -1627,7 +1627,8 @@
     // 곡 목록(cheer-songs.json)을 받은 뒤 상세 카드 아래에 붙임 — 받는 동안 다른 선수로 바뀌었으면 안 붙임
     function mountCheerSong(p) {
         if (typeof window.loadCheerSongs !== 'function') return;
-        window.loadCheerSongs().then(function () {
+        window.loadCheerSongs().then(function (n) {
+            if (!n) { window.addEventListener('online', () => mountCheerSong(p), { once: true }); return; }   // v2.258.0: 곡 목록을 못 받았으면 다시 이어질 때 붙임
             if (currentPlayer !== p || document.getElementById('cheerBox')) return;
             const body = document.querySelector('#profileCard .profile-body');
             const html = cheerSongHtml(p);

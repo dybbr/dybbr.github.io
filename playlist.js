@@ -229,6 +229,24 @@
         saveCfg();
     }
     // ---------------- 곡 목록 만들기 (명단 + cheer-songs.json) ----------------
+    // v2.258.0: 곡이 하나도 없을 때 — 받는 중인지, 못 받았는지 알려 줌 (전에는 끊긴 채 앱을 켜면 목록 자리가 하얗게 비고, 다시 연결돼도 앱을 껐다 켜야 나왔음)
+    let listBusy = false;
+    function emptyHtml() {
+        const e = !listBusy && window.cheerSongsFail && window.cheerSongsFail();
+        return e ? netFailHtml('주제곡 목록을 못 불러왔캉…', e, 'plSongsRetry()') : '<div class="pl-empty">주제곡을 불러오는 중이에요.</div>';
+    }
+    function paintEmpty() {
+        if (!built || tracks.length) return;
+        const r = $('plRows'); if (r) r.innerHTML = emptyHtml();
+        if (view === 'bat') renderBat();
+    }
+    function songsRetry() {   // 음악 탭을 열 때 · 「다시 불러오기」 · 인터넷이 다시 이어질 때
+        if (listBusy || tracks.length || !(window.cheerSongsFail && window.cheerSongsFail())) return;
+        listBusy = true; paintEmpty();
+        window.loadCheerSongs().then(n => { listBusy = false; if (n) render(); else paintEmpty(); });   // render = index.html 의 명단 그리기 (선수 카드의 🎵 표시도 함께)
+    }
+    window.plSongsRetry = songsRetry;
+    window.addEventListener('online', songsRetry);
     function sync() {
         jerseySync();
         famLoad();
@@ -269,7 +287,7 @@
         });
         ppl.sort((a, b) => (gOrd(b.g) - gOrd(a.g)) || (a.no - b.no) || a.name.localeCompare(b.name));
         const s = ppl.map(p => p.pid + (p.mine ? '*' : '') + '~' + p.pos + '~' + (p.src.photoLink || '') + (p.src.hidePhoto ? 'h' : '') + ':' + p.tracks.map(t => t.key + (t.hidAll ? '#' : '') + '~' + t.title + '~' + t.src.slice(-14)).join(',')).join('|');
-        if (s === sig) return;
+        if (s === sig) { if (!s) paintEmpty(); return; }
         sig = s; people = ppl; tracks = []; byId = new Map();
         ppl.forEach(p => p.tracks.forEach(t => { tracks.push(t); byId.set(t.id, t); }));
         famAttach();   // 👨‍👩‍👦 가족 곡은 목록(tracks)엔 안 넣고 찾기(byId)에만
@@ -461,6 +479,7 @@
     function playAll(ids, shuffle) {
         if (!ids) return;
         ids = ids.filter(i => !isOff(i));
+        if (!tracks.length) { songsRetry(); notify('주제곡 목록을 아직 못 받았어요', '인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요'); return; }   // v2.258.0: 「모두 뺀 곡이에요」라고 하던 것
         if (!ids.length) { notify('들을 곡이 없어요', '모두 뺀 곡이에요 · 다시 넣으면 들을 수 있어요'); return; }
         cfg.shuffle = !!shuffle; saveCfg();
         const first = shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[0];
@@ -1593,7 +1612,8 @@
             return isOff(id) ? `<div class="pl-rw off">${row}<button type="button" class="pl-ox back" data-pl="off" data-id="${esc(id)}" aria-label="${esc(t.title)} 다시 넣기">↩ 다시 넣기</button></div>` : `<div class="pl-rw">${row}${add}</div>`;   // 「빠진 곡」 칩에서만 보임
         }).join('');
         const nHid = filter !== 'off' ? tracks.filter(t => inFilter(t) && isOff(t.id)).length : 0;
-        $('plRows').innerHTML = html ? html : `<div class="pl-empty">${tracks.length ? (nHid ? '이 목록의 곡을 모두 뺐어요<br>「🚫 빠진 곡」에서 다시 넣을 수 있어요' : '이 학년에는 아직 곡이 없어요') : '주제곡을 불러오는 중이에요.<br>잠시 뒤에도 안 보이면 인터넷 연결을 확인해 주세요.'}</div>`;
+        $('plRows').innerHTML = html ? html : `<div class="pl-empty">${tracks.length ? (nHid ? '이 목록의 곡을 모두 뺐어요<br>「🚫 빠진 곡」에서 다시 넣을 수 있어요' : '이 학년에는 아직 곡이 없어요') : ''}</div>`;
+        if (!tracks.length) $('plRows').innerHTML = emptyHtml();
     }
     // ---------------- 📋 타순 고르기 ----------------
     const LU_MAX = 30;
@@ -1747,7 +1767,7 @@
                     return `<button type="button" class="opt${on ? ' on' : ''}" data-pl="song-pick" data-id="${esc(t.id)}"><i>${on ? '✓' : ''}</i><span>${esc(t.title)}<small>${esc(t.beat)}${t.len ? ' · ' + esc(t.len) : ''}</small></span></button>`;
                 }).join('')}</div>` : ''}
             </div>
-            ${people.length ? '' : '<div class="pl-empty">주제곡을 불러오는 중이에요.</div>'}`;
+            ${people.length ? '' : emptyHtml()}`;
         paintState();
     }
     // ⭐ v2.139.0 (하코 선택 B + 넓은 화면 C): 큰 플레이어 탭 「가사 · 재생목록 · 내 목록」 · 제목 아래 ①②③ 한 번에 담기
@@ -2185,7 +2205,7 @@
             if (bigOpen) closeBig();
             measure(); luFlag(tab);
             if (tab === 'music' && view !== 'list' && window.dyMusicMode && window.dyMusicMode()) setView('list');   // 🎵 v2.176.0: 음악 듣기 전용 → 전체 곡 목록만
-            if (tab === 'music') { sync(); if (view === 'bat') { hydrate(); wakeOn(); } }
+            if (tab === 'music') { sync(); songsRetry(); if (view === 'bat') { hydrate(); wakeOn(); } }
             else wakeOff();
             holdSync();
         } catch (e) { console.warn('플레이리스트 탭 처리 실패:', e); }
