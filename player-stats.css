@@ -170,3 +170,4 @@ body.ps-open { overflow: hidden; }
   .rka-cats label { background: #1f2b40; color: #f1f4f9; }
   .rka-foot button:disabled { background: #2a374e; color: #6b7890; }
 }
+body.ps-open .ui-zoom-ctrl, body:has(#rkBoard) .ui-zoom-ctrl { display: none !important; }   /* v2.258.0: 선수 기록표 · 순위 보드 위에 떠 있는 소리 · 글자 크기 단추가 줄을 가리지 않게 */

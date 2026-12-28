@@ -5985,8 +5985,12 @@
         try { renderAdmTodo(); } catch (e) { console.warn('한눈에 보기:', e); }
         try { if (window.TD) TD.render(); } catch (e) { console.warn('오늘 탭:', e); }   // 🏠 v2.226.0
     }
+    let miniCnt = -1;   // 명단 탭에서만 선수 수를 보여 줌
+    function miniHeadSub(tab) { const m = document.getElementById('miniHeadSub'); if (m) m.textContent = (tab || currentMainTab) === 'roster' && miniCnt >= 0 ? `선수 ${miniCnt}명 ⬆` : '⬆ 맨 위로'; }
     function d23Head(tab) {
         const t = document.querySelector('.ht-ros'); if (t && D23_TAB[tab]) t.textContent = D23_TAB[tab];
+        const mb = document.querySelector('#miniHead b'); if (mb && D23_TAB[tab]) mb.textContent = '대연초 야구부 ' + D23_TAB[tab];   // v2.258.0: 내려 볼 때 위에 남는 띠도 지금 탭 이름으로 (어느 탭이든 「명단」이었음)
+        miniHeadSub(tab);
         const R = document.documentElement.classList;
         Object.keys(D23_TAB).forEach(k => R.toggle('tab-' + k, k === tab));
     }
@@ -10742,7 +10746,7 @@
         const activeStaff = players.filter(p => isStaff(p.grade) && (isSuperOrDev() || p.visible !== false)).length;
         const activeStudent = players.filter(p => !isStaff(p.grade) && (isSuperOrDev() || p.visible !== false)).length;
         document.getElementById('rosterCountText').textContent = `${rosterSeason || new Date().getFullYear()} OFFICIAL ROSTER (코칭스태프 ${activeStaff}명 · 등록선수 ${activeStudent}명)`;   // v2.45.0: 학년도는 서버 값
-        const mhs = document.getElementById('miniHeadSub'); if (mhs) mhs.textContent = `선수 ${activeStudent}명 ⬆`;
+        miniCnt = activeStudent; miniHeadSub();
 
         renderBdayBand();   // 🎂 오늘 생일 띠
         if (filtered.length === 0) {
@@ -11766,7 +11770,7 @@
                 uniAfterReject(res);
             }
         } catch (err) {
-            bkNotify('fail', '앗, 신청이 안 됐캉…', (err && err.message) || '잠시 후 다시 해 주세요');
+            bkNotify('fail', wasEdit ? '앗, 수정이 안 됐캉…' : '앗, 신청이 안 됐캉…', (err && err.message) || '잠시 후 다시 해 주세요');
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = uniState.hasOrder ? '수정 제출' : '신청서 제출';

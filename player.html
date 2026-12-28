@@ -499,7 +499,7 @@
         .cpl-use.u-work { color: #6d28d9; } .cpl-use.u-ride { color: #1d4ed8; } .cpl-use.u-rest { color: #334155; }
         .cpl-len { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--text-sub); font-variant-numeric: tabular-nums; }
         .cpl-end { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }   /* 🗓️ v2.136.0: 길이 아래 만든 날 */
-        .cpl-made { font-size: 11px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
+        .cpl-made { font-size: 11px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
         .cpl-new { font-style: normal; font-size: 10px; font-weight: 900; color: #ffffff; background: var(--kbo-red); border-radius: 5px; padding: 1px 5px; margin-left: 5px; vertical-align: 2px; letter-spacing: .02em; }
         .cpl-shedit .cpl-item .cpl-end { display: none; }
         /* ⇅ v2.137.0 A안: 곡 목록 정렬 드롭다운 */
@@ -1930,6 +1930,11 @@
             msg.hidden = true;
             if (!openedOnce) { openedOnce = true; setLyrics(true); }
             box.classList.add('loading'); markList();
+            if (audio.error) {   // v2.258.0: 끊겨서 못 받은 곡 — 다시 누르면 그 자리부터 다시 받음 (전에는 눌러도 계속 「재생하지 못했어요」)
+                const at = audio.currentTime || 0;
+                if (at > 0) audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = at; } catch (e) {} }, { once: true });
+                audio.load();
+            }
             const pr = audio.play();
             if (pr && pr.catch) pr.catch(function (e) { box.classList.remove('loading'); markList(); if (e && e.name !== 'AbortError') { msg.textContent = '주제곡을 재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; msg.hidden = false; } });
         }
