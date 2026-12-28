@@ -6,10 +6,10 @@
 //   주소: ?3d=0 끄기 · ?3d=1 켜기 · ?3dq=0|1|2 화질 고정(자동 조절 안 함)
 (function () {
   'use strict';
-  const V = '3', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
+  const V = '4', AV = '3', me = document.currentScript, DIR = me.src.replace(/boot\.js.*$/, ''), QS = new URLSearchParams(location.search);
   const get = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
   const set = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
-  const B = window.D3BOOT = { DIR, V, on: false, ready: null, more: (me.dataset.chars || '').split(' ').filter(Boolean) };   // data-chars="dog kid_lo": 화면이 바뀌기 전에 미리 받을 친구 모델
+  const B = window.D3BOOT = { DIR, V, AV, on: false, ready: null, more: (me.dataset.chars || '').split(' ').filter(Boolean) };   // data-chars="dog kid_lo": 화면이 바뀌기 전에 미리 받을 친구 모델
   // 2D · 3D 고르기와 저장은 ../sw3d.js (window.SW3D). 없으면(예전 시안 · 확인용 화면) 주소의 ?3d= 만 봄
   const W = window.SW3D; B.pref = () => (W ? W.mode() === '3' : QS.get('3d') !== '0') ? 'on' : 'off';
   let g2 = null; B.can = () => { if (g2 == null) try { const c = document.createElement('canvas'), g = c.getContext('webgl2', { failIfMajorPerformanceCaveat: QS.get('3d') !== '1' && !QS.get('3dq') }); g2 = !!g; const i = g && g.getExtension('WEBGL_debug_renderer_info'); B.gpu = g ? String(g.getParameter(i ? i.UNMASKED_RENDERER_WEBGL : g.RENDERER)) : ''; const l = g && g.getExtension('WEBGL_lose_context'); l && l.loseContext(); } catch (e) { g2 = false; } return g2; };

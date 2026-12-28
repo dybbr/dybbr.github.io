@@ -49,6 +49,7 @@ button { font:inherit; cursor:pointer; color:inherit; }
   background:radial-gradient(ellipse at 50% 35%, #0000 0%, #070b2299 60%, #070b22ee 100%); }
 .tCoin { position:fixed; right:14px; bottom:calc(12px + var(--safeB)); font:400 12px "HRGame"; letter-spacing:2px; color:#ffffffaa; }
 .tCoin b { color:var(--ye); font-weight:400; }
+@media (max-width:899px), (max-height:820px) { .tCoin { position:absolute; top:calc(26px + var(--safeT)); bottom:auto; } }   /* 폰은 첫 화면이 길어서 오른쪽 아래에 두면 설명 글 · 대결 단추와 겹침 → 위로 */
 .tLogo small { font:400 14px "HRGame"; letter-spacing:6px; color:var(--cy); text-shadow:0 0 12px var(--cy); }
 .tLogo h1 { margin:4px 0 0; font:400 clamp(46px, 13vw, 96px)/.95 "HRGame",sans-serif; letter-spacing:2px; font-style:italic;
   background:linear-gradient(180deg,#fff 10%,#ffe680 45%,#ff9a3c 60%,#ff2e88 100%); -webkit-background-clip:text; background-clip:text; color:transparent;

@@ -8,7 +8,9 @@
   'use strict';
   const T = window.THREE, QS = new URLSearchParams(location.search), DIR = window.D3BOOT.DIR;
   const HR = DIR + '../hr3d/assets/';
-  const D3 = window.D3 = { T, DIR, AV: window.D3BOOT.V, on: false, Q: 1, t: 0, dt: 0, ex: 0, ey: 0, views: [], timeScale: 1 };
+  const D3 = window.D3 = { T, DIR, AV: window.D3BOOT.AV, on: false, Q: 1, t: 0, dt: 0, ex: 0, ey: 0, views: [], timeScale: 1 };
+  // 깨진 값(NaN · 음수 · 아주 큰 값)이 한 점이라도 나오면 번짐 · 흐림이 까만 네모로 키움 → 모든 재질의 맨 끝에서 한 번 거름
+  T.ShaderChunk.opaque_fragment += '\n{ vec3 oc = gl_FragColor.rgb; gl_FragColor.rgb = all(greaterThan(oc, vec3(-.5))) ? min(oc, vec3(6e4)) : diffuseColor.rgb * .3; }\n';
   const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return null; } };
   const clamp = D3.clamp = (v, a, b) => v < a ? a : v > b ? b : v;
   D3.lerp = (a, b, k) => a + (b - a) * k;
