@@ -10546,7 +10546,7 @@
         function canAutoApply(ver) {
             if (touched || document.hidden) return false;
             try { if (sessionStorage.getItem('daeyeon_autoupd') === ver) return false; } catch (e) { return false; }
-            if (Array.from(document.querySelectorAll('.modal')).some(m => m.style.display && m.style.display !== 'none')) return false;
+            if (Array.from(document.querySelectorAll('.modal')).some(m => m.id !== 'upnModal' && m.style.display && m.style.display !== 'none')) return false;   // v2.258.0: 저절로 뜬 공지 알림 창은 빼고 (새 화면에서 다시 뜸) — 그 창 때문에 새 버전으로 바로 안 바뀌던 것
             if (Array.from(document.querySelectorAll('input, textarea')).some(i => i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'hidden' && i.value && i === document.activeElement)) return false;
             return true;
         }
