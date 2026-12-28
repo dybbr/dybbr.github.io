@@ -28,16 +28,16 @@
         }
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <script src="cheer-songs.js?v=2.237.0"></script>
+    <script src="cheer-songs.js?v=2.258.0"></script>
     <script src="song-stat.js?v=2.194.0"></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.246.0">
+    <link rel="stylesheet" href="player-stats.css?v=2.258.0">
     <link rel="stylesheet" href="growth.css?v=2.246.0">
-    <script src="player-stats.js?v=2.246.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
+    <script src="player-stats.js?v=2.258.0"></script>   <!-- 📊 v2.155.0: 시즌 기록 카드 (타율 · OPS) -->   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄) -->
     <script src="growth.js?v=2.246.0"></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
     <script src="roll.js?v=2.257.0"></script>   <!-- 📋 v2.229.0: 성장 리포트 안 출석 칸 -->
     <script src="hw.js?v=2.257.0"></script>   <!-- 🏠 v2.230.0: 성장 리포트 안 집 숙제 칸 -->
-    <script src="stat3d/stat3d.js?v=2.257.0"></script>   <!-- 🧊 v2.246.0: 3D로 보기 (엔진은 단추를 누를 때 받음) -->
+    <script src="stat3d/stat3d.js?v=2.258.0"></script>   <!-- 🧊 v2.246.0: 3D로 보기 (엔진은 단추를 누를 때 받음) -->
 
     <!-- 브라우저 캐시 원천 방지 메타태그 -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
@@ -499,7 +499,7 @@
         .cpl-use.u-work { color: #6d28d9; } .cpl-use.u-ride { color: #1d4ed8; } .cpl-use.u-rest { color: #334155; }
         .cpl-len { flex: 0 0 auto; font-size: 12px; font-weight: 800; color: var(--text-sub); font-variant-numeric: tabular-nums; }
         .cpl-end { flex: 0 0 auto; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.25; }   /* 🗓️ v2.136.0: 길이 아래 만든 날 */
-        .cpl-made { font-size: 11px; font-weight: 700; color: #94a3b8; font-variant-numeric: tabular-nums; }
+        .cpl-made { font-size: 11px; font-weight: 700; color: #64748b; font-variant-numeric: tabular-nums; }
         .cpl-new { font-style: normal; font-size: 10px; font-weight: 900; color: #ffffff; background: var(--kbo-red); border-radius: 5px; padding: 1px 5px; margin-left: 5px; vertical-align: 2px; letter-spacing: .02em; }
         .cpl-shedit .cpl-item .cpl-end { display: none; }
         /* ⇅ v2.137.0 A안: 곡 목록 정렬 드롭다운 */
@@ -555,7 +555,7 @@
         .cheer-lyrics { background: #ffffff; border: 1px solid #fde2c4; border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; max-height: 46vh; overflow-y: auto; overscroll-behavior: contain; }
         .cheer-lyrics[hidden] { display: none; }
         .cl-block { display: flex; flex-direction: column; gap: 3px; }
-        .cl-label { align-self: flex-start; font-size: 10.5px; font-weight: 900; color: #ffffff; background: #fb923c; padding: 1px 7px; border-radius: 999px; }
+        .cl-label { align-self: flex-start; font-size: 10.5px; font-weight: 900; color: #ffffff; background: #c2410c; padding: 1px 7px; border-radius: 999px; }   /* v2.258.0: 연한 주황에 흰 글씨라 「1절」 「2번」이 잘 안 보였음 */
         .cl-block.chorus .cl-label { background: var(--kbo-red); }
         .cl-line { font-size: 14px; font-weight: 700; color: #1e293b; line-height: 1.55; word-break: keep-all; }
         .cl-block.chorus .cl-line { font-weight: 900; color: #9f1239; }
@@ -563,7 +563,7 @@
         /* 🔁 v2.147.0: 반복 구간 접기 — 줄 끝 ×2 · 여러 줄 묶음은 왼쪽 선 · 똑같은 후렴은 「↻ 후렴 반복」 막대 · 부르는 중엔 2/3 */
         .cl-x { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 6px; font-size: 11.5px; font-weight: 900; line-height: 1.5; color: #c2410c; background: #ffedd5; vertical-align: 1px; font-variant-numeric: tabular-nums; }
         .cl-x.on { color: #ffffff; background: var(--kbo-red); }
-        .cl-label i { font-style: normal; margin-left: 3px; padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,.28); font-variant-numeric: tabular-nums; }
+        .cl-label i { font-style: normal; margin-left: 3px; padding: 0 5px; border-radius: 999px; background: rgba(0,0,0,.24); font-variant-numeric: tabular-nums; }
         .cl-label i.on { background: #ffffff; color: var(--kbo-red); }
         .cl-grp { display: flex; flex-direction: column; gap: 3px; border-left: 3px solid #fdba74; padding-left: 8px; margin-left: 1px; }
         .cl-block.ref { flex-direction: row; }
@@ -1627,7 +1627,8 @@
     // 곡 목록(cheer-songs.json)을 받은 뒤 상세 카드 아래에 붙임 — 받는 동안 다른 선수로 바뀌었으면 안 붙임
     function mountCheerSong(p) {
         if (typeof window.loadCheerSongs !== 'function') return;
-        window.loadCheerSongs().then(function () {
+        window.loadCheerSongs().then(function (n) {
+            if (!n) { window.addEventListener('online', () => mountCheerSong(p), { once: true }); return; }   // v2.258.0: 곡 목록을 못 받았으면 다시 이어질 때 붙임
             if (currentPlayer !== p || document.getElementById('cheerBox')) return;
             const body = document.querySelector('#profileCard .profile-body');
             const html = cheerSongHtml(p);
@@ -1930,6 +1931,11 @@
             msg.hidden = true;
             if (!openedOnce) { openedOnce = true; setLyrics(true); }
             box.classList.add('loading'); markList();
+            if (audio.error) {   // v2.258.0: 끊겨서 못 받은 곡 — 다시 누르면 그 자리부터 다시 받음 (전에는 눌러도 계속 「재생하지 못했어요」)
+                const at = audio.currentTime || 0;
+                if (at > 0) audio.addEventListener('loadedmetadata', () => { try { audio.currentTime = at; } catch (e) {} }, { once: true });
+                audio.load();
+            }
             const pr = audio.play();
             if (pr && pr.catch) pr.catch(function (e) { box.classList.remove('loading'); markList(); if (e && e.name !== 'AbortError') { msg.textContent = '주제곡을 재생하지 못했어요. 잠시 뒤 다시 눌러 주세요.'; msg.hidden = false; } });
         }

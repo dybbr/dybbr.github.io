@@ -100,7 +100,8 @@
         }
         const U = unpaidMine().filter(x => soon(x.c.due));
         if (!U.length) return [];
-        return [{ k: 'fee', p: 18, ico: '💰', bg: '#fff5dc', t: `회비 낼 날이 다가와요 · ${won(U.reduce((s, x) => s + x.left, 0))}`, s: U.slice(0, 2).map(x => `${x.c.title} ${dueText(x.c.due)}`).join(' / '), act: '보기', fn: () => { const c = document.querySelector('.fe-card'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); else openMine(); } }];
+        const over = U.filter(x => x.c.due < t).length, ttl = !over ? '회비 낼 날이 다가와요' : over === U.length ? '회비 낼 날이 지났어요' : '아직 안 낸 회비가 있어요';   // v2.258.0: 기한이 두 달 지나도 「다가와요」라던 것
+        return [{ k: 'fee', p: 18, ico: '💰', bg: '#fff5dc', t: `${ttl} · ${won(U.reduce((s, x) => s + x.left, 0))}`, s: U.slice(0, 2).map(x => `${x.c.title} ${dueText(x.c.due)}`).join(' / '), act: '보기', fn: () => { const c = document.querySelector('.fe-card'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); else openMine(); } }];
     }
     function cardClick(e) {
         const b = e.target.closest('[data-fe-a]'); if (!b) return;

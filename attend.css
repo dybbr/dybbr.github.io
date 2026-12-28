@@ -79,3 +79,21 @@
   .modal-content.at-wide .at-cols{grid-template-columns:1fr 1fr;align-items:start}
   .at-cars{grid-template-columns:1fr 1fr}
 }
+
+/* 🌙 어두운 화면 (v2.258.0): 흰 카드 위에 앱의 밝은 글자색이 그대로 올라가 아이 이름 · 참석 수가 안 보이던 것 */
+@media (prefers-color-scheme: dark){
+  .at-box{--ok:#4ade80;--okb:#12351f;--late:#fbbf24;--lateb:#3a2a0a;--no:#fb7185;--nob:#3d1520;--bl:#8fb4ff;--blb:#1c2f55;--ln:#2a374e;--sub:#9aa7bf;color:#e5eaf3}
+  .at-card,.at-days button,.at-sb,.at-chk button,.at-btns button,.at-dtab button,.at-wait button,.at-chip.w{background:#111a2c}
+  .at-h,.at-mvh,.at-all,.at-sum2 b,.at-days button,.at-btns button,.at-wait button{color:#e5eaf3}
+  .at-kid,.at-row{border-top-color:#22304a}
+  .at-no{background:#3b6fd8}
+  .at-save,.at-days button.on,.at-chk button.on,.at-btns button.pri,.at-seat button.pick,.at-wait button.pick{background:#3b6fd8;border-color:#3b6fd8;color:#fff}
+  .at-days button.on small{color:#dbe6fb}
+  .at-memo,.at-proxy select{background:#0f1729;border-color:#3a4a68;color:#e5eaf3}
+  .at-step button,.at-chip{background:#1e2a40;color:#e5eaf3}
+  .at-chip.no{background:var(--nob);color:var(--no)}.at-chip.late{background:var(--lateb);color:var(--late)}
+  .at-bar,.at-tg{background:#334155}.at-tg.on{background:#16a34a}
+  .at-warn{color:#fcd34d}.at-good{color:#bbf7d0}
+  .at-relay{background:#2a2410;border-color:#5a4a1c}
+  .at-wait button{border-color:#3a4a68}
+}

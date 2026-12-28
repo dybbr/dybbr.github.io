@@ -32,7 +32,7 @@
         function setToken(t) { try { if (t) { localStorage.setItem('daeyeon_token', t); sessionStorage.setItem('daeyeon_token', t); } } catch (e) {} }
         function clearToken() { try { localStorage.removeItem('daeyeon_token'); sessionStorage.removeItem('daeyeon_token'); } catch (e) {} window.DEV_FAM = null; }   // 🔒 v2.217.0: 로그아웃하면 부캉이 가족 정보도 지움
 
-        const APP_VERSION = "v2.257.0 · 앱 전체 점검 · 오류 고침";
+        const APP_VERSION = "v2.258.0 · 취소된 경기 · 새해 시즌 기록 · 비서 답 고침";
 
         // 🚪 v2.48.0: 앱을 완전히 닫았다가 새로 켜면 로그아웃 (뒤로가기 두 번 · 최근 앱 목록에서 밀어서 닫기)
         //   sessionStorage 는 앱(탭)이 살아 있는 동안만 남는다 → 새로고침 · 홈 버튼 · 카톡/지도 잠깐 다녀오기는 그대로,
@@ -152,27 +152,27 @@
         });
     </script>
     <!-- 🎵 선수별 주제곡 (v2.92.0) — 곡 목록은 cheer-songs.json (그 파일만 고치면 됨) · cheer-songs.js 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <script src="cheer-songs.js?v=2.237.0" defer></script>
+    <script src="cheer-songs.js?v=2.258.0" defer></script>
     <script src="song-stat.js?v=2.194.0" defer></script>   <!-- 📊 v2.124.0: 주제곡 재생 세기 (6시간에 한 번 묶어 보냄 · 서버 v2.44.0) -->
     <!-- 🎧 주제곡 플레이리스트 (v2.106.0) — 「음악」 탭 · 아래 작은 플레이어 띠 · 큰 플레이어 · ⚾ 타석 모드 · playlist.js / playlist.css 를 고칠 때만 아래 ?v= 숫자 올리기 -->
-    <link rel="stylesheet" href="playlist.css?v=2.194.1">
-    <script src="playlist.js?v=2.249.0" defer></script>
+    <link rel="stylesheet" href="playlist.css?v=2.258.0">
+    <script src="playlist.js?v=2.258.0" defer></script>
     <!-- 🦉 부캉이 비서 (v2.120.0) — 「부캉아」 · 🎙 · 글자로 묻기 → 일정 · 결과 · 구장 · 선수 · 공지 · 당번 · 노래 (bukang-ai.js / bukang-ai.css 를 고칠 때만 ?v= 올리기) -->
     <link rel="stylesheet" href="bukang-ai.css?v=2.133.1">
-    <script src="bukang-ai.js?v=2.226.0" defer></script>
+    <script src="bukang-ai.js?v=2.258.0" defer></script>
     <!-- 🦈 부캉이 그림 (v2.98.0: 따로 뺌 — 그림을 바꿀 때만 아래 ?v= 숫자 올리기) -->
     <link rel="stylesheet" href="bk-img.css?v=2.233.0">
     <!-- ⚾ v2.153.0: 경기 기록 (대표님 · 개발자) — 경기 중엔 이 기기에만 저장, 끝나고 한 번 보냄 -->
     <link rel="stylesheet" href="scorebook.css?v=2.257.0">
-    <script src="scorebook.js?v=2.257.0" defer></script>
-    <link rel="stylesheet" href="player-stats.css?v=2.246.0">
-    <script src="player-stats.js?v=2.246.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
-    <link rel="stylesheet" href="attend.css?v=2.159.0">
-    <script src="attend.js?v=2.257.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
-    <link rel="stylesheet" href="meal.css?v=2.236.3">
+    <script src="scorebook.js?v=2.258.0" defer></script>
+    <link rel="stylesheet" href="player-stats.css?v=2.258.0">
+    <script src="player-stats.js?v=2.258.0" defer></script>   <!-- 📊 v2.155.0: 선수 기록 순위표 (운영진) -->
+    <link rel="stylesheet" href="attend.css?v=2.258.0">
+    <script src="attend.js?v=2.258.0" defer></script>   <!-- 🙋 v2.159.0: 일정 참석 체크 · 🚗 카풀 배정 -->
+    <link rel="stylesheet" href="meal.css?v=2.258.0">
     <script src="meal.js?v=2.257.0" defer></script>   <!-- 🍱 v2.162.0: 동계훈련 급식당번 신청 (공연장 좌석표) -->
     <link rel="stylesheet" href="today.css?v=2.227.0">
-    <script src="today.js?v=2.257.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
+    <script src="today.js?v=2.258.0" defer></script>   <!-- 🏠 v2.226.0: 오늘 탭 (다음 일정 · 우리 집이 할 일 · 날씨) -->
     <link rel="stylesheet" href="growth.css?v=2.246.0">
     <script src="growth.js?v=2.246.0" defer></script>   <!-- 📈 v2.228.0: 우리 아이 성장 리포트 (보호자 · 운영진) -->
     <link rel="stylesheet" href="roll.css?v=2.229.0">
@@ -181,7 +181,7 @@
     <script src="hw.js?v=2.257.0" defer></script>   <!-- 🏠 v2.230.0: 집 숙제 훈련 체크 (서버 v2.72.0) -->
     <link rel="stylesheet" href="jersey-no.css?v=2.239.1">
     <script src="jersey-no.js?v=2.257.0" defer></script>   <!-- 🔢 v2.238.0: 배번 관리 (서버 v2.78.0) · v2.239.0: openFor -->
-    <script defer src="stat3d/stat3d.js?v=2.257.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
+    <script defer src="stat3d/stat3d.js?v=2.258.0"></script>   <!-- 🧊 v2.246.0 (D54): 3D로 보기 — 작은 시작 파일만 먼저, 3D 엔진은 단추를 누를 때 받음 -->
     <link rel="stylesheet" href="fam-admin.css?v=2.239.0">
     <script src="fam-admin.js?v=2.257.0" defer></script>   <!-- 👥 v2.239.0 (D41-01): 선수 · 가족 관리 (서버 v2.79.0) -->
     <link rel="stylesheet" href="grad-admin.css?v=2.241.0">
@@ -193,7 +193,7 @@
     <link rel="stylesheet" href="poll.css?v=2.249.0">
     <script src="poll.js?v=2.257.0" defer></script>   <!-- 🗳 v2.231.0: 투표 · 설문 (서버 v2.73.0) -->
     <link rel="stylesheet" href="fee.css?v=2.232.0">
-    <script src="fee.js?v=2.257.0" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
+    <script src="fee.js?v=2.258.0" defer></script>   <!-- 💰 v2.232.0: 회비 · 지출 장부 (서버 v2.74.0) -->
     <link rel="stylesheet" href="tour.css?v=2.234.0">
     <script src="tour.js?v=2.246.0" defer></script>   <!-- 🦉 v2.234.0: 부캉이 둘러보기 (처음 기기에서 한 번 · 내 정보 메뉴에서 다시 보기) -->
 
@@ -242,10 +242,10 @@
         }
 
         /* ⚾ v2.175.0 [4-04]: 로그인 카드 맨 위 「입단 안내 보기」 노란 띠 (하코 A안) */
-        .lj-a{display:flex;align-items:center;gap:10px;margin:-30px -24px 16px;padding:12px 16px;background:#ffd23f;color:#0b2240;border-radius:14px 14px 0 0;text-decoration:none;font-weight:900;font-size:14px;text-align:left}
+        .lj-a{display:flex;align-items:center;gap:10px;margin:-30px -24px 16px;padding:12px 16px;background:#ffd23f;color:#0b2240;border-radius:20px 20px 0 0;text-decoration:none;font-weight:900;font-size:14px;text-align:left}
         .lj-a .t{flex:1;line-height:1.3}.lj-a small{display:block;font-weight:700;font-size:12px;opacity:.75}.lj-a .go{background:#0b2240;color:#fff;border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap}
         #lockOverlay .lock-card.has-lj{border-top:0}
-        @media(max-width:600px){#lockOverlay .lj-a{margin:-20px -18px 12px}}
+        @media(max-width:600px),(pointer:coarse) and (max-height:1000px){#lockOverlay .lj-a{margin:-20px -18px 12px}}   /* v2.258.0: 카드 안쪽 여백이 줄어드는 조건과 똑같이 (태블릿 가로에서 노란 띠가 카드 밖으로 6px 씩 튀어나왔음) */
         #lockOverlay.kb-open .lj-a{display:none}
         .lock-card {
             background: #ffffff;
@@ -375,6 +375,7 @@
         #lockOverlay.pad-on .lock-desc { margin-bottom: 12px; }
         @media (max-height: 800px) {
             #lockOverlay.pad-on .lock-card { padding-top: 14px; padding-bottom: 14px; }
+            #lockOverlay.pad-on .lj-a { margin-top: -14px; }
             #lockOverlay.pad-on .lock-icon-badge.bk-lock { width: 58px; height: 61px; margin: -4px auto 2px; }
             #lockOverlay.pad-on .lock-title { font-size: 18px; margin-bottom: 4px; }
             #lockOverlay.pad-on .lock-desc { font-size: 12px; line-height: 1.4; margin-bottom: 10px; }
@@ -511,6 +512,7 @@
             display: flex; align-items: center; gap: 8px; color: #fff; background-color: var(--kbo-blue); border-bottom: 3px solid var(--kbo-red);
             box-shadow: 0 3px 8px rgba(0,0,0,.2); overflow: hidden; transform: translateY(-110%); transition: transform .22s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
         .mini-head.on { transform: none; }
+        html { scroll-padding-top: calc(58px * var(--ui-zoom, 1) + env(safe-area-inset-top, 0px)); }   /* v2.258.0: 「그 자리로 가기」(주 보기 요일 · 투표 · 구장 지도 · 관리)를 누르면 제목이 이 띠 밑에 숨던 것 */
         .mini-head > :not(.szn-layer) { position: relative; z-index: 1; }
         .mini-head .bk-mini { width: 30px; height: 32px; flex: 0 0 auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
         .mini-head b { font-size: 16px; font-weight: 900; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
@@ -2753,6 +2755,7 @@
     .dord-row { border-bottom-color: #2a374e; } .dord-who b { color: #dde3ec; } .dord-in { color: #5eead4; background: #10272a; } .dord-who small, .dord-help { color: #97a3b7; } .dord-row.warn .dord-who small { color: #f87171; }
     .dord-row.new, .dord-row.moved .dord-pos { background: #10272a; } .dord-row.moved .dord-pos { color: #5eead4; border-color: #14b8a6; } .dord-addlist .six { background: #2a2113; color: #fcd34d; }
     .ofa-row button { background: #2c4a7a; } .ofa-row.warn { background: #3a1820; border-color: #7f1d1d; } .ofa-row.warn .who span { color: #fca5a5; }
+    .jst-in { border-color: #2a374e; color: #e5eaf3; } .jst-cut button { background: #1b2638; border-color: #3a4a68; color: #dde3ec; } .jst-cut button.on { background: #3b6fd8; border-color: #3b6fd8; color: #fff; }   /* v2.258.0: 어두운 화면에서 글자가 안 보이던 것 */
     .ofa-row.empty { background: #151e2e; } .ofa-foot button { background: #1b2638; border-color: #2a374e; color: #dde3ec; }
     .ofa-step { color: #dde3ec; } .ofa-search { background: #1b2638; border-color: #2a374e; color: #dde3ec; }
     .ofa-p, .ofa-r { background: #1b2638; border-color: #2a374e; color: #dde3ec; } .ofa-p .g { background: #223047; color: #bcc6d4; } .ofa-r small { color: #bcc6d4; }
@@ -3194,6 +3197,8 @@
        ③ PC · 가로 태블릿(1024px~): 달력 옆에 「선택한 날 · 다가오는 일정」
        ④ 🏆 시즌 경기 기록 · 📅 내 캘린더에 담기
        ========================================================== */
+    .cx-b { display: inline-block; padding: 0 5px; border-radius: 6px; background: #c8102e; color: #fff; font-size: 11px; font-weight: 800; font-style: normal; line-height: 1.5; vertical-align: 1px; }   /* ☔ v2.258.0: 취소 표시 (달력 옆 목록 · 구장 탭 · 청소 바통) */
+    .csu-row .csu-t.cx, .vn-ev .t.cx { opacity: 0.72; }
     .cal-split { display: block; }
     .cal-side-up { display: none; }
     @media (min-width: 1024px) {
@@ -3660,7 +3665,8 @@
             <div class="lock-privacy-note">등록하신 자녀 정보와 보호자 휴대폰 번호는 야구부 운영(명단 · 연락 · 일정)에만 쓰여요. <a href="privacy.html">개인정보처리방침</a></div>
         </div>
 
-        <div style="margin-bottom: 16px;">
+        <div class="lock-input-group">
+            <label id="regPhoneLabel" for="lockPasswordInput" style="display: none;">보호자 휴대폰 번호 * (앞으로 이 번호로 로그인)</label>
             <input type="password" id="lockPasswordInput" class="lock-text-input"
                    inputmode="numeric" pattern="[0-9]*" autocomplete="off"
                    style="text-align: center; font-size: 16px; letter-spacing: 2px; padding: 13px 14px;"
@@ -4915,7 +4921,7 @@
             return await apiGetJson('action=login&clientId=' + encodeURIComponent(getDeviceClientId()) + (tk ? '&ticket=' + encodeURIComponent(tk) : '') + '&code=' + encodeURIComponent(code));
         } catch (err) {
             console.warn('로그인 서버 통신 실패:', err);
-            return { result: 'error', message: '서버 연결 오류' };
+            return { result: 'error', net: true, message: netMsg(err) };   // v2.258.0: net = 서버에 못 닿음 (번호가 틀린 것과 구별)
         }
     }
 
@@ -5597,6 +5603,15 @@
         return sa < sb ? -1 : sa > sb ? 1 : 0;
     }
     function visibleEvents() { return schedEvents.filter(ev => eventMatchesFilter(ev)).sort(sortEvents); }
+    // ☔ v2.258.0: 취소된 일정인지 · 끝난 일정인지 — 「다음 일정」 「오늘 경기」를 고르는 곳은 모두 이 두 가지로 봄 (취소된 경기를 「오늘 경기캉! 다 모여라!」라고 하던 것)
+    function evOff(ev) { return !!ev && (ev.cancel === 'Y' || ev.cancel === true); }
+    function evDone(ev) {   // 지난 날 · 결과가 적힌 오늘 경기 · 끝나는 시각에서 1시간이 지난 오늘 일정 (끝나는 시각이 없으면 그날은 계속 보임)
+        const now = new Date(), t = ymdOf(now);
+        if (ev.date !== t) return ev.date < t;
+        if (parseResult(ev)) return true;
+        const hm = v => { const m = /^(\d{1,2}):(\d{2})/.exec(String(v || '')); return m ? +m[1] * 60 + +m[2] : -1; }, st = hm(ev.start), en = hm(ev.end);
+        return en > st && en > 0 && now.getHours() * 60 + now.getMinutes() >= en + 60;
+    }
     function eventsOn(ds, list) { return (list || visibleEvents()).filter(ev => ev.date === ds); }
 
     // ---------------- 데이터 로딩 ----------------
@@ -5853,9 +5868,8 @@
         if (!el) return;
         if (currentMainTab !== 'roster' || !canViewSchedule() || !schedLoaded) { el.style.display = 'none'; return; }
         if (!document.getElementById('kidCards').hidden) { el.style.display = 'none'; return; }   // 🃏 v2.187.0: 우리 아이 카드가 있으면 그 카드가 다음 경기를 알려 줌
-        const today = ymdOf(new Date());
-        // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌
-        const next = visibleEvents().find(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
+        // 오늘 경기에 결과(승/패)가 이미 들어갔으면 끝난 경기이므로 그 다음 일정을 보여줌 (v2.258.0: 끝나고 1시간이 지난 훈련 · 행사도)
+        const next = visibleEvents().find(ev => ev.type !== '휴식' && !evOff(ev) && !evDone(ev));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
         if (!next) { el.style.display = 'none'; return; }
         const m = typeMeta(next.type), h = eventHeadline(next);
         const dd = ddayLabel(next.date);
@@ -5884,8 +5898,7 @@
     const D23_TAB = { today: '오늘', schedule: '일정', notice: '공지', roster: '명단', music: '음악', venue: '구장', admin: '관리' };
     function d23Next() {
         if (!canViewSchedule() || !schedLoaded) return [];
-        const today = ymdOf(new Date());
-        return visibleEvents().filter(ev => ev.date >= today && ev.type !== '휴식' && ev.cancel !== 'Y' && !(ev.date === today && parseResult(ev)));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
+        return visibleEvents().filter(ev => ev.type !== '휴식' && !evOff(ev) && !evDone(ev));   // 🔔 v2.227.0: 취소된 일정은 건너뜀
     }
     function renderSchedNext() {
         const el = document.getElementById('schedNext'); if (!el) return;
@@ -5982,8 +5995,12 @@
         try { renderAdmTodo(); } catch (e) { console.warn('한눈에 보기:', e); }
         try { if (window.TD) TD.render(); } catch (e) { console.warn('오늘 탭:', e); }   // 🏠 v2.226.0
     }
+    let miniCnt = -1;   // 명단 탭에서만 선수 수를 보여 줌
+    function miniHeadSub(tab) { const m = document.getElementById('miniHeadSub'); if (m) m.textContent = (tab || currentMainTab) === 'roster' && miniCnt >= 0 ? `선수 ${miniCnt}명 ⬆` : '⬆ 맨 위로'; }
     function d23Head(tab) {
         const t = document.querySelector('.ht-ros'); if (t && D23_TAB[tab]) t.textContent = D23_TAB[tab];
+        const mb = document.querySelector('#miniHead b'); if (mb && D23_TAB[tab]) mb.textContent = '대연초 야구부 ' + D23_TAB[tab];   // v2.258.0: 내려 볼 때 위에 남는 띠도 지금 탭 이름으로 (어느 탭이든 「명단」이었음)
+        miniHeadSub(tab);
         const R = document.documentElement.classList;
         Object.keys(D23_TAB).forEach(k => R.toggle('tab-' + k, k === tab));
     }
@@ -6562,7 +6579,7 @@
         const dates = Array.from(new Set(items.map(ev => ev.date).concat(dus.map(dk)))).sort();
         let html = '<div class="agenda">';
         if (!calShowPast) html += `<button type="button" class="agenda-past-toggle" onclick="calShowPast=true;renderSchedule()">▲ 지난 일정도 보기</button>`;
-        const upc = list.filter(ev => ev.date >= today);
+        const upc = list.filter(ev => !evOff(ev) && !evDone(ev));
         if (upc.length) html += `<div class="ics-all"><span>📅 다가오는 일정 <b>${upc.length}건</b> 한 번에</span><button type="button" onclick="icsSaveUpcoming()">휴대폰 캘린더에 담기</button></div>`;   // v2.95.0
         if (!items.length) html += bkState('empty bk-s-calendar', '예정된 일정이 없습니다', '푹 쉬는 중이캉~');
         dates.forEach(ds => {
@@ -6688,7 +6705,7 @@
     function icsHm(v) { const m = String(v || '').match(/(\d{1,2})\s*[:시]\s*(\d{2})?/); if (!m) return ''; const h = +m[1], mi = +(m[2] || 0); return (h < 24 && mi < 60) ? String(h).padStart(2, '0') + ':' + String(mi).padStart(2, '0') : ''; }
     function icsEvent(ev) {
         const m = typeMeta(ev.type), h = eventHeadline(ev);
-        const title = `${m.i} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`.trim();
+        const off = evOff(ev), title = `${off ? '[취소] ' : ''}${m.i} ${h.title || ev.type}${h.vs ? ' ' + h.vs : ''}`.trim();   // v2.258.0: 취소된 일정을 다시 담으면 제목이 [취소]로 바뀌고 알림은 없음
         const L = ['BEGIN:VEVENT', 'UID:' + String(ev.id || ev.date + '-' + title).replace(/[^\w.-]/g, '') + '@dybbr.github.io',
                    'DTSTAMP:' + new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '')];
         const st = icsHm(ev.start);
@@ -6704,8 +6721,9 @@
         if (ev.place) { const v = findVenue(ev.place); L.push('LOCATION:' + icsEsc(ev.place + (v && v.addr ? ' (' + v.addr + ')' : ''))); }
         const desc = [`대상: ${targetText(ev)}`, ev.meet ? `집합: ${ev.meet}` : '', ev.dress ? `복장: ${ev.dress}` : '', ev.memo ? `메모: ${ev.memo}` : '', '대연초 야구부 https://dybbr.github.io/'].filter(Boolean).join('\n');
         L.push('DESCRIPTION:' + icsEsc(desc));
+        if (off) L.push('STATUS:CANCELLED');
         const meet = icsHm(ev.meet), alarmAt = (meet && (!st || meet <= st)) ? meet : st;
-        if (alarmAt) {
+        if (alarmAt && !off) {
             const t = alarmAt.split(':').map(Number), mins = t[0] * 60 + t[1] - 60;
             if (mins >= 0) L.push('BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + icsEsc((meet && alarmAt === meet ? '1시간 뒤 집합 · ' : '1시간 뒤 시작 · ') + title),
                                   'TRIGGER;VALUE=DATE-TIME:' + icsUtc(ev.date, String(Math.floor(mins / 60)).padStart(2, '0') + ':' + String(mins % 60).padStart(2, '0')), 'END:VALARM');
@@ -6736,28 +6754,28 @@
     }
     function icsSaveUpcoming() {
         const today = ymdOf(new Date());
-        const evs = visibleEvents().filter(ev => ev.date >= today);
+        const evs = visibleEvents().filter(ev => !evOff(ev) && !evDone(ev));   // v2.258.0: 취소된 일정이 휴대폰 캘린더에 들어가 알림까지 울리던 것
         if (evs.length) icsDownload(evs, `daeyeon-baseball-${today}.ics`);
     }
 
     // 🖥️ v2.95.0: 넓은 화면 달력 옆 「다가오는 일정」 (지금 보이는 학년 기준 · 최대 6개)
     function calSideUpcoming(list) {
-        const today = ymdOf(new Date());
-        const up = list.filter(ev => ev.date >= today).slice(0, 6);
+        const up = list.filter(ev => !evDone(ev)).slice(0, 6);
         if (!up.length) return '';
         return '<div class="cal-side-up"><h4>다가오는 일정</h4>' + up.map(ev => {
             const m = typeMeta(ev.type), h = eventHeadline(ev), dd = ddayLabel(ev.date);
-            return `<button type="button" class="csu-row" style="--c:${m.c}" onclick="openEventDetail('${escapeHtml(ev.id)}')"><span class="csu-d">${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}</span><span class="csu-t">${m.i} ${escapeHtml(h.title || ev.type)}${h.vs ? ' ' + escapeHtml(h.vs) : ''}</span>${dd ? `<span class="csu-dd">${escapeHtml(dd)}</span>` : ''}</button>`;
+            return `<button type="button" class="csu-row" style="--c:${m.c}" onclick="openEventDetail('${escapeHtml(ev.id)}')"><span class="csu-d">${escapeHtml(fmtMD(ev.date))}${ev.start ? ' ' + escapeHtml(ev.start) : ''}</span><span class="csu-t${evOff(ev) ? ' cx' : ''}">${evOff(ev) ? '<b class="cx-b">취소</b> ' : ''}${m.i} ${escapeHtml(h.title || ev.type)}${h.vs ? ' ' + escapeHtml(h.vs) : ''}</span>${dd ? `<span class="csu-dd">${escapeHtml(dd)}</span>` : ''}</button>`;
         }).join('') + '</div>';
     }
 
-    // 🏆 v2.95.0: 시즌 경기 기록 — 올해 경기 중 「결과」(승/패/무 + 점수)가 적힌 것만 모아 계산 (지금 보이는 학년 기준)
+    // 🏆 v2.95.0: 시즌 경기 기록 — 한 해 경기 중 「결과」(승/패/무 + 점수)가 적힌 것만 모아 계산 (지금 보이는 학년 기준 · 결과가 있는 가장 최근 해)
     let seasonRecOpen = false;
     function renderSeasonRecord() {
         const el = document.getElementById('seasonRec');
         if (!el) return;
-        const yr = String(new Date().getFullYear());
-        const games = (canViewSchedule() && schedLoaded) ? visibleEvents().filter(ev => String(ev.date).slice(0, 4) === yr && isGameEvent(ev) && parseResult(ev)) : [];
+        const done = (canViewSchedule() && schedLoaded) ? visibleEvents().filter(ev => isGameEvent(ev) && parseResult(ev)) : [], y4 = ev => String(ev.date).slice(0, 4);
+        const yr = done.reduce((y, ev) => y4(ev) > y ? y4(ev) : y, '');   // v2.258.0: 새해 첫 결과가 나오기 전까지는 지난 시즌 — 1월 1일이 되면 시즌 기록이 통째로 사라지던 것
+        const games = done.filter(ev => y4(ev) === yr);
         if (!games.length) { el.classList.remove('on'); el.innerHTML = ''; return; }
         let w = 0, l = 0, d = 0, rf = 0, ra = 0, scored = 0;
         games.forEach(ev => { const r = parseResult(ev); if (r.k === 'win') w++; else if (r.k === 'lose') l++; else d++;
@@ -7293,7 +7311,7 @@
         const ex = venueByName(nm);
         const venue = Object.assign({ name: ex ? ex.name : nm }, pick);
         if (ex) { Object.assign(ex, venue); ex._geo = null; } else schedVenues.push(venue);
-        Promise.resolve().then(() => postApi({ action: 'saveVenue', venue: venue })).catch(err => console.warn('구장 저장 실패:', err));
+        Promise.resolve().then(() => postApi({ action: 'saveVenue', venue: venue })).catch(err => { console.warn('구장 저장 실패:', err); bkNotify('fail', '구장 위치는 저장을 못 했캉…', '일정에는 이름만 남아요 · 연결되면 구장 탭에서 다시 넣어 주세요', { ms: 6000 }); });
     }
 
     // ---- 📍 장소 찾기 창 ----
@@ -7546,7 +7564,7 @@
     }
     function venueCardHtml(r, i, today) {
         const v = r.v, open = venueOpenName === v.name;
-        const next = r.evs.find(e => e.date >= today), nh = next ? eventHeadline(next) : null;
+        const next = r.evs.find(e => !evOff(e) && !evDone(e)), nh = next ? eventHeadline(next) : null;   // v2.258.0: 취소된 경기는 「다음」이 아님
         const fav = isFavVenue(v), ed = canEditVenues();   // v2.44.0: ⭐ 즐겨쓰는 구장 — 대표님이 누르면 켜고 끔, 다른 분은 표시만
         const star = ed ? `<button type="button" class="vn-fav${fav ? ' on' : ''}" onclick="toggleVenueFav(${i}, event)" aria-pressed="${fav}" aria-label="즐겨쓰는 구장 ${fav ? '빼기' : '표시'}">${fav ? '★' : '☆'}</button>` : (fav ? '<span class="vn-fav on ro" aria-label="즐겨쓰는 구장">★</span>' : '');
         return `<div class="vn-card${open ? ' open' : ''}${star ? ' has-fav' : ''}" id="vnCard${i}">${star}<button type="button" class="vn-sum" onclick="toggleVenue(${i})"><span class="vn-n">${i + 1}</span><div class="vn-main">` +
@@ -7563,8 +7581,8 @@
         if (v.phone) s += `<div class="vn-row"><span class="k">☎️ 전화</span><span class="v"><a href="tel:${escapeHtml(String(v.phone).replace(/[^\d+]/g, ''))}">${escapeHtml(v.phone)}</a></span></div>`;
         s += row('🗺️ 카카오맵', v.kname && venueNorm(v.kname) !== venueNorm(v.name) ? v.kname : '');
         s += row('다른 이름', venueNames(v).slice(1).join(', '));
-        const up = r.evs.filter(e => e.date >= today).slice(0, 3), past = r.evs.filter(e => e.date < today).slice(-2).reverse();
-        const evl = e => { const m = typeMeta(e.type), hh = eventHeadline(e); return `<div class="vn-ev${e.date < today ? ' past' : ''}" style="--ev:${m.c}" onclick="openEventDetail('${escapeHtml(e.id)}')"><span class="d">${fmtMD(e.date)}</span><span class="t">${m.i} ${escapeHtml(hh.title || e.type)} ${escapeHtml(hh.vs)}</span><span class="go">›</span></div>`; };
+        const upA = r.evs.filter(e => e.date >= today), third = upA.filter(e => !evOff(e))[2], up = upA.filter(e => !third || e.date <= third.date).slice(0, 5), past = r.evs.filter(e => e.date < today).slice(-2).reverse();
+        const evl = e => { const m = typeMeta(e.type), hh = eventHeadline(e); return `<div class="vn-ev${e.date < today ? ' past' : ''}" style="--ev:${m.c}" onclick="openEventDetail('${escapeHtml(e.id)}')"><span class="d">${fmtMD(e.date)}</span><span class="t${evOff(e) ? ' cx' : ''}">${evOff(e) ? '<b class="cx-b">취소</b> ' : ''}${m.i} ${escapeHtml(hh.title || e.type)} ${escapeHtml(hh.vs)}</span><span class="go">›</span></div>`; };
         const evs = up.concat(past);
         return `<div class="vn-body"><div class="vn-info">${s}</div>` +
             (evs.length ? `<div class="vn-evs"><div class="vn-sub">📅 이 구장 일정 <small>모두 ${r.evs.length}번 · 다가오는 일정 먼저</small></div>${evs.map(evl).join('')}</div>` : '') +
@@ -8881,7 +8899,7 @@
         const cell = (cls, lb, x) => `<div class="c ${cls}${x && !x.s && dutyIsMine(x) ? ' mine' : ''}"><div class="lb">${lb}</div><div class="wh">${x ? short(x) : ''}</div><div class="nm">${x ? (x.s ? '쉼' : escapeHtml(x.p.map(y => y.n).join(' · '))) : '-'}</div></div>`;
         const days = [u.d, u.e].filter(Boolean);
         const evs = (schedEvents || []).filter(e => days.indexOf(e.date) !== -1).sort((a, b) => (a.date + (a.start || '')) < (b.date + (b.start || '')) ? -1 : 1);
-        const evRows = evs.map(e => { const m = typeMeta(e.type); return `<div class="r"><span class="d">${fmtMD(e.date)}</span><span class="k" style="--c:${m.c};--bg:${m.bg}">${escapeHtml(e.type || '기타')}</span><span class="x">${escapeHtml([e.start, e.title || e.opponent, e.place].filter(Boolean).join(' · '))}</span></div>`; }).join('');
+        const evRows = evs.map(e => { const m = typeMeta(e.type); return `<div class="r"><span class="d">${fmtMD(e.date)}</span><span class="k" style="--c:${m.c};--bg:${m.bg}">${escapeHtml(e.type || '기타')}</span><span class="x">${evOff(e) ? '<b class="cx-b">취소</b> ' : ''}${escapeHtml([e.start, e.title || e.opponent, e.place].filter(Boolean).join(' · '))}</span></div>`; }).join('');
         let big, ev = '';
         if (u.s) {
             big = `<div class="wh">${dutyWhen(u)} · ${dutyDdU(u)}</div><div class="nm">이번 주말 부실 청소는 <em>쉬어요</em></div><div class="sb">${escapeHtml(u.m || '차례는 다음 회로 넘어가요')}</div>`;
@@ -9240,8 +9258,17 @@
             btn.textContent = "🔐 잠금 해제 (로그인)";
         }
         lockPadSync();   // ⌨️ v2.115.0: 최초 등록 때는 숫자판을 숨기고 일반 키보드
+        // v2.258.0: 등록할 번호는 눈으로 보며 적게 (예전엔 비밀번호처럼 점으로만 보여, 잘못 친 번호가 그대로 등록돼도 알 수 없었음) · 커서는 맨 위 「이름」 칸부터
+        document.getElementById('regPhoneLabel').style.display = isFirstRegMode ? '' : 'none';
+        input.type = isFirstRegMode ? 'tel' : 'password';
         input.value = '';
-        input.focus();
+        (isFirstRegMode ? document.getElementById('regPlayerNameInput') : input).focus();
+    }
+    function regFormOpen() { const ov = document.getElementById('lockOverlay'); return isFirstRegMode && !!ov && getComputedStyle(ov).display !== 'none'; }
+    // v2.258.0: 들어온 다음엔 등록 칸을 비우고 로그인 모양으로 되돌림 — 나중에 화면이 잠기면 아이 이름 · 생년월일이 잠금 화면에 그대로 남아 있었음
+    function regFormReset() {
+        ['regPlayerNameInput', 'regBirthInput'].forEach(id => { const e = document.getElementById(id); if (e) e.value = ''; });
+        if (isFirstRegMode) toggleFirstRegistrationMode();
     }
 
     function getDeviceClientId() {
@@ -9406,7 +9433,7 @@
         try { if (window.S3D && S3D.isOpen()) S3D.leave(); } catch (e) {}   // 🧊 v2.249.0: 잠기면 3D 화면도 닫음
         try { if (window.plOnLock) window.plOnLock(why); } catch (e) {}   // 🎧 v2.106.0: 큰 플레이어는 닫음 · 자동 잠금이면 듣던 노래는 그대로, 직접 로그아웃하면 멈춤
         if (why === '로그아웃') snapClear();   // 💾 v2.64.0: 로그아웃을 누르면 기기에 저장한 명단 · 일정 · 공지도 지움
-        try { if (getToken()) (quiet ? beaconApi : postApi)({ action: 'logout', token: getToken() }); } catch (e) {}   // 서버 세션도 폐기
+        try { if (getToken()) { const r = (quiet ? beaconApi : postApi)({ action: 'logout', token: getToken() }); if (r && r.catch) r.catch(() => {}); } } catch (e) {}   // 서버 세션도 폐기 (끊겨 있으면 조용히 넘어감)
         localStorage.removeItem('daeyeon_auth_expire');
         clearAdminRoleStorage();
         clearToken();
@@ -9505,6 +9532,7 @@
         document.documentElement.classList.add('is-authenticated');
         const overlay = document.getElementById('lockOverlay');
         if (overlay) overlay.style.display = 'none';
+        regFormReset();
         startSessionCountdown();
         document.getElementById('lockPasswordInput').value = '';
         updateAdminUI();
@@ -9560,7 +9588,7 @@
                 bkNotify('fail', '앗, 등록 중 오류가 났캉…', (err && err.message ? err.message : String(err)));
             } finally {
                 submitBtn.disabled = false;
-                submitBtn.textContent = '💾 등록 및 입장하기';
+                submitBtn.textContent = isFirstRegMode ? '💾 등록 및 입장하기' : '🔐 잠금 해제 (로그인)';   // 들어간 뒤엔 로그인 모양으로 돌아가 있음
             }
             return;
         }
@@ -9579,6 +9607,10 @@
             return;
         }
 
+        if (res && res.net) {   // v2.258.0: 인터넷이 끊겼을 때도 「번호나 비밀번호가 맞지 않캉」이라고 나왔음 → 까닭을 바로 알려 주고, 적은 번호는 그대로 둠
+            bkNotify('fail', '앗, 서버에 연결이 안 됐캉…', res.message, { ms: 6000 });
+            return;
+        }
         if (res && res.locked) {
             bkNotify('fail', '로그인 시도가 너무 많캉…', res.message || '잠시 후 다시 시도해 주세요', { ms: 6000 });
         } else if (res && res.grad) {   // 🎓 v2.45.0: 졸업생 보호자 번호
@@ -10067,7 +10099,8 @@
         const r = parseResult(ev);
         return r ? `<span class="ev-result ${r.k}">${r.label === '승' ? '승리' : r.label === '패' ? '패배' : '무승부'}${r.score ? ' ' + escapeHtml(r.score) : ''}</span>` : '';
     }
-    function gamesOn(ds) { return schedEvents.filter(ev => ev.date === ds && isGameEvent(ev)).sort(sortEvents); }
+    function bkJosa(w, a, b) { const c = String(w || '').trim().slice(-1).charCodeAt(0); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 ? a : b; }   // 받침이 있으면 a (「수영리틀이랑」)
+    function gamesOn(ds) { return schedEvents.filter(ev => ev.date === ds && isGameEvent(ev) && !evOff(ev)).sort(sortEvents); }   // v2.258.0: 취소된 경기는 빼고
     function gameWithResult(ds) { const g = gamesOn(ds).filter(ev => parseResult(ev)); return g.length ? g[g.length - 1] : null; }
     // 오늘 결과가 있으면 오늘 경기, 없으면 어제 경기 (어제 이긴 기쁨은 하루 더)
     function latestResultGame() {
@@ -10075,7 +10108,7 @@
         const t = ymdOf(bkNow()), y = ymdOf(new Date(bkNow().getTime() - 86400000));
         return gameWithResult(t) || gameWithResult(y);
     }
-    function nextGame() { const t = ymdOf(bkNow()); return schedLoaded ? (visibleEvents().find(ev => ev.date >= t && isGameEvent(ev)) || null) : null; }
+    function nextGame() { return schedLoaded ? (visibleEvents().find(ev => isGameEvent(ev) && !evOff(ev) && !evDone(ev)) || null) : null; }
 
     // ---- 2️⃣ 표정(무드): 승/패 > 경기 당일(응원) > 밤(졸림) > 겨울 > 기본
     function bkMood() {
@@ -10083,7 +10116,7 @@
         const rg = latestResultGame();
         if (rg) { const r = parseResult(rg); if (r.k === 'win') return 'win'; if (r.k === 'lose') return 'sad'; }
         if (bkWeather && bkWeather.rain && !bkWeather.snow) return 'rain';   // ☔ 비 오는 날은 우산 부캉이 (v2.37.0)
-        if (schedLoaded && gamesOn(ymdOf(bkNow())).length) return 'cheer';
+        if (schedLoaded && gamesOn(ymdOf(bkNow())).some(g => !evDone(g))) return 'cheer';
         if ((h >= 22 || h < 6) && !nyNight()) return 'sleep';
         if (bkSeason() === 'winter') return 'winter';
         if (bkSeason() === 'summer') return 'summer';   // ☀️ 6~8월은 부채·아이스크림 부캉이
@@ -10250,11 +10283,13 @@
             if (r.k === 'lose') return pick([`${vs}아쉽게 졌다캉… 다음엔 꼭 이긴다!`, '졌지만 잘 싸웠캉! 다음 경기 보자!']);
             return `${vs}비겼다캉! 다음엔 이기자!`;
         }
-        const todayGames = schedLoaded ? gamesOn(t) : [], ny = nyState(), nyBig = ny === 'eve' || (ny && now.getMonth() === 0 && now.getDate() === 1);   // 🌅 12월 31일 · 1월 1일은 새해 인사가 먼저
-        if (todayGames.length) { const g = todayGames[0]; return g.opponent ? `오늘 ${g.opponent}랑 경기캉! 다 모여라!` : '오늘 경기 있다캉! 다 모여라!'; }
+        const todayGames = schedLoaded ? gamesOn(t).filter(g => !evDone(g)) : [], ny = nyState(), nyBig = ny === 'eve' || (ny && now.getMonth() === 0 && now.getDate() === 1);   // 🌅 12월 31일 · 1월 1일은 새해 인사가 먼저
+        if (todayGames.length) { const g = todayGames[0]; return g.opponent ? `오늘 ${g.opponent}${bkJosa(g.opponent, '이랑', '랑')} 경기캉! 다 모여라!` : '오늘 경기 있다캉! 다 모여라!'; }
+        const offGame = schedLoaded ? visibleEvents().find(ev => ev.date === t && isGameEvent(ev) && evOff(ev)) : null;
+        if (offGame) return `오늘 ${offGame.opponent ? offGame.opponent + '전은' : '경기는'} 취소됐캉! ☔`;   // v2.258.0
         if (bkWeather && bkWeather.rain && !(nyBig && Math.random() < .5)) {
             const tomorrow = ymdOf(new Date(now.getTime() + 86400000));
-            const soon = schedLoaded && schedEvents.some(ev => (ev.date === t || ev.date === tomorrow) && ev.type !== '휴식');
+            const soon = schedLoaded && schedEvents.some(ev => (ev.date === t || ev.date === tomorrow) && ev.type !== '휴식' && !evOff(ev));
             if (bkWeather.snow) return soon ? '눈 온다캉… 일정 바뀌는지 확인했캉?' : '눈 온다캉! 미끄러지지 말캉!';
             return soon ? '비 온다캉… 우천 취소 확인했캉?' : '비 온다캉… 우산 챙겼캉?';
         }
@@ -10511,7 +10546,7 @@
         function canAutoApply(ver) {
             if (touched || document.hidden) return false;
             try { if (sessionStorage.getItem('daeyeon_autoupd') === ver) return false; } catch (e) { return false; }
-            if (Array.from(document.querySelectorAll('.modal')).some(m => m.style.display && m.style.display !== 'none')) return false;
+            if (Array.from(document.querySelectorAll('.modal')).some(m => m.id !== 'upnModal' && m.style.display && m.style.display !== 'none')) return false;   // v2.258.0: 저절로 뜬 공지 알림 창은 빼고 (새 화면에서 다시 뜸) — 그 창 때문에 새 버전으로 바로 안 바뀌던 것
             if (Array.from(document.querySelectorAll('input, textarea')).some(i => i.type !== 'checkbox' && i.type !== 'radio' && i.type !== 'hidden' && i.value && i === document.activeElement)) return false;
             return true;
         }
@@ -10725,7 +10760,7 @@
         const activeStaff = players.filter(p => isStaff(p.grade) && (isSuperOrDev() || p.visible !== false)).length;
         const activeStudent = players.filter(p => !isStaff(p.grade) && (isSuperOrDev() || p.visible !== false)).length;
         document.getElementById('rosterCountText').textContent = `${rosterSeason || new Date().getFullYear()} OFFICIAL ROSTER (코칭스태프 ${activeStaff}명 · 등록선수 ${activeStudent}명)`;   // v2.45.0: 학년도는 서버 값
-        const mhs = document.getElementById('miniHeadSub'); if (mhs) mhs.textContent = `선수 ${activeStudent}명 ⬆`;
+        miniCnt = activeStudent; miniHeadSub();
 
         renderBdayBand();   // 🎂 오늘 생일 띠
         if (filtered.length === 0) {
@@ -11749,7 +11784,7 @@
                 uniAfterReject(res);
             }
         } catch (err) {
-            bkNotify('fail', '앗, 신청이 안 됐캉…', (err && err.message) || '잠시 후 다시 해 주세요');
+            bkNotify('fail', wasEdit ? '앗, 수정이 안 됐캉…' : '앗, 신청이 안 됐캉…', (err && err.message) || '잠시 후 다시 해 주세요');
         } finally {
             submitBtn.disabled = false;
             submitBtn.textContent = uniState.hasOrder ? '수정 제출' : '신청서 제출';
@@ -12491,6 +12526,7 @@
         // 관리자 로그인 창에서는 관리자/개발자만 허용 (학부모/익명은 잠금화면에서)
         if (!res || res.result !== 'success' || !VALID_ROLES.includes(res.role)) {
             if (res && res.locked) bkNotify('fail', '로그인 시도가 너무 많캉…', res.message || '잠시 후 다시 시도해 주세요', { ms: 6000 });
+            else if (res && res.net) bkNotify('fail', '앗, 서버에 연결이 안 됐캉…', res.message, { ms: 6000 });   // v2.258.0: 끊긴 것을 틀렸다고 하지 않게
             else bkNotify('fail', '비밀번호가 틀렸캉…');
             return;
         }
@@ -12758,7 +12794,8 @@
             (window.VT && VT.admOpen() ? 1 : 0) +   // 🗳 v2.231.0: 투표 만들기 · 자세히 (운영진)
             (window.FEE ? (FEE.admOpen() ? 1 : 0) + (FEE.mineOpen() ? 1 : 0) : 0) +   // 💰 v2.232.0: 회비 · 장부 / 우리 집 회비
             (window.S3D ? S3D.layers() : 0) + (window.PS && PS.layers ? PS.layers() : 0) +   // 🧊 v2.246.0: 3D 화면 · 선수 기록 · 순위 보드
-            (window.TOUR && TOUR.isOpen() ? 1 : 0);   // 🦉 v2.234.0: 부캉이 둘러보기
+            (window.TOUR && TOUR.isOpen() ? 1 : 0) +   // 🦉 v2.234.0: 부캉이 둘러보기
+            (regFormOpen() ? 1 : 0);   // 📝 v2.258.0: 잠금 화면의 최초 등록 칸
     }
     function backGuardTopUp(epoch) {   // 화면을 누르고 뗀 직후에만 부름 (그사이 뒤로가기가 있었으면 안 넣음)
         if (epoch !== backEpoch) return;
@@ -12803,6 +12840,7 @@
         const dd = document.querySelector('.gsel-wrap.open, .cgsel-wrap.open'); if (dd) { dd.classList.remove('open'); return true; }
         if (window.ADM && ADM.isOpen()) { ADM.closeTop(); return true; }   // 🗂 v2.239.0: 관리 메뉴 전체 화면 (여기서 연 창을 먼저 닫은 다음)
         if (window.plBack && window.plBack()) return true;   // 🎧 v2.106.0: 전체 가사 → 큰 플레이어 순서로 닫음 (노래는 계속)
+        if (regFormOpen()) { toggleFirstRegistrationMode(); return true; }   // 📝 v2.258.0: 최초 등록 → 로그인 화면으로
         return false;
     }
     function backArm() {
@@ -12840,7 +12878,7 @@
         setTimeout(() => backGuardTopUp(ep), 450);   // 조금 늦게 열리는 창 대비
     }, { capture: true, passive: true }));
     // 🚪 v2.48.0: 완전히 닫혔던 앱을 새로 켰으면, 남아 있던 서버 세션도 폐기 (화면 쪽은 맨 위에서 이미 지움)
-    if (window._dyStaleToken) setTimeout(() => { try { postApi({ action: 'logout', token: window._dyStaleToken }); } catch (e) {} window._dyStaleToken = ''; }, 1500);
+    if (window._dyStaleToken) setTimeout(() => { try { postApi({ action: 'logout', token: window._dyStaleToken }).catch(() => {}); } catch (e) {} window._dyStaleToken = ''; }, 1500);
     function isOff(val) { if (!val) return false; const v = String(val).toUpperCase().trim(); return v === 'OFF' || v === '비공개'; }
 
     // ==========================================================

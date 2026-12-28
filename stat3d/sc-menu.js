@@ -25,7 +25,7 @@
         // 앱의 parseResult 와 같은 규칙 (승 · 패 · 무 + 「7:3」처럼 적힌 점수만 셈)
         result: e => { const m = String((e && e.result) || '').trim().match(/^(승리|승|패배|패|무승부|무)\s*[:·\-]?\s*(.*)$/); if (!m) return null; const k = m[1][0], q = (m[2] || '').trim().match(/^(\d+)\s*[:\-]\s*(\d+)$/); let a = null, b = null; if (q) { a = +q[1]; b = +q[2]; if ((k === '승' && a < b) || (k === '패' && a > b)) [a, b] = [b, a]; } return { k, us: a, them: b }; },
         kid: () => { const k = t0(() => getActiveUser().children, []); return Array.isArray(k) && k[0] ? k[0] : null; },
-        next: () => { const t = APP.ymd(new Date()); return APP.events().filter(e => e.date >= t && e.type !== '휴식' && !APP.cancelled(e) && !(e.date === t && APP.result(e))).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.start || '99') < String(b.start || '99') ? -1 : 1); },
+        next: () => { const t = APP.ymd(new Date()); return APP.events().filter(e => e.date >= t && e.type !== '휴식' && !APP.cancelled(e) && !APP.t0(() => evDone(e), e.date === t && !!APP.result(e))).sort((a, b) => a.date < b.date ? -1 : a.date > b.date ? 1 : String(a.start || '99') < String(b.start || '99') ? -1 : 1); },
         // 3D 를 닫고 앱의 그 화면으로
         go(tab, then) { S3D.leave(() => { try { if (tab === 'games') document.getElementById('tabBtnGames').click(); else if (tab) showMainTab(tab); if (then) setTimeout(then, 60); } catch (e) { console.warn('3D → 앱', e); } }); },
         event: id => APP.go('', () => openEventDetail(id)),

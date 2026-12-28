@@ -67,15 +67,24 @@
         return loading;
     }
 
+    // 🗓 v2.258.0: 「시즌」은 한 해 — 일정 탭 시즌 기록 · 성장 리포트 · 3D 와 같게. 새해 첫 경기를 적기 전까지는 지난 시즌을 보여 줌
+    //   전에는 저장된 기록을 모두 더해서, 해가 바뀌면 「이번 시즌」에 작년 경기와 규정 타석이 섞임
+    const yOf = g => String((g && g.date) || '').slice(0, 4), thisY = () => String(new Date().getFullYear());
+    const yearsOf = recs => [...new Set((recs || []).map(yOf).filter(y => /^\d{4}$/.test(y)))].sort();
+    const lastY = recs => { const Y = yearsOf(recs); return Y[Y.length - 1] || ''; };
+    const inY = (recs, y) => !y || y === 'all' ? recs : recs.filter(g => yOf(g) === y);
+    const yName = y => y === 'all' ? '전체' : y + ' 시즌';
+    const yChips = (Y, y, attr, all) => Y.length > 1 ? `<div class="ps-flt ps-yr"><span>시즌</span>${Y.slice().reverse().concat(all ? ['all'] : []).map(v => `<button type="button" class="${v === y ? 'on' : ''}" ${attr}="${v}">${v === 'all' ? '전체' : v}</button>`).join('')}</div>` : '';
+
     function calc(recs) {
         const P = {};
         recs.slice().sort((a, b) => String(a.date).localeCompare(String(b.date))).forEach((g, gi) => {
-            const who = (s, p) => { const sl = g.ln[s - 1]; const q = sl && sl.ps && sl.ps[p]; return q ? q : null; };
+            const who = (s, p) => { const sl = g.ln[s - 1]; const q = sl && sl.ps && sl.ps[p]; return q && (q.no || q.name) ? q : null; };   // 누군지 안 정한 타순 칸은 세지 않음 (빈 이름 줄이 생김)
             const get = q => { const key = String(q.no || '') + '|' + String(q.name || ''); return P[key] = P[key] || { no: q.no || '', name: q.name || '', pa: 0, ab: 0, h: 0, h2: 0, h3: 0, hr: 0, ihr: 0, rbi: 0, r: 0, sb: 0, cs: 0, bb: 0, hp: 0, k: 0, sf: 0, sh: 0, tb: 0, dirs: {}, games: [] }; };
             const gm = q => { const x = get(q); let r = x.games.find(y => y.id === g.id); if (!r) { r = { id: g.id, date: g.date, opp: g.opp, ab: 0, h: 0, rbi: 0, r: 0, res: [] }; x.games.push(r); } return r; };
             (g.log || []).forEach(e => {
                 if (e.y === 'pa') {
-                    const q = who(e.s, e.p); if (!q || (!q.no && !q.name)) return;
+                    const q = who(e.s, e.p); if (!q) return;
                     const x = get(q), G = gm(q), k = e.k;
                     x.pa++; x.rbi += e.r || 0; G.rbi += e.r || 0;
                     if (!NOAB[k]) { x.ab++; G.ab++; }
@@ -130,11 +139,12 @@
             ${ad(x.hbOuts ? x.bbS : '-', '4사구', '볼넷 + 몸에 맞는 공')}${ad(x.hbOuts ? x.hS : '-', '피안타', '맞은 안타')}${ad(x.r + ' / ' + (x.er || 0), '실점 / 자책', '자책 = 투수 책임 점수')}${ad(bb9, '9이닝 4사구', '적을수록 제구 좋음')}</div>
             <p class="ps-note">평균자책 = 9이닝 동안 내줄 자책점(실책 때문에 난 점수는 뺌). 11월 28일 전 경기는 실책 구분이 없어 모든 실점으로 셌어요. WHIP = 이닝마다 내보낸 주자(안타 + 4사구) · 1.30 아래면 좋은 편. 피안타율 = 상대 타자가 친 타율. 9이닝 삼진 = 9이닝 동안 잡을 삼진 수.${ppa !== '-' ? ` 타자 1명에 평균 ${ppa}구.` : ''}</p>`;
     }
-    function cardHtml(q, nG, recs) {
+    function cardHtml(q, nG, recs, y) {   // y = 보고 있는 시즌 (없으면 해를 적지 않음)
+        const ttl = `📊 ${y ? (y === 'all' ? '모든 시즌' : y + ' 시즌') : '시즌'} 기록`;
         const pp = recs ? (q ? pitchers(recs).find(x => String(x.no) === String(q.no) && x.name === q.name) : null) : null;
-        if (!q || !q.pa) return `<div class="ps-card"><div class="ps-h">📊 시즌 기록</div><p class="ps-empty">아직 기록된 타석이 없어요. 대표님이 경기 기록을 보내면 여기에 저절로 쌓여요.</p>${pitCard(pp)}</div>`;
+        if (!q || !q.pa) return `<div class="ps-card"><div class="ps-h">${ttl}</div><p class="ps-empty">아직 기록된 타석이 없어요. 대표님이 경기 기록을 보내면 여기에 저절로 쌓여요.</p>${pitCard(pp)}</div>`;
         const gl = q.games.slice().reverse().map(g => `<tr><td>${esc(String(g.date).slice(5).replace('-', '.'))}</td><td>${esc(g.opp)}</td><td class="n">${g.ab}-${g.h}</td><td class="n">${g.rbi}</td><td class="rs">${g.res.map(r => `<span class="${r.h ? 'h' : ''}">${esc(r.t)}</span>`).join('')}</td></tr>`).join('');
-        return `<div class="ps-card"><div class="ps-h">📊 시즌 기록 <small>${q.games.length}경기 · ${q.pa}타석 · 출루 ${q.ob}</small></div>
+        return `<div class="ps-card"><div class="ps-h">${ttl} <small>${q.games.length}경기 · ${q.pa}타석 · 출루 ${q.ob}</small></div>
             <div class="ps-big"><div class="m"><span>타율</span><b>${f3(q.avg)}</b><em class="ps-abh">${q.ab}타수 ${q.h}안타</em></div><div><span>출루율</span><b>${f3(q.obp)}</b></div><div><span>장타율</span><b>${f3(q.slg)}</b></div><div><span>OPS</span><b>${f3(q.ops)}</b></div></div>
             <div class="ps-cnt"><div><b>${q.h}</b>안타<i>1루타 ${q.h1}</i></div><div><b>${q.h2}</b>2루타</div><div><b>${q.h3}</b>3루타</div><div><b>${q.hrAll}</b>홈런${q.ihr ? `<i>GH ${q.ihr}</i>` : ''}</div><div><b>${q.rbi}</b>타점</div><div><b>${q.r}</b>득점</div><div><b>${q.sb}</b>도루</div><div><b>${q.k}</b>삼진</div><div><b>${q.bb}</b>볼넷</div><div><b>${q.hp}</b>사구<i>몸에 맞는 공</i></div><div><b>${q.sh}</b>희생번트</div><div><b>${q.sf}</b>희생플라이</div></div>
             ${advHtml(q)}${pitCard(pp)}
@@ -142,13 +152,21 @@
             <div class="ps-sub">경기별 기록</div><div class="ps-tw"><table class="ps-gl"><tr><th>날짜</th><th>상대</th><th>타수-안타</th><th>타점</th><th>타석 결과</th></tr>${gl}</table></div>
             <p class="ps-note">타율 = 안타 ÷ 타수 · OPS = 출루율 + 장타율. 득점 · 도루는 11월 23일 이후 기록부터 세요. 타석이 적을 땐 비율 지표가 크게 흔들려요.</p></div>`;
     }
-    function findP(st, no, name) { return st.players.find(q => String(q.no) === String(no) && q.name === name) || st.players.find(q => q.name === name) || null; }
+    function findP(st, no, name) {
+        const L = st.players.filter(q => q.name === name), a = L.find(q => String(q.no) === String(no)); if (a) return a;
+        return L.length === 1 && (snapData().players || []).filter(p => nsp(p.name) === nsp(name)).length < 2 ? L[0] : null;   // 배번이 바뀐 선수는 이름으로 — 이름이 같은 선수가 둘이면(8번 · 15번) 남의 기록을 보여 주지 않음 (v2.258.0)
+    }
     function mountCard(box, p) {
         if (!box || !p) return;
         if (role() === 'guest' || !(typeof getToken === 'function' && getToken())) return;
         box.innerHTML = '<div class="ps-card"><div class="ps-h">📊 시즌 기록</div><p class="ps-empty">불러오는 중…</p></div>';
-        load(false).then(recs => { const st = calc(recs); box.innerHTML = cardHtml(findP(st, p.no, p.name) || { no: p.no, name: p.name, pa: 0 }, st.nGames, recs); })
-            .catch(() => { box.innerHTML = ''; });
+        load(false).then(recs => {
+            // 이 선수가 뛴 해만 고를 수 있게 (성장 리포트와 같음) — 처음에는 가장 최근 해
+            const Y = yearsOf(recs).filter(y => { const st = calc(inY(recs, y)); return findP(st, p.no, p.name) || pitchers(inY(recs, y)).some(x => String(x.no) === String(p.no) && x.name === p.name); });
+            const draw = y => { const R = inY(recs, y), st = calc(R), one = Y.length < 2 && (!y || y === thisY()); box.innerHTML = yChips(Y, y, 'data-ps-y', 1) + cardHtml(findP(st, p.no, p.name) || { no: p.no, name: p.name, pa: 0 }, st.nGames, R, one ? '' : y); };
+            box.onclick = e => { const b = e.target.closest('[data-ps-y]'); if (b) draw(b.dataset.psY); };
+            draw(Y[Y.length - 1] || lastY(recs));
+        }).catch(() => { box.innerHTML = ''; });
     }
 
 
@@ -209,7 +227,7 @@
         const grs = filtOpts(L0);
         const ctl = rk.ui === 'A' ? `<div class="ps-hint">👆 항목 이름을 누르면 그 항목으로 순위 · 한 번 더 누르면 거꾸로</div>` :
             `<div class="ps-pr ${rk.ui === 'B' ? 'ps-pan' : 'ps-cbar'}"><label><span>정렬 기준</span><select data-ps-sel="ps">${PCOLS.map(y => `<option value="${y[0]}" ${y[0] === k ? 'selected' : ''}>${y[1]}</option>`).join('')}</select></label><button type="button" class="ps-dir" data-ps-pdir="1">${low ? (rk.pdir ? '▼ 많은 순' : '▲ 적은 순') : (rk.pdir ? '▲ 낮은 순' : '▼ 높은 순')}</button></div>`;
-        return `${L0.length ? `${ctl}${grs.length ? `<div class="ps-flt"><span>학년</span>${['all'].concat(grs).map(g => `<button type="button" class="${rk.gr === g ? 'on' : ''}" data-ps-f="gr:${g}">${g === 'all' ? '전체' : g + '학년'}</button>`).join('')}</div>` : ''}
+        return `${L0.length ? `${ctl}${grs.length ? `<div class="ps-flt"><span>학년</span>${['all'].concat(grs).map(g => `<button type="button" class="${grOf(L0) === g ? 'on' : ''}" data-ps-f="gr:${g}">${g === 'all' ? '전체' : g + '학년'}</button>`).join('')}</div>` : ''}
             <div class="pt-sec">시즌 투수 기록</div>${S.length ? `<div class="ps-tw"><table class="ps-rk pt-rk"><tr><th>순위</th><th class="st">투수</th>${PCOLS.map(y => `<th class="sk ${y[0] === k ? 'srt' : ''}" data-ps-pk="${y[0]}">${y[1]}${arrow(y)}</th>`).join('')}</tr>${rows}</table></div>` : '<p class="ps-empty">고른 조건에 맞는 투수가 없어요.</p>'}` : ''}
             ${L0.length ? '' : '<p class="ps-empty">아직 투수 기록이 없어요. 경기 기록 화면에서 상대 공격 때 「이번 회 투수」를 고르면 여기에 쌓여요.</p>'}
             <p class="ps-note">평균자책 = 9이닝 동안 내줄 자책점 · WHIP = 이닝마다 내보낸 주자 · 피안타율 = 상대 타자 타율 · 상대 타자 * = 숫자만 화면으로 기록한 경기는 빠진 수 · 투구 수 * = 안 넣은 경기는 짐작. 평균자책 · WHIP처럼 낮을수록 좋은 항목은 적은 순이 1위예요.</p>`;
@@ -228,7 +246,7 @@
     const PCOLS = [['g', '경기', 0], ['ip', '이닝', 3], ['pcs', '투구 수', 0], ['bfS', '상대 타자', 0], ['hS', '안타', 0, 1], ['bbS', '4사구', 0, 1], ['kS', '삼진', 0], ['r', '실점', 0, 1], ['er', '자책', 0, 1], ['era', '평균자책', 4, 1], ['whip', 'WHIP', 4, 1], ['oav', '피안타율', 1, 1], ['k9', '9이닝 삼진', 5], ['bb9', '9이닝 4사구', 5, 1]];
     const LEAD = [['avg', '타율왕', '🏏'], ['hrAll', '홈런왕', '💥'], ['rbi', '타점왕', '🎯'], ['h', '안타왕', '✅'], ['obp', '출루왕', '👀'], ['sb', '도루왕', '🏃'], ['ops', 'OPS 1위', '⭐'], ['r', '득점왕', '🏠']];
     const LSK = 'daeyeon_ps_rk';
-    let rk = { sort: 'avg', dir: 0, st: null, open: null, tab: 'bat', recs: null, gr: 'all', pos: 'all', reg: 1, grp: 'b', ps: 'era', pdir: 0, full: 0, ui: 'B' };
+    let rk = { sort: 'avg', dir: 0, st: null, open: null, tab: 'bat', recs: null, all: null, yr: '', gr: 'all', pos: 'all', reg: 1, grp: 'b', ps: 'era', pdir: 0, full: 0, ui: 'B' };
     try { const s = JSON.parse(localStorage.getItem(LSK) || 'null'); if (s) ['sort', 'dir', 'gr', 'pos', 'reg', 'grp', 'ps', 'pdir', 'full'].forEach(k => { if (s[k] != null) rk[k] = s[k]; }); } catch (e) {}
     function rkSave() { try { const o = {}; ['sort', 'dir', 'gr', 'pos', 'reg', 'grp', 'ps', 'pdir', 'full'].forEach(k => o[k] = rk[k]); localStorage.setItem(LSK, JSON.stringify(o)); } catch (e) {} }
     // 명단(기기 저장본)에서 학년 · 포지션 — 서버에 안 물음
@@ -237,10 +255,11 @@
         const m = {}; (snapData().players || []).forEach(p => { const v = { gr: /^\d+$/.test(String(p.grade || '').trim()) ? String(p.grade).trim() : '', pos: String(p.pos || ''), bt: String(p.bt || '') }; m[String(p.no || '') + '|' + p.name] = v; if (!m['|' + p.name]) m['|' + p.name] = v; });
         return (no, name) => m[String(no || '') + '|' + name] || m['|' + name] || null;
     }
+    const grOf = L => { const R = rosterMap(); return rk.gr !== 'all' && L.some(q => (R(q.no, q.name) || {}).gr === rk.gr) ? rk.gr : 'all'; };   // v2.258.0: 저장해 둔 학년이 이 기록에 없으면 전체 (고르는 칸은 「전체 학년」인데 표만 비던 것)
     function filt(L, noPos) {
-        const R = rosterMap();
+        const R = rosterMap(), g0 = grOf(L);
         return L.filter(q => { const r = R(q.no, q.name); q.rgr = r ? r.gr : ''; q.rpos = r ? r.pos : ''; q.rbt = r ? r.bt : '';
-            return (rk.gr === 'all' || q.rgr === rk.gr) && (noPos || rk.pos === 'all' || (q.rpos && (rk.pos === '투수' ? posKind(q.rpos) === '투수' || q.rpos.includes('투수') : q.rpos.split(/[,\/· ]+/).some(s => posKind(s) === rk.pos)))); });
+            return (g0 === 'all' || q.rgr === g0) && (noPos || rk.pos === 'all' || (q.rpos && (rk.pos === '투수' ? posKind(q.rpos) === '투수' || q.rpos.includes('투수') : q.rpos.split(/[,\/· ]+/).some(s => posKind(s) === rk.pos)))); });
     }
     function filtOpts(L) {
         const R = rosterMap(), grs = [...new Set(L.map(q => (R(q.no, q.name) || {}).gr).filter(Boolean))].sort((a, b) => b - a);
@@ -253,7 +272,7 @@
         const sgn = desc ? -1 : 1;
         const S = L.slice().sort((a, b) => (okF(b) - okF(a)) || ((a._v == null) - (b._v == null)) || (a._v == null ? 0 : (a._v - b._v) * sgn) || b.pa - a.pa || 0);
         let n = 0, prev = null, rank = 0;
-        S.forEach(q => { if (!okF(q) || q._v == null) { q._rk = 0; return; } n++; if (prev === null || q._v !== prev) rank = n; prev = q._v; q._rk = rank; });
+        S.forEach(q => { if (!okF(q) || q._v == null) { q._rk = 0; return; } n++; if (prev === null || Math.abs(q._v - prev) > 1e-9) { rank = n; prev = q._v; } q._rk = rank; });
         return S;
     }
     const medal = r => r === 1 ? '🥇' : r === 2 ? '🥈' : r === 3 ? '🥉' : r ? r : '-';
@@ -314,11 +333,12 @@
     }
     function rankHtml() {
         const st = rk.st, open = rk.open ? st.players.find(q => q.no + '|' + q.name === rk.open) : null;
-        return `<div class="ps-top"><button type="button" data-ps-x="1" aria-label="닫기">✕</button><b>📊 선수 기록</b><small>${st.nGames}경기 · 운영진만 보여요</small></div>
-            <div class="ps-body">${window.S3D ? S3D.go('staff', { tab: 'sky' }, '🧊 3D로 비교하기', 'w', '전체 비교 · 별자리 · 시상대 · 팀 타구') : ''}<div class="ps-seg"><button type="button" class="${rk.tab === 'bat' ? 'on' : ''}" data-ps-tab="bat">🏏 타자</button><button type="button" class="${rk.tab === 'pit' ? 'on' : ''}" data-ps-tab="pit">⚾ 투수</button></div>${rk.tab === 'pit' ? pitHtml() : batHtml()}
-            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('player', open, '🧊 3D', '=') : ''}${window.GROW ? '<button type="button" data-ps-gr="1">📈 성장</button>' : ''}<button type="button" data-ps-c="1">닫기</button></span></div>${cardHtml(open, st.nGames, rk.recs)}</div></div>` : ''}</div>`;
+        return `<div class="ps-top"><button type="button" data-ps-x="1" aria-label="닫기">✕</button><b>📊 선수 기록</b><small>${rk.yr && rk.yr !== thisY() ? yName(rk.yr) + ' · ' : ''}${st.nGames}경기 · 운영진만 보여요</small></div>
+            <div class="ps-body">${window.S3D ? S3D.go('staff', { tab: 'sky' }, '🧊 3D로 비교하기', 'w', '전체 비교 · 별자리 · 시상대 · 팀 타구') : ''}<div class="ps-seg"><button type="button" class="${rk.tab === 'bat' ? 'on' : ''}" data-ps-tab="bat">🏏 타자</button><button type="button" class="${rk.tab === 'pit' ? 'on' : ''}" data-ps-tab="pit">⚾ 투수</button></div>${yChips(yearsOf(rk.all), rk.yr, 'data-ps-y', 1)}${rk.tab === 'pit' ? pitHtml() : batHtml()}
+            ${open ? `<div class="ps-pop" data-ps-c="1"><div class="ps-popin"><div class="ps-poph"><b>${esc(open.no)} ${esc(open.name)}</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('player', open, '🧊 3D', '=') : ''}${window.GROW ? '<button type="button" data-ps-gr="1">📈 성장</button>' : ''}<button type="button" data-ps-c="1">닫기</button></span></div>${cardHtml(open, st.nGames, rk.recs, rk.yr === thisY() && yearsOf(rk.all).length < 2 ? '' : rk.yr)}</div></div>` : ''}</div>`;
     }
     function drawRank() { const el = document.getElementById('psRank'); if (el && rk.st) el.innerHTML = rankHtml(); }
+    function rkYear(y) { rk.yr = y || lastY(rk.all); rk.recs = inY(rk.all, rk.yr); rk.st = calc(rk.recs); rk.open = null; }
     function openRank() {
         let el = document.getElementById('psRank');
         if (!el) {
@@ -329,8 +349,9 @@
                 if (t.dataset.psReg) { rk.reg = t.checked ? 1 : 0; rkSave(); drawRank(); }
             });
             el.addEventListener('click', ev => {
-                const t = ev.target.closest('[data-ps-gr],[data-ps-x],[data-ps-s],[data-ps-k],[data-ps-pk],[data-ps-dir],[data-ps-pdir],[data-ps-f],[data-ps-g],[data-ps-full],[data-ps-c],[data-ps-tab],[data-ps-rule],tr[data-ps],.ps-lr[data-ps]');
+                const t = ev.target.closest('[data-ps-y],[data-ps-gr],[data-ps-x],[data-ps-s],[data-ps-k],[data-ps-pk],[data-ps-dir],[data-ps-pdir],[data-ps-f],[data-ps-g],[data-ps-full],[data-ps-c],[data-ps-tab],[data-ps-rule],tr[data-ps],.ps-lr[data-ps]');
                 if (!t) return;
+                if (t.dataset.psY) { rkYear(t.dataset.psY); drawRank(); return; }   // 🗓 v2.258.0
                 if (t.dataset.psGr) { const q = rk.open && rk.st ? rk.st.players.find(x => x.no + '|' + x.name === rk.open) : null; if (q && window.GROW) GROW.open({ no: q.no, name: q.name }); return; }   // 📈 v2.228.0: 성장 리포트
                 if (t.dataset.psTab) { rk.tab = t.dataset.psTab; drawRank(); return; }
                 if (t.dataset.psRule) {
@@ -356,7 +377,7 @@
         }
         document.body.classList.add('ps-open');
         el.innerHTML = '<div class="ps-top"><button type="button" data-ps-x="1">✕</button><b>📊 선수 기록</b></div><div class="ps-body"><p class="ps-empty">불러오는 중…</p></div>';
-        load(false).then(recs => { rk.st = calc(recs); rk.recs = recs; rk.open = null; drawRank(); })
+        load(false).then(recs => { rk.all = recs; rkYear(''); drawRank(); })
             .catch(err => { el.querySelector('.ps-body').innerHTML = '<p class="ps-empty">기록을 못 받았어요. 인터넷을 확인하고 다시 열어 주세요.</p>'; });
     }
 
@@ -368,7 +389,8 @@
     const PUB0 = { on: true, top: 3, cats: LEAD.map(l => l[0]) };
     function pub() { try { const v = JSON.parse(localStorage.getItem(LPUB) || 'null'); if (v && typeof v.on === 'boolean') return { on: v.on, top: [1, 3, 5].includes(v.top) ? v.top : 3, cats: Array.isArray(v.cats) ? v.cats.filter(c => LEAD.some(l => l[0] === c)) : PUB0.cats }; } catch (e) {} return Object.assign({}, PUB0); }
     function setPub(v) { if (!v || typeof v.on !== 'boolean') return; try { localStorage.setItem(LPUB, JSON.stringify(v)); } catch (e) {} bd.sig = ''; band(); try { admDraw(); } catch (e) {} }
-    let bd = { el: null, opt: null, st: null, sig: '', cat: null, recs: null };
+    let bd = { el: null, opt: null, st: null, sig: '', cat: null, recs: null, yr: '' };
+    function bdYear(y) { bd.yr = y || lastY(bd.recs); bd.st = calc(inY(bd.recs, bd.yr)); }
     // 부문 순위 (규정 타석 · 명단에 있는 선수만 · TOP N 까지)
     function catRank(st, key, top, inRoster) {
         const c = COLS.find(x => x[0] === key), rate = c[2] >= 1, reg = st.nGames * 2;
@@ -382,9 +404,9 @@
         const P = pub(), o = bd.opt || {};
         if (!P.on || !P.cats.length || role() === 'guest' || !(typeof getToken === 'function' && getToken())) { box.innerHTML = ''; box.hidden = true; return; }
         load(false).then(recs => {
-            const sig = JSON.stringify([recs.length, recs.map(g => g.id).join(), P, (o.roster ? o.roster() : []).length]);
+            const sig = JSON.stringify([thisY(), recs.length, recs.map(g => g.id).join(), P, (o.roster ? o.roster() : []).length]);
             if (sig === bd.sig && box.innerHTML) return;
-            bd.sig = sig; bd.recs = recs; bd.st = calc(recs); drawBand();
+            bd.sig = sig; bd.recs = recs; bdYear(''); drawBand();
         }).catch(() => { box.innerHTML = ''; box.hidden = true; });
     }
     function rosterFind(q) { const R = (bd.opt && bd.opt.roster) ? bd.opt.roster() : (snapData().players || []); return R.find(p => String(p.no || '') === String(q.no || '') && p.name === q.name) || R.find(p => p.name === q.name) || null; }
@@ -403,30 +425,33 @@
         const card = x => { const q = x.top[0], im = ph(q);
             return `<button type="button" class="rkb-c" data-rk-cat="${x.l[0]}"><span class="rkb-ph">${im ? `<img src="${esc(im)}" alt="" loading="lazy" onerror="this.remove()">` : ''}<i>${esc(String(q.name).slice(0, 1))}</i></span><span class="rkb-t">${x.l[2]} ${x.l[1]}</span><b>${esc(q.name)}${x.top.length > 1 ? ` <small>외 ${x.top.length - 1}</small>` : ''}</b><em>${fmt(bv(q, x.l[0]), x.c[2])}</em></button>`; };
         box.hidden = false;
-        box.innerHTML = `<div class="rkb-h"><b>🏅 이번 시즌 1위</b><small>${st.nGames}경기</small>${window.S3D ? S3D.go('team', { tab: leads[0].l[0] }, '🧊 3D 시상대', '=rkb-3d') : ''}<button type="button" data-rk-cat="${leads[0].l[0]}">순위 보드 ›</button></div>
+        box.innerHTML = `<div class="rkb-h"><b>🏅 ${bd.yr === thisY() ? '이번 시즌' : yName(bd.yr)} 1위</b><small>${st.nGames}경기</small>${window.S3D ? S3D.go('team', { tab: leads[0].l[0] }, '🧊 3D 시상대', '=rkb-3d') : ''}<button type="button" data-rk-cat="${leads[0].l[0]}">순위 보드 ›</button></div>
             <div class="rkb-s">${leads.map(card).join('')}</div>
             ${ch ? `<div class="rkb-bk"><span aria-hidden="true">🦉</span><span>부캉이: <b>${ch.l[1]}</b>이 바뀌었캉! ${esc(ch.top[0].name)} 선수 · ${ch.c[1]} ${fmt(bv(ch.top[0], ch.l[0]), ch.c[2])} ${ch.l[2]}</span></div>` : ''}`;
         if (!box.dataset.rk) { box.dataset.rk = '1'; box.addEventListener('click', e => { const t = e.target.closest('[data-rk-cat]'); if (t) openBoard(t.dataset.rkCat); }); }
     }
-    function openBoard(cat) {
-        const st = bd.st; if (!st) return; const P = pub(), o = bd.opt || {};
+    function openBoard(cat, y) {   // y = 처음 보여 줄 해 (비서 「작년 홈런왕」)
+        if (!bd.st) return; const P = pub(), o = bd.opt || {};
         bd.cat = cat || bd.cat || P.cats[0];
+        if (y) bdYear(yearsOf(bd.recs).includes(y) ? y : '');
         let el = document.getElementById('rkBoard');
         if (!el) {
+            if (!y) bdYear('');   // 새로 열 때는 늘 가장 최근 시즌부터
             el = document.createElement('div'); el.id = 'rkBoard'; el.className = 'ps-pop rkb-pop'; document.body.appendChild(el);
             el.addEventListener('click', e => {
                 if (e.target === el || e.target.closest('[data-rk-x]')) { el.remove(); return; }
+                const yb = e.target.closest('[data-rk-y]'); if (yb) { bdYear(yb.dataset.rkY); openBoard(bd.cat); return; }   // 🗓 v2.258.0
                 const c = e.target.closest('[data-rk-c2]'); if (c) { bd.cat = c.dataset.rkC2; openBoard(bd.cat); return; }
                 const r = e.target.closest('[data-rk-go]'); if (r && o.go) o.go(r.dataset.rkGo);
             });
         }
         const inR = q => { const p = rosterFind(q); return !!p && p.visible !== false; };
-        const R = catRank(st, bd.cat, P.top, inR), c = R.c, l = LEAD.find(x => x[0] === bd.cat) || ['', c[1], '🏅'];
+        const st = bd.st, Y = yearsOf(bd.recs), R = catRank(st, bd.cat, P.top, inR), c = R.c, l = LEAD.find(x => x[0] === bd.cat) || ['', c[1], '🏅'];
         const mx = Math.max(...R.L.map(q => q._v || 0), 0) || 1;
         const rows = R.L.map(q => { const p = rosterFind(q) || {}; const path = p.grade ? `${p.grade}/${p.no || p.name}` : '';
             return `<div class="ps-lr ${q._rk === 1 ? 't1' : ''}" ${path ? `data-rk-go="${esc(path)}"` : ''}><span class="rn">${medal(q._rk)}</span><div class="nm"><b>${esc(q.no)} ${esc(q.name)}</b><small>${p.grade && /^\d+$/.test(p.grade) ? p.grade + '학년' : ''}${p.pos && p.pos !== '-' ? ' · ' + esc(p.pos) : ''}</small><div class="bar"><i style="width:${Math.max(4, (q._v || 0) / mx * 100).toFixed(0)}%"></i></div></div><b class="v">${fmt(bv(q, bd.cat), c[2])}</b></div>`; }).join('');
-        el.innerHTML = `<div class="ps-popin rkb-in"><div class="ps-poph"><b>🏅 순위 보드</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('team', { tab: bd.cat }, '🧊 3D 시상대', '=') : ''}<button type="button" data-rk-x="1">닫기</button></span></div>
-            <div class="ps-lds rkb-lds">${P.cats.map(k => { const x = LEAD.find(y => y[0] === k); return `<button type="button" class="ps-ld ${k === bd.cat ? 'on' : ''}" data-rk-c2="${k}"><i>${x[2]}</i><span>${x[1]}</span></button>`; }).join('')}</div>
+        el.innerHTML = `<div class="ps-popin rkb-in"><div class="ps-poph"><b>🏅 순위 보드${Y.length > 1 || bd.yr !== thisY() ? ` <small>${yName(bd.yr)}</small>` : ''}</b><span style="display:flex;gap:6px">${window.S3D ? S3D.go('team', { tab: bd.cat }, '🧊 3D 시상대', '=') : ''}<button type="button" data-rk-x="1">닫기</button></span></div>
+            <div class="ps-lds rkb-lds">${P.cats.map(k => { const x = LEAD.find(y => y[0] === k); return `<button type="button" class="ps-ld ${k === bd.cat ? 'on' : ''}" data-rk-c2="${k}"><i>${x[2]}</i><span>${x[1]}</span></button>`; }).join('')}</div>${yChips(Y, bd.yr, 'data-rk-y', 0)}
             <div class="ps-lb"><div class="ps-lbh">${l[2]} ${c[1]} 순위 <small>TOP ${P.top}${c[2] >= 1 ? ' · 규정 타석(' + st.nGames * 2 + '타석) 넘은 선수' : ''}</small></div>${rows || '<p class="ps-empty" style="padding:0 12px 12px">아직 순위가 없어요.</p>'}</div>
             <p class="ps-note">대표님이 보낸 ${st.nGames}경기 기록으로 계산해요. 같은 기록이면 같은 등수예요. 이름을 누르면 선수 화면으로 가요.</p></div>`;
     }
@@ -462,5 +487,5 @@
         if (rk.open) { rk.open = null; drawRank(); return true; }
         r.remove(); document.body.classList.remove('ps-open'); return true;
     }
-    window.PS = { load, layers, closeTop, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard, _k: { COLS, PCOLS, LEAD, GRPS, catRank, pub, bv, ranked, fmt, role, pitRows } };   // _k = 3D 화면(stat3d/)이 같이 쓰는 계산식 · 부문 목록
+    window.PS = { load, layers, closeTop, canonRecs, calc, mountCard, openRank, isStaff, pitRest, pitchers, _cardHtml: cardHtml, band, setPub, admin, openBoard, years: () => yearsOf(bd.recs || rk.all), _k: { COLS, PCOLS, LEAD, GRPS, catRank, pub, bv, ranked, fmt, role, pitRows } };   // _k = 3D 화면(stat3d/)이 같이 쓰는 계산식 · 부문 목록
 })();

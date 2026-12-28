@@ -229,6 +229,24 @@
         saveCfg();
     }
     // ---------------- 곡 목록 만들기 (명단 + cheer-songs.json) ----------------
+    // v2.258.0: 곡이 하나도 없을 때 — 받는 중인지, 못 받았는지 알려 줌 (전에는 끊긴 채 앱을 켜면 목록 자리가 하얗게 비고, 다시 연결돼도 앱을 껐다 켜야 나왔음)
+    let listBusy = false;
+    function emptyHtml() {
+        const e = !listBusy && window.cheerSongsFail && window.cheerSongsFail();
+        return e ? netFailHtml('주제곡 목록을 못 불러왔캉…', e, 'plSongsRetry()') : '<div class="pl-empty">주제곡을 불러오는 중이에요.</div>';
+    }
+    function paintEmpty() {
+        if (!built || tracks.length) return;
+        const r = $('plRows'); if (r) r.innerHTML = emptyHtml();
+        if (view === 'bat') renderBat();
+    }
+    function songsRetry() {   // 음악 탭을 열 때 · 「다시 불러오기」 · 인터넷이 다시 이어질 때
+        if (listBusy || tracks.length || !(window.cheerSongsFail && window.cheerSongsFail())) return;
+        listBusy = true; paintEmpty();
+        window.loadCheerSongs().then(n => { listBusy = false; if (n) render(); else paintEmpty(); });   // render = index.html 의 명단 그리기 (선수 카드의 🎵 표시도 함께)
+    }
+    window.plSongsRetry = songsRetry;
+    window.addEventListener('online', songsRetry);
     function sync() {
         jerseySync();
         famLoad();
@@ -269,7 +287,7 @@
         });
         ppl.sort((a, b) => (gOrd(b.g) - gOrd(a.g)) || (a.no - b.no) || a.name.localeCompare(b.name));
         const s = ppl.map(p => p.pid + (p.mine ? '*' : '') + '~' + p.pos + '~' + (p.src.photoLink || '') + (p.src.hidePhoto ? 'h' : '') + ':' + p.tracks.map(t => t.key + (t.hidAll ? '#' : '') + '~' + t.title + '~' + t.src.slice(-14)).join(',')).join('|');
-        if (s === sig) return;
+        if (s === sig) { if (!s) paintEmpty(); return; }
         sig = s; people = ppl; tracks = []; byId = new Map();
         ppl.forEach(p => p.tracks.forEach(t => { tracks.push(t); byId.set(t.id, t); }));
         famAttach();   // 👨‍👩‍👦 가족 곡은 목록(tracks)엔 안 넣고 찾기(byId)에만
@@ -442,6 +460,7 @@
         if (!cur) return;
         ensureAudio();
         if (annDone) annCancel();
+        if (attached && audio.error) { fails = 0; hideMsg(); attach(audio.currentTime || pendingSeek || 0); }   // v2.258.0: 끊겨서 못 받은 곡 — 다시 이어진 뒤 ▶ 를 누르면 그 자리부터 다시 받음 (전에는 눌러도 아무 일이 없었음)
         if (!attached) attach(pendingSeek || 0);
         if (!fadeInTimer) { try { audio.volume = 1; } catch (e) {} }
         if (muOn) muStop();   // 축하곡 · 공수 교대 음악이 나오던 중이면 서서히 끔
@@ -460,6 +479,7 @@
     function playAll(ids, shuffle) {
         if (!ids) return;
         ids = ids.filter(i => !isOff(i));
+        if (!tracks.length) { songsRetry(); notify('주제곡 목록을 아직 못 받았어요', '인터넷 연결을 확인하고 잠시 뒤 다시 눌러 주세요'); return; }   // v2.258.0: 「모두 뺀 곡이에요」라고 하던 것
         if (!ids.length) { notify('들을 곡이 없어요', '모두 뺀 곡이에요 · 다시 넣으면 들을 수 있어요'); return; }
         cfg.shuffle = !!shuffle; saveCfg();
         const first = shuffle ? ids[Math.floor(Math.random() * ids.length)] : ids[0];
@@ -541,9 +561,11 @@
             attach(at); play(); return;
         }
         fails++;
-        showMsg('곡을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
+        try { if (!audio.paused) audio.pause(); } catch (e) {}   // 듣던 중에 끊기면 「멈춤」 모양이 그대로 남지 않게
+        const off = navigator.onLine === false;
+        showMsg(off ? '인터넷이 끊겨서 멈췄어요. 다시 연결되면 ▶ 를 눌러 주세요.' : '곡을 불러오지 못했어요. 인터넷 연결을 확인해 주세요.');
         paintState();
-        if (!walk && fails < 3 && order.length > 1) setTimeout(() => { if (fails && fails < 3) next(true); }, 1500);   // 다음 곡으로 넘어가 봄 (3번까지만)
+        if (!off && !walk && fails < 3 && order.length > 1) setTimeout(() => { if (fails && fails < 3) next(true); }, 1500);   // 다음 곡으로 넘어가 봄 (3번까지만)
     }
     // 서서히 끄기 — 소리를 줄이며 멈춤 (아이폰은 소리 크기를 못 바꿔서 끝에 바로 멈춤)
     function stopFadeIn() { if (fadeInTimer) { clearInterval(fadeInTimer); fadeInTimer = 0; } }
@@ -1526,9 +1548,10 @@
             })
             .then(() => { st.busy = false; if (st.again) { st.again = false; hidFlush(personOf(person.pid) || person, st); } });
     }
+    let offId = '';   // v2.258.0: 창을 연 곡 — 고르는 사이에 다음 곡으로 넘어가도 처음 고른 곡만 뺌
     function offAsk(open) {   // 🔒 v2.120.0 C안: 우리 아이 곡(운영진은 모든 곡)이면 「내 휴대폰에서만 / 모든 분께」 고르기
         const sh = $('plOSheet'); if (!sh) return;
-        if (open) { const person = personOf(cur.pid); $('plOSheetT').textContent = '「' + cur.title + '」을 어떻게 뺄까요?'; $('plOSheetW').textContent = person.name + ' 보호자와 운영진만 할 수 있어요 · 「빠진 곡」에서 다시 공개'; }
+        if (open) { const person = personOf(cur.pid); offId = cur.id; $('plOSheetT').textContent = '「' + cur.title + '」을 어떻게 뺄까요?'; $('plOSheetW').textContent = person.name + ' 보호자와 운영진만 할 수 있어요 · 「빠진 곡」에서 다시 공개'; }
         sh.hidden = !open;
     }
     function offCount() { let n = 0; tracks.forEach(t => { if (isOff(t.id)) n++; }); return n; }
@@ -1589,7 +1612,8 @@
             return isOff(id) ? `<div class="pl-rw off">${row}<button type="button" class="pl-ox back" data-pl="off" data-id="${esc(id)}" aria-label="${esc(t.title)} 다시 넣기">↩ 다시 넣기</button></div>` : `<div class="pl-rw">${row}${add}</div>`;   // 「빠진 곡」 칩에서만 보임
         }).join('');
         const nHid = filter !== 'off' ? tracks.filter(t => inFilter(t) && isOff(t.id)).length : 0;
-        $('plRows').innerHTML = html ? html : `<div class="pl-empty">${tracks.length ? (nHid ? '이 목록의 곡을 모두 뺐어요<br>「🚫 빠진 곡」에서 다시 넣을 수 있어요' : '이 학년에는 아직 곡이 없어요') : '주제곡을 불러오는 중이에요.<br>잠시 뒤에도 안 보이면 인터넷 연결을 확인해 주세요.'}</div>`;
+        $('plRows').innerHTML = html ? html : `<div class="pl-empty">${tracks.length ? (nHid ? '이 목록의 곡을 모두 뺐어요<br>「🚫 빠진 곡」에서 다시 넣을 수 있어요' : '이 학년에는 아직 곡이 없어요') : ''}</div>`;
+        if (!tracks.length) $('plRows').innerHTML = emptyHtml();
     }
     // ---------------- 📋 타순 고르기 ----------------
     const LU_MAX = 30;
@@ -1606,6 +1630,10 @@
         luFix = -1; luFilter = 'all';
     }
     function luSave() { cfg.lineup = luEdit.slice(); cfg.batIdx = -1; preText = ''; saveCfg(); }
+    function luDone() {   // 완료 (뒤로 가기도 같음): 고른 타순 그대로 닫음
+        if (luSnap.join('|') === cfg.lineup.join('|')) { cfg.batIdx = luSnapIdx; saveCfg(); } else { annWarmed = false; annPrep(); }
+        mode = ''; luFix = -1; hydrate(); renderBat(); batTop();
+    }
     function luPick(pid) {   // 목록에서 선수를 누름: 차례로 뒤에 붙음 · 다시 누르면 빠짐 · 아래 띠에서 번호를 골라 둔 때는 그 자리로
         const k = luEdit.indexOf(pid);
         if (luFix >= 0) {
@@ -1739,7 +1767,7 @@
                     return `<button type="button" class="opt${on ? ' on' : ''}" data-pl="song-pick" data-id="${esc(t.id)}"><i>${on ? '✓' : ''}</i><span>${esc(t.title)}<small>${esc(t.beat)}${t.len ? ' · ' + esc(t.len) : ''}</small></span></button>`;
                 }).join('')}</div>` : ''}
             </div>
-            ${people.length ? '' : '<div class="pl-empty">주제곡을 불러오는 중이에요.</div>'}`;
+            ${people.length ? '' : emptyHtml()}`;
         paintState();
     }
     // ⭐ v2.139.0 (하코 선택 B + 넓은 화면 C): 큰 플레이어 탭 「가사 · 재생목록 · 내 목록」 · 제목 아래 ①②③ 한 번에 담기
@@ -1926,7 +1954,7 @@
     function closeBig() {
         if (!built) return;
         bigOpen = false; lyrOpen = false;
-        coach(false);
+        coach(false); offAsk(false);   // 고르던 창이 열린 채 남아 있다가 다음에 다시 보이지 않게
         $('plBig').hidden = true;
         root.classList.remove('pl-big-on');
     }
@@ -2016,8 +2044,8 @@
                 if (person && person.manage && !isOff(cur.id)) offAsk(true); else offToggle([cur.id]);
                 break;
             }
-            case 'off-me': offAsk(false); if (cur) offToggle([cur.id], true); break;
-            case 'off-all': offAsk(false); if (cur) setHidAll(cur, true); break;
+            case 'off-me': offAsk(false); offToggle([offId], true); break;
+            case 'off-all': { offAsk(false); const t = byId.get(offId); if (t) setHidAll(t, true); break; }
             case 'off-x': if (e.target === el || el.tagName === 'BUTTON') offAsk(false); break;
             case 'unhide': { const t = byId.get(d.id); if (t) setHidAll(t, false); break; }
             case 'fade': fadeOut(); break;
@@ -2049,7 +2077,7 @@
             case 'set-load': setLoad(+d.i); renderBat(); break;
             case 'preload': preload(); break;
             case 'lu-edit': luOpen(); mode = 'lineup'; pickPid = ''; renderBat(); batTop(); break;
-            case 'lu-done': if (luSnap.join('|') === cfg.lineup.join('|')) { cfg.batIdx = luSnapIdx; saveCfg(); } else { annWarmed = false; annPrep(); } mode = ''; luFix = -1; hydrate(); renderBat(); batTop(); break;
+            case 'lu-done': luDone(); break;
             case 'lu-cancel': cfg.lineup = luSnap.slice(); cfg.batIdx = luSnapIdx; preText = ''; saveCfg(); mode = ''; luFix = -1; hydrate(); renderBat(); batTop(); break;   // 열기 전 타순으로 되돌리고 닫음
             case 'lu-clear': luEdit = []; luFix = -1; luSave(); renderBat(); break;
             case 'lu-chip': luChip(+d.i); renderBat(); break;
@@ -2177,7 +2205,7 @@
             if (bigOpen) closeBig();
             measure(); luFlag(tab);
             if (tab === 'music' && view !== 'list' && window.dyMusicMode && window.dyMusicMode()) setView('list');   // 🎵 v2.176.0: 음악 듣기 전용 → 전체 곡 목록만
-            if (tab === 'music') { sync(); if (view === 'bat') { hydrate(); wakeOn(); } }
+            if (tab === 'music') { sync(); songsRetry(); if (view === 'bat') { hydrate(); wakeOn(); } }
             else wakeOff();
             holdSync();
         } catch (e) { console.warn('플레이리스트 탭 처리 실패:', e); }
@@ -2211,8 +2239,24 @@
         enroll: paint => bkEnroll(paint),
         hasMic: () => !!SpeechRec
     };
-    window.plLayers = function () { return (bigOpen ? 1 : 0) + (lyrOpen ? 1 : 0); };            // 뒤로 가기로 닫을 수 있는 것 개수
-    window.plBack = function () { if (lyrOpen) { setLyr(false); return true; } if (bigOpen) { closeBig(); return true; } return false; };
+    // ↩ 뒤로 가기로 닫을 수 있는 것, 위에 있는 것부터 (v2.258.0: 작은 창 · 타순 정하기도) — 말로 하기 → 담기 메뉴 → 빼기 고르기 → 처음 안내 → 전체 가사 → 큰 플레이어 → 타순 · 대타 · 타석 곡 고르기
+    function backSteps() {
+        if (!built) return [];
+        const seen = id => { const e = $(id); return !!e && !e.hidden; };
+        let onBat = false; try { onBat = view === 'bat' && currentMainTab === 'music'; } catch (e) {}
+        return [
+            [micOn, () => micStop('')],
+            [seen('plAddM'), () => { $('plAddM').hidden = true; }],
+            [bigOpen && seen('plOSheet'), () => offAsk(false)],
+            [bigOpen && seen('plCoach'), coachDone],
+            [lyrOpen, () => setLyr(false)],
+            [bigOpen, closeBig],
+            [onBat && mode === 'lineup', luDone],
+            [onBat && !!mode && mode !== 'lineup', () => { mode = ''; pickPid = ''; renderBat(); }]
+        ].filter(s => s[0]);
+    }
+    window.plLayers = function () { return backSteps().length; };
+    window.plBack = function () { const s = backSteps()[0]; if (!s) return false; s[1](); return true; };
     window.plOnLock = function (why) {   // 잠금 · 로그아웃: 큰 플레이어는 닫음 · 「자동 잠금」이면 듣던 노래는 그대로 (직접 로그아웃하면 멈춤)
         try {
             closeBig(); wakeOff(); holdFrom = 0; bkStop();

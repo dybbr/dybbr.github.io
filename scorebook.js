@@ -1158,7 +1158,7 @@
         if (!ev || typeof isGameEvent !== 'function' || !isGameEvent(ev)) return '';
         const id = esc(ev.id), loc = localFor(ev.id), has = hasRecord(ev.id);
         let h = '';
-        if (canRecord()) h += `<button type="button" class="sb-entry" onclick="closeModal('eventDetailModal');SB.open('${id}')">📝 ${loc ? (loc.done ? '기록 고치기 · 보내기' : '경기 기록 이어서 하기') : '경기 기록하기'}</button>`;
+        if (canRecord() && (loc || has || ev.cancel !== 'Y')) h += `<button type="button" class="sb-entry" onclick="closeModal('eventDetailModal');SB.open('${id}')">📝 ${loc ? (loc.done ? '기록 고치기 · 보내기' : '경기 기록 이어서 하기') : '경기 기록하기'}</button>`;
         if (has && canView()) h += `<button type="button" class="sb-entry ghost" onclick="closeModal('eventDetailModal');SB.view('${id}')">📋 기록표 보기</button>`;
         const td = has && canView() && window.S3D ? S3D.go('game', { id: ev.id }, '🎬 3D로 다시 보기', 'w', '기록한 순서대로 타구를 다시 봐요') : '';   // 🧊 v2.246.0
         return h ? `<div class="sb-entrybox">${h}</div>${td}` : '';
@@ -1170,7 +1170,7 @@
             if (!canRecord() || typeof schedEvents === 'undefined') { if (el) el.style.display = 'none'; return; }
             const d = new Date(), today = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
             const open = index().find(x => !x.sent && x.date >= today.slice(0, 8) + '01' && load(x.id) && load(x.id).begun);
-            const games = schedEvents.filter(ev => ev.date === today && isGameEvent(ev)).sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
+            const games = schedEvents.filter(ev => ev.date === today && isGameEvent(ev) && ev.cancel !== 'Y').sort((a, b) => String(a.start || '').localeCompare(String(b.start || '')));
             const g = games.find(ev => { const l = localFor(ev.id); return !l || !l.sent; });
             const anchor = document.getElementById('mainTabs');
             if (!anchor || (!g && !open)) { if (el) el.style.display = 'none'; return; }
