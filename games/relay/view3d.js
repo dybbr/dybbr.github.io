@@ -6,11 +6,19 @@
   const D3 = window.D3, T = D3.T, PI = Math.PI, V = () => new T.Vector3(), UP = new T.Vector3(0, 1, 0), U = 1.45, Z0 = 1.2;      // Z0: 내가 서는 자리(홈플레이트 바로 뒤, m)
   const cl = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v)), es = k => k * k * (3 - 2 * k), mix = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
 
-  // 천 무늬를 넣는 계산이 아주 얇게 보이는 모서리 화소에서 0 으로 나뉘어, 흐림 효과를 거치면 까만 네모로 번지던 것 막기(그런 화소는 무늬 없이)
+  // 까만 네모 막기: 아주 얇게 보이는 모서리 화소에서 색 · 재질 값이 삼각형 밖까지 늘어나거나 천 무늬 계산이 0 으로 나뉘면 깨진 값이 나오고, 흐림 효과가 그 한 점을 까만 네모로 번지게 함
+  //   → 캐릭터 재질은 값을 0~1 로 묶고, 어느 재질이든 그래도 깨진 화소가 나오면 바탕색으로
+  T.ShaderChunk.opaque_fragment += '\n{ vec3 oc = gl_FragColor.rgb; gl_FragColor.rgb = all(greaterThan(oc, vec3(-.5))) ? min(oc, vec3(6e4)) : diffuseColor.rgb * .3; }';
   const CM = D3.charMat, SAFE = new WeakSet(); D3.charMat = k => {
     const m = CM(k); if (SAFE.has(m)) return m; SAFE.add(m); const f = m.onBeforeCompile;
-    m.onBeforeCompile = (s, r) => { f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace(/normal=normalize\((abs\(dt\)\*normal-gd\*\(length\(sX\)\/max\(length\(dFdx\(vBd\)\),1e-7\)\))\);/, 'vec3 nw=$1;float nl=dot(nw,nw);if(nl>1e-24&&nl<1e24)normal=nw/sqrt(nl);'); }; return m;
+    m.onBeforeCompile = (s, r) => {
+      f.call(m, s, r); s.fragmentShader = s.fragmentShader.replace(/\bvPa\./g, 'ryPa.').replace('void main() {', 'void main() {\nvec4 ryPa=clamp(vPa,0.,1.);').replace('diffuseColor.rgb=kc*uTint;', 'diffuseColor.rgb=clamp(kc,0.,1.)*uTint;')
+        .replace(/normal=normalize\((abs\(dt\)\*normal-gd\*\(length\(sX\)\/max\(length\(dFdx\(vBd\)\),1e-7\)\))\);/, 'vec3 nw=$1;float nl=dot(nw,nw);if(nl>1e-24&&nl<1e24)normal=nw/sqrt(nl);');
+    }; return m;
   };
+
+  // 미리 받을 친구 모델: 화질 2 는 자세한 것, 그 아래는 실제로 쓰는 가벼운 것(_lo) — 안 맞추면 첫 화면에 글러브만 먼저 떠 있음
+  const BT = window.D3BOOT || {}; if (D3.Q < 2) BT.more = ['common_lo', ...(BT.more || []).map(n => n.replace(/(_lo)?$/, '_lo'))];
 
   // ---------- 동작 ----------
   //   팔은 손 자리로 정함: [손 x, y, z, 팔꿈치 x, y, z] (몸 기준, 키 = 1, +x 캐릭터의 왼쪽, +z 앞). 다리 · 몸은 d3x 의 자세를 씀
@@ -180,12 +188,13 @@
   // ==================== 첫 화면: 다섯 친구가 둥글게 서서 공을 이어 던짐 ====================
   //   자리 [캐릭터, x, z, 키(m), 몸 방향] · 던지는 차례는 별 모양(건너편으로 휙휙). 경기에 쓰는 캐릭터를 그대로 데려와 씀
   //   TW: 태블릿 가로처럼 넓은 화면에서는 친구들이 제목 양옆으로 크게 나와 섬(좁은 화면과 넓은 화면 사이는 폭에 맞춰 이어짐)
-  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], TW = [[0, -.7, 2.2, .06], [-3.05, 2.9, 1.5, .52], [-2.85, -.2, 1.62, .32], [2.85, -.2, 1.62, -.32], [3.05, 2.9, 1.5, -.52]], HOLD = .5, FLY = .78;
+  //   TF: 화질 0 의 넓은 화면(카메라가 멀어 원근이 거의 없음 → 앞뒤로 겹치지 않게 옆으로 나란히)
+  const TS = [['bukang', 0, .6, 1.62, .06], ['dog', -1.62, .3, 1.42, .34], ['rabbit', -1.13, -1.3, 1.5, .14], ['cat', 1.13, -1.3, 1.5, -.14], ['otter', 1.62, .3, 1.42, -.34]], TW = [[0, -.7, 2.2, .06], [-3.05, 2.9, 1.5, .52], [-2.85, -.2, 1.62, .32], [2.85, -.2, 1.62, -.32], [3.05, 2.9, 1.5, -.52]], TF = [[0, .5, 1.86, .06], [-3.35, 1, 1.46, .45], [-1.82, -.4, 1.56, .25], [1.82, -.4, 1.56, -.25], [3.35, 1, 1.46, -.45]], HOLD = .5, FLY = .78;
   function intro(P, g) {
     g.bk.visible = false; g.bk.tick = () => {}; const M = new T.Group(), b = ball(), eye = V(), h0 = V(), h1 = V(), men = TS.map(([k, x, z, s, y]) => { const c = who(k); c.visible = true; c.scale.setScalar(s); c.position.set(x, 0, z); c.rotation.y = c.yw = y; c.ball(''); c.act('ready'); M.add(c); return c; });
     M.scale.setScalar(75); M.position.y = -98; M.add(b.g, b.tail.o, b.em.o, b.pool); P.add(M); let i = 0, q = 0, n = 0, fly = 0; b.g.visible = true;
     const loc = (o, v) => M.worldToLocal(o.getWorldPosition(v)), path = (k, out) => { out.lerpVectors(h0, h1, k); out.y += (.95 + h0.distanceTo(h1) * .1) * (1 - .52 * wk) * Math.sin(PI * k); return out; };
-    let wk = 0, was = 0; const pos = TS.map(s => s.slice()), spread = () => { const w = D3.L.w / D3.L.s; if (w === was) return; was = w; const k = wk = cl((w - 400) / 300), f = cl(w / 1025, .8, 1.25); TS.forEach((s, i) => { for (let j = 1; j < 5; j++) pos[i][j] = s[j] + (TW[i][j - 1] * (j === 1 ? f : 1) - s[j]) * k; const c = men[i]; c.position.set(pos[i][1], 0, pos[i][2]); c.rotation.y = c.yw = pos[i][4]; }); };
+    let wk = 0, was = 0; const pos = TS.map(s => s.slice()), spread = () => { const w = D3.L.w / D3.L.s; if (w === was) return; was = w; const k = wk = cl((w - 400) / 300), f = cl(w / 1025, .8, 1.25); TS.forEach((s, i) => { const v = (Q < 1 ? TF : TW)[i]; for (let j = 1; j < 5; j++) pos[i][j] = s[j] + (v[j - 1] * (j === 1 ? f : 1) - s[j]) * k; const c = men[i]; c.position.set(pos[i][1], 0, pos[i][2]); c.rotation.y = c.yw = pos[i][4]; }); };
     M.tickT = (dt, t) => {
       spread();
       if (D3.post && D3.post.dof) D3.post.dof.max = .32; uT.value += dt; q += dt; const j = (i + 2) % 5; M.updateWorldMatrix(true, true); let u = 0;
