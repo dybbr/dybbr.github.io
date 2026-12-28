@@ -15,7 +15,7 @@
     cat: { n: '덮치는 고양이', d: '같은 줄에 서면 세 칸을 훌쩍 덮쳐요.', pic: 'cat0', h: 64 },
     rab: { n: '깡충 토끼', d: '두 턴에 한 번, 벽도 넘어 두 칸을 뛰어요.', pic: 'rabbit0', h: 70 },
     pit: { n: '송구하는 포수', d: '세 턴에 한 번 앞으로 공을 던져요. 숫자를 보고 비켜요.', pic: 'catcher', h: 66 },
-    boss: { n: '너구리 감독', d: '세 번 쫓아온 다음, 네 방향으로 두 칸씩 호통을 쳐요.', pic: 'racL', h: 88 }
+    boss: { n: '너구리 감독', d: '세 번 쫓아온 다음, 네 방향으로 두 칸씩 호통을 쳐요.', pic: 'bosL', h: 88 }
   };
   // 능력 카드 (lv: 지금 단계 → 다음 단계 설명)
   const AB = {
@@ -41,7 +41,7 @@
 
   // ---------- 그림 ----------
   const IMG = {}, img = (k, src) => { const i = new Image(); i.src = src; return (IMG[k] = i); }, ok = k => { const i = IMG[k]; return i && i.complete && i.naturalWidth ? i : null; };
-  img('ch', 'assets/chars.webp'); img('ti', 'assets/tiles.webp'); img('ic', 'assets/icons.webp');
+  img('ch', 'assets/chars.webp?v=2'); img('ti', 'assets/tiles.webp'); img('ic', 'assets/icons.webp');
   const plate = t => IMG['p_' + t] || img('p_' + t, `assets/plate-${t}.webp`);
   const icon = (k, cls = '') => { const [x, y] = AT.ic[k]; return `<i class="ic ${cls}" style="background-position:${x / 7 * 100}% ${y * 100}%"></i>`; };
   const pic = (k, h) => { const a = AT.ch[k], s = h / a[3]; return `<i class="sp" style="width:${a[2] * s}px;height:${h}px;background-size:${1240 * s}px auto;background-position:${-a[0] * s}px ${-a[1] * s}px"></i>`; };
@@ -271,6 +271,7 @@
   function base2() {
     const t = THEME[lvl()], im = plate(t) && ok('p_' + t), B = S.B || S.BN; if (!im || !ok('ti') || !B) return null; if (bgC && bgC.b === B && bgC.z === B0.z) return bgC;
     const cn = document.createElement('canvas'); cn.width = cv.width; cn.height = cv.height; const c = cn.getContext('2d'), z = B0.z, D = 360 * z; c.scale(dpr, dpr); c.imageSmoothingQuality = 'high'; c.drawImage(im, B0.x - 18 * z, B0.y - 36 * z, D, D * im.naturalHeight / im.naturalWidth); c.translate(B0.x, B0.y); c.scale(z, z);
+    if (S.k === S.list.length - 1) { const g = c.createLinearGradient(0, -25, 0, -4); g.addColorStop(0, '#7a1434'); g.addColorStop(1, '#470a1f'); c.fillStyle = g; c.fillRect(56.7, -25.3, 210.6, 21.3); c.font = '16px PZTitle'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillStyle = '#ffe14a'; c.fillText('FINAL 결승전', 162, -14); }   // 결승: 담장 글자판도 3D 와 같게
     for (let i = 0; i < N; i++) { const x = X(i) * C, y = Y(i) * C; if (B.c[i] === WET) ti(c, t === 'dome' ? 'ice' : 'wet', x, y); if (B.c[i] === DOOR) ti(c, 'door', x, y); }
     c.save(); c.beginPath(); c.rect(0, 0, W * C, H * C); c.clip(); c.shadowColor = 'rgba(10,4,0,.62)'; c.shadowBlur = 9 * dpr * z; c.shadowOffsetX = 8 * dpr * z; c.shadowOffsetY = 3 * dpr * z; c.fillStyle = '#2a160a'; for (let i = 0; i < N; i++) if (B.c[i] === WALL) c.fillRect(X(i) * C + 3, Y(i) * C + 1, C - 6, C - 4); c.restore();
     B.b.forEach((i, n) => { c.save(); c.shadowColor = 'rgba(10,4,0,.6)'; c.shadowBlur = 5 * dpr; c.shadowOffsetX = 2 * dpr; c.shadowOffsetY = 2 * dpr; ti(c, n ? 'base' : 'home', X(i) * C, Y(i) * C); c.restore(); }); cn.b = B; cn.z = z; return (bgC = cn);
@@ -325,7 +326,7 @@
     if (V.sh > 0 && p.pose !== 'out') { c.strokeStyle = `rgba(255,225,120,${.35 + Math.sin(t * 4) * .15})`; c.lineWidth = 3; c.beginPath(); c.ellipse(x, y - 26 - p.h * 32, 27, 32, 0, 0, 7); c.stroke(); }
   }
   function speed(c, x, y) { const D = [[0, 1], [-1, 0], [0, -1], [1, 0]][V.lines.d], a = V.lines.a; c.save(); c.lineCap = 'round'; for (let k = 0; k < 7; k++) { const o = (k - 3) * 6.5, l = 40 + (k * 37 % 50); c.strokeStyle = `rgba(190,245,255,${a * (.75 - Math.abs(k - 3) * .13)})`; c.lineWidth = 3.4 - Math.abs(k - 3) * .5; c.beginPath(); c.moveTo(x + D[1] * o + D[0] * 12, y + D[0] * o + D[1] * 12); c.lineTo(x + D[1] * o + D[0] * (12 + l), y + D[0] * o + D[1] * (12 + l)); c.stroke(); } c.restore(); }
-  const PIC = { dog: { '': 'field', go: 'field', tag: 'tag', shock: 'tag' }, rac: { '': 'rac', tag: 'racL', shock: 'racS' }, boss: { '': 'rac', tag: 'racL', roar: 'racL', shock: 'racS' }, cat: { '': 'cat1', go: 'cat0', leap: 'cat3', tag: 'cat0', shock: 'cat2' }, rab: { '': 'rabbit1', hop: 'rabbit0', tag: 'rabbit0', shock: 'rabbit2' }, pit: { '': 'catcher' } };
+  const PIC = { dog: { '': 'field', go: 'field', tag: 'tag', shock: 'tag' }, rac: { '': 'rac', tag: 'racL', shock: 'racS' }, boss: { '': 'bos', tag: 'bosL', roar: 'bosL', shock: 'bosS' }, cat: { '': 'cat1', go: 'cat0', leap: 'cat3', tag: 'cat0', shock: 'cat2' }, rab: { '': 'rabbit1', hop: 'rabbit0', tag: 'rabbit0', shock: 'rabbit2' }, pit: { '': 'catcher' } };
   function foe(c, f, t) {
     if (f.off && !f.fly) return; const F = FOE[f.k], x = f.x * C + 27, y = f.y * C + 42, P = PIC[f.k], k = P[f.pose] || P[''], s = F.h / AT.ch[F.pic][3], o = { face: f.k === 'dog' || f.k === 'pit' ? (k === 'catcher' ? f.face : -f.face) : f.face, a: f.a, r: f.r, sx: f.sx, sy: f.sy }; if (f.a <= 0) return;
     if (!f.fly) shadow(c, x, y, f.k === 'boss' ? 24 : 17, f.h); o.sy *= 1 + Math.sin(t * (f.z ? 2 : 4) + f.x * 3 + f.y) * (f.z ? .03 : .014); if (f.k === 'pit' && f.n === 0 && !f.z) o.sx *= 1 + Math.sin(t * 26) * .02; if (f.k === 'rab' && f.it) o.sy *= .92 + Math.sin(t * 14) * .02; if (V.frz) { o.sy = f.sy; } sprite(c, k, x, y - f.h * 32, s, o);
