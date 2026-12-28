@@ -71,7 +71,7 @@
     async function load(ev, force) {
         const box = document.getElementById('rlBox'); if (!box || box.dataset.ev !== ev.id) return;
         let d = null, err = '';
-        try { d = (await fetchRoll([ev.id], force))[ev.id]; } catch (e) { err = e.message; }
+        try { d = (await fetchRoll([ev.id], force))[ev.id]; } catch (e) { err = netMsg(e); }
         const b2 = document.getElementById('rlBox'); if (!b2 || b2.dataset.ev !== ev.id) return;
         if (err && !isAdmin()) { b2.remove(); return; }   // 학부모: 서버 업데이트 전 · 오류면 카드 없이
         b2.innerHTML = cardInner(ev, d, err);
@@ -109,13 +109,19 @@
         if (oldServer) { note('info', '출석부는 서버 업데이트 뒤에 열려캉', '서버 v2.71.0 배포가 필요해요'); return; }
         const list = targets(ev).map(p => ({ no: Number(p.no) || 0, name: p.name, grade: p.grade }));
         SH = { ev, list, m: {}, pre: 0, busy: false };
-        let rows = [];
-        try { rows = ((await fetchRoll([id]))[id] || {}).rows || []; } catch (e) {}
+        let rows = [], attErr = false;
+        try { rows = ((await fetchRoll([id]))[id] || {}).rows || []; }
+        catch (e) {   // 이미 부른 출석이 있는지 모르는 채로 「모두 출석」으로 열면, 저장할 때 예전 출석을 덮어써 버림
+            SH = null;
+            if (oldServer) note('info', '출석부는 서버 업데이트 뒤에 열려캉', '서버 v2.71.0 배포가 필요해요');
+            else note('fail', '저장된 출석을 못 불러왔캉…', netMsg(e));
+            return;
+        }
         rows.forEach(r => { if (!list.some(p => key(p.no, p.name) === key(r.no, r.name))) list.push({ no: r.no, name: r.name, grade: '' }); });   // 학년이 바뀐 선수도 그대로
         if (rows.length) rows.forEach(r => { SH.m[key(r.no, r.name)] = { s: r.s, why: r.why || '' }; });
         else {   // 처음 부름: 모두 출석 + 참석 응답(불참 → 공결 · 늦게 → 지각)
             let att = [];
-            try { const rj = await getJ('action=attend&ids=' + encodeURIComponent(id)); att = (rj && rj.ev && rj.ev[id] && rj.ev[id].rows) || []; } catch (e) {}
+            try { const rj = await getJ('action=attend&ids=' + encodeURIComponent(id)); att = (rj && rj.ev && rj.ev[id] && rj.ev[id].rows) || []; } catch (e) { attErr = true; }
             list.forEach(p => {
                 const a = att.find(r => key(r.no, r.name) === key(p.no, p.name));
                 const s = a && a.st === 'no' ? 'e' : a && a.st === 'late' ? 'l' : 'o';
@@ -123,6 +129,7 @@
                 SH.m[key(p.no, p.name)] = { s, why: s !== 'o' && a ? (a.memo || '') : '' };
             });
         }
+        SH.attErr = attErr;
         let el = document.getElementById('rlSheet');
         if (!el) {
             el = document.createElement('div'); el.id = 'rlSheet'; el.className = 'rl-sheet'; document.body.appendChild(el);
@@ -157,7 +164,7 @@
         let title = ev.type; try { const h = eventHeadline(ev); title = (h.title || ev.type) + (h.vs ? ' ' + h.vs : ''); } catch (e) {}
         el.innerHTML = `<div class="rl-top"><button type="button" data-rl-x="1" aria-label="닫기">✕</button><b>📋 출석 부르기</b><small>${esc(md(ev.date))} ${esc(title)}</small></div>
             <div class="rl-bar">${cntHtml}<button type="button" class="rl-all" data-rl-all="1">모두 출석</button></div>
-            <div class="rl-list">${SH.pre ? `<p class="rl-tip">참석 응답을 미리 넣어 두었어요 (불참 → 📝 공결 · 늦게 → ⏰ 지각). 다르면 눌러서 고쳐 주세요.</p>` : `<p class="rl-tip">모두 ✅ 출석으로 시작해요. 늦은 아이 · 빠진 아이만 눌러 주세요. 📝 공결 = 미리 알린 결석(출석률에서 빼고 셈)</p>`}
+            <div class="rl-list">${SH.attErr ? `<p class="rl-tip">⚠️ 참석 응답(불참 · 늦게)을 못 불러와서 모두 ✅ 출석으로 시작해요. 빠진 아이가 있는지 한 번 더 봐 주세요.</p>` : SH.pre ? `<p class="rl-tip">참석 응답을 미리 넣어 두었어요 (불참 → 📝 공결 · 늦게 → ⏰ 지각). 다르면 눌러서 고쳐 주세요.</p>` : `<p class="rl-tip">모두 ✅ 출석으로 시작해요. 늦은 아이 · 빠진 아이만 눌러 주세요. 📝 공결 = 미리 알린 결석(출석률에서 빼고 셈)</p>`}
             ${Object.keys(groups).map(g => `<div class="rl-g">${esc(g)} <small>${groups[g].length}명</small></div>${groups[g].map(rowHtml).join('')}`).join('')}</div>
             <div class="rl-foot"><button type="button" class="rl-save" data-rl-save="1"${SH.busy ? ' disabled' : ''}>${SH.busy ? '저장하는 중…' : `💾 저장 (${SH.list.length}명)`}</button></div>`;
     }
@@ -206,17 +213,20 @@
     }
     async function loadStats() {
         const el = document.getElementById('rlStats'); if (!el) return;
+        const y = SS.y;
         SS.d = null; SS.hist = {}; drawStats();
         try {
             const rj = await getJ('action=rollStats&y=' + encodeURIComponent(SS.y));
             if (!rj || rj.result !== 'success' || !Array.isArray(rj.players)) throw new Error((rj && rj.message) || (rj && !rj.result ? '출석부는 서버 업데이트(v2.71.0) 뒤에 열려요.' : '불러오지 못했어요'));
+            if (SS.y !== y) return;   // 답이 오기 전에 다른 해를 눌렀음
             SS.d = rj;
-        } catch (e) { SS.d = { err: e.message }; }
+        } catch (e) { if (SS.y !== y) return; SS.d = { err: netMsg(e) }; }
         drawStats();
     }
     async function loadHist(k) {
-        const x = (SS.d && SS.d.players || []).find(p => key(p.no, p.name) === k); if (!x || SS.hist[k]) return;
-        try { const rj = await getJ(`action=rollStats&y=${encodeURIComponent(SS.y)}&no=${x.no || 0}&name=${encodeURIComponent(x.name)}`); SS.hist[k] = (rj && rj.hist) || []; } catch (e) { SS.hist[k] = []; }
+        const x = (SS.d && SS.d.players || []).find(p => key(p.no, p.name) === k); if (!x || Array.isArray(SS.hist[k])) return;
+        delete SS.hist[k];
+        try { const rj = await getJ(`action=rollStats&y=${encodeURIComponent(SS.y)}&no=${x.no || 0}&name=${encodeURIComponent(x.name)}`); SS.hist[k] = (rj && rj.hist) || []; } catch (e) { SS.hist[k] = 'err'; }
         drawStats();
     }
     function sumOf(x, mon) { if (!mon) return x; const a = x.m[mon] || [0, 0, 0, 0]; return { o: a[0], l: a[1], x: a[2], e: a[3] }; }
@@ -226,7 +236,7 @@
         const years = Array.from(new Set([String(yNow), String(yNow - 1)].concat((d && d.years) || []))).sort().reverse().slice(0, 4);
         let body = '';
         if (!d) body = '<p class="rl-empty">불러오는 중…</p>';
-        else if (d.err) body = `<p class="rl-empty">${esc(d.err)}</p>`;
+        else if (d.err) body = netFailHtml('출석 현황을 못 불러왔캉…', d.err, 'RL.retryStats()');
         else if (!d.players.length) body = `<p class="rl-empty">${esc(SS.y)}년에 부른 출석이 아직 없어요. 일정 상세 → 「📋 출석 부르기」로 시작해요.</p>`;
         else {
             const months = Array.from(new Set([].concat(...d.players.map(p => Object.keys(p.m))))).sort().reverse();
@@ -248,6 +258,7 @@
     }
     function histHtml(h, mon) {
         if (!h) return '<div class="rl-hist"><small>불러오는 중…</small></div>';
+        if (h === 'err') return '<div class="rl-hist"><small>못 불러왔어요. 인터넷을 확인하고 이름을 다시 눌러 주세요.</small></div>';
         const L = h.filter(r => !mon || r.d.slice(0, 7) === mon).slice().reverse();
         if (!L.length) return '<div class="rl-hist"><small>기록이 없어요</small></div>';
         return `<div class="rl-hist">${L.map(r => `<span class="s-${r.s}">${esc(md(r.d).replace(/\(.\)/, ''))} ${ST[r.s].i}${r.why ? `<small>${esc(r.why)}</small>` : ''}</span>`).join('')}</div>`;
@@ -309,5 +320,5 @@
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
 
     function reload() { const box = document.getElementById('rlBox'); const ev = box && evOf(box.dataset.ev); if (ev) load(ev, true); }
-    window.RL = { detailHtml, load, reload, openSheet, closeSheet, isOpen, openStats, statsOpen: () => { const el = document.getElementById('rlStats'); return !!(el && !el.hidden); }, closeStats: () => { const el = document.getElementById('rlStats'); if (el) el.hidden = true; document.body.classList.remove('rl-open'); }, growHtml, todayRows };
+    window.RL = { detailHtml, load, reload, openSheet, closeSheet, isOpen, openStats, retryStats: loadStats, statsOpen: () => { const el = document.getElementById('rlStats'); return !!(el && !el.hidden); }, closeStats: () => { const el = document.getElementById('rlStats'); if (el) el.hidden = true; document.body.classList.remove('rl-open'); }, growHtml, todayRows };
 })();

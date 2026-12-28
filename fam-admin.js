@@ -40,8 +40,9 @@
             else if (r && r.result === 'error' && r.message) D = { err: r.message };
             else oldServer = true;   // 서버가 아직 이 기능을 모름 (v2.79.0 전)
             return D;
-        }).catch(() => { if (!D) D = { err: '불러오지 못했어요. 네트워크를 확인하고 다시 열어 주세요.' }; return D; }).finally(() => { loading = false; draw(); });
+        }).catch(e => { if (!D) D = { err: netMsg(e) }; return D; }).finally(() => { loading = false; if (!typingIn('faAdm')) draw(); });   // 이름을 찾거나 고치는 중에 답이 오면 그대로 둠 (키보드가 사라지지 않게)
     }
+    function retry() { D = null; fetchAll(); }
     // 선수 ↔ 연락망 줄 (서버 famContactRow 와 같은 규칙: 배번이 둘 다 있으면 배번 + 이름, 한쪽이 비었으면 이름)
     function famOf(p) {
         const rows = (D && D.fam && D.fam.rows) || [], nm = nsp(p.name), no = Number(p.no) || 0;
@@ -144,7 +145,7 @@
         let body;
         if (oldServer) body = '<p class="rl-empty">선수 · 가족 관리는 서버 업데이트(v2.79.0) 뒤에 열려요.</p>';
         else if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
-        else if (D.err) body = `<p class="rl-empty">${esc(D.err)}</p>`;
+        else if (D.err) body = netFailHtml('선수 · 가족 정보를 못 불러왔캉…', D.err, 'FAM.retry()');
         else {
             const R = roster(), FS = filters(R); if (FS.indexOf(F) === -1) F = '전체';
             const L = R.filter(inF), can = D.can || {};
@@ -351,5 +352,5 @@
     }
 
     function take(r) { if (r && r.result === 'success' && Array.isArray(r.players)) { D = r; setPend(); draw(); } }   // 🎓 v2.241.0: 졸업 처리가 받은 새 내용
-    window.FAM = { open, close, isOpen, sheetOpen, closeTop, reload: fetchAll, take, redraw: draw, pend: () => (D && D.fam ? famPendList().length : null), _d: () => D };
+    window.FAM = { open, close, retry, isOpen, sheetOpen, closeTop, reload: fetchAll, take, redraw: draw, pend: () => (D && D.fam ? famPendList().length : null), _d: () => D };
 })();

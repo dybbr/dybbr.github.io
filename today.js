@@ -110,7 +110,7 @@
     let att = { at: 0, ids: '', ev: null, admin: false, err: '' }, attReq = null;
     function attTargets(ev) {   // attend.js 와 같은 대상 (학년)
         const g = String(ev.grades || '전체');
-        const list = pl().filter(p => p && p.name && p.visible !== false);
+        const list = pl().filter(p => p && p.name && p.visible !== false && !/감독|코치|지도자/.test(String(p.grade || '')));   // 감독 · 코치는 응답 대상이 아님
         if (g.indexOf('전체') !== -1 || !g.trim()) return list;
         const gs = g.split(',').map(s => s.trim()).filter(Boolean);
         return list.filter(p => gs.indexOf(String(p.grade).trim()) !== -1);

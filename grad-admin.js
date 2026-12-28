@@ -44,14 +44,15 @@
             else if (r && r.result === 'error' && r.message) D = { err: r.message };
             else oldServer = true;
             return D;
-        }).catch(() => { if (!D) D = { err: '불러오지 못했어요. 네트워크를 확인하고 다시 열어 주세요.' }; return D; }).finally(() => { loading = false; redraw(); });
+        }).catch(e => { if (!D) D = { err: netMsg(e) }; return D; }).finally(() => { loading = false; redraw(); });
     }
+    function retry() { D = null; fetchAll(); }
 
     // ---------- 조각 ----------
     function bodyState() {
         if (oldServer) return '<p class="rl-empty">졸업 처리는 서버 업데이트(v2.81.0) 뒤에 열려요.</p>';
         if (!D) return '<p class="rl-empty">불러오는 중…</p>';
-        if (D.err) return `<p class="rl-empty">${esc(D.err)}</p>`;
+        if (D.err) return netFailHtml('졸업 명단을 못 불러왔캉…', D.err, 'GRAD.retry()');
         return '';
     }
     function pickTile(p) {
@@ -136,8 +137,9 @@
         const C = chosen(); if (!C.length || busy) return;
         const r = await save({ op: 'grad', list: C.map(keyOf).join(';') }, '졸업 처리');
         if (!r) return;
-        conf = false; redraw();
-        const y = (G() || {}).year; if (y) openYears[String(y)] = 1;
+        conf = false;
+        const y = (G() || {}).year; if (y) openYears[String(y)] = 1;   // 방금 처리한 해를 펼쳐 둠 → 「되돌리기」가 바로 보이게 (전에는 다시 그린 뒤에 펼쳐서 접혀 보였음)
+        redraw();
         note('done', `🎓 ${C.length}명 졸업 처리 ✓`, r.done || '', { ms: 6000 });
     }
     async function doUngrad(k) {
@@ -190,5 +192,5 @@
         try { if (window.FAM && FAM.isOpen && FAM.isOpen() && FAM.redraw) FAM.redraw(); } catch (e) {}
     }
 
-    window.GRAD = { open, close, isOpen, closeTop, confOpen: () => conf, reload: fetchAll };
+    window.GRAD = { open, close, retry, isOpen, closeTop, confOpen: () => conf, reload: fetchAll };
 })();

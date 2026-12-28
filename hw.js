@@ -31,19 +31,26 @@
     const inGrades = (pln, g) => !pln || pln.grades === '전체' || !g || String(pln.grades).split(',').indexOf(String(g).trim()) !== -1;
 
     // ---------- 데이터 ----------
-    let D = null, at = 0, busy = false, oldServer = false;
+    let D = null, at = 0, busy = null, oldServer = false, bad = '';   // bad = 못 불러온 까닭 (불러왔으면 빈칸)
+    const doneKey = (id, d, no, name) => id + '|' + d + '|' + key(no, name);
+    let was = {};   // 서버가 「다 했음」으로 센 우리 아이 날 — 팀 인원을 두 번 세지 않게
     function today() { return (D && D.today) || ymd(new Date()); }
     function fetchHw(force) {
-        if (busy || oldServer) return Promise.resolve(D);
+        if (oldServer) return Promise.resolve(D);
+        if (busy) return busy;
         if (!force && D && Date.now() - at < 180000) return Promise.resolve(D);
-        busy = true;
-        return getJ('action=hw').then(rj => {
-            busy = false; at = Date.now();
-            if (!rj || rj.result !== 'success' || !Array.isArray(rj.plans)) { if (!rj || !rj.message) oldServer = true; return D; }
-            D = rj; rerender(); return D;
-        }).catch(() => { busy = false; at = Date.now(); return D; });
+        busy = getJ('action=hw').then(rj => {
+            busy = null; at = Date.now(); bad = '';
+            if (!rj || rj.result !== 'success' || !Array.isArray(rj.plans)) { if (!rj || !rj.message) oldServer = true; else bad = rj.message; if (!D && admOpen()) drawAdm(); return D; }
+            D = rj; was = {};
+            (rj.mine || []).forEach(m => { const p = planById(m.id); if (p && p.items.length && String(m.v).split(',').filter(String).length >= p.items.length) was[doneKey(m.id, m.d, m.no, m.name)] = 1; });
+            rerender(); return D;
+        }).catch(e => { busy = null; at = Date.now(); bad = netMsg(e); if (!D && admOpen()) drawAdm(); return D; });
+        return busy;
     }
-    function rerender() { try { if (window.TD) TD.render(); } catch (e) {} if (admOpen()) drawAdm(); }
+    async function reload() { if (busy) await busy; at = 0; await fetchHw(true); return !bad; }   // 저장한 뒤: 저장 전에 떠난 요청의 답이 아니라 새 답으로 확인
+    function retry() { bad = ''; drawAdm(); fetchHw(true); }
+    function rerender() { try { if (window.TD) TD.render(); } catch (e) {} if (admOpen() && !ED) drawAdm(); }   // 고치는 중이면 그대로 둠 (쓰던 칸 · 키보드가 사라지지 않게)
     const planById = id => ((D && D.plans) || []).find(x => x.id === id) || null;
     function planFor(kid, d) {   // 그날 이 아이 학년에 맞는 숙제
         const p = findP(kid), g = p ? p.grade : '';
@@ -81,10 +88,11 @@
             const pln = planFor(kid, d) || planFor(kid, t); if (!pln) return '';
             if (!planFor(kid, d)) d = t;
             const v = vOf(kid, pln.id, d), all = v.length >= pln.items.length, st = streakOf(kid);
-            // 이번 주 (월 ~ 일)
+            // 이번 주 (월 ~ 일) — 월 · 화요일이면 그제 · 어제가 지난주라 달력에 없어서 못 누르던 것: 숙제가 있던 날이면 그날부터 7일
             const td0 = dOf(t), mon = shift(t, -((td0.getDay() + 6) % 7));
-            const week = Array.from({ length: 7 }, (x, i) => shift(mon, i)).map(x => {
-                const inP = x >= pln.start && x <= pln.end, ok = inP && doneOn(kid, x), part = inP && !ok && vOf(kid, pln.id, x).length;
+            const from = [shift(t, -2), shift(t, -1)].find(x => x < mon && planFor(kid, x)) || mon;
+            const week = Array.from({ length: 7 }, (x, i) => shift(from, i)).map(x => {
+                const q = planFor(kid, x), inP = !!q, ok = inP && doneOn(kid, x), part = inP && !ok && vOf(kid, q.id, x).length;
                 const can = inP && x <= t && x >= shift(t, -2);
                 return `<button type="button" class="hw-day${ok ? ' ok' : part ? ' part' : ''}${x === d ? ' sel' : ''}${x === t ? ' now' : ''}${inP ? '' : ' off'}"${can ? ` data-hw-day="${esc(kk)}|${x}"` : ' disabled'}><small>${DOW[dOf(x).getDay()]}</small><b>${ok ? '✓' : x > t || !inP ? '·' : part ? '…' : x === t ? '?' : '✕'}</b></button>`;
             }).join('');
@@ -111,12 +119,14 @@
             if (!rj || rj.result !== 'success') throw new Error((rj && rj.message) || '저장하지 못했어요');
             if (f.again) { send(kid, id, d); return; }
             setV(kid, id, d, String(rj.v).split(',').filter(String).map(Number));
-            if (rj.done && pln && d === today()) { const c = D.cnt = D.cnt || {}; c[id] = c[id] || {}; c[id][d] = (c[id][d] || 0) + 1; const st = streakOf(kid); note('done', `${kid.name} 오늘 숙제 끝! 🎉`, st >= STREAK_GOAL ? `🔥 ${st}일 연속 · 🏅 부캉이 배지!` : st >= 2 ? `🔥 ${st}일 연속이에요` : '내일도 같이 해요', { ms: 3500 }); }
+            const dk = doneKey(id, d, kid.no, kid.name), up = !!rj.done && !was[dk];
+            if (!!rj.done !== !!was[dk]) { const c = D.cnt = D.cnt || {}; c[id] = c[id] || {}; c[id][d] = Math.max(0, (c[id][d] || 0) + (rj.done ? 1 : -1)); if (rj.done) was[dk] = 1; else delete was[dk]; }
+            if (up && pln && d === today()) { const st = streakOf(kid); note('done', `${kid.name} 오늘 숙제 끝! 🎉`, st >= STREAK_GOAL ? `🔥 ${st}일 연속 · 🏅 부캉이 배지!` : st >= 2 ? `🔥 ${st}일 연속이에요` : '내일도 같이 해요', { ms: 3500 }); }
             rerender();
         }).catch(e => {
             f.busy = false;
             at = 0; fetchHw(true);   // 서버 값으로 되돌림
-            note('fail', '체크를 저장하지 못했캉', e.message || '인터넷을 확인해 주세요');
+            note('fail', '체크를 저장하지 못했캉', netMsg(e));
         });
     }
     function onClick(e) {
@@ -175,7 +185,7 @@
         const el = document.getElementById('hwAdm'); if (!el) return;
         let body;
         if (oldServer) body = '<p class="rl-empty">집 숙제는 서버 업데이트(v2.72.0) 뒤에 열려요.</p>';
-        else if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
+        else if (!D) body = bad ? netFailHtml('집 숙제를 못 불러왔캉…', bad, 'HW.retry()') : '<p class="rl-empty">불러오는 중…</p>';
         else if (ED) body = editorHtml();
         else body = `<p class="rl-tip">숙제를 내면 그 기간 동안 학부모 🏠 오늘 탭에 체크 카드가 떠요. 아이가 하면 학부모가 하나씩 눌러요(오늘 · 어제 · 그제까지).</p>
             ${(D.plans || []).map(planCard).join('') || '<p class="rl-empty">아직 낸 숙제가 없어요.</p>'}
@@ -199,8 +209,8 @@
             const pln = planById(v); if (!pln) return;
             let ok = true; try { ok = await bkConfirm('이 숙제를 지울까캉?', { sub: `${md(pln.start)} ~ ${md(pln.end)} · 학부모 화면에서 사라져요 (체크 기록은 시트에 남아요)`, ok: '지우기', danger: true }); } catch (er) {}
             if (!ok) return;
-            await postApi({ action: 'saveHw', del: v });
-            await new Promise(r => setTimeout(r, 900)); at = 0; await fetchHw(true);
+            const why = await saveThenRead({ action: 'saveHw', del: v }, reload);
+            if (why) { saveWhyNote(why); drawAdm(); return; }
             if (planById(v)) note('fail', '숙제를 지우지 못했캉', '잠시 후 다시 해 주세요'); else note('done', '숙제를 지웠캉');
             drawAdm(); return;
         }
@@ -215,9 +225,9 @@
             if (!ED.start || !ED.end || ED.end < ED.start) { note('info', '기간을 확인해 주캉', '끝 날짜가 시작보다 앞이에요'); return; }
             ED.busy = true; drawAdm();
             const plan = { id: ED.id, start: ED.start, end: ED.end, grades: ED.grades.length ? ED.grades.sort().reverse().join(',') : '전체', items };
-            await postApi({ action: 'saveHw', plan });
-            await new Promise(r => setTimeout(r, 900)); at = 0; await fetchHw(true);
-            const hit = (D && D.plans || []).find(x => x.start === plan.start && x.end === plan.end && x.items.length === items.length && x.items[0].t === items[0].t);
+            const why = await saveThenRead({ action: 'saveHw', plan }, reload);
+            if (why) { if (ED) ED.busy = false; saveWhyNote(why); drawAdm(); return; }
+            const hit = (D && D.plans || []).find(x => x.start === plan.start && x.end === plan.end && x.items.length === items.length && x.items[0].t === srvText(items[0].t, 30));
             if (!hit) { if (ED) { ED.busy = false; } note('fail', '숙제를 저장하지 못했캉', '인터넷을 확인하고 다시 눌러 주세요'); drawAdm(); return; }
             ED = null; note('done', '집 숙제를 냈캉! 🏠', `${md(plan.start)} ~ ${md(plan.end)} · 학부모 오늘 탭에 떠요`); drawAdm();
         }
@@ -249,5 +259,5 @@
         return ok;
     }
     if (!reg()) document.addEventListener('DOMContentLoaded', reg);
-    window.HW = { openAdm, closeAdm, admOpen, refresh: () => fetchHw(true), _d: () => D };
+    window.HW = { openAdm, closeAdm, admOpen, retry, refresh: () => fetchHw(true), _d: () => D };
 })();

@@ -35,17 +35,19 @@
 
     // ---------- 데이터 ----------
     let D = null;          // { rows:[{at,name,grade,from,to,by,memo,cn}], cfg, can }
-    let oldServer = false, loading = false, F = '전체', allLog = false, S = null;   // S = 바꾸기 창 { p, val, memo, busy }
+    let oldServer = false, loading = false, bad = '', F = '전체', allLog = false, S = null;   // bad = 못 불러온 까닭 · S = 바꾸기 창 { p, val, memo, busy }
     function fetchLog() {
         if (loading) return Promise.resolve(D);
         loading = true;
         return getJ('action=jerseyLog').then(r => {
+            bad = '';
             if (r && r.result === 'success' && Array.isArray(r.rows)) { D = r; oldServer = false; if (r.cfg) setCfg(r.cfg); }
             else if (r && r.result === 'error') { D = { rows: [], cfg: cfgNow(), can: false, err: r.message || '' }; }
             else oldServer = true;   // 서버가 아직 이 기능을 모름 (v2.78.0 전)
             return D;
-        }).catch(() => D).finally(() => { loading = false; draw(); });
+        }).catch(e => { bad = netMsg(e); return D; }).finally(() => { loading = false; if (!typingIn('jnAdm')) draw(); });   // 새 번호를 적는 중에 답이 오면 그대로 둠 (키보드가 사라지지 않게)
     }
+    function retry() { bad = ''; draw(); fetchLog(); }
 
     // ---------- 화면 ----------
     const isOpen = () => { const el = document.getElementById('jnAdm'); return !!(el && !el.hidden); };
@@ -86,7 +88,7 @@
         const c = (D && D.cfg) || cfgNow(), top = TOP.indexOf(role()) !== -1;
         let body;
         if (oldServer) body = '<p class="rl-empty">배번 관리는 서버 업데이트(v2.78.0) 뒤에 열려요.</p>';
-        else if (!D) body = '<p class="rl-empty">불러오는 중…</p>';
+        else if (!D) body = bad ? netFailHtml('배번 기록을 못 불러왔캉…', bad, 'JN.retry()') : '<p class="rl-empty">불러오는 중…</p>';
         else if (D.err) body = `<p class="rl-empty">${esc(D.err)}</p>`;
         else {
             const rows = D.rows || [], show = allLog ? rows : rows.slice(0, 5);
@@ -239,5 +241,5 @@
         if (p) { S = { p, val: '', memo: '', busy: false, focus: canChange() && !matchMedia('(pointer: coarse)').matches }; draw(); }
     }
 
-    window.JN = { open, openFor, close, isOpen, sheetOpen, closeTop, canView, canChange, cfg: cfgNow, setCfg, addPart, _d: () => D };
+    window.JN = { open, openFor, retry, close, isOpen, sheetOpen, closeTop, canView, canChange, cfg: cfgNow, setCfg, addPart, _d: () => D };
 })();
